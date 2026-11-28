@@ -2023,7 +2023,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 #sectionBar #universalToolbar .gv-btn.active,#sectionBar #universalToolbar .gv-btn:hover{background:#ffffff26!important;color:#fff!important}
 #sectionBar #universalToolbar .gv-btn:focus-visible{outline:1px solid #fff!important}
 #sectionBar .sec-btn[id] .sec-icon-3d{background:none!important;border:0!important;box-shadow:none!important}
-</style></head>
+</style><style id="p4f-left-controls">#sectionBar #universalToolbar{order:-1;margin-left:0!important;margin-right:5px!important;position:sticky;left:0;right:auto!important;border-right:1px solid #ffffff55!important;padding-right:5px!important}</style></head>
 <body class="light">
 
 <!-- HEADER -->
@@ -2831,7 +2831,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 
   <div class="header-right" id="universalToolbar" aria-label="Universal display controls">
     <button class="gv-btn" id="universalMulti" title="Show all questions" onclick="universalSetView('multi')">☰</button>
-    <button class="gv-btn" id="universalSingle" title="Show one question" onclick="universalSetView('single')">🎯</button>
+    <button class="gv-btn active" id="universalSingle" title="Show one question" onclick="universalSetView('single')">🎯</button>
     <button class="gv-btn" title="Decrease text size" onclick="globalAdjustFont(-0.1)">A-</button>
     <button class="gv-btn" title="Increase text size" onclick="globalAdjustFont(0.1)">A+</button>
     <button class="gv-btn" id="themeBtn" title="Switch light / dark mode" onclick="toggleTheme()">◐</button>
@@ -3302,8 +3302,8 @@ function isDescNoAllGrade() {
 }
 
 /* ── Desc/Obj view-mode state (mirrors PYQ_VIEW pattern) ── */
-const DESC_VIEW = { mode:'list', index:{}, tab:'all' };
-const OBJ_VIEW  = { mode:'list', index:{}, tab:'mcq' };
+const DESC_VIEW = { mode:'practice', index:{}, tab:'all' };
+const OBJ_VIEW  = { mode:'practice', index:{}, tab:'mcq' };
 
 const DESC_PT = { all:'pt-dall', '2marks':'pt-d2m', '3marks':'pt-d3m', case:'pt-dcase', revise:'pt-drevise' };
 const OBJ_PT  = { mcq:'pt-omcq', tof:'pt-otof', fib:'pt-ofib', match:'pt-omatch' };
@@ -3723,7 +3723,7 @@ function toggleNoteQA(el) { el.classList.toggle('open'); }
 async function loadDesc() {
   const wrap = document.getElementById('desc-content-wrap');
   const [board, gradeNum] = parseGradeId(CUR.grade);
-  DESC_VIEW.index = {}; DESC_VIEW.mode = 'list';
+  DESC_VIEW.index = {}; DESC_VIEW.mode = p4fQuestionView==='single'?'practice':'list';
   if (!CUR.slug) { renderComingSoon(wrap,'✏️','Descriptive Questions','Questions being prepared.'); return; }
 
   // Keep the already-existing Descriptive data completely separate.
@@ -3976,13 +3976,13 @@ function showDescSec(type, el) {
     });
     const activeSection = document.getElementById('cbse-desc-' + type);
     const viewBtn = document.getElementById('descViewToggle');
-    if (activeSection && viewBtn && viewBtn.textContent.trim() === '☷') {
+    if (activeSection) {
       const list = activeSection.querySelector('.cbse-desc-list');
       const single = activeSection.querySelector('.cbse-desc-single');
-      if (list) list.style.display = 'none';
+      if (list) list.style.display = p4fQuestionView==='single'?'none':'';
       if (single) {
-        single.style.display = 'block';
-        renderCbseDescSingle(type);
+        single.style.display = p4fQuestionView==='single'?'block':'none';
+        if(p4fQuestionView==='single') renderCbseDescSingle(type);
       }
     }
   } else if (isCisceObjGrade()) {
@@ -4170,7 +4170,7 @@ async function loadObjective() {
   document.querySelectorAll('[data-mcqs]').forEach(s=>s.remove());
   const fileName = isIITFoundation() ? (IIT_TAB_FILES[CUR.iitTab || 'mcq'] || 'objective.js') : 'objective.js';
   IIT_PRACTICE.index = 0; // reset practice position on new tab/chapter load
-  OBJ_VIEW.index = {}; OBJ_VIEW.mode = 'list';
+  OBJ_VIEW.index = {}; OBJ_VIEW.mode = p4fQuestionView==='single'?'practice':'list';
   if (isIITFoundation() && CUR.iitTab === 'mcq') { IIT_MCQ.concept = null; IIT_MCQ.level = 'levelC'; } // reset concept/level on new chapter
   await new Promise(res => {
     const s = document.createElement('script');
@@ -4336,7 +4336,7 @@ function cisceSetView(mode){
     setCISCERunThroughView(mode);
   }
 }
-let CISCE_RT_VIEW='multi', CISCE_RT_INDEX={};
+let CISCE_RT_VIEW='single', CISCE_RT_INDEX={};
 function getActiveCISCERunThroughSection(){
   return [...document.querySelectorAll('#runthrough-content-wrap .runthrough-section')]
     .find(x=>getComputedStyle(x).display!=='none') || null;
@@ -4473,7 +4473,7 @@ function showRunThroughSec(type,el){
 }
 
 /* ══════ IIT FOUNDATION: Objective questions with List/Practice view ══════ */
-const IIT_PRACTICE = { index: 0, mode: 'list' };
+const IIT_PRACTICE = { index: 0, mode: 'practice' };
 
 /* ══ IIT Foundation MCQs: Concept + Level (Level-C / Level-O / Level-A) state ══ */
 const IIT_MCQ = { concept: null, level: 'levelC' };
@@ -5853,7 +5853,7 @@ function applyOptionsLayout(scope) {
 }
 
 /* ══ PYQ ☰ All Questions / 🎯 Single Question view toggle (CBSE PYQ tab bar) ══ */
-const PYQ_VIEW = { mode: 'list', index: {} };
+const PYQ_VIEW = { mode: 'practice', index: {} };
 /* ══ PYQ table field → HTML table (e.g. I–V data tables) ══ */
 function pyqTableHTML(table) {
   if (!table || !table.headers) return '';
@@ -6280,7 +6280,9 @@ function globalSingleView(){
   else if(sec === 'pyq' && typeof setPyqViewMode === 'function') setPyqViewMode('practice');
 }
 
+let p4fQuestionView="single";
 function universalSetView(mode){
+  p4fQuestionView=mode;
   const single=mode==='single';
   const sec=(CUR&&CUR.section)||'notes';
   if(typeof isCISCECambridge==='function' && isCISCECambridge() && ['desc','objective','runthrough'].includes(sec)){
@@ -7066,7 +7068,7 @@ function init(){
  board.addEventListener('change',()=>{clearContent();const b=document.getElementById(board.value);openBoard(b);fillGrades(b)});
  grade.addEventListener('change',()=>{clearContent();const list=document.getElementById(grade.value);if(list)openGrade(list);fillChapters()});
  chapter.addEventListener('change',()=>{if(chapter.value===''){clearContent();return}const list=document.getElementById(grade.value);if(list)openGrade(list);chapters[Number(chapter.value)]?.click()});
- const active=sidebar.querySelector('.ch-item.active');const list=active?.closest('.chapter-list');const b=list?.closest('.board-content')||boards.find(b=>b.style.display!=='none')||boards[0];if(b){board.value=b.id;fillGrades(b);const selected=list||rowsFor(b).map(r=>r.nextElementSibling).find(l=>l.classList.contains('open'));if(selected){grade.value=selected.id;fillChapters()}}
+ const b=document.getElementById('cbse-board');if(b){board.value=b.id;openBoard(b);fillGrades(b);const selected=document.getElementById('cbse-g10');if(selected){grade.value=selected.id;openGrade(selected);CUR.grade=selected.id;fillChapters();if(chapters.length){chapter.value='0';chapters[0].click();}}}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
