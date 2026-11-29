@@ -15,10 +15,11 @@ allow create: if request.auth != null && request.auth.uid == uid
 allow update: if admin()
 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['role','status','board','grade'])
 && request.resource.data.role in ['student','teacher']
-&& request.resource.data.status in ['pending','active','disabled']
+&& request.resource.data.status in ['pending','active','disabled','rejected']
 && (request.resource.data.role != 'student' || (request.resource.data.keys().hasAll(['board','grade']) && request.resource.data.board in ['CBSE','ICSE','State Board'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']))
 && (!('board' in request.resource.data) || request.resource.data.board in ['CBSE','ICSE','State Board'])
 && (!('grade' in request.resource.data) || request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']);
+allow update: if request.auth != null && request.auth.uid == uid && resource.data.role in ['student','teacher'] && resource.data.status in ['active','pending'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','board','grade','state']) && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100 && request.resource.data.gender in ['Male','Female','Other','Prefer not to say'] && request.resource.data.board in ['CBSE','ICSE','State Board'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12'] && request.resource.data.state is string && request.resource.data.state.size() > 0 && request.resource.data.state.size() <= 100;
 allow delete: if false;
 }
 match /content/{id}{
@@ -30,7 +31,7 @@ allow create: if admin() && request.resource.data.createdBy == request.auth.uid
 && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']
 && request.resource.data.status in ['draft','published'];
 allow update: if admin()
-&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','updatedAt'])
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['board','grade','subject','chapter','title','url','status','updatedAt']) && request.resource.data.board in ['CBSE','ICSE','State Board'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']
 && request.resource.data.status in ['draft','published'];
 }
 }
