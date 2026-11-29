@@ -327,7 +327,7 @@ mjx-container[display="true"]{margin:8px 0 !important;}
   .notes-title-text{font-size:12.5px;}
   .notes-title-class{display:none}
   .notes-font-controls{gap:2px}
-  .notes-font-btn{min-width:26px;width:26px;height:25px;flex-basis:26px;font-size:9.5px}
+  .notes-font-btn{min-width:26px;height:25px;flex-basis:26px;font-size:9.5px}
   .notes-font-btn.notes-fs{font-size:14px}
   #notes-content-wrap .notes-section{scroll-margin-top:90px;}
 }
@@ -586,7 +586,7 @@ mjx-container[display="true"]{margin:8px 0 !important;}
 .question-item-badges{display:flex;gap:4px;margin-top:10px;padding-top:8px;border-top:1px solid var(--divider);}
 .mcq-question-image{display:block;max-width:280px;width:100%;height:auto;margin:8px auto 0;border-radius:10px;border:1px solid var(--card-border);}
 @container p4f-layout (max-width:640px){
-  #iitOthBody .mcq-question-image,.pyq-section .mcq-question-image{max-width:100%!important;width:100%!important;height:auto!important;}
+  #iitOthBody .mcq-question-image,.pyq-section .mcq-question-image{max-width:100%!important;height:auto!important;}
 }
 #contentWrap:fullscreen .mcq-question-image,#contentWrap:-webkit-full-screen .mcq-question-image{max-width:560px!important;width:100%!important;}
 /* Adaptive MCQ option layout — picked at render time based on option text length */
@@ -1719,9 +1719,9 @@ mjx-container[display="true"]{margin:8px 0 !important;}
 #universalToolbar{display:flex!important;visibility:visible!important}
 /* v5 — compact universal controls and CISCE/Cambridge subsection tabs */
 #universalToolbar{gap:2px!important;padding-left:5px!important}
-#universalToolbar .gv-btn{min-width:26px!important;min-height:26px!important;height:26px!important;padding:2px 4px!important;font-size:11px!important;line-height:1!important;border-radius:7px!important}
+#universalToolbar .gv-btn{min-width:26px!important;min-height:26px!important;padding:2px 4px!important;font-size:11px!important;line-height:1!important;border-radius:7px!important}
 #universalToolbar #universalMulti{font-size:14px!important}
-@container p4f-layout (max-width:680px){#universalToolbar{gap:1px!important;padding-left:3px!important}#universalToolbar .gv-btn{min-width:23px!important;min-height:23px!important;height:23px!important;padding:1px 2px!important;font-size:10px!important}#universalToolbar #universalMulti{font-size:12px!important}}
+@container p4f-layout (max-width:680px){#universalToolbar{gap:1px!important;padding-left:3px!important}#universalToolbar .gv-btn{min-width:23px!important;min-height:23px!important;padding:1px 2px!important;font-size:10px!important}#universalToolbar #universalMulti{font-size:12px!important}}
 /* Run-through is available only on CISCE/Cambridge; use its visible tab as a board-specific selector. */
 #sectionBar:has(#btn-runthrough:not([style*="display:none"]):not([style*="display: none"])) .sec-btn{padding:5px 9px;gap:4px;font-size:11px;border-radius:9px}
 #sectionBar:has(#btn-runthrough:not([style*="display:none"]):not([style*="display: none"])) .sec-icon-3d{width:21px;height:21px;font-size:12px}
@@ -3431,12 +3431,6 @@ function adjustQFontSize(panelId,key,delta){
   const el=document.getElementById(panelId);
   if(el) el.style.setProperty('--qfs',QFS_MAP[key]);
 }
-function activeIITQuestionPanel(){
-  if(CUR.section==='iitexamples') return {panel:'panel-iitexamples',key:'iitexamples'};
-  if(CUR.section==='iitoth') return {panel:'panel-iitoth',key:'iitoth'};
-  if(CUR.section==='iitcomp') return {panel:'panel-iitcomp',key:'iitcomp'};
-  return null;
-}
 function adjustActiveIITFont(delta){
   const target=activeIITQuestionPanel();
   if(target) adjustQFontSize(target.panel,target.key,delta);
@@ -4253,14 +4247,6 @@ function filterObjSection(level, el) {
   } else {
     filterObjective(level);
   }
-}
-function filterObjective(level) {
-  document.querySelectorAll('#objective-content-wrap .mcq-card').forEach(card=>{
-    card.style.display=card.dataset.qtype===level?'block':'none';
-  });
-  document.querySelectorAll('#objective-content-wrap .desc-tabs .pyq-tab').forEach(t=>{
-    t.classList.toggle('active',(t.getAttribute('onclick')||'').includes(`'${level}'`));
-  });
 }
 
 
