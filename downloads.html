@@ -154,7 +154,7 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
   .hero-float{display:none;}
 }
 </style>
-<style>.file-row{gap:12px;align-items:center}.file-row a{white-space:nowrap;padding:7px 9px;border-radius:8px;background:var(--glass);border:1px solid var(--divider)}.tile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}</style><style>.combined-hero{margin:24px 0 24px;padding:26px 24px}.combined-hero h1{font-family:Syne,sans-serif;font-size:clamp(23px,3.6vw,36px);color:#fff;position:relative;margin:0 0 8px;line-height:1.2}.combined-hero h3{font-size:18px;margin-top:8px}.combined-hero p{position:relative;margin-bottom:12px}.combined-hero .icons-row{margin-bottom:10px;font-size:23px}#tileGrid{scroll-margin-top:76px}@media(max-width:640px){.combined-hero{margin:16px 0 20px;padding:22px 15px}.combined-hero h3{font-size:16px}}</style></head>
+<style>.file-row{gap:12px;align-items:center}.file-row a{white-space:nowrap;padding:7px 9px;border-radius:8px;background:var(--glass);border:1px solid var(--divider)}.tile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}</style><style>.combined-hero{margin:24px 0 24px;padding:26px 24px}.combined-hero h1{font-family:Syne,sans-serif;font-size:clamp(23px,3.6vw,36px);color:#fff;position:relative;margin:0 0 8px;line-height:1.2}.combined-hero h3{font-size:18px;margin-top:8px}.combined-hero p{position:relative;margin-bottom:12px}.combined-hero .icons-row{margin-bottom:10px;font-size:23px}#tileGrid{scroll-margin-top:76px}@media(max-width:640px){.combined-hero{margin:16px 0 20px;padding:22px 15px}.combined-hero h3{font-size:16px}}</style><style>.combined-hero{padding:24px 16px}.combined-hero p{margin:0;font-size:clamp(12px,2vw,14px)}.combined-hero h1{margin-bottom:8px}</style></head>
 <body class="light">
 
 <div class="bg-scene" id="bgScene">
@@ -175,12 +175,8 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
 <div id="content">
 
   <section class="exam-banner fade-up combined-hero" aria-labelledby="downloadsHeading">
-    <div class="icons-row" aria-hidden="true"><span>🎯</span><span>🏆</span><span>📖</span></div>
-    <h1 id="downloadsHeading">All Your Study Resources, Ready to Download</h1>
-    <p>CBSE PYQs, Marking Schemes and NCERT Notes — All in One Place</p>
-    <h3>Gear up for exam season</h3>
-    <p>PYQs, marking schemes and revision notes — ready to download.</p>
-    <button class="exam-cta" onclick="exploreResources()">Explore Exam Resources</button>
+    <h1 id="downloadsHeading">Prepare Better, Score Higher!</h1>
+    <p>Blueprints, PYQs &amp; Revision Notes — All in One Place.</p>
   </section>
 
   <div class="top-tabs">
@@ -216,6 +212,37 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
 /* ══ CATEGORY DATA — edit tiles/files/counts here ══ */
 const CATEGORIES = [
   {
+    "id": "notes",
+    "icon": "📘",
+    "title": "NCERT Notes",
+    "desc": "Grade-wise study notes for Classes 6–10.",
+    "count": "5 grade folders",
+    "grad": "linear-gradient(135deg,#3b82f6,#06b6d4)",
+    "glow": "rgba(59,130,246,.45)",
+    "files": [
+      {
+        "name": "Class 6 Notes",
+        "url": "https://drive.google.com/drive/folders/1D8B32kZXNN1AMbDZ19dNY8wVouu2uqsQ"
+      },
+      {
+        "name": "Class 7 Notes",
+        "url": "https://drive.google.com/drive/folders/1iXmw5zaoPmhsedKTeEQvZnbl0iuc4n_B"
+      },
+      {
+        "name": "Class 8 Notes",
+        "url": "https://drive.google.com/drive/folders/1iDtfqiC0zdVW62xh2EVTxAVTSsZ6aYUR"
+      },
+      {
+        "name": "Class 9 Notes",
+        "url": "https://drive.google.com/drive/folders/1DgfpQ8ybfvCaLMlzsRD0fnyuYC83taVS"
+      },
+      {
+        "name": "Class 10 Notes",
+        "url": "https://drive.google.com/drive/folders/1lYqFejW_sdEAFc_oeC6ESaTqqrQbIJSz"
+      }
+    ]
+  },
+  {
     "id": "pyq",
     "icon": "📋",
     "title": "CBSE Previous Year Question Papers",
@@ -250,37 +277,6 @@ const CATEGORIES = [
       {
         "name": "Class 12 Marking Schemes",
         "url": "https://drive.google.com/drive/folders/1ss68OUcOz1kkSfydgfpc_GOtCEQrmg-N"
-      }
-    ]
-  },
-  {
-    "id": "notes",
-    "icon": "📘",
-    "title": "NCERT Notes",
-    "desc": "Grade-wise study notes for Classes 6–10.",
-    "count": "5 grade folders",
-    "grad": "linear-gradient(135deg,#3b82f6,#06b6d4)",
-    "glow": "rgba(59,130,246,.45)",
-    "files": [
-      {
-        "name": "Class 6 Notes",
-        "url": "https://drive.google.com/drive/folders/1D8B32kZXNN1AMbDZ19dNY8wVouu2uqsQ"
-      },
-      {
-        "name": "Class 7 Notes",
-        "url": "https://drive.google.com/drive/folders/1iXmw5zaoPmhsedKTeEQvZnbl0iuc4n_B"
-      },
-      {
-        "name": "Class 8 Notes",
-        "url": "https://drive.google.com/drive/folders/1iDtfqiC0zdVW62xh2EVTxAVTSsZ6aYUR"
-      },
-      {
-        "name": "Class 9 Notes",
-        "url": "https://drive.google.com/drive/folders/1DgfpQ8ybfvCaLMlzsRD0fnyuYC83taVS"
-      },
-      {
-        "name": "Class 10 Notes",
-        "url": "https://drive.google.com/drive/folders/1lYqFejW_sdEAFc_oeC6ESaTqqrQbIJSz"
       }
     ]
   }
