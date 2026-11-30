@@ -58,5 +58,14 @@ allow read: if admin() || (request.auth != null && request.auth.uid == uid);
 allow create, update: if active() && member().role == 'student' && request.auth.uid == uid && request.resource.data.keys().hasOnly(['board','grade','status','updatedAt']) && request.resource.data.board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','ICSE','State Board'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12'] && request.resource.data.status == 'pending' && request.resource.data.updatedAt == request.time;
 allow update, delete: if admin();
 }
+match /users/{uid}/questionBookmarks/{id}{
+allow read, delete: if request.auth != null && request.auth.uid == uid;
+allow create, update: if request.auth != null && request.auth.uid == uid && (admin() || active()) && request.resource.data.keys().hasOnly(['question','url','chapter','createdAt']) && request.resource.data.question is string && request.resource.data.question.size() <= 12000 && request.resource.data.url is string && request.resource.data.url.size() <= 2000 && request.resource.data.chapter is string && request.resource.data.createdAt == request.time;
+}
+match /questionReports/{id}{
+allow create: if request.auth != null && (admin() || active()) && request.resource.data.uid == request.auth.uid && request.resource.data.keys().hasOnly(['uid','question','url','chapter','type','remarks','createdAt','status']) && request.resource.data.type in ['Question Mistake','Answer Mistake','Typo Error in Question'] && request.resource.data.remarks is string && request.resource.data.remarks.size() <= 2000 && request.resource.data.question is string && request.resource.data.question.size() <= 12000 && request.resource.data.url is string && request.resource.data.url.size() <= 2000 && request.resource.data.chapter is string && request.resource.data.status == 'pending' && request.resource.data.createdAt == request.time;
+allow read: if admin() || (request.auth != null && resource.data.uid == request.auth.uid);
+allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['pending','resolved'];
+}
 }
 }
