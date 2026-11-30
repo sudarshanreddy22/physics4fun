@@ -154,8 +154,8 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
   .hero-float{display:none;}
 }
 </style>
-<style>.file-row{gap:12px;align-items:center}.file-row a{white-space:nowrap;padding:7px 9px;border-radius:8px;background:var(--glass);border:1px solid var(--divider)}.tile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}</style></head>
-<body>
+<style>.file-row{gap:12px;align-items:center}.file-row a{white-space:nowrap;padding:7px 9px;border-radius:8px;background:var(--glass);border:1px solid var(--divider)}.tile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}</style><style>.combined-hero{margin:24px 0 24px;padding:26px 24px}.combined-hero h1{font-family:Syne,sans-serif;font-size:clamp(23px,3.6vw,36px);color:#fff;position:relative;margin:0 0 8px;line-height:1.2}.combined-hero h3{font-size:18px;margin-top:8px}.combined-hero p{position:relative;margin-bottom:12px}.combined-hero .icons-row{margin-bottom:10px;font-size:23px}#tileGrid{scroll-margin-top:76px}@media(max-width:640px){.combined-hero{margin:16px 0 20px;padding:22px 15px}.combined-hero h3{font-size:16px}}</style></head>
+<body class="light">
 
 <div class="bg-scene" id="bgScene">
   <div class="blob blob1"></div>
@@ -174,13 +174,14 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
 
 <div id="content">
 
-  <div class="hero fade-up">
-    <span class="hero-float" style="top:10px;left:8%;">✨</span>
-    <span class="hero-float" style="top:60px;right:10%;animation-delay:-2s;">🚀</span>
-    <span class="hero-float" style="bottom:10px;left:16%;animation-delay:-3.5s;">📐</span>
-    <h2>All Your Study Resources, Ready to Download</h2>
+  <section class="exam-banner fade-up combined-hero" aria-labelledby="downloadsHeading">
+    <div class="icons-row" aria-hidden="true"><span>🎯</span><span>🏆</span><span>📖</span></div>
+    <h1 id="downloadsHeading">All Your Study Resources, Ready to Download</h1>
     <p>CBSE PYQs, Marking Schemes and NCERT Notes — All in One Place</p>
-  </div>
+    <h3>Gear up for exam season</h3>
+    <p>PYQs, marking schemes and revision notes — ready to download.</p>
+    <button class="exam-cta" onclick="exploreResources()">Explore Exam Resources</button>
+  </section>
 
   <div class="top-tabs">
     <div class="top-tab active" data-board="cbse" onclick="switchBoard('cbse',this)">📘 CBSE</div>
@@ -195,12 +196,7 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
     <div class="section-head"><h2>📚 Browse by Category</h2><span>Choose a category and class to open Google Drive</span></div>
     <div class="tile-grid" id="tileGrid"></div>
 
-    <div class="exam-banner fade-up">
-      <div class="icons-row"><span>🎯</span><span>🏆</span><span>📖</span></div>
-      <h3>Gear up for exam season</h3>
-      <p>Blueprints, PYQs, and revision notes — bundled and ready to download.</p>
-      <button class="exam-cta" onclick="document.getElementById('tileGrid').scrollIntoView({behavior:'smooth'});if(!document.getElementById('files-pyq').classList.contains('open'))toggleFiles('pyq')">Explore Exam Resources</button>
-    </div>
+
   </div>
 
   <!-- ══ OTHER BOARD PANELS (placeholder) ══ -->
@@ -390,6 +386,7 @@ function spawnParticles(){
   }
 }
 
+function exploreResources(){switchBoard("cbse",document.querySelector('[data-board="cbse"]'));document.getElementById("tileGrid").scrollIntoView({behavior:"smooth",block:"start"});if(!document.getElementById("files-pyq").classList.contains("open"))toggleFiles("pyq");}
 function toggleTheme() {
   document.body.classList.toggle('light');
   document.getElementById('themeBtn').textContent = document.body.classList.contains('light') ? '🌙' : '☀️';
