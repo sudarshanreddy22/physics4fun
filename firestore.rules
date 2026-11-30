@@ -38,5 +38,19 @@ allow update: if (admin() || (teacher() && resource.data.createdBy == request.au
 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['board','grade','subject','chapter','title','url','status','updatedAt']) && request.resource.data.board in ['CBSE','ICSE','State Board'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']
 && request.resource.data.status in ['draft','published'];
 }
+function assignment(){return get(/databases/$(database)/documents/teachingAssignments/$(request.auth.uid)).data;}
+function assigned(d){return teacher() && assignment().board == d.board && assignment().grade == d.grade && assignment().subject == d.subject;}
+function lessonValid(d){return d.keys().hasAll(['board','grade','subject','chapter','title','kind','body','status','createdBy','updatedAt']) && d.keys().hasOnly(['board','grade','subject','chapter','title','kind','body','status','createdBy','updatedAt']) && d.board in ['CBSE','ICSE','State Board','IIT Foundation'] && d.grade in ['1','2','3','4','5','6','7','8','9','10','11','12'] && d.kind in ['Notes','Worksheet','MCQs','PYQs','Examples','Formula sheet'] && d.status in ['draft','published'] && d.title is string && d.title.size() > 0 && d.title.size() <= 200 && d.body is string && d.body.size() <= 150000 && d.subject is string && d.chapter is string && d.updatedAt == request.time;}
+match /teachingAssignments/{uid}{
+allow read: if admin() || (request.auth != null && request.auth.uid == uid);
+allow write: if admin();
+}
+match /lessons/{id}{
+allow read: if admin() || assigned(resource.data) || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board == member().board && resource.data.grade == member().grade);
+allow create: if (admin() || assigned(request.resource.data)) && lessonValid(request.resource.data) && request.resource.data.createdBy == request.auth.uid;
+allow update: if (admin() || (assigned(resource.data) && assigned(request.resource.data))) && lessonValid(request.resource.data) && request.resource.data.createdBy == resource.data.createdBy;
+allow delete: if admin();
+}
+
 }
 }
