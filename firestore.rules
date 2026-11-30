@@ -25,29 +25,30 @@ allow delete: if false;
 }
 function member(){return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;}
 function active(){return request.auth != null && member().status == 'active';}
+function studentBoards(){let b = member().board; return b == 'CBSE with IIT Foundation' ? ['CBSE','IIT Foundation','CBSE with IIT Foundation'] : b == 'CISCE Cambridge with IIT Foundation' ? ['CISCE Cambridge','ICSE','IIT Foundation','CISCE Cambridge with IIT Foundation'] : b in ['ICSE','CISCE Cambridge'] ? ['ICSE','CISCE Cambridge'] : b in ['AP State','State Board'] ? ['AP State','State Board'] : [b];}
 function teacher(){return active() && member().role == 'teacher';}
 match /content/{id}{
-allow read: if admin() || (teacher() && (resource.data.createdBy == request.auth.uid || resource.data.status == 'published')) || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board == member().board && resource.data.grade == member().grade);
+allow read: if admin() || (teacher() && (resource.data.createdBy == request.auth.uid || resource.data.status == 'published')) || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board in studentBoards() && resource.data.grade == member().grade);
 allow delete: if admin();
 allow create: if (admin() || teacher()) && request.resource.data.createdBy == request.auth.uid
 && request.resource.data.keys().hasOnly(['board','grade','subject','chapter','title','url','status','createdAt','updatedAt','createdBy'])
 && request.resource.data.keys().hasAll(['board','grade','subject','chapter','title','url','status','createdAt','updatedAt','createdBy'])
-&& request.resource.data.board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','ICSE','State Board']
+&& request.resource.data.board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','ICSE','State Board','IIT Foundation']
 && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']
 && request.resource.data.status in ['draft','published'];
 allow update: if (admin() || (teacher() && resource.data.createdBy == request.auth.uid))
-&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['board','grade','subject','chapter','title','url','status','updatedAt']) && request.resource.data.board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','ICSE','State Board'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['board','grade','subject','chapter','title','url','status','updatedAt']) && request.resource.data.board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','ICSE','State Board','IIT Foundation'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']
 && request.resource.data.status in ['draft','published'];
 }
 function assignment(){return get(/databases/$(database)/documents/teachingAssignments/$(request.auth.uid)).data;}
 function assigned(d){return teacher() && assignment().board == d.board && assignment().grade == d.grade && assignment().subject == d.subject;}
-function lessonValid(d){return d.keys().hasAll(['board','grade','subject','chapter','title','kind','body','status','createdBy','updatedAt']) && d.keys().hasOnly(['board','grade','subject','chapter','title','kind','body','status','createdBy','updatedAt']) && d.board in ['CBSE','ICSE','State Board','IIT Foundation'] && d.grade in ['1','2','3','4','5','6','7','8','9','10','11','12'] && d.kind in ['Notes','Worksheet','MCQs','PYQs','Examples','Formula sheet'] && d.status in ['draft','published'] && d.title is string && d.title.size() > 0 && d.title.size() <= 200 && d.body is string && d.body.size() <= 150000 && d.subject is string && d.chapter is string && d.updatedAt == request.time;}
+function lessonValid(d){return d.keys().hasAll(['board','grade','subject','chapter','title','kind','body','status','createdBy','updatedAt']) && d.keys().hasOnly(['board','grade','subject','chapter','title','kind','body','status','createdBy','updatedAt']) && d.board in ['CBSE','ICSE','State Board','IIT Foundation','AP State','CISCE Cambridge'] && d.grade in ['1','2','3','4','5','6','7','8','9','10','11','12'] && d.kind in ['Notes','Worksheet','MCQs','PYQs','Examples','Formula sheet'] && d.status in ['draft','published'] && d.title is string && d.title.size() > 0 && d.title.size() <= 200 && d.body is string && d.body.size() <= 150000 && d.subject is string && d.chapter is string && d.updatedAt == request.time;}
 match /teachingAssignments/{uid}{
 allow read: if admin() || (request.auth != null && request.auth.uid == uid);
 allow write: if admin();
 }
 match /lessons/{id}{
-allow read: if admin() || assigned(resource.data) || (teacher() && resource.data.status == 'published') || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board == member().board && resource.data.grade == member().grade);
+allow read: if admin() || assigned(resource.data) || (teacher() && resource.data.status == 'published') || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board in studentBoards() && resource.data.grade == member().grade);
 allow create: if (admin() || assigned(request.resource.data)) && lessonValid(request.resource.data) && request.resource.data.createdBy == request.auth.uid;
 allow update: if (admin() || (assigned(resource.data) && assigned(request.resource.data))) && lessonValid(request.resource.data) && request.resource.data.createdBy == resource.data.createdBy;
 allow delete: if admin();
