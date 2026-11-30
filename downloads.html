@@ -154,7 +154,7 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
   .hero-float{display:none;}
 }
 </style>
-</head>
+<style>.file-row{gap:12px;align-items:center}.file-row a{white-space:nowrap;padding:7px 9px;border-radius:8px;background:var(--glass);border:1px solid var(--divider)}.tile-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}</style></head>
 <body>
 
 <div class="bg-scene" id="bgScene">
@@ -179,7 +179,7 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
     <span class="hero-float" style="top:60px;right:10%;animation-delay:-2s;">🚀</span>
     <span class="hero-float" style="bottom:10px;left:16%;animation-delay:-3.5s;">📐</span>
     <h2>All Your Study Resources, Ready to Download</h2>
-    <p>Textbooks, PYQs, Worksheets & More — All in One Place</p>
+    <p>CBSE PYQs, Marking Schemes and NCERT Notes — All in One Place</p>
   </div>
 
   <div class="top-tabs">
@@ -192,14 +192,14 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
   <!-- ══ CBSE PANEL ══ -->
   <div class="board-panel active" id="panel-cbse">
 
-    <div class="section-head"><h2>📚 Browse by Category</h2><span>tap a tile to open its files</span></div>
+    <div class="section-head"><h2>📚 Browse by Category</h2><span>Choose a category and class to open Google Drive</span></div>
     <div class="tile-grid" id="tileGrid"></div>
 
     <div class="exam-banner fade-up">
       <div class="icons-row"><span>🎯</span><span>🏆</span><span>📖</span></div>
       <h3>Gear up for exam season</h3>
       <p>Blueprints, PYQs, and revision notes — bundled and ready to download.</p>
-      <button class="exam-cta" onclick="rippleFx(event)">Explore Exam Resources</button>
+      <button class="exam-cta" onclick="document.getElementById('tileGrid').scrollIntoView({behavior:'smooth'});if(!document.getElementById('files-pyq').classList.contains('open'))toggleFiles('pyq')">Explore Exam Resources</button>
     </div>
   </div>
 
@@ -219,22 +219,75 @@ body.light .hero h1{background:linear-gradient(120deg,var(--text),var(--brand1) 
 <script>
 /* ══ CATEGORY DATA — edit tiles/files/counts here ══ */
 const CATEGORIES = [
-  { id:'pyq',      icon:'📋', title:'Previous Year Question Papers', desc:'Board exam PYQs, chapter-wise.',        count:'320 files', grad:'linear-gradient(135deg,#8b5cf6,#6366f1)', glow:'rgba(139,92,246,.45)',
-    files:[{name:'Class 10 PYQ Set (2019–2026)',url:'#'},{name:'Class 12 PYQ Set (2019–2026)',url:'#'}] },
-  { id:'scheme',   icon:'✅', title:'Marking Schemes',                desc:'Official answer keys & schemes.',      count:'96 files',  grad:'linear-gradient(135deg,#10b981,#14b8a6)', glow:'rgba(16,185,129,.45)',
-    files:[{name:'Class 10 Marking Scheme 2026',url:'#'},{name:'Class 12 Marking Scheme 2026',url:'#'}] },
-  { id:'ncert',    icon:'📘', title:'NCERT Textbooks',                desc:'Full textbooks, all chapters.',        count:'48 files',  grad:'linear-gradient(135deg,#3b82f6,#06b6d4)', glow:'rgba(59,130,246,.45)',
-    files:[{name:'Physics — Class 9',url:'#'},{name:'Physics — Class 10',url:'#'},{name:'Physics Part I — Class 11',url:'#'},{name:'Physics Part II — Class 12',url:'#'}] },
-    { id:'syllabus', icon:'📅', title:'CBSE Sample Paper',          desc:'Official Pattern',       count:'2 files',  grad:'linear-gradient(135deg,#0ea5e9,#3b82f6)', glow:'rgba(14,165,233,.45)',
-    files:[{name:'2026-27 Class 10',url:'#'},{name:'2026-27 Class 12',url:'#'}] },
-  { id:'worksheet',icon:'📝', title:'Worksheets',                     desc:'Practice sheets by topic.',            count:'210 files', grad:'linear-gradient(135deg,#f97316,#fbbf24)', glow:'rgba(249,115,22,.45)',
-    files:[{name:'Motion — Practice Worksheet',url:'#'},{name:'Electricity — Practice Worksheet',url:'#'}] },
-  { id:'notes',    icon:'📄', title:'Notes PDFs',                     desc:'Concise chapter-wise notes.',          count:'180 files', grad:'linear-gradient(135deg,#6366f1,#8b5cf6)', glow:'rgba(99,102,241,.45)',
-    files:[{name:'Motion — Complete Notes',url:'#'},{name:'EM Induction — Notes',url:'#'}] },
-  { id:'ppt',      icon:'📊', title:'PPTs',                           desc:'Visual slide decks for revision.',     count:'64 files',  grad:'linear-gradient(135deg,#ef4444,#f97316)', glow:'rgba(239,68,68,.45)',
-    files:[{name:'Reflection & Refraction — Slides',url:'#'},{name:"Newton's Laws — Slides",url:'#'}] },
-  { id:'other',    icon:'📥', title:'Other Downloads',                desc:'Wallpapers, checklists & extras.',     count:'34 files',  grad:'linear-gradient(135deg,#8b5cf6,#64748b)', glow:'rgba(139,92,246,.4)',
-    files:[{name:'Exam Day Checklist & Tips',url:'#'},{name:'Formula Wallpaper Pack',url:'#'}] },
+  {
+    "id": "pyq",
+    "icon": "📋",
+    "title": "CBSE Previous Year Question Papers",
+    "desc": "Board examination question papers.",
+    "count": "2 class folders",
+    "grad": "linear-gradient(135deg,#8b5cf6,#6366f1)",
+    "glow": "rgba(139,92,246,.45)",
+    "files": [
+      {
+        "name": "Class 10 PYQs",
+        "url": "https://drive.google.com/drive/folders/1wlq4_8kIp9SHViJuoKo6SXwd-A0l2jiY"
+      },
+      {
+        "name": "Class 12 PYQs",
+        "url": "https://drive.google.com/drive/folders/1O_wqMyQc6A2uzDw_lA3CZ-RrZstOpCpy"
+      }
+    ]
+  },
+  {
+    "id": "scheme",
+    "icon": "✅",
+    "title": "CBSE Marking Schemes",
+    "desc": "Class-wise marking schemes and answer guidance.",
+    "count": "2 class folders",
+    "grad": "linear-gradient(135deg,#10b981,#14b8a6)",
+    "glow": "rgba(16,185,129,.45)",
+    "files": [
+      {
+        "name": "Class 10 Marking Schemes",
+        "url": "https://drive.google.com/drive/folders/1YBMEVX_7za3cCzu0KVMceEWEAO7nA3iO"
+      },
+      {
+        "name": "Class 12 Marking Schemes",
+        "url": "https://drive.google.com/drive/folders/1ss68OUcOz1kkSfydgfpc_GOtCEQrmg-N"
+      }
+    ]
+  },
+  {
+    "id": "notes",
+    "icon": "📘",
+    "title": "NCERT Notes",
+    "desc": "Grade-wise study notes for Classes 6–10.",
+    "count": "5 grade folders",
+    "grad": "linear-gradient(135deg,#3b82f6,#06b6d4)",
+    "glow": "rgba(59,130,246,.45)",
+    "files": [
+      {
+        "name": "Class 6 Notes",
+        "url": "https://drive.google.com/drive/folders/1D8B32kZXNN1AMbDZ19dNY8wVouu2uqsQ"
+      },
+      {
+        "name": "Class 7 Notes",
+        "url": "https://drive.google.com/drive/folders/1iXmw5zaoPmhsedKTeEQvZnbl0iuc4n_B"
+      },
+      {
+        "name": "Class 8 Notes",
+        "url": "https://drive.google.com/drive/folders/1iDtfqiC0zdVW62xh2EVTxAVTSsZ6aYUR"
+      },
+      {
+        "name": "Class 9 Notes",
+        "url": "https://drive.google.com/drive/folders/1DgfpQ8ybfvCaLMlzsRD0fnyuYC83taVS"
+      },
+      {
+        "name": "Class 10 Notes",
+        "url": "https://drive.google.com/drive/folders/1lYqFejW_sdEAFc_oeC6ESaTqqrQbIJSz"
+      }
+    ]
+  }
 ];
 
 const FEATURED = [
@@ -267,7 +320,7 @@ function renderTiles(){
         <button class="tile-btn" onclick="rippleFx(event);toggleFiles('${c.id}')">View ▾</button>
       </div>
       <div class="tile-files" id="files-${c.id}">
-        ${c.files.map(f=>`<div class="file-row"><span>📄 ${f.name}</span><a href="${f.url}" download>Download</a></div>`).join('')}
+        ${c.files.map(f=>`<div class="file-row"><span>📄 ${f.name}</span><a href="${f.url}" target="_blank" rel="noopener noreferrer">Open folder ↗</a></div>`).join('')}
       </div>
     </div>`).join('');
 }
@@ -343,9 +396,7 @@ function toggleTheme() {
 }
 
 renderTiles();
-renderFeatured();
-renderRows(MOST_DOWNLOADED, 'mostDownloaded', true, false);
-renderRows(RECENTLY_ADDED, 'recentlyAdded', false, true);
+
 spawnParticles();
 </script>
 </body>
