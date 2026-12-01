@@ -2836,6 +2836,7 @@ document.addEventListener('DOMContentLoaded',()=>{
       <div class="sec-btn sec-ppt" id="btn-iit-ppt" style="display:none;" onclick="switchSection('ppt',this)">
         <span class="sec-icon-3d">📊</span>PPTs
       </div>
+      <div class="sec-btn sec-games" id="btn-iit-playlearn" style="display:none;" onclick="switchSection('playlearn',this)"><span class="sec-icon-3d">🎮</span>Play and Learn</div>
       <div class="sec-btn sec-mcq" id="btn-iit-compexams" style="display:none;" onclick="switchSection('iitcomp',this)">
         <span class="sec-icon-3d">🏆</span>Competitive Exams
       </div>
@@ -3150,7 +3151,7 @@ function selectChapter(name, grade, icon, el, hasPyq, slug) {
 const PYQ_GRADES = ['cbse-g10', 'cbse-g12', 'ap-g10', 'ap-inter-1', 'ap-inter-2'];
 
 const NON_IIT_SECTION_BTN_IDS = ['btn-notes','btn-pyq','btn-desc','btn-objective','btn-runthrough','btn-ppt','btn-flash','btn-sim','btn-games','btn-mind','btn-gloss'];
-const IIT_SECTION_BTN_IDS = ['btn-iit-notes','btn-iit-ppt','btn-iit-compexams','btn-iit-examples','btn-iit-formulas','btn-iit-worksheets'];
+const IIT_SECTION_BTN_IDS = ['btn-iit-notes','btn-iit-ppt','btn-iit-playlearn','btn-iit-compexams','btn-iit-examples','btn-iit-formulas','btn-iit-worksheets'];
 
 function updateSectionVisibility() {
   const downloadsBtn = document.getElementById('downloadsBtn');
@@ -3215,7 +3216,7 @@ function switchSection(type, el, sub) {
   document.getElementById('desc-tabbar').classList.toggle('visible', type === 'desc');
   document.getElementById('obj-tabbar').classList.toggle('visible', type === 'objective');
   document.getElementById('runthrough-tabbar').classList.toggle('visible', type === 'runthrough' && isCISCECambridge());
-  document.getElementById('playlearn-tabbar').classList.toggle('visible', type === 'playlearn' && isCBSEorCISCE());
+  document.getElementById('playlearn-tabbar').classList.toggle('visible', type === 'playlearn' && (isCBSEorCISCE() || isIITFoundation()));
   setTimeout(placeCISCETools,0);
   if(type==='desc' || type==='objective') configureCISCESubsections();
   if(type==='desc' && isCISCECambridge()) setTimeout(()=>{configureCISCESubsections(); const t=document.querySelector('#desc-tabbar .t-two'); if(t && !document.querySelector('#desc-tabbar .pyq-tab.active')) showDescSec('2marks',t);},50);
@@ -4276,11 +4277,20 @@ function filterObjSection(level, el) {
 let PLAYLEARN_ACTIVE='sim';
 
 async function loadPlayLearn(){
-  if(!isCBSEorCISCE()) return;
+  if(!isCBSEorCISCE() && !isIITFoundation()) return;
 
   const simHost=document.getElementById('playlearn-sim');
   const flashHost=document.getElementById('playlearn-flash');
 
+  if(isIITFoundation()){
+    const [board,grade]=parseGradeId(CUR.grade);
+    const available=grade==='9' && CUR.slug==='ch5';
+    simHost.innerHTML=available?'<div class="sim-card"><div class="sim-header"><span class="sim-icon-3d">↗️</span><div><div class="sim-title">Vectors Virtual Lab</div><div class="sim-desc">Interactive 2D and 3D vectors</div></div><a class="sim-launch-btn" href="boards/iit-foundation/grade9/ch5/vectors-lab.html" target="_blank" rel="noopener">▶ Launch</a></div></div>':'<div class="coming-soon"><h3>Simulation</h3><p>Coming soon</p></div>';
+    flashHost.innerHTML='<div class="coming-soon"><h3>Flash Cards</h3><p>Coming soon</p></div>';
+    document.getElementById('playlearn-quiz-wrap').innerHTML='<div class="coming-soon"><h3>Quiz</h3><p>Coming soon</p></div>';
+    showPlayLearnSec('sim',document.querySelector('#playlearn-tabbar .pl-sim'));
+    return;
+  }
   try{
     if(typeof loadSim==='function') await loadSim();
     const src=document.getElementById('panel-sim');
