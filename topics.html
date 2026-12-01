@@ -4284,8 +4284,31 @@ async function loadPlayLearn(){
 
   if(isIITFoundation()){
     const [board,grade]=parseGradeId(CUR.grade);
-    const available=grade==='9' && CUR.slug==='ch5';
-    simHost.innerHTML=available?'<div class="sim-card"><div class="sim-header"><span class="sim-icon-3d">↗️</span><div><div class="sim-title">Vectors Virtual Lab</div><div class="sim-desc">Interactive 2D and 3D vectors</div></div><button class="sim-launch-btn" onclick="const f=this.closest(\' .sim-card\'.trim()).querySelector(\'iframe\');const open=f.hidden;f.hidden=!open;if(open&&!f.getAttribute(\'src\'))f.src=f.dataset.src;this.textContent=open?\'Close\':\'▶ Launch\';">▶ Launch</button></div><iframe title="Vectors Virtual Lab" data-src="boards/iit-foundation/grade9/ch5/vectors-lab.html" hidden allowfullscreen style="width:100%;height:850px;border:0;border-radius:12px;"></iframe></div>':'<div class="coming-soon"><h3>Simulation</h3><p>Coming soon</p></div>';
+    const slug=CUR.slug;
+    simHost.innerHTML='<div class="coming-soon"><h3>Loading simulations…</h3></div>';
+    window.simulationData=undefined;
+    await new Promise(resolve=>{
+      const script=document.createElement('script');
+      script.src='boards/'+board+'/grade'+grade+'/'+slug+'/simulation.js';
+      script.onload=()=>{script.remove();resolve();};
+      script.onerror=()=>{script.remove();resolve();};
+      document.head.appendChild(script);
+    });
+    if(CUR.slug!==slug || parseGradeId(CUR.grade).join('/')!==[board,grade].join('/') || CUR.section!=='playlearn') return;
+    const simulations=window.simulationData;
+    simHost.replaceChildren();
+    if(Array.isArray(simulations)&&simulations.length){
+      simulations.forEach(sim=>{
+        const card=document.createElement('div');card.className='sim-card';
+        const heading=document.createElement('div');heading.className='sim-header';
+        const title=document.createElement('div');title.className='sim-title';title.textContent=sim.title;
+        const frame=document.createElement('iframe');frame.title=sim.title;
+        frame.style.cssText='width:100%;height:900px;border:0;display:block;background:#fff;border-radius:12px';
+        frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('allowfullscreen','');
+        frame.srcdoc=sim.html;
+        heading.append(title);card.append(heading,frame);simHost.append(card);
+      });
+    }else simHost.innerHTML='<div class="coming-soon"><h3>Simulation</h3><p>Coming soon</p></div>';
     flashHost.innerHTML='<div class="coming-soon"><h3>Flash Cards</h3><p>Coming soon</p></div>';
     document.getElementById('playlearn-quiz-wrap').innerHTML='<div class="coming-soon"><h3>Quiz</h3><p>Coming soon</p></div>';
     showPlayLearnSec('sim',document.querySelector('#playlearn-tabbar .pl-sim'));
