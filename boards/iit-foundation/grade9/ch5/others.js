@@ -826,7 +826,8 @@ window.iitOthersData = {
           "explanation": "Nonzero vectors with zero dot product are perpendicular.",
           "paper": "WS-3",
           "marks": 1,
-          "no": 1
+          "no": 1,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=1"
         },
         {
           "question": "The component of a vector is",
@@ -840,7 +841,8 @@ window.iitOthersData = {
           "explanation": "Component magnitude cannot exceed vector magnitude.",
           "paper": "WS-3",
           "marks": 1,
-          "no": 2
+          "no": 2,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=2"
         },
         {
           "question": "The horizontal component of the weight of a body of mass m is",
@@ -854,7 +856,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Weight acts vertically downward.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\vec W&=-mg\\hat j\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W_x&=0\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 3
+          "no": 3,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=3"
         },
         {
           "question": "The component of a vector \\(\\vec{r}\\) along x-axis will have maximum value if",
@@ -868,7 +871,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}r_x&=r\\cos\\theta\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\cos\\theta\\le1\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Maximum occurs at \\(\\theta=0^\\circ\\) and equals \\(r\\).</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 4
+          "no": 4,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=4"
         },
         {
           "question": "The x-component of the resultant of several vectors",
@@ -882,7 +886,8 @@ window.iitOthersData = {
           "explanation": "A is always true; B and D can also occur, so question is ambiguous.",
           "paper": "WS-3",
           "marks": 1,
-          "no": 5
+          "no": 5,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=5"
         },
         {
           "question": "A body of mass m is pulled with a horizontal force so that it moves with an acceleration a. Then the vertical component of the pulling force is",
@@ -896,7 +901,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\vec F&=ma\\hat i\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F_y&=F\\sin0^\\circ\\\\ &=0\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 6
+          "no": 6,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=6"
         },
         {
           "question": "Horizontal and vertical components of a vector are equal. The angle made by the vector to the vertical is",
@@ -910,7 +916,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F_x&=F_y\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\tan\\theta&=\\frac{F_x}{F_y}\\\\ &=1\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\theta&=45^\\circ\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 7
+          "no": 7,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=7"
         },
         {
           "question": "One of the rectangular components of a velocity of \\(20 \\,\\mathrm{m} \\,\\mathrm{s}^{-1}\\) is \\(10 \\,\\mathrm{m} \\,\\mathrm{s}^{-1}\\). The other component is",
@@ -924,7 +931,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}v^2&=v_x^2+v_y^2\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}v_y&=\\sqrt{20^2-10^2}\\\\ &=\\sqrt{300}\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}v_y&=10\\sqrt3\\,\\mathrm{m\\,s^{-1}}\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 8
+          "no": 8,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=8"
         },
         {
           "question": "If \\(\\vec A=2\\hat i-3\\hat j+4\\hat k\\), its components in the \\(yz\\) and \\(xz\\) planes are respectively",
@@ -938,7 +946,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec A_{yz}|&=\\sqrt{(-3)^2+4^2}\\\\ &=5\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec A_{xz}|&=\\sqrt{2^2+4^2}\\\\ &=\\sqrt{20}\\\\ &=2\\sqrt5\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 9
+          "no": 9,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=9"
         },
         {
           "question": "A force of \\(10 \\,\\mathrm{N}\\) is resolved into perpendicular components. If the first component makes \\(30^{\\circ}\\) with the force the magnitudes of the components are",
@@ -952,7 +961,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F_1&=F\\cos30^\\circ\\\\ &=10\\frac{\\sqrt3}{2}\\\\ &=5\\sqrt3\\,\\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F_2&=F\\sin30^\\circ\\\\ &=10\\frac12\\\\ &=5\\,\\mathrm N\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 10
+          "no": 10,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=10"
         },
         {
           "question": "One of the two rectangular components of a force is \\(25 \\,\\mathrm{N}\\) and it makes an angle of \\(60^{\\circ}\\) with the force. The magnitude of the other component is",
@@ -966,7 +976,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\tan60^\\circ&=\\frac{F_2}{25}\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F_2&=25\\tan60^\\circ\\\\ &=25\\sqrt3\\,\\mathrm N\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 11
+          "no": 11,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=11"
         },
         {
           "question": "If the x-component of a vector in xy-plane is \\(\\sqrt{3}\\) times its y-component, angle made by it with y-direction is",
@@ -980,7 +991,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}A_x&=\\sqrt3 A_y\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\tan\\theta&=\\frac{A_x}{A_y}\\\\ &=\\sqrt3\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\theta&=60^\\circ\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 12
+          "no": 12,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=12"
         },
         {
           "question": "A force of F is inclined at an angle to the horizontal. If x is its horizontal component, y component is",
@@ -994,7 +1006,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F^2&=x^2+y^2\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}y^2&=F^2-x^2\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|y|&=\\sqrt{F^2-x^2}\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 13
+          "no": 13,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=13"
         },
         {
           "question": "The projection of a vector \\(\\vec r=3\\hat i+\\hat j+2\\hat k\\) on the \\(xy\\) plane has magnitude",
@@ -1008,7 +1021,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\vec r_{xy}&=3\\hat i+\\hat j\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec r_{xy}|&=\\sqrt{3^2+1^2}\\\\ &=\\sqrt{10}\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 14
+          "no": 14,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=14"
         },
         {
           "question": "A force has components of \\(5 \\,\\mathrm{N}\\), −\\(3 \\,\\mathrm{N}\\) and −\\(2 \\,\\mathrm{N}\\) along x,y and z axes. Then magnitude of force is",
@@ -1022,7 +1036,8 @@ window.iitOthersData = {
           "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec F|&=\\sqrt{F_x^2+F_y^2+F_z^2}\\end{aligned}\\)</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec F|&=\\sqrt{5^2+(-3)^2+(-2)^2}\\\\ &=\\sqrt{38}\\,\\mathrm N\\end{aligned}\\)</div></div>",
           "paper": "WS-3",
           "marks": 1,
-          "no": 15
+          "no": 15,
+          "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws3-interactive.html?q=15"
         }
       ]
     },
