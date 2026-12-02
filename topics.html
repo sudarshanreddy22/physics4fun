@@ -5396,7 +5396,7 @@ function renderIITOthTabs() {
     const parents = groups.map((g,i)=>'<div class="iit-parent-item'+(active.group===g?' active':'')+'" style="--pc:'+iitColor(i)+'" onclick="selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')">'+g+'</div>');
     const children = IITOTH.worksheets.map((w,i)=>w.group===active.group?'<div class="iit-sub-pill'+(i===IITOTH.worksheetIdx?' active':'')+'" style="--sc:'+iitColor(groups.indexOf(w.group))+'" onclick="selectIITOthWorksheet('+i+')">'+w.name+'</div>':'').join('');
     document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<div class="iit-worksheet-tabs-with-tools">'+iitInlineHTML(parents,groups.indexOf(active.group),'<div class="iit-sub-row">'+children+'</div>')+iitRenderedUtilityHTML()+'</div>';
-    document.getElementById('iitOthLevelTabsWrap').innerHTML='';
+    document.getElementById('iitOthLevelTabsWrap').innerHTML=availableWorksheetLevels(active).length ? '<div class="iit-sub-row">'+availableWorksheetLevels(active).map(l=>'<div class="iit-sub-pill'+(l.id===IITOTH.level?' active':'')+'" style="--sc:'+l.dot+'" onclick="selectIITOthLevel(\''+l.id+'\')">'+l.label+'</div>').join('')+'</div>' : '';
     return;
   }
   const activeWs = IITOTH.worksheets[IITOTH.worksheetIdx];
@@ -5451,8 +5451,8 @@ function renderIITOthLevel() {
     showExam:false,
     accentColor:accent,
     combinedNav:true,
-    showAnswerButton: worksheet.name === 'Concept Build Problems',
-    tapCardForAnswer: worksheet.name === 'Concept Build Problems'
+    showAnswerButton: (worksheet.name === 'Concept Build Problems' || worksheet.name === 'Examples'),
+    tapCardForAnswer: (worksheet.name === 'Concept Build Problems' || worksheet.name === 'Examples')
   });
   // Set the question visibility independently of asynchronous MathJax loading.
   // Every worksheet question must remain reachable in Single View.
