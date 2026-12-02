@@ -1182,7 +1182,7 @@ window.iitOthersData = {
             "D": "\\(At 60^{\\circ}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}|\\vec P+\\vec Q|^2&=|\\vec P-\\vec Q|^2\\\\4\\vec P\\cdot\\vec Q&=0\\\\\\theta&=90^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Square both magnitudes and simplify.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec P+\\vec Q|^2&=|\\vec P-\\vec Q|^2\\\\4\\vec P\\cdot\\vec Q&=0\\\\\\theta&=90^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 1
@@ -1196,7 +1196,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}|P-Q|\\le R\\le P+Q\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Use the limits of the resultant of two vectors.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|P-Q|\\le R\\le P+Q\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 2
@@ -1210,7 +1210,7 @@ window.iitOthersData = {
             "D": "\\(\\theta _1<\\theta _2\\) if \\(P=Q\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P>Q\\Rightarrow\\theta_1<\\theta_2\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The resultant lies closer to the vector of greater magnitude.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P>Q\\Rightarrow\\theta_1<\\theta_2\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 3
@@ -1224,7 +1224,7 @@ window.iitOthersData = {
             "D": "Coplanar"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R&=\\sqrt{P^2+Q^2+2PQ\\cos0^\\circ}=P+Q\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Maximum resultant occurs when both vectors point in the same direction.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=\\sqrt{P^2+Q^2+2PQ\\cos0^\\circ}=P+Q\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 4
@@ -1238,7 +1238,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "D",
-          "explanation": "Subtraction is neither commutative nor associative; distributivity requires a separate operation.",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Subtraction is neither commutative nor associative; distributivity requires a separate operation.</div><div style=\"margin:5px 0;\">Therefore, option D is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 5
@@ -1252,7 +1252,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}(\\vec A+\\vec B)+\\vec C&=\\vec A+(\\vec B+\\vec C)\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Vector addition is associative.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}(\\vec A+\\vec B)+\\vec C&=\\vec A+(\\vec B+\\vec C)\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 6
@@ -1266,7 +1266,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}\\vec P+\\vec Q&=\\vec P-\\vec Q\\\\2\\vec Q&=\\vec0\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Cancel the common vector on both sides.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\vec P+\\vec Q&=\\vec P-\\vec Q\\\\2\\vec Q&=\\vec0\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 7
@@ -1280,7 +1280,7 @@ window.iitOthersData = {
             "D": "\\(P^{2}-Q^{2}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}|\\vec P-\\vec Q|_{\\max}&=P+Q\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The difference is maximum when the vectors are opposite.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec P-\\vec Q|_{\\max}&=P+Q\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 8
@@ -1294,7 +1294,7 @@ window.iitOthersData = {
             "D": "May equal \\(|\\vec{A}-\\vec{B}|\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}|\\vec A+\\vec B|^2&=A^2+B^2-AB\\\\|\\vec A-\\vec B|^2&=A^2+B^2+AB\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the magnitude formulas for addition and subtraction.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec A+\\vec B|^2&=A^2+B^2-AB\\\\|\\vec A-\\vec B|^2&=A^2+B^2+AB\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 9
@@ -1308,7 +1308,7 @@ window.iitOthersData = {
             "D": "R may be less than P or Q"
           },
           "answer": "D",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R_{\\min}&=|P-Q|\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Opposite vectors can partially or completely cancel.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R_{\\min}&=|P-Q|\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option D is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 10
@@ -1322,7 +1322,7 @@ window.iitOthersData = {
             "D": "\\(2\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}4\\le R\\le16\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Use the minimum and maximum possible resultant.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}4\\le R\\le16\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option D is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 11
@@ -1336,7 +1336,7 @@ window.iitOthersData = {
             "D": "\\(\\hat{i}-3\\hat{j}+3\\hat{k}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}\\vec P+\\vec Q&=(4+1)\\hat i+(2+3)\\hat j+(6-3)\\hat k\\\\&=5\\hat i+5\\hat j+3\\hat k\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Add the corresponding rectangular components.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\vec P+\\vec Q&=(4+1)\\hat i+(2+3)\\hat j+(6-3)\\hat k\\\\ &=5\\hat i+5\\hat j+3\\hat k\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 12
@@ -1350,7 +1350,7 @@ window.iitOthersData = {
             "D": "\\(3:7\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}\\frac{P+Q}{P-Q}&=\\frac43\\\\P&=7Q\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let P and Q be the larger and smaller magnitudes.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\frac{P+Q}{P-Q}&=\\frac43\\\\P&=7Q\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 13
@@ -1364,7 +1364,7 @@ window.iitOthersData = {
             "D": "\\(120^{\\circ}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}10P^2&=6P^2+4\\sqrt2 P^2\\cos\\theta\\\\\\cos\\theta&=\\frac1{\\sqrt2}\\\\\\theta&=45^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the parallelogram law.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}10P^2&=6P^2+4\\sqrt2 P^2\\cos\\theta\\\\\\cos\\theta&=\\frac1{\\sqrt2}\\\\\\theta&=45^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 14
@@ -1378,7 +1378,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R&=2P\\cos60^\\circ=P\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">For equal vectors, use the half-angle formula.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=2P\\cos60^\\circ=P\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 15
@@ -1392,7 +1392,7 @@ window.iitOthersData = {
             "D": "\\(\\sqrt{P^{2}-Q^{2}}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R&=\\sqrt{P^2+Q^2}\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the Pythagorean theorem.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=\\sqrt{P^2+Q^2}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 16
@@ -1406,7 +1406,7 @@ window.iitOthersData = {
             "D": "\\(2P \\sin \\theta \\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R&=\\sqrt{2P^2(1+\\cos\\theta)}\\\\&=2P\\cos\\frac{\\theta}{2}\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the parallelogram law for equal magnitudes.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=\\sqrt{2P^2(1+\\cos\\theta)}\\\\ &=2P\\cos\\frac{\\theta}{2}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 17
@@ -1420,7 +1420,7 @@ window.iitOthersData = {
             "D": "\\(1:7\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}\\frac{R_{\\max}}{R_{\\min}}&=\\frac{12+9}{12-9}=7\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Use the maximum and minimum resultant formulas.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\frac{R_{\\max}}{R_{\\min}}&=\\frac{12+9}{12-9}=7\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 18
@@ -1434,7 +1434,7 @@ window.iitOthersData = {
             "D": "\\(70\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R&=\\sqrt{60^2+80^2+2(60)(80)\\cos120^\\circ}\\\\&=\\sqrt{5200}\\approx72\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The angle between the forces is \\(120^\\circ\\).</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=\\sqrt{60^2+80^2+2(60)(80)\\cos120^\\circ}\\\\ &=\\sqrt{5200}\\approx72\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 19
@@ -1448,7 +1448,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}F&=\\frac{14.14}{\\sqrt2}\\approx10\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">For equal perpendicular forces, the resultant is \\(\\sqrt2\\) times either force.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F&=\\frac{14.14}{\\sqrt2}\\approx10\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 20
@@ -1462,7 +1462,7 @@ window.iitOthersData = {
             "D": "\\(120^{\\circ}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}25^2&=7^2+24^2+2(7)(24)\\cos\\theta\\\\\\theta&=90^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the resultant formula.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}25^2&=7^2+24^2+2(7)(24)\\cos\\theta\\\\\\theta&=90^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 21
@@ -1476,7 +1476,7 @@ window.iitOthersData = {
             "D": "\\(60^{\\circ}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}v\\sin\\theta&=\\frac v2\\\\\\cos\\theta&=-\\frac uv<0\\\\\\theta&=150^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Resolve the second vector perpendicular to the first. Its parallel component cancels the first vector.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}v\\sin\\theta&=\\frac v2\\\\\\cos\\theta&=-\\frac uv<0\\\\\\theta&=150^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 22
@@ -1490,7 +1490,7 @@ window.iitOthersData = {
             "D": "\\(180^{\\circ}\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R&=|A-B|\\Rightarrow\\theta=180^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The resultant is minimum when the vectors are opposite.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=|A-B|\\Rightarrow\\theta=180^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option D is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 23
@@ -1504,7 +1504,7 @@ window.iitOthersData = {
             "D": "\\(23\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P+Q&=23,\\quad P^2+Q^2=289\\\\PQ&=120\\\\P&=15,\\ Q=8\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let P and Q be the larger and smaller forces.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P+Q&=23,\\quad P^2+Q^2=289\\\\PQ&=120\\\\P&=15,\\ Q=8\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 24
@@ -1518,7 +1518,7 @@ window.iitOthersData = {
             "D": "\\(14\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P&=\\frac{10+4}{2}=7\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Add the maximum and minimum resultant equations.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P&=\\frac{10+4}{2}=7\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 25
@@ -1532,7 +1532,7 @@ window.iitOthersData = {
             "D": "Equal in magnitude"
           },
           "answer": "D",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}(\\vec A+\\vec B)\\cdot(\\vec A-\\vec B)&=0\\\\A^2-B^2&=0\\\\A&=B\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The dot product of perpendicular vectors is zero.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}(\\vec A+\\vec B)\\cdot(\\vec A-\\vec B)&=0\\\\A^2-B^2&=0\\\\A&=B\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option D is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 26
@@ -1546,7 +1546,7 @@ window.iitOthersData = {
             "D": "\\(1/\\sqrt{2}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}|\\vec A+\\vec B|^2+|\\vec A-\\vec B|^2&=4\\\\|\\vec A-\\vec B|&=\\sqrt3\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Use the identity relating the sum and difference of vectors.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec A+\\vec B|^2+|\\vec A-\\vec B|^2&=4\\\\|\\vec A-\\vec B|&=\\sqrt3\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 27
@@ -1560,7 +1560,7 @@ window.iitOthersData = {
             "D": "\\(\\sqrt{5} F\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R&=2F\\cos60^\\circ=F\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The actual angle between the directed forces is \\(120^\\circ\\).</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=2F\\cos60^\\circ=F\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 28
@@ -1574,7 +1574,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P\\sin30^\\circ&=10\\\\P&=20\\ \\mathrm N\\\\R&=P\\cos30^\\circ=10\\sqrt3\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The eastward and westward components cancel.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P\\sin30^\\circ&=10\\\\P&=20\\ \\mathrm N\\\\R&=P\\cos30^\\circ=10\\sqrt3\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 29
@@ -1588,7 +1588,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{\\pi}{4}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}\\vec A\\cdot\\vec B&=0\\Rightarrow\\theta=\\frac\\pi2\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Square the two equal magnitudes.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\vec A\\cdot\\vec B&=0\\Rightarrow\\theta=\\frac\\pi2\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 30
@@ -1602,7 +1602,7 @@ window.iitOthersData = {
             "D": "\\(8\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}5\\le R\\le25\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Use the range of possible resultants.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}5\\le R\\le25\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 31
@@ -1616,7 +1616,7 @@ window.iitOthersData = {
             "D": "\\(90^{\\circ}\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}10^2&=8^2+6^2+96\\cos\\theta\\\\\\theta&=90^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the parallelogram law.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}10^2&=8^2+6^2+96\\cos\\theta\\\\\\theta&=90^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option D is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 32
@@ -1630,7 +1630,7 @@ window.iitOthersData = {
             "D": "Assertion false reason true"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}2\\le R\\le12\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The assertion follows from the range of possible resultants.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}2\\le R\\le12\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 33
@@ -1644,7 +1644,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{\\pi}{4}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}13^2&=12^2+5^2+120\\cos\\theta\\\\\\theta&=\\frac\\pi2\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the magnitude formula.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}13^2&=12^2+5^2+120\\cos\\theta\\\\\\theta&=\\frac\\pi2\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 34
@@ -1658,7 +1658,7 @@ window.iitOthersData = {
             "D": "\\(120^{\\circ}\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}A^2&=2A^2(1+\\cos\\theta)\\\\\\theta&=120^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">All three magnitudes are equal.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}A^2&=2A^2(1+\\cos\\theta)\\\\\\theta&=120^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option D is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 35
@@ -1674,7 +1674,7 @@ window.iitOthersData = {
             "D": "c,d,a,b"
           },
           "answer": "A",
-          "explanation": "Resultant decreases as angle increases.",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Resultant decreases as angle increases.</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 1
@@ -1688,7 +1688,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "C",
-          "explanation": "The larger vector determines the direction.",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The larger vector determines the direction.</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 2
@@ -1702,7 +1702,7 @@ window.iitOthersData = {
             "D": "\\(6:7\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}\\frac{P+Q}{P-Q}&=\\frac74\\\\P:Q&=11:3\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let P and Q denote the larger and smaller forces.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\frac{P+Q}{P-Q}&=\\frac74\\\\P:Q&=11:3\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 3
@@ -1716,7 +1716,7 @@ window.iitOthersData = {
             "D": "\\(17\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P&=\\frac{23+7}{2}=15\\\\Q&=\\frac{23-7}{2}=8\\\\R&=\\sqrt{15^2+8^2}=17\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Find the individual magnitudes first.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P&=\\frac{23+7}{2}=15\\\\Q&=\\frac{23-7}{2}=8\\\\R&=\\sqrt{15^2+8^2}=17\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option D is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 4
@@ -1730,7 +1730,7 @@ window.iitOthersData = {
             "D": "\\(30^{\\circ}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}\\cos\\theta&=\\frac{39^2-20^2-25^2}{2(20)(25)}=0.496\\\\\\theta\\approx60^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the cosine formula for the resultant.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\cos\\theta&=\\frac{39^2-20^2-25^2}{2(20)(25)}=0.496\\\\\\theta\\approx60^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 5
@@ -1744,7 +1744,7 @@ window.iitOthersData = {
             "D": "\\(2\\frac{\\pi}{3}\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}1&=2+2\\cos\\theta\\\\\\theta&=\\frac{2\\pi}{3}\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Both vectors and their resultant have unit magnitude.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}1&=2+2\\cos\\theta\\\\\\theta&=\\frac{2\\pi}{3}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option D is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 6
@@ -1758,7 +1758,7 @@ window.iitOthersData = {
             "D": "\\(500\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}F&=\\frac{1414}{\\sqrt2}\\approx1000\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Use the resultant of equal perpendicular forces.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F&=\\frac{1414}{\\sqrt2}\\approx1000\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 7
@@ -1772,7 +1772,7 @@ window.iitOthersData = {
             "D": "\\(\\sqrt{P^{2}-Q^{2}-2}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R&=\\sqrt{(P+Q)^2+(P-Q)^2}\\\\&=\\sqrt{2(P^2+Q^2)}\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the Pythagorean theorem and expand.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=\\sqrt{(P+Q)^2+(P-Q)^2}\\\\ &=\\sqrt{2(P^2+Q^2)}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 8
@@ -1786,7 +1786,7 @@ window.iitOthersData = {
             "D": "\\(\\sqrt{423} \\mathrm{N}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P&=17,\\ Q=12\\\\R&=\\sqrt{20^2+15^2}=25\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Find the original forces, then increase each by \\(3\\,\\mathrm N\\).</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P&=17,\\ Q=12\\\\R&=\\sqrt{20^2+15^2}=25\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 9
@@ -1800,7 +1800,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}13^2&=12^2+5^2+120\\cos\\theta\\\\\\theta&=\\frac\\pi2\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the magnitude formula.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}13^2&=12^2+5^2+120\\cos\\theta\\\\\\theta&=\\frac\\pi2\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 10
@@ -1814,7 +1814,7 @@ window.iitOthersData = {
             "D": "\\(12\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}4+F\\cos120^\\circ&=0\\\\F&=8\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The component along the 4 N force must vanish.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}4+F\\cos120^\\circ&=0\\\\F&=8\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 11
@@ -1828,7 +1828,7 @@ window.iitOthersData = {
             "D": "\\(10\\,\\mathrm{\\mathrm{N}}, 6\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P^2+Q^2&=10\\\\P^2+Q^2+PQ&=13\\\\PQ&=3\\\\P&=3,\\ Q=1\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Write the resultant equations at both angles.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P^2+Q^2&=10\\\\P^2+Q^2+PQ&=13\\\\PQ&=3\\\\P&=3,\\ Q=1\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 12
@@ -1842,7 +1842,7 @@ window.iitOthersData = {
             "D": "\\(60^{\\circ}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P+2P\\cos\\theta&=0\\\\\\theta&=120^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The component along the smaller force must vanish.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P+2P\\cos\\theta&=0\\\\\\theta&=120^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 13
@@ -1856,7 +1856,7 @@ window.iitOthersData = {
             "D": "\\(2F\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}|\\vec F_1-\\vec F_2|^2&=4F^2-3F^2=F^2\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Use the identity for vector sum and difference.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}|\\vec F_1-\\vec F_2|^2&=4F^2-3F^2=F^2\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 14
@@ -1870,7 +1870,7 @@ window.iitOthersData = {
             "D": "\\(8,10\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P+Q&=18\\\\Q^2-P^2&=144\\\\Q-P&=8\\\\P&=5,\\ Q=13\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let P and Q denote the smaller and larger magnitudes.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P+Q&=18\\\\Q^2-P^2&=144\\\\Q-P&=8\\\\P&=5,\\ Q=13\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 15
@@ -1884,7 +1884,7 @@ window.iitOthersData = {
             "D": "\\(7\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P+Q&=16\\\\Q-P&=\\frac{64}{16}=4\\\\P&=6\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let P be the smaller force.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P+Q&=16\\\\Q-P&=\\frac{64}{16}=4\\\\P&=6\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 16
@@ -1898,7 +1898,7 @@ window.iitOthersData = {
             "D": "\\(30^{\\circ}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}17^2&=8^2+15^2+240\\cos\\theta\\\\\\theta&=90^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the resultant formula.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}17^2&=8^2+15^2+240\\cos\\theta\\\\\\theta&=90^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 17
@@ -1912,7 +1912,7 @@ window.iitOthersData = {
             "D": "\\(2\\,\\mathrm{\\mathrm{N}}\\) and \\(4\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P+Q&=16,\\ Q-P=4\\\\P&=6,\\ Q=10\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let P and Q denote the smaller and larger forces.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P+Q&=16,\\ Q-P=4\\\\P&=6,\\ Q=10\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 18
@@ -1926,7 +1926,7 @@ window.iitOthersData = {
             "D": "Zero"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}\\sum_{k&=0}^{11}\\vec F_k=\\vec0\\\\R&=5\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Twelve equally spaced equal vectors have zero sum. The missing vector determines the resultant of the other eleven.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\sum_{k&=0}^{11}\\vec F_k=\\vec0\\\\R&=5\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 19
@@ -1940,7 +1940,7 @@ window.iitOthersData = {
             "D": "\\(2\\sqrt{3},4\\sqrt{3}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}30^2&=x^2+4x^2+4x^2\\cos120^\\circ\\\\x&=10\\sqrt3\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let the magnitudes be x and 2x.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}30^2&=x^2+4x^2+4x^2\\cos120^\\circ\\\\x&=10\\sqrt3\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option A is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 20
@@ -1954,7 +1954,7 @@ window.iitOthersData = {
             "D": "\\(0^{\\circ}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}250+500\\cos\\theta&=0\\\\\\theta&=120^\\circ\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The resultant can only be perpendicular to the smaller force.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}250+500\\cos\\theta&=0\\\\\\theta&=120^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 21
@@ -1968,7 +1968,7 @@ window.iitOthersData = {
             "D": "None"
           },
           "answer": "B",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}P&=8,\\ Q=2\\\\R&=\\sqrt{11^2+5^2}=\\sqrt{146}\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Find the original magnitudes, then increase both by \\(3\\,\\mathrm N\\).</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P&=8,\\ Q=2\\\\R&=\\sqrt{11^2+5^2}=\\sqrt{146}\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option B is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 22
@@ -1982,7 +1982,7 @@ window.iitOthersData = {
             "D": "\\(8\\,\\mathrm{\\mathrm{N}}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"text-align:left;line-height:1.8\">\\(\\displaystyle\\begin{aligned}R_{\\max}&=12+8=20\\ \\mathrm N\\end{aligned}\\)</div>",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Maximum resultant occurs for forces in the same direction.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R_{\\max}&=12+8=20\\ \\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, option C is correct.</div></div>",
           "paper": "WS-1",
           "marks": 1,
           "no": 23
@@ -1996,7 +1996,7 @@ window.iitOthersData = {
         {
           "question": "A body is simultaneously given velocities \\(30\\,\\mathrm{m/s}\\) east and \\(40\\,\\mathrm{m/s}\\) north. Find the resultant velocity.",
           "answer": "\\(50\\,\\mathrm{m/s}\\), \\(53.13^{\\circ}\\) north of east",
-          "explanation": "\\(\\displaystyle R=\\sqrt{30^2+40^2}=50;\\quad \\tan\\alpha=40/30\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The velocities are perpendicular. Measure the direction north of east.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=\\sqrt{30^2+40^2}\\\\&=\\sqrt{2500}\\\\&=50\\,\\mathrm{m\\,s^{-1}}\\\\\\tan\\alpha&=\\frac{40}{30}\\\\\\alpha&=\\tan^{-1}\\frac43\\approx53.13^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(50\\,\\mathrm{m/s}\\), \\(53.13^{\\circ}\\) north of east</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 1
@@ -2004,7 +2004,7 @@ window.iitOthersData = {
         {
           "question": "A particle moves 12 m east, 9 m north and 8 m vertically upward. Find the magnitude of the resultant displacement.",
           "answer": "17 m",
-          "explanation": "\\(\\displaystyle R=\\sqrt{12^2+9^2+8^2}=17\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The three displacements are mutually perpendicular.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=\\sqrt{12^2+9^2+8^2}\\\\&=\\sqrt{144+81+64}\\\\&=17\\,\\mathrm m\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: 17 m</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 2
@@ -2012,7 +2012,7 @@ window.iitOthersData = {
         {
           "question": "Two forces of \\(5\\,\\mathrm{\\mathrm{N}}\\) and \\(7\\,\\mathrm{\\mathrm{N}}\\) act at \\(60^{\\circ}\\). Find their resultant.",
           "answer": "\\(10.44\\,\\mathrm{\\mathrm{N}}\\)",
-          "explanation": "\\(\\displaystyle R=\\sqrt{25+49+70\\cos60^\\circ}=\\sqrt{109}\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Use the parallelogram law.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}R&=\\sqrt{5^2+7^2+2(5)(7)\\cos60^\\circ}\\\\&=\\sqrt{25+49+35}\\\\&=\\sqrt{109}\\\\&\\approx10.44\\,\\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(10.44\\,\\mathrm{\\mathrm{N}}\\)</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 3
@@ -2020,7 +2020,7 @@ window.iitOthersData = {
         {
           "question": "Two equal vectors have a resultant equal in magnitude to either. Find the angle.",
           "answer": "\\(120^{\\circ}\\)",
-          "explanation": "\\(\\displaystyle P^2=2P^2(1+\\cos\\theta)\\Rightarrow\\cos\\theta=-1/2\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let each vector have magnitude P.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P^2&=2P^2(1+\\cos\\theta)\\\\\\cos\\theta&=-\\frac12\\\\\\theta&=120^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(120^{\\circ}\\)</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 4
@@ -2028,7 +2028,7 @@ window.iitOthersData = {
         {
           "question": "Two forces in ratio \\(3:5\\) have resultant \\(35\\,\\mathrm{\\mathrm{N}}\\) at \\(60^{\\circ}\\). Find each force.",
           "answer": "\\(15\\,\\mathrm{\\mathrm{N}}\\), \\(25\\,\\mathrm{\\mathrm{N}}\\)",
-          "explanation": "\\(\\displaystyle 35^2=(9+25+15)x^2=49x^2\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let the forces be 3x and 5x.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}35^2&=(3x)^2+(5x)^2+2(3x)(5x)\\cos60^\\circ\\\\1225&=49x^2\\\\x&=5\\\\P&=15\\,\\mathrm N,\\quad Q=25\\,\\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(15\\,\\mathrm{\\mathrm{N}}\\), \\(25\\,\\mathrm{\\mathrm{N}}\\)</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 5
@@ -2036,7 +2036,7 @@ window.iitOthersData = {
         {
           "question": "Forces P and 2P act on a particle. If the first is doubled and the second increased by \\(20\\,\\mathrm{\\mathrm{N}}\\), the resultant direction is unchanged. Find P.",
           "answer": "\\(10\\,\\mathrm{\\mathrm{N}}\\)",
-          "explanation": "\\(\\displaystyle \\frac{2P}{P}=\\frac{2P+20}{2P}\\Rightarrow P=10\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">For noncollinear forces, an unchanged resultant direction requires the same scaling factor.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\frac{2P}{P}&=\\frac{2P+20}{2P}\\\\4P&=2P+20\\\\P&=10\\,\\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(10\\,\\mathrm{\\mathrm{N}}\\)</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 6
@@ -2044,7 +2044,7 @@ window.iitOthersData = {
         {
           "question": "Maximum and minimum resultants are \\(29\\,\\mathrm{\\mathrm{N}}\\) and \\(5\\,\\mathrm{\\mathrm{N}}\\). If each force is increased by \\(3\\,\\mathrm{\\mathrm{N}}\\), find the resultant at right angles.",
           "answer": "\\(25\\,\\mathrm{\\mathrm{N}}\\)",
-          "explanation": "\\(\\displaystyle P=17,Q=12;\\quad R=\\sqrt{20^2+15^2}=25\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Find the original forces using the maximum and minimum resultants.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P+Q&=29\\\\P-Q&=5\\\\P&=17,\\quad Q=12\\\\R&=\\sqrt{(17+3)^2+(12+3)^2}\\\\&=25\\,\\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(25\\,\\mathrm{\\mathrm{N}}\\)</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 7
@@ -2052,7 +2052,7 @@ window.iitOthersData = {
         {
           "question": "Two forces sum in magnitude to \\(18\\,\\mathrm{\\mathrm{N}}\\). Their resultant is \\(12\\,\\mathrm{\\mathrm{N}}\\) and perpendicular to the smaller force. Find the forces.",
           "answer": "\\(5\\,\\mathrm{\\mathrm{N}}\\), \\(13\\,\\mathrm{\\mathrm{N}}\\)",
-          "explanation": "\\(\\displaystyle Q^2=P^2+144;\\quad (Q-P)(Q+P)=144\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let P be the smaller force. The resultant and P form perpendicular sides of a triangle.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P+Q&=18\\\\Q^2&=P^2+12^2\\\\(Q-P)(Q+P)&=144\\\\Q-P&=8\\\\P&=5\\,\\mathrm N,\\quad Q=13\\,\\mathrm N\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(5\\,\\mathrm{\\mathrm{N}}\\), \\(13\\,\\mathrm{\\mathrm{N}}\\)</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 8
@@ -2060,7 +2060,7 @@ window.iitOthersData = {
         {
           "question": "A motorboat moves north at \\(25\\,\\mathrm{km/h}\\) relative to water. Current is \\(10\\,\\mathrm{km/h}\\), \\(60^{\\circ}\\) east of south. Find resultant velocity.",
           "answer": "\\(21.8\\,\\mathrm{km/h}\\), \\(23.4^{\\circ}\\) east of north",
-          "explanation": "\\(\\displaystyle R=\\sqrt{20^2+(5\\sqrt3)^2};\\quad \\tan\\beta=\\sqrt3/4\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Resolve the current along east and north.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}v_E&=10\\sin60^\\circ=5\\sqrt3\\\\v_N&=25-10\\cos60^\\circ=20\\\\R&=\\sqrt{(5\\sqrt3)^2+20^2}\\\\&=\\sqrt{475}\\approx21.8\\,\\mathrm{km\\,h^{-1}}\\\\\\tan\\beta&=\\frac{5\\sqrt3}{20}\\\\\\beta&\\approx23.4^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(21.8\\,\\mathrm{km/h}\\), \\(23.4^{\\circ}\\) east of north</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 9
@@ -2068,7 +2068,7 @@ window.iitOthersData = {
         {
           "question": "Rain falls vertically at \\(35\\,\\mathrm{m/s}\\); wind blows east to west at \\(12\\,\\mathrm{m/s}\\). In which direction should a stationary boy hold his umbrella?",
           "answer": "\\(18.9^{\\circ}\\) east of vertical",
-          "explanation": "\\(\\displaystyle \\tan\\theta=12/35;\\quad v=\\sqrt{35^2+12^2}=37\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The rain moves downward and westward, so tilt the umbrella toward the east.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}v&=\\sqrt{35^2+12^2}\\\\&=37\\,\\mathrm{m\\,s^{-1}}\\\\\\tan\\theta&=\\frac{12}{35}\\\\\\theta&\\approx18.9^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(18.9^{\\circ}\\) east of vertical</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 10
@@ -2076,7 +2076,7 @@ window.iitOthersData = {
         {
           "question": "A boatman rows at \\(10\\,\\mathrm{km/h}\\) in still water. River flows at \\(5\\,\\mathrm{km/h}\\) and is 2 km wide. Find the heading to reach directly opposite.",
           "answer": "\\(120^{\\circ}\\) to downstream direction",
-          "explanation": "\\(\\displaystyle 10\\cos\\theta=-5\\Rightarrow\\theta=120^\\circ\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">The upstream component of rowing velocity must cancel the river current. Measure the heading from downstream.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}10\\cos\\theta+5&=0\\\\\\cos\\theta&=-\\frac12\\\\\\theta&=120^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(120^{\\circ}\\) to downstream direction</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 11
@@ -2084,7 +2084,7 @@ window.iitOthersData = {
         {
           "question": "A car moving north at \\(20\\,\\mathrm{m/s}\\) turns east in 50 s and ends at \\(15\\,\\mathrm{m/s}\\). Find average acceleration magnitude.",
           "answer": "\\(0.5\\,\\mathrm{m/s}\\)²",
-          "explanation": "\\(\\displaystyle a=\\frac{\\sqrt{20^2+15^2}}{50}=0.5\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Take east as positive x and north as positive y.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}\\Delta\\vec v&=15\\hat i-20\\hat j\\\\|\\Delta\\vec v|&=\\sqrt{15^2+20^2}=25\\\\a_{\\rm avg}&=\\frac{25}{50}\\\\&=0.5\\,\\mathrm{m\\,s^{-2}}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(0.5\\,\\mathrm{m/s}\\)²</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 12
@@ -2092,7 +2092,7 @@ window.iitOthersData = {
         {
           "question": "Two equal forces have the square of their resultant equal to three times their product. Find the angle.",
           "answer": "\\(60^{\\circ}\\)",
-          "explanation": "\\(\\displaystyle 3P^2=2P^2(1+\\cos\\theta)\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Let each force have magnitude P.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}3P^2&=2P^2(1+\\cos\\theta)\\\\\\cos\\theta&=\\frac12\\\\\\theta&=60^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(60^{\\circ}\\)</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 13
@@ -2100,7 +2100,7 @@ window.iitOthersData = {
         {
           "question": "At what angle do forces (\\(P+Q\\)) and (\\(P-Q\\)) act so that resultant is \\(\\sqrt{3P^{2}+Q^{2}}\\)?",
           "answer": "\\(60^{\\circ}\\)",
-          "explanation": "\\(\\displaystyle 3P^2+Q^2=2(P^2+Q^2)+2(P^2-Q^2)\\cos\\theta\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Assume P is greater than Q, so both force magnitudes are positive.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}3P^2+Q^2&=2(P^2+Q^2)\\\\&\\quad+2(P^2-Q^2)\\cos\\theta\\\\P^2-Q^2&=2(P^2-Q^2)\\cos\\theta\\\\\\cos\\theta&=\\frac12\\\\\\theta&=60^\\circ\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: \\(60^{\\circ}\\)</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 14
@@ -2108,7 +2108,7 @@ window.iitOthersData = {
         {
           "question": "Two equal perpendicular forces have resultant \\(1414\\,\\mathrm{dyne}\\). Find either force.",
           "answer": "Approximately \\(1000\\,\\mathrm{dyne}\\)",
-          "explanation": "\\(\\displaystyle F=1414/\\sqrt2\\approx1000\\)",
+          "explanation": "<div style=\"text-align:left;line-height:1.8;overflow-x:auto;\"><div style=\"margin:5px 0;\">Apply the formula for equal perpendicular forces.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}1414&=\\sqrt{F^2+F^2}\\\\F&=\\frac{1414}{\\sqrt2}\\\\&\\approx1000\\,\\mathrm{dyne}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Answer: Approximately \\(1000\\,\\mathrm{dyne}\\)</div></div>",
           "paper": "Examples",
           "marks": 1,
           "no": 15
