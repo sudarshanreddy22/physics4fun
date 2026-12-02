@@ -2065,6 +2065,13 @@ document.addEventListener('DOMContentLoaded',()=>{
 #iitOthBody .iit-palette-num{border-radius:50%!important;border-color:var(--qc)!important;color:var(--qc)}
 #iitOthBody .iit-palette-num.current{background:var(--qc)!important;color:#fff!important}
 </style>
+<style>
+.cbse-solution-switch{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;white-space:nowrap;border:1px solid var(--divider);border-radius:20px;padding:4px 7px;background:var(--bg3);color:var(--text);font:inherit;font-size:11px;cursor:pointer}
+.cbse-switch-track{width:26px;height:14px;border-radius:12px;background:#64748b;display:inline-flex;align-items:center;padding:2px;box-sizing:border-box}
+.cbse-switch-track>span{width:10px;height:10px;border-radius:50%;background:white;transition:transform .15s}
+.cbse-solution-switch[aria-checked="true"] .cbse-switch-track{background:#16a34a}
+.cbse-solution-switch[aria-checked="true"] .cbse-switch-track>span{transform:translateX(12px)}
+</style>
 </head>
 <body class="light"><a id="p4fSkipContent" href="#content">Skip to learning content</a>
 
@@ -4095,6 +4102,7 @@ function renderCbseDescSingle(id) {
   sec.index = Math.max(0, Math.min(sec.index || 0, sec.items.length - 1));
   const i = sec.index;
   const q = sec.items[i] || {};
+  const solutionOn = sec.solutionOn === true;
   const single = sectionEl.querySelector('.cbse-desc-single');
   const diagram = q.diagramUrl
     ? `<div style="margin-top:12px;text-align:center;"><img src="${q.diagramUrl}" alt="" style="max-width:100%;height:auto;"></div>`
@@ -4117,18 +4125,19 @@ function renderCbseDescSingle(id) {
               onclick="moveCbseDescSingle('${id}',1)" ${i===sec.items.length-1?'disabled':''}>Next ▶</button>
       <div class="iit-palette">${paletteHTML}</div>
       <span class="iit-nav-progress">${i+1} / ${sec.items.length}</span>
+      <button type="button" class="cbse-solution-switch" role="switch" aria-checked="${solutionOn}" onclick="toggleCbseSolutionSwitch(this)" title="Show or hide solutions"><span>Solution</span><span class="cbse-switch-track"><span></span></span><span class="cbse-switch-label">${solutionOn?'ON':'OFF'}</span></button>
     </div>
 
     <div class="pyq-question-item">
-      <div class="pyq-question-top" data-cbse-reveal="1" role="button" tabindex="0" aria-expanded="false" style="cursor:pointer;">
+      <div class="pyq-question-top" data-cbse-reveal="1" role="button" tabindex="0" aria-expanded="${solutionOn}" style="cursor:pointer;">
         <div class="qno desc" style="flex-shrink:0;background:${sec.color};">${q.no || (i+1)}</div>
         <div style="flex:1;">
           <div style="font-size:calc(13.5px*var(--qfs,1));line-height:1.8;">${mathify(q.question||'')}${diagram}</div>
         </div>
-        <span class="pyq-q-icon" id="cbse-single-icon" style="color:${sec.color};">▶</span>
+        <span class="pyq-q-icon" id="cbse-single-icon" style="color:${sec.color};">${solutionOn?'▼':'▶'}</span>
       </div>
       <div class="pyq-answer" id="cbse-single-answer"
-           style="display:none;font-size:calc(13px*var(--qfs,1));background:color-mix(in srgb,${sec.color} 8%,transparent);border-left-color:${sec.color};">
+           style="display:${solutionOn?'block':'none'};font-size:calc(13px*var(--qfs,1));background:color-mix(in srgb,${sec.color} 8%,transparent);border-left-color:${sec.color};">
         ${mathify(q.answer||'')||'Answer coming soon.'}
       </div>
     </div>`;
@@ -4163,6 +4172,11 @@ function jumpCbseDescSingle(id, index) {
 }
 
 // Delegated reveal uses the clicked card, not global IDs (single/multi may coexist).
+function toggleCbseSolutionSwitch(button) {
+  const single = button.closest('.cbse-desc-single');
+  const header = single && single.querySelector('[data-cbse-reveal]');
+  if(header) revealCbseCard(header);
+}
 function revealCbseCard(header) {
   const card = header.closest('.pyq-question-item');
   const answer = card && card.querySelector('.pyq-answer');
@@ -4172,6 +4186,14 @@ function revealCbseCard(header) {
   answer.style.setProperty('display', opening ? 'block' : 'none', 'important');
   const icon = header.querySelector('.pyq-q-icon');
   if (icon) icon.textContent = opening ? '▼' : '▶';
+  const single = header.closest('.cbse-desc-single');
+  if(single){
+    const section = single.closest('.cbse-desc-section');
+    const sec = section && window.CBSE_DESC_SECTIONS && window.CBSE_DESC_SECTIONS[section.dataset.sectionId];
+    if(sec) sec.solutionOn = opening;
+    const button = single.querySelector('.cbse-solution-switch');
+    if(button){button.setAttribute('aria-checked',String(opening));button.querySelector('.cbse-switch-label').textContent=opening?'ON':'OFF';}
+  }
   if (opening && window.MathJax && typeof MathJax.typesetPromise === 'function') {
     MathJax.typesetPromise([answer]).catch(()=>{});
   }
