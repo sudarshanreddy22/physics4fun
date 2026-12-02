@@ -68,5 +68,21 @@ allow create: if request.auth != null && (admin() || active()) && request.resour
 allow read: if admin() || (request.auth != null && resource.data.uid == request.auth.uid);
 allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['pending','resolved'];
 }
+
+match /questionCorrections/{id}{
+  allow get: if admin() || active();
+  allow list: if false;
+  allow create, update: if (admin() || (teacher() && exists(/databases/$(database)/documents/questionEditors/$(request.auth.uid)))) &&
+    request.resource.data.keys().hasOnly(['text','updatedBy','updatedAt']) &&
+    request.resource.data.text is string && request.resource.data.text.size() > 0 &&
+    request.resource.data.text.size() <= 12000 &&
+    request.resource.data.updatedBy == request.auth.uid &&
+    request.resource.data.updatedAt == request.time;
+  allow delete: if admin();
+}
+match /questionEditors/{uid}{
+  allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+  allow list, create, update, delete: if admin();
+}
 }
 }
