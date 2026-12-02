@@ -2050,6 +2050,19 @@ document.addEventListener('DOMContentLoaded',()=>{
 #iitOthBody .mcq-card :is(.mcq-question,.opt-text) mjx-container {font-size:100%!important;}
 #iitOthBody .mcq-card .opt-label {line-height:1.5;flex-shrink:0;}
 </style>
+<style id="iit-worksheet-cbse-ui">
+#iitOthWorksheetTabsWrap .iit-desc-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+#iitOthWorksheetTabsWrap .iit-desc-tabrows{flex:1 1 280px;min-width:0}
+#iitOthWorksheetTabsWrap .iit-desc-tabrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#iitOthWorksheetTabsWrap .iit-desc-tab{font-family:inherit;background:transparent;border:0;border-bottom:3px solid transparent;padding:6px 10px!important;color:var(--text-muted)}
+#iitOthWorksheetTabsWrap .iit-desc-tab.active{color:var(--ws-accent);border-bottom-color:var(--ws-accent)}
+#iitOthBody .mcq-header{align-items:flex-start!important}
+#iitOthBody .qno{border-radius:50%!important;color:#fff!important}
+#iitOthBody .iit-desc-reveal{color:var(--text-muted);margin-left:5px;flex-shrink:0}
+#iitOthBody .explanation{margin-top:9px!important;padding:11px 14px!important;border-radius:8px!important;line-height:1.8!important;font-size:calc(13.5px * var(--qfs,1))!important;max-width:100%;box-sizing:border-box}
+#iitOthBody .iit-palette-num{border-radius:50%!important;border-color:var(--qc)!important;color:var(--qc)}
+#iitOthBody .iit-palette-num.current{background:var(--qc)!important;color:#fff!important}
+</style>
 </head>
 <body class="light"><a id="p4fSkipContent" href="#content">Skip to learning content</a>
 
@@ -4574,6 +4587,7 @@ function buildQuestionCardsHTML(qArray, opts) {
   const showExam = !!opts.showExam;
   const showAnswerButton = !!opts.showAnswerButton;
   const tapCardForAnswer = !!opts.tapCardForAnswer;
+  const worksheetDescUI = !!opts.worksheetDescUI;
   const accent = opts.accentColor;
   const total = qArray.length;
   if (IIT_PRACTICE.index >= total) IIT_PRACTICE.index = 0;
@@ -4606,7 +4620,7 @@ function buildQuestionCardsHTML(qArray, opts) {
     const qnoStyle = accent ? ` style="--qc:${accent};"` : '';
     const imageHtml = q.image ? `<img class="mcq-question-image" src="${q.image}" alt="Question ${q.no||idx+1} figure" loading="lazy"${q.imageWidth ? ` style="width:min(${q.imageWidth},100%) !important;max-width:min(${q.imageWidth},100%) !important;"` : ''}>` : '';
     return `<div class="mcq-card iit-q-card${tapCardForAnswer?' iit-example-card':''}" data-qidx="${idx}" ${tapCardForAnswer && q.explanation ? 'onclick="toggleIITCardAnswer(event,this)"' : ''} style="display:${IIT_PRACTICE.mode==='list' || idx===IIT_PRACTICE.index ? 'flex':'none'};">
-      <div class="mcq-header"><span class="${qnoClass}"${qnoStyle}>${q.no||idx+1}</span><div class="mcq-question q-text" style="margin-bottom:0;flex:1;">${mathify(q.question)}</div>${(showExam && q.exam) || q.year ? badgesHtml : ''} </div>
+      <div class="mcq-header"><span class="${qnoClass}"${qnoStyle}>${q.no||idx+1}</span><div class="mcq-question q-text" style="margin-bottom:0;flex:1;">${mathify(q.question)}</div>${(showExam && q.exam) || q.year ? badgesHtml : ''} ${worksheetDescUI && q.explanation ? `<span class="pyq-q-icon iit-desc-reveal" aria-hidden="true">▶</span>` : ''} </div>
       ${imageHtml}
       ${Object.keys(options).length ? `<div class="options ${optionsLayoutClass(options)}" data-answer="${q.answer}">${optsHtml}</div>` : ''}
       ${showAnswerButton && q.answer ? `<div class="iit-answer-wrap"><div class="iit-answer-box">${mathify(q.answer)}</div></div>` : ''}
@@ -4633,6 +4647,8 @@ function toggleIITCardAnswer(event, card) {
   const open = box.style.display !== 'block';
   box.style.display = open ? 'block' : 'none';
   box.setAttribute('aria-hidden', open ? 'false' : 'true');
+  const indicator = card.querySelector('.iit-desc-reveal');
+  if (indicator) indicator.textContent = open ? '▼' : '▶';
   if (open) typesetMathSafe(box);
 }
 
@@ -5400,43 +5416,23 @@ function worksheetQuestions(w, level) {
 }
 
 function renderIITOthTabs() {
-  if (IITOTH.worksheets.some(w => w.group === 'Vectors-1')) {
-    const active = IITOTH.worksheets[IITOTH.worksheetIdx];
-    const groups = [...new Set(IITOTH.worksheets.map(w=>w.group))];
-    const parents = groups.map((g,i)=>'<div class="iit-parent-item'+(active.group===g?' active':'')+'" style="--pc:'+iitColor(i)+'" onclick="selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')">'+g+'</div>');
-    const children = IITOTH.worksheets.map((w,i)=>{
-      if(w.group!==active.group) return '';
-      const selected=i===IITOTH.worksheetIdx;
-      const worksheetTab='<div class="iit-sub-pill'+(selected?' active':'')+'" style="--sc:'+iitColor(groups.indexOf(w.group))+'" onclick="selectIITOthWorksheet('+i+')">'+w.name+'</div>';
-      const levels=selected?availableWorksheetLevels(w):[];
-      const levelTabs=levels.map(l=>`<div role="button" class="iit-sub-pill${l.id===IITOTH.level?' active':''}" style="--sc:${l.dot};cursor:pointer;white-space:nowrap" onclick="selectIITOthLevel('${l.id}')">${l.label}</div>`).join('');
-      return worksheetTab+(levelTabs?'<span class="iit-row-sep"></span>'+levelTabs:'');
-    }).join('');
-    document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<div class="iit-worksheet-tabs-with-tools">'+iitInlineHTML(parents,groups.indexOf(active.group),'<div class="iit-sub-row" style="display:flex;align-items:center;flex-wrap:nowrap;white-space:nowrap">'+children+'</div>')+iitRenderedUtilityHTML()+'</div>';
-    document.getElementById('iitOthLevelTabsWrap').innerHTML='';
-    return;
-  }
-  const activeWs = IITOTH.worksheets[IITOTH.worksheetIdx];
-  const available = availableWorksheetLevels(activeWs);
-
-  /* Preserve the worksheet name exactly as written in others.js.
-     Example: "Worksheet-1", "Worksheet 1", "Practice Worksheet", etc. */
-  const parentItems = IITOTH.worksheets.map((w,i) => {
-    const wc = iitColor(i);
-    const title = (w && w.name != null && String(w.name).trim())
-      ? String(w.name)
-      : `Worksheet ${i+1}`;
-    const displayTitle = isSingleLevelWorksheetChapter() ? `Worksheet-${i+1}` : title;
-    return `<div class="iit-parent-item${i===IITOTH.worksheetIdx?' active':''}" style="--pc:${wc};color:${wc};" onclick="selectIITOthWorksheet(${i})">${displayTitle}</div>`;
-  });
-
-  const subHtml = available.length ? `<div class="iit-sub-row">
-    ${available.map(l => `<div class="iit-sub-pill${l.id===IITOTH.level?' active':''}" style="--sc:${l.dot};" onclick="selectIITOthLevel('${l.id}')">${l.label}</div>`).join('')}
-  </div>` : '';
-
-  document.getElementById('iitOthWorksheetTabsWrap').innerHTML =
-    `<div class="iit-worksheet-tabs-with-tools">${iitInlineHTML(parentItems, IITOTH.worksheetIdx, subHtml)}${iitRenderedUtilityHTML()}</div>`;
-  document.getElementById('iitOthLevelTabsWrap').innerHTML = '';
+  const active = IITOTH.worksheets[IITOTH.worksheetIdx];
+  if (!active) return;
+  const groups = [...new Set(IITOTH.worksheets.map(w=>w.group).filter(Boolean))];
+  const grouped = groups.length > 0;
+  const tab = (label, color, selected, action, letter) => `<button type="button" class="pyq-tab iit-desc-tab${selected?' active':''}" style="--ws-accent:${color}" aria-pressed="${selected}" onclick="${action}"><span class="tab-dot" style="background:${color}">${letter}</span>${label}</button>`;
+  const groupTabs = grouped ? groups.map((g,i)=>tab(g,iitColor(i),active.group===g,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1)).join('') : '';
+  const worksheetTabs = IITOTH.worksheets.map((w,i)=>{
+    if(grouped && w.group!==active.group) return '';
+    const selected=i===IITOTH.worksheetIdx;
+    const label=w.name || 'Worksheet '+(i+1);
+    const color=iitColor(i);
+    const levels=selected?availableWorksheetLevels(w):[];
+    return tab(label,color,selected,'selectIITOthWorksheet('+i+')',String(label).match(/\d+/)?.[0]||String(label).charAt(0))+
+      levels.map(l=>tab(l.label,l.dot,l.id===IITOTH.level,"selectIITOthLevel('"+l.id+"')",l.label.slice(-1))).join('');
+  }).join('');
+  document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<div class="iit-worksheet-tabs-with-tools iit-desc-tabs"><div class="iit-desc-tabrows">'+(groupTabs?'<div class="iit-desc-tabrow">'+groupTabs+'</div>':'')+'<div class="iit-desc-tabrow">'+worksheetTabs+'</div></div>'+iitRenderedUtilityHTML()+'</div>';
+  document.getElementById('iitOthLevelTabsWrap').innerHTML='';
 }
 
 function renderIITOthLevel() {
@@ -5469,7 +5465,8 @@ function renderIITOthLevel() {
     accentColor:accent,
     combinedNav:true,
     showAnswerButton: false,
-    tapCardForAnswer: /^(examples?|concept\s*build(?:ing)?\s*problems)$/i.test(worksheet.name || '')
+    tapCardForAnswer: true,
+    worksheetDescUI: true
   });
   // Set the question visibility independently of asynchronous MathJax loading.
   // Every worksheet question must remain reachable in Single View.
