@@ -3906,7 +3906,7 @@ function renderDesc(data, wrap) {
           ? `<div style="margin-top:10px;text-align:center;"><img src="${q.diagramUrl}" alt="" style="max-width:100%;height:auto;"></div>`
           : '';
         return `<div class="pyq-question-item" data-cbse-desc-card="${sec.id}" data-cbse-index="${i}">
-          <div class="pyq-question-top" onclick="toggleCbseDescAnswer('${uid}')" style="cursor:pointer;">
+          <div class="pyq-question-top" data-cbse-reveal="1" role="button" tabindex="0" aria-expanded="false" style="cursor:pointer;">
             <div class="qno desc" style="flex-shrink:0;background:${sec.color};">${i+1}</div>
             <div style="flex:1;">
               <div style="font-size:calc(13.5px*var(--qfs,1));line-height:1.8;">${mathify(question)}${diagram}</div>
@@ -4120,7 +4120,7 @@ function renderCbseDescSingle(id) {
     </div>
 
     <div class="pyq-question-item">
-      <div class="pyq-question-top" onclick="toggleCbseSingleAnswer()" style="cursor:pointer;">
+      <div class="pyq-question-top" data-cbse-reveal="1" role="button" tabindex="0" aria-expanded="false" style="cursor:pointer;">
         <div class="qno desc" style="flex-shrink:0;background:${sec.color};">${q.no || (i+1)}</div>
         <div style="flex:1;">
           <div style="font-size:calc(13.5px*var(--qfs,1));line-height:1.8;">${mathify(q.question||'')}${diagram}</div>
@@ -4162,6 +4162,30 @@ function jumpCbseDescSingle(id, index) {
   document.getElementById('content').scrollTop = 0;
 }
 
+// Delegated reveal uses the clicked card, not global IDs (single/multi may coexist).
+function revealCbseCard(header) {
+  const card = header.closest('.pyq-question-item');
+  const answer = card && card.querySelector('.pyq-answer');
+  if (!answer) return;
+  const opening = header.getAttribute('aria-expanded') !== 'true';
+  header.setAttribute('aria-expanded', String(opening));
+  answer.style.setProperty('display', opening ? 'block' : 'none', 'important');
+  const icon = header.querySelector('.pyq-q-icon');
+  if (icon) icon.textContent = opening ? '▼' : '▶';
+  if (opening && window.MathJax && typeof MathJax.typesetPromise === 'function') {
+    MathJax.typesetPromise([answer]).catch(()=>{});
+  }
+}
+document.addEventListener('click', function(e) {
+  const header = e.target.closest && e.target.closest('#desc-content-wrap [data-cbse-reveal]');
+  if (header) revealCbseCard(header);
+}, true);
+document.addEventListener('keydown', function(e) {
+  const header = e.target.closest && e.target.closest('#desc-content-wrap [data-cbse-reveal]');
+  if (header && (e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault(); revealCbseCard(header);
+  }
+});
 function toggleCbseSingleAnswer() {
   const ans = document.getElementById('cbse-single-answer');
   const icon = document.getElementById('cbse-single-icon');
