@@ -5,25 +5,25 @@ window.reviseReflectRefineData = [
     "type": "revise-reflect-refine",
     "marks": 2,
     "question": "State True or False: (i) applying force without displacement always does work; (ii) lifting a bucket involves positive work by the lifting force; (iii) work and energy have SI unit joule; (iv) a motionless stretched band has kinetic energy; (v) energy can transform.",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">(i) False — displacement is necessary.</div><div style=\"margin:5px 0;\">(ii) True — force and displacement are aligned.</div><div style=\"margin:5px 0;\">(iii) True — both have SI unit joule.</div><div style=\"margin:5px 0;\">(iv) False — the band stores elastic potential energy.</div><div style=\"margin:5px 0;\">(v) True — energy can transform.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">(i) False — displacement is necessary.</div><div style=\"margin:5px 0;\">(ii) True — force and displacement are aligned.</div><div style=\"margin:5px 0;\">(iii) True — both have SI unit joule.</div><div style=\"margin:5px 0;\">(iv) False — the band stores elastic potential energy.</div><div style=\"margin:5px 0;\">(v) True — energy can transform.</div><div style=\"margin:7px 0;\">Mechanical work requires displacement with a component along the force. A stretched stationary band stores energy because of its deformation, not its motion.</div></div>"
   },
   {
     "type": "revise-reflect-refine",
     "marks": 2,
     "question": "Fill in: (i) work = ___ × ___ along force; (ii) 1 J is done by ___ N over 1 m; (iii) kinetic energy; (iv) potential energy; (v) power is the ___ of doing work.",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">(i) Force × displacement along the force.</div><div style=\"margin:5px 0;\">(ii) 1 N.</div><div style=\"margin:5px 0;\">(iii) Kinetic energy: \\(K=\\frac12mv^2\\).</div><div style=\"margin:5px 0;\">(iv) Potential energy: \\(U=mgh\\).</div><div style=\"margin:5px 0;\">(v) Rate of doing work.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">(i) Force × displacement along the force.</div><div style=\"margin:5px 0;\">(ii) 1 N.</div><div style=\"margin:5px 0;\">(iii) Kinetic energy: \\(K=\\frac12mv^2\\).</div><div style=\"margin:5px 0;\">(iv) Potential energy: \\(U=mgh\\).</div><div style=\"margin:5px 0;\">(v) Rate of doing work.</div><div style=\"margin:7px 0;\">One joule is the work done when a force of one newton moves an object one metre along the force. Power measures how quickly work is done.</div></div>"
   },
   {
     "type": "revise-reflect-refine",
     "marks": 2,
     "question": "At the highest point of a ball thrown upward, which statements are correct: (i) force is zero; (ii) acceleration is zero; (iii) kinetic energy is zero; (iv) potential energy is maximum?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">At the highest point, instantaneous speed is zero.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}K&=\\frac12m(0)^2\\\\&=0\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Gravity and acceleration remain downward. Potential energy is maximum. Correct statements: (iii) and (iv).</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">At the highest point, instantaneous speed is zero.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}K&=\\frac12m(0)^2\\\\&=0\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Gravity and acceleration remain downward. Potential energy is maximum. Correct statements: (iii) and (iv).</div><div style=\"margin:7px 0;\">Zero instantaneous velocity does not imply zero acceleration. Gravity continues acting, so the ball begins moving downward.</div></div>"
   },
   {
     "type": "revise-reflect-refine",
     "marks": 2,
     "question": "Identify energy transformations in: (i) truck uphill; (ii) unwinding watch spring; (iii) photosynthesis; (iv) water from dam; (v) matchstick burning; (vi) firecracker; (vii) microphone; (viii) glowing bulb; (ix) solar panel.",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Chemical energy → gravitational potential energy (truck uphill).</div><div style=\"margin:5px 0;\">2. Elastic potential energy → kinetic energy (watch spring).</div><div style=\"margin:5px 0;\">3. Light energy → chemical energy (photosynthesis).</div><div style=\"margin:5px 0;\">4. Gravitational potential energy → kinetic energy (dam water).</div><div style=\"margin:5px 0;\">5. Chemical energy → heat and light (matchstick).</div><div style=\"margin:5px 0;\">6. Chemical energy → heat, light, sound and kinetic energy (firecracker).</div><div style=\"margin:5px 0;\">7. Sound energy → electrical energy (microphone).</div><div style=\"margin:5px 0;\">8. Electrical energy → light and heat (bulb).</div><div style=\"margin:5px 0;\">9. Solar energy → electrical energy (solar panel).</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Chemical energy → gravitational potential energy (truck uphill).</div><div style=\"margin:5px 0;\">2. Elastic potential energy → kinetic energy (watch spring).</div><div style=\"margin:5px 0;\">3. Light energy → chemical energy (photosynthesis).</div><div style=\"margin:5px 0;\">4. Gravitational potential energy → kinetic energy (dam water).</div><div style=\"margin:5px 0;\">5. Chemical energy → heat and light (matchstick).</div><div style=\"margin:5px 0;\">6. Chemical energy → heat, light, sound and kinetic energy (firecracker).</div><div style=\"margin:5px 0;\">7. Sound energy → electrical energy (microphone).</div><div style=\"margin:5px 0;\">8. Electrical energy → light and heat (bulb).</div><div style=\"margin:5px 0;\">9. Solar energy → electrical energy (solar panel).</div><div style=\"margin:7px 0;\">In each example energy changes form rather than being created or destroyed. Some energy may also be transferred to the surroundings as heat.</div></div>"
   },
   {
     "type": "revise-reflect-refine",
@@ -41,7 +41,7 @@ window.reviseReflectRefineData = [
     "type": "revise-reflect-refine",
     "marks": 3,
     "question": "What determines the work required to raise a flag using a pulley? Does speed affect work? What if speed doubles?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">Ideal work depends on mass, gravity and vertical rise.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=mgh\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Doubling the speed halves the time for the same height.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P_2&=\\frac{W}{t_1/2}\\\\&=2\\frac{W}{t_1}\\\\&=\\boxed{2P_1}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Work is unchanged; average power doubles.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">Ideal work depends on mass, gravity and vertical rise.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=mgh\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Doubling the speed halves the time for the same height.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}P_2&=\\frac{W}{t_1/2}\\\\&=2\\frac{W}{t_1}\\\\&=\\boxed{2P_1}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Work is unchanged; average power doubles.</div><div style=\"margin:7px 0;\">For the same vertical rise, lifting faster does not increase ideal work. It increases the rate at which the work is performed.</div></div>"
   },
   {
     "type": "revise-reflect-refine",
@@ -53,7 +53,7 @@ window.reviseReflectRefineData = [
     "type": "revise-reflect-refine",
     "marks": 3,
     "question": "A seesaw balances when an adult weighs twice a child. Show their positions relative to the fulcrum.",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\"><strong>Given:</strong></div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W_c&=W\\\\W_a&=2W\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Let the child’s weight be W and the adult’s weight be 2W.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}Wd_c&=2Wd_a\\\\d_c&=2d_a\\end{aligned}\\)</div><div style=\"margin:5px 0;\">The child sits twice as far from the fulcrum as the adult, on the opposite side.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\"><strong>Given:</strong></div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W_c&=W\\\\W_a&=2W\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Let the child’s weight be W and the adult’s weight be 2W.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}Wd_c&=2Wd_a\\\\d_c&=2d_a\\end{aligned}\\)</div><div style=\"margin:5px 0;\">The child sits twice as far from the fulcrum as the adult, on the opposite side.</div><div style=\"margin:7px 0;\">The heavier person must sit closer to the fulcrum so that the turning effects of the two weights are equal.</div></div>"
   },
   {
     "type": "revise-reflect-refine",
@@ -100,7 +100,7 @@ window.examplesData = [
     "type": "example",
     "marks": 0,
     "question": "While exercising, a girl lifts a dumbbell and slowly lowers it down. Identify when the girl does positive work on the dumbbell and when she does negative work on it.",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Lifting: force and displacement are upward.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=Fs\\cos 0^\\circ\\\\&=Fs>0\\end{aligned}\\)</div><div style=\"margin:5px 0;\">2. Lowering: supporting force is upward, displacement downward.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=Fs\\cos180^\\circ\\\\&=-Fs<0\\end{aligned}\\)</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Lifting: force and displacement are upward.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=Fs\\cos 0^\\circ\\\\&=Fs>0\\end{aligned}\\)</div><div style=\"margin:5px 0;\">2. Lowering: supporting force is upward, displacement downward.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=Fs\\cos180^\\circ\\\\&=-Fs<0\\end{aligned}\\)</div><div style=\"margin:7px 0;\">The sign of work depends on the direction of displacement relative to the applied force, not on whether the person feels tired.</div></div>"
   },
   {
     "type": "example",
@@ -112,7 +112,7 @@ window.examplesData = [
     "type": "example",
     "marks": 0,
     "question": "In a game of carrom, a player played the shot shown in Fig. 7.9 to pocket the black coin. Identify who does work, and the changes in energy that occur at each collision.",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Striker → white coin: positive work on the white coin increases its kinetic energy.</div><div style=\"margin:5px 0;\">2. White coin → striker: negative work reduces the striker’s kinetic energy.</div><div style=\"margin:5px 0;\">3. White coin → black coin: positive work increases the black coin’s kinetic energy; the reaction does negative work on the white coin.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Striker → white coin: positive work on the white coin increases its kinetic energy.</div><div style=\"margin:5px 0;\">2. White coin → striker: negative work reduces the striker’s kinetic energy.</div><div style=\"margin:5px 0;\">3. White coin → black coin: positive work increases the black coin’s kinetic energy; the reaction does negative work on the white coin.</div><div style=\"margin:7px 0;\">During each collision, energy is transferred from the moving coin to the other coin. Some energy may also be converted into heat and sound.</div></div>"
   },
   {
     "type": "example",
@@ -182,19 +182,19 @@ window.pauseAndPonderData = [
     "type": "pause",
     "marks": 0,
     "question": "In the previous chapter, a weightlifter is shown holding a barbell steady in her hands (Fig. 6.8). Is she doing any work on the barbell while holding it steady?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">The barbell is stationary, so its displacement is zero.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=Fs\\\\&=F\\times0\\\\&=\\boxed{0\\,\\mathrm J}\\end{aligned}\\)</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">The barbell is stationary, so its displacement is zero.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=Fs\\\\&=F\\times0\\\\&=\\boxed{0\\,\\mathrm J}\\end{aligned}\\)</div><div style=\"margin:7px 0;\">Although her muscles consume chemical energy, no mechanical work is done on the stationary barbell.</div></div>"
   },
   {
     "type": "pause",
     "marks": 0,
     "question": "Is the work done by friction on the stack of coins that travels on a rough surface (Fig. 6.13c) — positive, negative or zero?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">Friction acts opposite to displacement.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=Fs\\cos180^\\circ\\\\&=-Fs<0\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, work done by friction is negative.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">Friction acts opposite to displacement.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}W&=Fs\\cos180^\\circ\\\\&=-Fs<0\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Therefore, work done by friction is negative.</div><div style=\"margin:7px 0;\">Friction reduces the kinetic energy of the moving stack, converting some of it into thermal energy.</div></div>"
   },
   {
     "type": "pause",
     "marks": 0,
     "question": "When you pedal a bicycle on a flat road, your muscles supply energy. In what forms does this muscular energy appear as you ride?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Chemical energy stored in the muscles is converted into mechanical energy.</div><div style=\"margin:5px 0;\">2. Some energy appears as kinetic energy of the bicycle and rider.</div><div style=\"margin:5px 0;\">3. Some is dissipated as heat and sound.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Chemical energy stored in the muscles is converted into mechanical energy.</div><div style=\"margin:5px 0;\">2. Some energy appears as kinetic energy of the bicycle and rider.</div><div style=\"margin:5px 0;\">3. Some is dissipated as heat and sound.</div><div style=\"margin:7px 0;\">At constant speed, kinetic energy remains constant; muscular energy mainly compensates for friction and air resistance.</div></div>"
   },
   {
     "type": "pause",
@@ -206,13 +206,13 @@ window.pauseAndPonderData = [
     "type": "pause",
     "marks": 0,
     "question": "Does the kinetic energy of an object which moves with constant velocity change with its position?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">Kinetic energy depends on mass and speed.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}K&=\\frac12mv^2\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Both are constant, so kinetic energy does not change with position.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">Kinetic energy depends on mass and speed.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}K&=\\frac12mv^2\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Both are constant, so kinetic energy does not change with position.</div><div style=\"margin:7px 0;\">Changing position alone does not change kinetic energy. A change in speed is necessary when mass is constant.</div></div>"
   },
   {
     "type": "pause",
     "marks": 0,
     "question": "Does the potential energy of an object near the surface of the Earth change if it moves with constant velocity in the horizontal direction? What if the object is gradually raised in the vertical direction?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}U&=mgh\\\\\\Delta U&=mg\\Delta h\\end{aligned}\\)</div><div style=\"margin:5px 0;\">1. Horizontal motion: height is unchanged, so potential energy remains constant.</div><div style=\"margin:5px 0;\">2. Vertical upward motion: height increases, so potential energy increases.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}U&=mgh\\\\\\Delta U&=mg\\Delta h\\end{aligned}\\)</div><div style=\"margin:5px 0;\">1. Horizontal motion: height is unchanged, so potential energy remains constant.</div><div style=\"margin:5px 0;\">2. Vertical upward motion: height increases, so potential energy increases.</div><div style=\"margin:7px 0;\">Gravitational potential energy depends on vertical height, not on horizontal distance or speed.</div></div>"
   },
   {
     "type": "pause",
@@ -224,36 +224,36 @@ window.pauseAndPonderData = [
     "type": "pause",
     "marks": 0,
     "question": "You may have seen an exhibit like that in Fig. 7.22 in a science park, where a ball is released from the highest point. Describe how the kinetic energy and potential energy change at points A, B and C. Why do subsequent points, such as C, D and E, usually have lower heights compared to the starting point?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. At A (high point), potential energy is high and kinetic energy is low.</div><div style=\"margin:5px 0;\">2. At B (low point), potential energy decreases and kinetic energy increases.</div><div style=\"margin:5px 0;\">3. Towards C, kinetic energy converts back into potential energy.</div><div style=\"margin:5px 0;\">4. Friction and air resistance dissipate mechanical energy, making later peaks lower.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. At A (high point), potential energy is high and kinetic energy is low.</div><div style=\"margin:5px 0;\">2. At B (low point), potential energy decreases and kinetic energy increases.</div><div style=\"margin:5px 0;\">3. Towards C, kinetic energy converts back into potential energy.</div><div style=\"margin:5px 0;\">4. Friction and air resistance dissipate mechanical energy, making later peaks lower.</div><div style=\"margin:7px 0;\">Total energy is conserved, but some mechanical energy becomes thermal energy and sound. Therefore the ball cannot regain its original height without external energy.</div></div>"
   },
   {
     "type": "pause",
     "marks": 0,
     "question": "Explain why roads on hills are built to wind around in gentle slopes rather than going straight up (Fig. 4.26).",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">A gentle slope increases the distance over which effort is applied.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F L&=mgh\\\\F&=\\frac{mgh}{L}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">For the same height, a longer path requires less ideal effort.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">A gentle slope increases the distance over which effort is applied.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F L&=mgh\\\\F&=\\frac{mgh}{L}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">For the same height, a longer path requires less ideal effort.</div><div style=\"margin:7px 0;\">Vehicles need less driving force on a gentle slope. In an ideal case, the work against gravity remains the same despite the longer distance.</div></div>"
   },
   {
     "type": "pause",
     "marks": 0,
     "question": "To reach a higher floor, we find climbing an inclined ladder easier in comparison to climbing a vertical ladder (Fig. 7.30). Explain why.",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">An inclined ladder provides a longer path to the same height, reducing the component of weight along the climbing direction.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F&=mg\\sin\\theta\\end{aligned}\\)</div><div style=\"margin:5px 0;\">For a gentler inclination, this component is smaller.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">An inclined ladder provides a longer path to the same height, reducing the component of weight along the climbing direction.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F&=mg\\sin\\theta\\end{aligned}\\)</div><div style=\"margin:5px 0;\">For a gentler inclination, this component is smaller.</div><div style=\"margin:7px 0;\">The inclined ladder also allows the climber to use its support more conveniently. The gain in gravitational potential energy is the same for either path.</div></div>"
   },
   {
     "type": "pause",
     "marks": 0,
     "question": "Why is it easier to open the lid of a can by using a spoon as shown in Fig. 7.35?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">The spoon acts as a lever with a long effort arm.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F_Ed_E&=F_Ld_L\\\\F_E&=\\frac{F_Ld_L}{d_E}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">A longer effort arm reduces the required effort.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">The spoon acts as a lever with a long effort arm.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F_Ed_E&=F_Ld_L\\\\F_E&=\\frac{F_Ld_L}{d_E}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">A longer effort arm reduces the required effort.</div><div style=\"margin:7px 0;\">The rim of the can acts as the fulcrum, the lid is the load, and the force applied at the handle is the effort.</div></div>"
   },
   {
     "type": "pause",
     "marks": 0,
     "question": "Why do you push an object closer to scissors fulcrum when you want to cut an object which is hard?",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">Scissors act as levers.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F_Ed_E&=F_Ld_L\\\\F_L&=\\frac{F_Ed_E}{d_L}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Moving the object closer to the fulcrum reduces the load arm and increases the cutting force.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">Scissors act as levers.</div><div style=\"margin:5px 0;text-align:left;\">\\(\\displaystyle \\begin{aligned}F_Ed_E&=F_Ld_L\\\\F_L&=\\frac{F_Ed_E}{d_L}\\end{aligned}\\)</div><div style=\"margin:5px 0;\">Moving the object closer to the fulcrum reduces the load arm and increases the cutting force.</div><div style=\"margin:7px 0;\">For the same effort at the handles, a smaller load arm produces a larger force at the blades.</div></div>"
   },
   {
     "type": "pause",
     "marks": 0,
     "question": "Throughout history, many designs of perpetual machines (using wheels, weights or magnets) have been proposed but none actually work. Why do all real machines eventually slow down and stop? Explain in terms of work and energy.",
-    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Friction and air resistance convert mechanical energy into heat and sound.</div><div style=\"margin:5px 0;\">2. Useful mechanical energy decreases unless energy is supplied.</div><div style=\"margin:5px 0;\">3. Machines cannot create energy; perpetual motion is impossible.</div></div>"
+    "answer": "<div style=\"text-align:left;line-height:1.65;max-width:100%;overflow-wrap:anywhere;\"><div style=\"margin:5px 0;\">1. Friction and air resistance convert mechanical energy into heat and sound.</div><div style=\"margin:5px 0;\">2. Useful mechanical energy decreases unless energy is supplied.</div><div style=\"margin:5px 0;\">3. Machines cannot create energy; perpetual motion is impossible.</div><div style=\"margin:7px 0;\">Energy is not destroyed; it is transferred to the surroundings in less useful forms. Continuous motion requires an external energy supply to compensate for these losses.</div></div>"
   }
 ];
