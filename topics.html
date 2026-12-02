@@ -2054,6 +2054,8 @@ document.addEventListener('DOMContentLoaded',()=>{
 #iitOthWorksheetTabsWrap .iit-desc-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 #iitOthWorksheetTabsWrap .iit-desc-tabrows{flex:1 1 280px;min-width:0}
 #iitOthWorksheetTabsWrap .iit-desc-tabrow{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#iitOthWorksheetTabsWrap .iit-desc-inline{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+#iitOthWorksheetTabsWrap .iit-desc-inline::-webkit-scrollbar{display:none}
 #iitOthWorksheetTabsWrap .iit-desc-tab{font-family:inherit;background:transparent;border:0;border-bottom:3px solid transparent;padding:6px 10px!important;color:var(--text-muted)}
 #iitOthWorksheetTabsWrap .iit-desc-tab.active{color:var(--ws-accent);border-bottom-color:var(--ws-accent)}
 #iitOthBody .mcq-header{align-items:flex-start!important}
@@ -5421,7 +5423,6 @@ function renderIITOthTabs() {
   const groups = [...new Set(IITOTH.worksheets.map(w=>w.group).filter(Boolean))];
   const grouped = groups.length > 0;
   const tab = (label, color, selected, action, letter) => `<button type="button" class="pyq-tab iit-desc-tab${selected?' active':''}" style="--ws-accent:${color}" aria-pressed="${selected}" onclick="${action}"><span class="tab-dot" style="background:${color}">${letter}</span>${label}</button>`;
-  const groupTabs = grouped ? groups.map((g,i)=>tab(g,iitColor(i),active.group===g,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1)).join('') : '';
   const worksheetTabs = IITOTH.worksheets.map((w,i)=>{
     if(grouped && w.group!==active.group) return '';
     const selected=i===IITOTH.worksheetIdx;
@@ -5431,7 +5432,8 @@ function renderIITOthTabs() {
     return tab(label,color,selected,'selectIITOthWorksheet('+i+')',String(label).match(/\d+/)?.[0]||String(label).charAt(0))+
       levels.map(l=>tab(l.label,l.dot,l.id===IITOTH.level,"selectIITOthLevel('"+l.id+"')",l.label.slice(-1))).join('');
   }).join('');
-  document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<div class="iit-worksheet-tabs-with-tools iit-desc-tabs"><div class="iit-desc-tabrows">'+(groupTabs?'<div class="iit-desc-tabrow">'+groupTabs+'</div>':'')+'<div class="iit-desc-tabrow">'+worksheetTabs+'</div></div>'+iitRenderedUtilityHTML()+'</div>';
+  const inlineTabs = grouped ? groups.map((g,i)=>tab(g,iitColor(i),active.group===g,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1)+(active.group===g?worksheetTabs:'')).join('') : worksheetTabs;
+  document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<div class="iit-worksheet-tabs-with-tools iit-desc-tabs"><div class="iit-desc-tabrows"><div class="iit-desc-tabrow iit-desc-inline">'+inlineTabs+'</div></div>'+iitRenderedUtilityHTML()+'</div>';
   document.getElementById('iitOthLevelTabsWrap').innerHTML='';
 }
 
