@@ -3784,7 +3784,7 @@ async function loadDesc() {
   await new Promise(res => {
     const sc = document.createElement('script');
     sc.dataset.descq = '1';
-    sc.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/descriptive.js`;
+    sc.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/descriptive.js` + (board === 'cbse' && String(gradeNum) === '9' && CUR.slug === 'ch3' ? '?v=20261202-desc-display-2' : '');
     sc.onload = sc.onerror = res;
     document.head.appendChild(sc);
   });
@@ -3942,6 +3942,9 @@ function renderDesc(data, wrap) {
       descToggle.title = 'Single question view';
     }
 
+    const initial = sections.find(sec=>sec.items.length) || sections[0];
+    const initialTab = bar && Array.from(bar.querySelectorAll('.pyq-tab'))[sections.indexOf(initial)];
+    if(initial) showDescSec(initial.id, initialTab);
     if (window.MathJax) MathJax.typesetPromise([wrap]).catch(err=>console.log('MathJax error:',err));
     return;
   }
@@ -4161,9 +4164,9 @@ function toggleCbseSingleAnswer() {
   const icon = document.getElementById('cbse-single-icon');
   if (!ans) return;
   const show = ans.style.display === 'none' || ans.style.display === '';
-  ans.style.display = show ? 'block' : 'none';
+  ans.style.setProperty('display', show ? 'block' : 'none', 'important');
   if (icon) icon.textContent = show ? '▼' : '▶';
-  if (show && window.MathJax) MathJax.typesetPromise([ans]).catch(()=>{});
+  if (show) typesetMathSafe(ans);
 }
 
 function toggleCbseDescAnswer(uid) {
@@ -4171,9 +4174,9 @@ function toggleCbseDescAnswer(uid) {
   const icon = document.getElementById('icon-' + uid);
   if (!answer) return;
   const opening = answer.style.display === 'none' || answer.style.display === '';
-  answer.style.display = opening ? 'block' : 'none';
+  answer.style.setProperty('display', opening ? 'block' : 'none', 'important');
   if (icon) icon.textContent = opening ? '▼' : '▶';
-  if (opening && window.MathJax) MathJax.typesetPromise([answer]).catch(()=>{});
+  if (opening) typesetMathSafe(answer);
 }
 
 function toggleDescAnswer(id) {
