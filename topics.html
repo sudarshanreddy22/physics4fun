@@ -4651,7 +4651,7 @@ function buildQuestionCardsHTML(qArray, opts) {
       <button class="iit-nav-btn iit-nav-accent" id="iitPrevBtn" onclick="prevIITQuestion()">◀ Previous</button>
       <button class="iit-nav-btn iit-nav-accent" id="iitNextBtn" onclick="nextIITQuestion()">Next ▶</button>
       <div class="iit-palette" id="iitPalette">${paletteHTML}</div>
-      <span class="iit-nav-progress" id="iitNavProgress"></span>
+      <span class="iit-nav-progress" id="iitNavProgress"></span>${iitSolutionSwitchHTML()}
     </div>` : `
     <div class="iit-palette-wrap" id="iitPaletteWrap" style="display:${IIT_PRACTICE.mode==='practice'?'block':'none'};${accent?`--qc:${accent};`:''}">
       <div class="iit-palette" id="iitPalette">${paletteHTML}</div>
@@ -4661,7 +4661,7 @@ function buildQuestionCardsHTML(qArray, opts) {
         <button class="iit-nav-btn iit-nav-accent" id="iitPrevBtn" onclick="prevIITQuestion()">◀ Previous</button>
         <button class="iit-nav-btn iit-nav-accent" id="iitNextBtn" onclick="nextIITQuestion()">Next ▶</button>
       </div>
-      <span class="iit-nav-progress" id="iitNavProgress"></span>
+      <span class="iit-nav-progress" id="iitNavProgress"></span>${iitSolutionSwitchHTML()}
     </div>`;
   let html = navHtml + `
     <div class="iit-questions" id="iitQuestions">`;
@@ -4703,6 +4703,7 @@ function toggleIITCardAnswer(event, card) {
   box.setAttribute('aria-hidden', open ? 'false' : 'true');
   const indicator = card.querySelector('.iit-desc-reveal');
   if (indicator) indicator.textContent = open ? '▼' : '▶';
+  syncIITManualSolution(card,open);
   if (open) typesetMathSafe(box);
 }
 
@@ -4785,6 +4786,37 @@ function revealActiveQuestionCard(root, index, mode) {
 }
 /* v10: A dedicated single-question viewport avoids conflicts with card-level
    visibility rules and asynchronous question rendering. */
+function iitSolutionSwitchHTML(){
+  if(!['iitoth','iitexamples'].includes(CUR.section)) return '';
+  const on=IIT_PRACTICE.solutionOn===true;
+  return '<button type="button" class="cbse-solution-switch iit-solution-switch" role="switch" aria-checked="'+on+'" onclick="toggleIITSolutionSwitch(this)" title="Show or hide solutions"><span>Solution</span><span class="cbse-switch-track"><span></span></span><span class="cbse-switch-label">'+(on?'ON':'OFF')+'</span></button>';
+}
+function applyIITSolutionState(root,card){
+  if(!root || !['iitoth','iitexamples'].includes(CUR.section) || IIT_PRACTICE.mode!=='practice') return;
+  const on=IIT_PRACTICE.solutionOn===true;
+  const button=root.querySelector('.iit-solution-switch');
+  if(button){button.setAttribute('aria-checked',String(on));button.querySelector('.cbse-switch-label').textContent=on?'ON':'OFF';}
+  if(!card)return;
+  card.querySelectorAll('.explanation,.iit-example-solution,.iit-answer-wrap').forEach(box=>{
+    box.classList.toggle('show',on);
+    box.style.setProperty('display',on?'block':'none','important');
+    box.setAttribute('aria-hidden',String(!on));
+    if(on)typesetMathSafe(box);
+  });
+  const indicator=card.querySelector('.iit-desc-reveal');
+  if(indicator)indicator.textContent=on?'▼':'▶';
+}
+function toggleIITSolutionSwitch(button){
+  IIT_PRACTICE.solutionOn=!(IIT_PRACTICE.solutionOn===true);
+  const root=button.closest('#iitOthBody,#iitExamplesBody')||activeQuestionCardsRoot();
+  const card=root && (root.querySelector('.iit-single-viewport .iit-q-card')||root.querySelector('.iit-questions .iit-q-card[data-qidx="'+IIT_PRACTICE.index+'"]'));
+  applyIITSolutionState(root,card);
+}
+function syncIITManualSolution(card,open){
+  if(!card.closest('.iit-single-viewport') || !['iitoth','iitexamples'].includes(CUR.section))return;
+  IIT_PRACTICE.solutionOn=open;
+  applyIITSolutionState(activeQuestionCardsRoot(),card);
+}
 function syncIITSingleViewport(root) {
   if (!root) return;
   const container = root.querySelector('.iit-questions');
@@ -4814,6 +4846,7 @@ function syncIITSingleViewport(root) {
   visible.style.setProperty('visibility', 'visible', 'important');
   visible.style.setProperty('opacity', '1', 'important');
   container.style.setProperty('display', 'none', 'important');
+  applyIITSolutionState(root,visible);
 }
 function setGlobalViewMode(mode) {
   mode = (mode === 'practice') ? 'practice' : 'list';
@@ -4903,7 +4936,7 @@ function updateIITPracticeMeta(data) {
   const prog = panel?.querySelector('#iitNavProgress');
   if (prog) {
     const wsLabel = q.paper || '';
-    prog.textContent = `${IIT_PRACTICE.index+1} of ${total}${wsLabel?' · '+wsLabel:''}`;
+    prog.textContent = ['iitoth','iitexamples'].includes(CUR.section) ? `${IIT_PRACTICE.index+1} / ${total}` : `${IIT_PRACTICE.index+1} of ${total}${wsLabel?' · '+wsLabel:''}`;
   }
   const prevBtn = panel?.querySelector('#iitPrevBtn'); if (prevBtn) prevBtn.disabled = IIT_PRACTICE.index === 0;
   const nextBtn = panel?.querySelector('#iitNextBtn'); if (nextBtn) nextBtn.disabled = IIT_PRACTICE.index === total-1;
@@ -5267,7 +5300,7 @@ function buildIITExamplesHTML(qArray){
     <button class="iit-nav-btn iit-nav-accent" id="iitPrevBtn" onclick="event.stopPropagation();prevIITQuestion()">◀ Previous</button>
     <button class="iit-nav-btn iit-nav-accent" id="iitNextBtn" onclick="event.stopPropagation();nextIITQuestion()">Next ▶</button>
     <div class="iit-palette" id="iitPalette">${palette}</div>
-    <span class="iit-nav-progress" id="iitNavProgress"></span>
+    <span class="iit-nav-progress" id="iitNavProgress"></span>${iitSolutionSwitchHTML()}
   </div>`;
   const cards=qArray.map((q,idx)=>`<div class="mcq-card iit-q-card iit-example-card" data-qidx="${idx}" onclick="toggleIITExampleSolution(event,this)" style="display:${IIT_PRACTICE.mode==='list'||idx===IIT_PRACTICE.index?'flex':'none'};">
     <div class="mcq-header">
@@ -5285,6 +5318,7 @@ function toggleIITExampleSolution(event,card){
   const open=!box.classList.contains('show');
   box.classList.toggle('show',open);
   box.setAttribute('aria-hidden',open?'false':'true');
+  syncIITManualSolution(card,open);
   if(open)typesetMathSafe(box);
 }
 
