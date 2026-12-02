@@ -1170,19 +1170,950 @@ window.iitOthersData = {
       ]
     },
     {
-      "name": "Level-C",
+      "name": "WS-1",
       "group": "Vectors-2",
-      "questions": []
+      "core": [
+        {
+          "question": "If |P⃗+Q⃗|=|P⃗−Q⃗|, the nonzero vectors are",
+          "options": {
+            "A": "Parallel",
+            "B": "At 45°",
+            "C": "Perpendicular",
+            "D": "At 60°"
+          },
+          "answer": "C",
+          "explanation": "Squaring gives P⃗·Q⃗=0.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 1
+        },
+        {
+          "question": "The resultant of two forces cannot exceed",
+          "options": {
+            "A": "Average",
+            "B": "Sum of magnitudes",
+            "C": "Difference",
+            "D": "None"
+          },
+          "answer": "B",
+          "explanation": "Triangle inequality.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 2
+        },
+        {
+          "question": "The resultant makes angles θ₁ with P⃗ and θ₂ with Q⃗. For nonparallel vectors, which is true?",
+          "options": {
+            "A": "θ₁<θ₂ always",
+            "B": "θ₁<θ₂ if P>Q",
+            "C": "θ₁<θ₂ if P<Q",
+            "D": "θ₁<θ₂ if P=Q"
+          },
+          "answer": "B",
+          "explanation": "Resultant is closer to the larger vector.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 3
+        },
+        {
+          "question": "Vector addition gives maximum magnitude when vectors are",
+          "options": {
+            "A": "Noncoplanar",
+            "B": "Parallel in same direction",
+            "C": "Orthogonal",
+            "D": "Coplanar"
+          },
+          "answer": "B",
+          "explanation": "R=P+Q at zero angle.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 4
+        },
+        {
+          "question": "Vector subtraction obeys which of these laws?",
+          "options": {
+            "A": "Commutative",
+            "B": "Associative",
+            "C": "Distributive",
+            "D": "None"
+          },
+          "answer": "D",
+          "explanation": "Subtraction is neither commutative nor associative; distributivity requires a separate operation.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 5
+        },
+        {
+          "question": "The associative law is obeyed by",
+          "options": {
+            "A": "Addition of vectors",
+            "B": "Subtraction of vectors",
+            "C": "Both",
+            "D": "None"
+          },
+          "answer": "A",
+          "explanation": "(A⃗+B⃗)+C⃗=A⃗+(B⃗+C⃗).",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 6
+        },
+        {
+          "question": "Choose the correct statement",
+          "options": {
+            "A": "If P⃗+Q⃗=P⃗−Q⃗, Q⃗ is null",
+            "B": "If 2P cos(θ/2)=√3, P⃗ and Q⃗ must be perpendicular",
+            "C": "Both",
+            "D": "None"
+          },
+          "answer": "A",
+          "explanation": "2Q⃗=0; the second condition does not fix the angle.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 7
+        },
+        {
+          "question": "Maximum magnitude of |P⃗−Q⃗| is",
+          "options": {
+            "A": "P−Q",
+            "B": "P+Q",
+            "C": "P²+Q²",
+            "D": "P²−Q²"
+          },
+          "answer": "B",
+          "explanation": "Opposite vectors maximize the difference.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 8
+        },
+        {
+          "question": "If A⃗+B⃗=C⃗ and angle between A⃗ and B⃗ is 120°, C is",
+          "options": {
+            "A": "Equal to |A⃗−B⃗|",
+            "B": "Less than |A⃗−B⃗|",
+            "C": "Greater than |A⃗−B⃗|",
+            "D": "May equal |A⃗−B⃗|"
+          },
+          "answer": "B",
+          "explanation": "Sum squared is A²+B²−AB; difference squared is A²+B²+AB.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 9
+        },
+        {
+          "question": "If P⃗+Q⃗=R⃗, then",
+          "options": {
+            "A": "R always greater than P",
+            "B": "R always P+Q",
+            "C": "R never P+Q",
+            "D": "R may be less than P or Q"
+          },
+          "answer": "D",
+          "explanation": "Opposite vectors can cancel.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 10
+        },
+        {
+          "question": "Vector sum of forces 10 N and 6 N cannot be",
+          "options": {
+            "A": "4 N",
+            "B": "8 N",
+            "C": "12 N",
+            "D": "2 N"
+          },
+          "answer": "D",
+          "explanation": "Range is 4–16 N.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 11
+        },
+        {
+          "question": "If P⃗=4î+2ĵ+6k̂ and Q⃗=î+3ĵ−3k̂, find P⃗+Q⃗.",
+          "options": {
+            "A": "5î+5ĵ+3k̂",
+            "B": "3î+5ĵ−3k̂",
+            "C": "5î−5ĵ+3k̂",
+            "D": "î−3ĵ+3k̂"
+          },
+          "answer": "A",
+          "explanation": "Add corresponding components.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 12
+        },
+        {
+          "question": "Maximum and minimum resultants are in ratio 4:3. Forces are in ratio",
+          "options": {
+            "A": "7:1",
+            "B": "1:5",
+            "C": "4:7",
+            "D": "3:7"
+          },
+          "answer": "A",
+          "explanation": "(P+Q)/(P−Q)=4/3.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 13
+        },
+        {
+          "question": "At what angle should forces 2P and √2 P act for resultant √10 P?",
+          "options": {
+            "A": "45°",
+            "B": "60°",
+            "C": "90°",
+            "D": "120°"
+          },
+          "answer": "A",
+          "explanation": "10=6+4√2 cosθ.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 14
+        },
+        {
+          "question": "If P=Q and θ=120°, which is true?",
+          "options": {
+            "A": "P=Q≠R",
+            "B": "P=Q=R",
+            "C": "Both",
+            "D": "None"
+          },
+          "answer": "B",
+          "explanation": "R=2P cos60°=P.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 15
+        },
+        {
+          "question": "For perpendicular vectors P⃗ and Q⃗, R is",
+          "options": {
+            "A": "P²+Q²",
+            "B": "√(P²+Q²)",
+            "C": "P²−Q²",
+            "D": "√(P²−Q²)"
+          },
+          "answer": "B",
+          "explanation": "Pythagoras.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 16
+        },
+        {
+          "question": "Resultant of equal vectors P at angle θ is",
+          "options": {
+            "A": "2P cos(θ/2)",
+            "B": "2P sin(θ/2)",
+            "C": "2P cosθ",
+            "D": "2P sinθ"
+          },
+          "answer": "A",
+          "explanation": "Use half-angle identity.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 17
+        },
+        {
+          "question": "For forces 12 N and 9 N, ratio of maximum to minimum resultant is",
+          "options": {
+            "A": "9:12",
+            "B": "21:11",
+            "C": "7:1",
+            "D": "1:7"
+          },
+          "answer": "C",
+          "explanation": "21/3=7.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 18
+        },
+        {
+          "question": "Forces 60 N and 80 N make angles 30° and 150° with x-axis. Resultant is nearly",
+          "options": {
+            "A": "72 N",
+            "B": "120 N",
+            "C": "20 N",
+            "D": "70 N"
+          },
+          "answer": "A",
+          "explanation": "R=√(3600+6400−4800)=√5200.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 19
+        },
+        {
+          "question": "Equal perpendicular forces have resultant 14.14 N. Each is",
+          "options": {
+            "A": "20 N",
+            "B": "10 N",
+            "C": "4 N",
+            "D": "None"
+          },
+          "answer": "B",
+          "explanation": "F=14.14/√2.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 20
+        },
+        {
+          "question": "Vectors 7 and 24 have resultant 25. Angle between them is",
+          "options": {
+            "A": "30°",
+            "B": "60°",
+            "C": "90°",
+            "D": "120°"
+          },
+          "answer": "C",
+          "explanation": "7²+24²=25².",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 21
+        },
+        {
+          "question": "Resultant of u⃗ and v⃗ is perpendicular to u⃗ and has magnitude v/2. Angle between them is",
+          "options": {
+            "A": "150°",
+            "B": "120°",
+            "C": "90°",
+            "D": "60°"
+          },
+          "answer": "A",
+          "explanation": "sinθ=1/2 and cosθ is negative.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 22
+        },
+        {
+          "question": "Magnitude of sum equals difference of magnitudes. Angle is",
+          "options": {
+            "A": "0°",
+            "B": "45°",
+            "C": "90°",
+            "D": "180°"
+          },
+          "answer": "D",
+          "explanation": "Minimum resultant occurs at 180°.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 23
+        },
+        {
+          "question": "Resultant at right angles is 17 N and maximum is 23 N. Greater force is",
+          "options": {
+            "A": "15 N",
+            "B": "8 N",
+            "C": "7 N",
+            "D": "23 N"
+          },
+          "answer": "A",
+          "explanation": "P+Q=23, P²+Q²=289; P=15.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 24
+        },
+        {
+          "question": "Maximum resultant 10 N, minimum 4 N. Larger force is",
+          "options": {
+            "A": "5 N",
+            "B": "7 N",
+            "C": "3 N",
+            "D": "14 N"
+          },
+          "answer": "B",
+          "explanation": "(10+4)/2=7.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 25
+        },
+        {
+          "question": "Vector sum is perpendicular to vector difference. Forces",
+          "options": {
+            "A": "Unequal in magnitude",
+            "B": "Cannot be predicted",
+            "C": "Equal vectors",
+            "D": "Equal in magnitude"
+          },
+          "answer": "D",
+          "explanation": "(A⃗+B⃗)·(A⃗−B⃗)=A²−B²=0.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 26
+        },
+        {
+          "question": "Sum of two unit vectors is a unit vector. Magnitude of difference is",
+          "options": {
+            "A": "√3",
+            "B": "√2",
+            "C": "√5",
+            "D": "1/√2"
+          },
+          "answer": "A",
+          "explanation": "Sum squared plus difference squared is 4.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 27
+        },
+        {
+          "question": "Two forces F act as shown: one points east, the other toward the common point along a line 60° above east. Resultant is",
+          "options": {
+            "A": "F/2",
+            "B": "F",
+            "C": "√3 F",
+            "D": "√5 F"
+          },
+          "answer": "B",
+          "explanation": "Actual angle is 120°.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 28
+        },
+        {
+          "question": "10 N acts west and P N acts 30° east of north. Resultant acts north. Find its magnitude.",
+          "options": {
+            "A": "10√3 N",
+            "B": "10 N",
+            "C": "√3 N",
+            "D": "None"
+          },
+          "answer": "A",
+          "explanation": "P sin30°=10; R=P cos30°.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 29
+        },
+        {
+          "question": "If |A⃗+B⃗|=|A⃗−B⃗|, angle is",
+          "options": {
+            "A": "0",
+            "B": "π/3",
+            "C": "π/2",
+            "D": "π/4"
+          },
+          "answer": "C",
+          "explanation": "Dot product is zero.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 30
+        },
+        {
+          "question": "Sum of vectors of magnitudes 10 and 15 can never be",
+          "options": {
+            "A": "28",
+            "B": "22",
+            "C": "18",
+            "D": "8"
+          },
+          "answer": "A",
+          "explanation": "Range is 5–25.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 31
+        },
+        {
+          "question": "Vectors 8 and 6 give resultant 10. Angle is",
+          "options": {
+            "A": "cos⁻¹(3/4)",
+            "B": "cos⁻¹(4/3)",
+            "C": "cos⁻¹(7/5)",
+            "D": "90°"
+          },
+          "answer": "D",
+          "explanation": "8²+6²=10².",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 32
+        },
+        {
+          "question": "Assertion: Forces 7 N and 5 N can have resultant 3 N. Reason: resultant lies between |P−Q| and P+Q.",
+          "options": {
+            "A": "Both true and reason explains",
+            "B": "Both true but reason does not explain",
+            "C": "Assertion true reason false",
+            "D": "Assertion false reason true"
+          },
+          "answer": "A",
+          "explanation": "3 lies between 2 and 12.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 33
+        },
+        {
+          "question": "Magnitudes of A⃗, B⃗, C⃗ are 12, 5, 13 and A⃗+B⃗=C⃗. Angle between A⃗ and B⃗ is",
+          "options": {
+            "A": "0",
+            "B": "π",
+            "C": "π/2",
+            "D": "π/4"
+          },
+          "answer": "C",
+          "explanation": "12²+5²=13².",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 34
+        },
+        {
+          "question": "If A⃗+B⃗=C⃗ and |A⃗|=|B⃗|=|C⃗|, angle between A⃗ and B⃗ is",
+          "options": {
+            "A": "45°",
+            "B": "60°",
+            "C": "90°",
+            "D": "120°"
+          },
+          "answer": "D",
+          "explanation": "cosθ=−1/2.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 35
+        }
+      ],
+      "optimal": [
+        {
+          "question": "Arrange resultants of two fixed nonzero vectors in increasing order: (a) parallel, (b) antiparallel, (c) 60°, (d) 120°.",
+          "options": {
+            "A": "b,d,c,a",
+            "B": "a,b,d,c",
+            "C": "c,d,b,a",
+            "D": "c,d,a,b"
+          },
+          "answer": "A",
+          "explanation": "Resultant decreases as angle increases.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 1
+        },
+        {
+          "question": "Choose the false statement.",
+          "options": {
+            "A": "Same direction: resultant has same direction",
+            "B": "Opposite directions: resultant follows larger vector",
+            "C": "Opposite directions: resultant follows smaller vector",
+            "D": "None"
+          },
+          "answer": "C",
+          "explanation": "The larger vector determines the direction.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 2
+        },
+        {
+          "question": "Maximum and minimum resultants are in ratio 7:4. Find ratio of forces.",
+          "options": {
+            "A": "1:7",
+            "B": "11:3",
+            "C": "3:1",
+            "D": "6:7"
+          },
+          "answer": "B",
+          "explanation": "(7+4):(7−4)=11:3.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 3
+        },
+        {
+          "question": "Maximum and minimum resultants are 23 and 7 units. Resultant at right angles is",
+          "options": {
+            "A": "14",
+            "B": "15",
+            "C": "16",
+            "D": "17"
+          },
+          "answer": "D",
+          "explanation": "Forces 15 and 8.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 4
+        },
+        {
+          "question": "Forces 20 N and 25 N have resultant 39 N. Angle is approximately",
+          "options": {
+            "A": "60°",
+            "B": "45°",
+            "C": "90°",
+            "D": "30°"
+          },
+          "answer": "A",
+          "explanation": "cosθ=(1521−400−625)/1000=0.496.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 5
+        },
+        {
+          "question": "Two unit vectors have a unit resultant if angle is",
+          "options": {
+            "A": "π/3",
+            "B": "π/4",
+            "C": "π/2",
+            "D": "2π/3"
+          },
+          "answer": "D",
+          "explanation": "1=2+2cosθ.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 6
+        },
+        {
+          "question": "Equal perpendicular forces give resultant 1414 N. Each is approximately",
+          "options": {
+            "A": "1000 N",
+            "B": "1000√3 N",
+            "C": "500√3 N",
+            "D": "500 N"
+          },
+          "answer": "A",
+          "explanation": "1414/√2≈1000.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 7
+        },
+        {
+          "question": "Resultant of perpendicular vectors of magnitudes P+Q and P−Q is",
+          "options": {
+            "A": "2√(P²+Q²)",
+            "B": "√(2(P²+Q²))",
+            "C": "√(P²−Q²)",
+            "D": "√(P²−Q²−2)"
+          },
+          "answer": "B",
+          "explanation": "Expand the squares.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 8
+        },
+        {
+          "question": "Maximum and minimum resultants are 29 N and 5 N. Each force is increased by 3 N and applied at right angles. New resultant is",
+          "options": {
+            "A": "35 N",
+            "B": "25 N",
+            "C": "√433 N",
+            "D": "√423 N"
+          },
+          "answer": "B",
+          "explanation": "New forces 20 and 15.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 9
+        },
+        {
+          "question": "A⃗+B⃗=C⃗ with magnitudes 12, 5, 13. Angle between A⃗ and B⃗ is",
+          "options": {
+            "A": "60°",
+            "B": "90°",
+            "C": "120°",
+            "D": "None"
+          },
+          "answer": "B",
+          "explanation": "Pythagorean triple.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 10
+        },
+        {
+          "question": "Forces 4 N and F act at 120°. Resultant is perpendicular to 4 N. Find F.",
+          "options": {
+            "A": "4 N",
+            "B": "6 N",
+            "C": "8 N",
+            "D": "12 N"
+          },
+          "answer": "C",
+          "explanation": "4+F cos120°=0.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 11
+        },
+        {
+          "question": "Resultant at 60° is √13 N and at 90° is √10 N. Forces are",
+          "options": {
+            "A": "7 N, 3 N",
+            "B": "17 N, 5 N",
+            "C": "3 N, 1 N",
+            "D": "10 N, 6 N"
+          },
+          "answer": "C",
+          "explanation": "P²+Q²=10 and PQ=3.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 12
+        },
+        {
+          "question": "One force is double the other; resultant is perpendicular to smaller force. Angle is",
+          "options": {
+            "A": "150°",
+            "B": "120°",
+            "C": "90°",
+            "D": "60°"
+          },
+          "answer": "B",
+          "explanation": "P+2P cosθ=0.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 13
+        },
+        {
+          "question": "Two vectors F⃗₁ and F⃗₂ each have magnitude F and sum magnitude √3 F. Find magnitude of F⃗₁−F⃗₂.",
+          "options": {
+            "A": "F",
+            "B": "√2 F",
+            "C": "√3 F",
+            "D": "2F"
+          },
+          "answer": "A",
+          "explanation": "Difference squared=4F²−3F².",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 14
+        },
+        {
+          "question": "Sum of magnitudes is 18 and resultant is 12, perpendicular to one vector. Magnitudes are",
+          "options": {
+            "A": "5,13",
+            "B": "6,12",
+            "C": "7,11",
+            "D": "8,10"
+          },
+          "answer": "A",
+          "explanation": "Difference of squares=144.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 15
+        },
+        {
+          "question": "Sum of magnitudes is 16 N; resultant 8 N perpendicular to smaller force. Smaller force is",
+          "options": {
+            "A": "2 N",
+            "B": "4 N",
+            "C": "6 N",
+            "D": "7 N"
+          },
+          "answer": "C",
+          "explanation": "Q−P=64/16=4.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 16
+        },
+        {
+          "question": "Forces 8 N and 15 N give resultant 17 N. Angle is",
+          "options": {
+            "A": "60°",
+            "B": "45°",
+            "C": "90°",
+            "D": "30°"
+          },
+          "answer": "C",
+          "explanation": "8²+15²=17².",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 17
+        },
+        {
+          "question": "Sum of magnitudes is 16 N; resultant 8 N perpendicular to smaller force. Forces are",
+          "options": {
+            "A": "6 N and 10 N",
+            "B": "8 N and 8 N",
+            "C": "4 N and 12 N",
+            "D": "2 N and 4 N"
+          },
+          "answer": "A",
+          "explanation": "P+Q=16 and Q−P=4.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 18
+        },
+        {
+          "question": "Eleven forces of 5 N each act with successive angles of 30°. Resultant is",
+          "options": {
+            "A": "15 N",
+            "B": "55 N",
+            "C": "5 N",
+            "D": "Zero"
+          },
+          "answer": "C",
+          "explanation": "Twelve equally spaced forces sum to zero; one is missing.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 19
+        },
+        {
+          "question": "Vectors in ratio 1:2 have resultant 30 at 120°. Magnitudes are",
+          "options": {
+            "A": "10√3,20√3",
+            "B": "5√3,10√3",
+            "C": "√6,2√6",
+            "D": "2√3,4√3"
+          },
+          "answer": "A",
+          "explanation": "30²=3x².",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 20
+        },
+        {
+          "question": "Resultant of forces 500 gram-weight and 250 gram-weight is perpendicular to one of them. Angle is",
+          "options": {
+            "A": "60°",
+            "B": "120°",
+            "C": "150°",
+            "D": "0°"
+          },
+          "answer": "B",
+          "explanation": "250+500 cosθ=0.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 21
+        },
+        {
+          "question": "Maximum and minimum resultants are 10 N and 6 N. Each force increases by 3 N. Resultant at 90° is",
+          "options": {
+            "A": "46 N",
+            "B": "√146 N",
+            "C": "√164 N",
+            "D": "None"
+          },
+          "answer": "B",
+          "explanation": "Original forces 8,2; new forces 11,5.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 22
+        },
+        {
+          "question": "Forces 12 N and 8 N act on a body. Maximum resultant is",
+          "options": {
+            "A": "4 N",
+            "B": "0 N",
+            "C": "20 N",
+            "D": "8 N"
+          },
+          "answer": "C",
+          "explanation": "12+8=20.",
+          "paper": "WS-1",
+          "marks": 1,
+          "no": 23
+        }
+      ]
     },
     {
-      "name": "Level-O",
+      "name": "Examples",
       "group": "Vectors-2",
-      "questions": []
-    },
-    {
-      "name": "Level-A",
-      "group": "Vectors-2",
-      "questions": []
+      "questions": [
+        {
+          "question": "A body is simultaneously given velocities 30 m/s east and 40 m/s north. Find the resultant velocity.",
+          "answer": "50 m/s, 53.13° north of east",
+          "explanation": "\\(\\displaystyle R=\\sqrt{30^2+40^2}=50;\\quad \\tan\\alpha=40/30\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 1
+        },
+        {
+          "question": "A particle moves 12 m east, 9 m north and 8 m vertically upward. Find the magnitude of the resultant displacement.",
+          "answer": "17 m",
+          "explanation": "\\(\\displaystyle R=\\sqrt{12^2+9^2+8^2}=17\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 2
+        },
+        {
+          "question": "Two forces of 5 N and 7 N act at 60°. Find their resultant.",
+          "answer": "10.44 N",
+          "explanation": "\\(\\displaystyle R=\\sqrt{25+49+70\\cos60^\\circ}=\\sqrt{109}\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 3
+        },
+        {
+          "question": "Two equal vectors have a resultant equal in magnitude to either. Find the angle.",
+          "answer": "120°",
+          "explanation": "\\(\\displaystyle P^2=2P^2(1+\\cos\\theta)\\Rightarrow\\cos\\theta=-1/2\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 4
+        },
+        {
+          "question": "Two forces in ratio 3:5 have resultant 35 N at 60°. Find each force.",
+          "answer": "15 N, 25 N",
+          "explanation": "\\(\\displaystyle 35^2=(9+25+15)x^2=49x^2\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 5
+        },
+        {
+          "question": "Forces P and 2P act on a particle. If the first is doubled and the second increased by 20 N, the resultant direction is unchanged. Find P.",
+          "answer": "10 N",
+          "explanation": "\\(\\displaystyle \\frac{2P}{P}=\\frac{2P+20}{2P}\\Rightarrow P=10\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 6
+        },
+        {
+          "question": "Maximum and minimum resultants are 29 N and 5 N. If each force is increased by 3 N, find the resultant at right angles.",
+          "answer": "25 N",
+          "explanation": "\\(\\displaystyle P=17,Q=12;\\quad R=\\sqrt{20^2+15^2}=25\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 7
+        },
+        {
+          "question": "Two forces sum in magnitude to 18 N. Their resultant is 12 N and perpendicular to the smaller force. Find the forces.",
+          "answer": "5 N, 13 N",
+          "explanation": "\\(\\displaystyle Q^2=P^2+144;\\quad (Q-P)(Q+P)=144\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 8
+        },
+        {
+          "question": "A motorboat moves north at 25 km/h relative to water. Current is 10 km/h, 60° east of south. Find resultant velocity.",
+          "answer": "21.8 km/h, 23.4° east of north",
+          "explanation": "\\(\\displaystyle R=\\sqrt{20^2+(5\\sqrt3)^2};\\quad \\tan\\beta=\\sqrt3/4\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 9
+        },
+        {
+          "question": "Rain falls vertically at 35 m/s; wind blows east to west at 12 m/s. In which direction should a stationary boy hold his umbrella?",
+          "answer": "18.9° east of vertical",
+          "explanation": "\\(\\displaystyle \\tan\\theta=12/35;\\quad v=\\sqrt{35^2+12^2}=37\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 10
+        },
+        {
+          "question": "A boatman rows at 10 km/h in still water. River flows at 5 km/h and is 2 km wide. Find the heading to reach directly opposite.",
+          "answer": "120° to downstream direction",
+          "explanation": "\\(\\displaystyle 10\\cos\\theta=-5\\Rightarrow\\theta=120^\\circ\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 11
+        },
+        {
+          "question": "A car moving north at 20 m/s turns east in 50 s and ends at 15 m/s. Find average acceleration magnitude.",
+          "answer": "0.5 m/s²",
+          "explanation": "\\(\\displaystyle a=\\frac{\\sqrt{20^2+15^2}}{50}=0.5\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 12
+        },
+        {
+          "question": "Two equal forces have the square of their resultant equal to three times their product. Find the angle.",
+          "answer": "60°",
+          "explanation": "\\(\\displaystyle 3P^2=2P^2(1+\\cos\\theta)\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 13
+        },
+        {
+          "question": "At what angle do forces (P+Q) and (P−Q) act so that resultant is √(3P²+Q²)?",
+          "answer": "60°",
+          "explanation": "\\(\\displaystyle 3P^2+Q^2=2(P^2+Q^2)+2(P^2-Q^2)\\cos\\theta\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 14
+        },
+        {
+          "question": "Two equal perpendicular forces have resultant 1414 dyne. Find either force.",
+          "answer": "Approximately 1000 dyne",
+          "explanation": "\\(\\displaystyle F=1414/\\sqrt2\\approx1000\\)",
+          "paper": "Examples",
+          "marks": 1,
+          "no": 15
+        }
+      ]
     }
   ]
 };
