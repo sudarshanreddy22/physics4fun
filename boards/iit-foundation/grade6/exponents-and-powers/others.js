@@ -36,7 +36,7 @@ window.iitOthersData = {
             "D": "\\(z^6\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}z^9 z^3 z^{-6}&=z^{9+3-6}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=z^{12-6}&&\\\\[7pt]&=\\boxed{z^6}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}z^9 z^3 z^{-6}&=z^{9+3-6}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[10pt]&=z^{12-6}&&\\scriptstyle 9+3=12\\\\[10pt]&=\\boxed{z^6}&&\\scriptstyle 12-6=6\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -48,7 +48,7 @@ window.iitOthersData = {
             "D": "\\(\\text{None}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}a^2b^3 a^5b^2&=(a^2a^5)(b^3b^2)&&\\\\[7pt]&=a^{2+5}b^{3+2}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{a^7b^5}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}a^2b^3 a^5b^2&=(a^2a^5)(b^3b^2)&&\\scriptstyle \\text{Group like bases}\\\\[10pt]&=a^{2+5}b^{3+2}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[10pt]&=\\boxed{a^7b^5}&&\\scriptstyle 2+5=7,\\;3+2=5\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -60,7 +60,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{15}{x^{11}}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}5x^7\\cdot3x^4&=(5\\times3)x^{7+4}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{15x^{11}}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}5x^7\\cdot3x^4&=(5\\times3)x^{7+4}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[10pt]&=\\boxed{15x^{11}}&&\\scriptstyle 5\\times3=15,\\;7+4=11\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -72,7 +72,7 @@ window.iitOthersData = {
             "D": "\\(\\frac p{q^2}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}p^3q^4\\cdot p^5q^{-5}&=p^{3+5}q^{4+(-5)}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=p^8q^{-1}&&\\\\[7pt]&=\\boxed{\\frac{p^8}{q}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}p^3q^4\\cdot p^5q^{-5}&=p^{3+5}q^{4+(-5)}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[10pt]&=p^8q^{-1}&&\\scriptstyle 3+5=8,\\;4-5=-1\\\\[10pt]&=\\boxed{\\frac{p^8}{q}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -84,7 +84,7 @@ window.iitOthersData = {
             "D": "\\(\\frac xy\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^7y^{-5}\\cdot x^{-5}y^3&=x^{7-5}y^{-5+3}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=x^2y^{-2}&&\\\\[7pt]&=\\boxed{\\frac{x^2}{y^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^7y^{-5}\\cdot x^{-5}y^3&=x^{7-5}y^{-5+3}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[10pt]&=x^2y^{-2}&&\\scriptstyle 7-5=2,\\;-5+3=-2\\\\[10pt]&=\\boxed{\\frac{x^2}{y^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -96,7 +96,7 @@ window.iitOthersData = {
             "D": "\\(\\frac1{xy^2}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^{-2}y^5\\cdot x^0y^{-7}&=x^{-2+0}y^{5-7}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=x^{-2}y^{-2}&&\\\\[7pt]&=\\boxed{\\frac1{x^2y^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^{-2}y^5\\cdot x^0y^{-7}&=x^{-2+0}y^{5-7}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[10pt]&=x^{-2}y^{-2}&&\\scriptstyle -2+0=-2,\\;5-7=-2\\\\[10pt]&=\\boxed{\\frac1{x^2y^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -108,7 +108,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{x^5z}y\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^6y^4z^{-2}\\cdot x^{-3}y^{-5}z^{-1}\\cdot x^2z^4&=x^{6-3+2}y^{4-5}z^{-2-1+4}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=x^5y^{-1}z&&\\\\[7pt]&=\\boxed{\\frac{x^5z}{y}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^6y^4z^{-2}\\cdot x^{-3}y^{-5}z^{-1}\\cdot x^2z^4&=x^{6-3+2}y^{4-5}z^{-2-1+4}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[10pt]&=x^5y^{-1}z&&\\scriptstyle \\substack{6-3+2=5\\\\4-5=-1\\\\-2-1+4=1}\\\\[10pt]&=\\boxed{\\frac{x^5z}{y}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -120,7 +120,7 @@ window.iitOthersData = {
             "D": "\\(x^2\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{x^{12}}{x^7}&=\\frac{\\cancel{x^7}x^5}{\\cancel{x^7}}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\boxed{x^5}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{x^{12}}{x^7}&=\\frac{\\cancel{x^7}x^5}{\\cancel{x^7}}&&\\scriptstyle \\substack{\\frac{a^m}{a^n}=a^{m-n}\\\\12=7+5}\\\\[10pt]&=\\boxed{x^5}&&\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -132,7 +132,7 @@ window.iitOthersData = {
             "D": "\\(z^3\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{z^6}{z^{-3}}&=z^{6-(-3)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=z^{6+3}&&\\\\[7pt]&=\\boxed{z^9}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{z^6}{z^{-3}}&=z^{6-(-3)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[10pt]&=z^{6+3}&&\\scriptstyle -(-3)=+3\\\\[10pt]&=\\boxed{z^9}&&\\scriptstyle 6+3=9\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -144,7 +144,7 @@ window.iitOthersData = {
             "D": "\\(m^3n^7\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{m^5n^3}{m^2n^{-4}}&=m^{5-2}n^{3-(-4)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\frac{\\cancel{m^2}m^3}{\\cancel{m^2}}n^{3+4}&&\\\\[7pt]&=\\boxed{m^3n^7}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{m^5n^3}{m^2n^{-4}}&=m^{5-2}n^{3-(-4)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[10pt]&=\\frac{\\cancel{m^2}m^3}{\\cancel{m^2}}n^{3+4}&&\\scriptstyle 5-2=3,\\;3-(-4)=7\\\\[10pt]&=\\boxed{m^3n^7}&&\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -156,7 +156,7 @@ window.iitOthersData = {
             "D": "\\(3x\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}18x^9\\div6x^7&=\\frac{\\cancel6\\times3}{\\cancel6}x^{9-7}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\boxed{3x^2}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}18x^9\\div6x^7&=\\frac{\\cancel6\\times3}{\\cancel6}x^{9-7}&&\\scriptstyle \\substack{\\frac{a^m}{a^n}=a^{m-n}\\\\18=6\\times3}\\\\[10pt]&=\\boxed{3x^2}&&\\scriptstyle 9-7=2\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -168,7 +168,7 @@ window.iitOthersData = {
             "D": "\\(8a^3\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}7a^{12}\\div56a^{15}&=\\frac{\\cancel7}{\\cancel7\\times8}a^{12-15}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\frac18a^{-3}&&\\\\[7pt]&=\\boxed{\\frac1{8a^3}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}7a^{12}\\div56a^{15}&=\\frac{\\cancel7}{\\cancel7\\times8}a^{12-15}&&\\scriptstyle \\substack{\\frac{a^m}{a^n}=a^{m-n}\\\\56=7\\times8}\\\\[10pt]&=\\frac18a^{-3}&&\\scriptstyle 12-15=-3\\\\[10pt]&=\\boxed{\\frac1{8a^3}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -180,7 +180,7 @@ window.iitOthersData = {
             "D": "\\(a^8b^4\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}a^{13}b^7\\div a^5b^{-3}&=a^{13-5}b^{7-(-3)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\frac{\\cancel{a^5}a^8}{\\cancel{a^5}}b^{7+3}&&\\\\[7pt]&=\\boxed{a^8b^{10}}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}a^{13}b^7\\div a^5b^{-3}&=a^{13-5}b^{7-(-3)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[10pt]&=\\frac{\\cancel{a^5}a^8}{\\cancel{a^5}}b^{7+3}&&\\scriptstyle 13-5=8,\\;7-(-3)=10\\\\[10pt]&=\\boxed{a^8b^{10}}&&\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -192,7 +192,7 @@ window.iitOthersData = {
             "D": "\\(\\frac3{x^{24}}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}7x^{14}\\div21x^{-10}&=\\frac{\\cancel7}{\\cancel7\\times3}x^{14-(-10)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\frac13x^{24}&&\\\\[7pt]&=\\boxed{\\frac{x^{24}}3}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}7x^{14}\\div21x^{-10}&=\\frac{\\cancel7}{\\cancel7\\times3}x^{14-(-10)}&&\\scriptstyle \\substack{\\frac{a^m}{a^n}=a^{m-n}\\\\21=7\\times3}\\\\[10pt]&=\\frac13x^{24}&&\\scriptstyle 14+10=24\\\\[10pt]&=\\boxed{\\frac{x^{24}}3}&&\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -204,7 +204,7 @@ window.iitOthersData = {
             "D": "\\(1\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}p^{11}\\div p^{11}&=\\frac{\\cancel{p^{11}}}{\\cancel{p^{11}}}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=p^0&&\\\\[7pt]&=\\boxed{1}&&\\scriptstyle a^0=1\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}p^{11}\\div p^{11}&=\\frac{\\cancel{p^{11}}}{\\cancel{p^{11}}}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[10pt]&=p^0&&\\scriptstyle 11-11=0\\\\[10pt]&=\\boxed{1}&&\\scriptstyle a^0=1\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -216,7 +216,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{a^2b^9}{c^4}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{a^7b^5c^4}{a^{-2}b^3c^6}&=a^{7-(-2)}b^{5-3}c^{4-6}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=a^9b^2c^{-2}&&\\\\[7pt]&=\\boxed{\\frac{a^9b^2}{c^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{a^7b^5c^4}{a^{-2}b^3c^6}&=a^{7-(-2)}b^{5-3}c^{4-6}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[10pt]&=a^9b^2c^{-2}&&\\scriptstyle \\substack{7+2=9\\\\5-3=2\\\\4-6=-2}\\\\[10pt]&=\\boxed{\\frac{a^9b^2}{c^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -228,7 +228,7 @@ window.iitOthersData = {
             "D": "\\(a^3\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(a^3)^2&=a^{3\\times2}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{a^6}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(a^3)^2&=a^{3\\times2}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[10pt]&=\\boxed{a^6}&&\\scriptstyle 3\\times2=6\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -240,7 +240,7 @@ window.iitOthersData = {
             "D": "\\(16x^4y^8\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(2x^2y)^4&=2^4(x^2)^4y^4&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=2^4x^{2\\times4}y^4&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{16x^8y^4}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(2x^2y)^4&=2^4(x^2)^4y^4&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=2^4x^{2\\times4}y^4&&\\scriptstyle (a^m)^n=a^{mn}\\\\[10pt]&=\\boxed{16x^8y^4}&&\\scriptstyle 2^4=16,\\;2\\times4=8\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -252,7 +252,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{m^{12}}{n^8}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(m^2n^{-3})^4&=m^{2\\times4}n^{-3\\times4}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=m^8n^{-12}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{m^8}{n^{12}}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(m^2n^{-3})^4&=m^{2\\times4}n^{-3\\times4}&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=m^8n^{-12}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\2\\times4=8,\\;-3\\times4=-12}\\\\[10pt]&=\\boxed{\\frac{m^8}{n^{12}}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -264,7 +264,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{y^6}{x^4}\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(x^2y^{-3})^{-2}&=x^{2\\times(-2)}y^{(-3)\\times(-2)}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=x^{-4}y^6&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{y^6}{x^4}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(x^2y^{-3})^{-2}&=x^{2\\times(-2)}y^{(-3)\\times(-2)}&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=x^{-4}y^6&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{2(-2)=-4\\\\(-3)(-2)=6}}\\\\[10pt]&=\\boxed{\\frac{y^6}{x^4}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -276,7 +276,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{9x^3}{y^3}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(3x^3y^{-3})^2&=3^2x^{3\\times2}y^{-3\\times2}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=9x^6y^{-6}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{9x^6}{y^6}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(3x^3y^{-3})^2&=3^2x^{3\\times2}y^{-3\\times2}&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=9x^6y^{-6}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{3^2=9\\\\3(2)=6,\\;-3(2)=-6}}\\\\[10pt]&=\\boxed{\\frac{9x^6}{y^6}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -288,7 +288,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{m^{12}}{n^9}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(5m^4n^{-3})^3&=5^3m^{4\\times3}n^{-3\\times3}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=125m^{12}n^{-9}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{125m^{12}}{n^9}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(5m^4n^{-3})^3&=5^3m^{4\\times3}n^{-3\\times3}&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=125m^{12}n^{-9}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{5^3=5\\times5\\times5=125\\\\4(3)=12,\\;-3(3)=-9}}\\\\[10pt]&=\\boxed{\\frac{125m^{12}}{n^9}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -300,7 +300,7 @@ window.iitOthersData = {
             "D": "\\(9\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}36^{1/2}&=(6^2)^{1/2}&&\\scriptstyle 36=6^2\\\\[7pt]&=6^{\\cancel2\\times\\frac1{\\cancel2}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{6}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}36^{1/2}&=(6^2)^{1/2}&&\\scriptstyle \\substack{36=6^2\\\\6\\times6=36}\\\\[10pt]&=6^{\\cancel2\\times\\frac1{\\cancel2}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[10pt]&=\\boxed{6}&&\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -312,7 +312,7 @@ window.iitOthersData = {
             "D": "\\(13\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}27^{2/3}&=(3^3)^{2/3}&&\\scriptstyle 27=3^3\\\\[7pt]&=3^{\\cancel3\\times\\frac2{\\cancel3}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=3^2&&\\\\[7pt]&=\\boxed{9}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}27^{2/3}&=(3^3)^{2/3}&&\\scriptstyle \\substack{27=3^3\\\\3\\times3\\times3=27}\\\\[10pt]&=3^{\\cancel3\\times\\frac2{\\cancel3}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[10pt]&=3^2&&\\scriptstyle 3\\times2/3=2\\\\[10pt]&=\\boxed{9}&&\\scriptstyle 3\\times3=9\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -324,7 +324,7 @@ window.iitOthersData = {
             "D": "\\(\\frac18\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}16^{-3/4}&=(2^4)^{-3/4}&&\\scriptstyle 16=2^4\\\\[7pt]&=2^{\\cancel4\\times\\frac{-3}{\\cancel4}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=2^{-3}&&\\\\[7pt]&=\\frac1{2^3}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\\\[7pt]&=\\boxed{\\frac18}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}16^{-3/4}&=(2^4)^{-3/4}&&\\scriptstyle \\substack{16=2^4\\\\2\\times2\\times2\\times2=16}\\\\[10pt]&=2^{\\cancel4\\times\\frac{-3}{\\cancel4}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[10pt]&=2^{-3}&&\\scriptstyle 4(-3/4)=-3\\\\[10pt]&=\\frac1{2^3}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\\\[10pt]&=\\boxed{\\frac18}&&\\scriptstyle 2^3=8\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -336,7 +336,7 @@ window.iitOthersData = {
             "D": "\\(\\frac34\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}64^{-1/3}&=(4^3)^{-1/3}&&\\scriptstyle 64=4^3\\\\[7pt]&=4^{\\cancel3\\times\\frac{-1}{\\cancel3}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=4^{-1}&&\\\\[7pt]&=\\boxed{\\frac14}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}64^{-1/3}&=(4^3)^{-1/3}&&\\scriptstyle \\substack{64=4^3\\\\4\\times4\\times4=64}\\\\[10pt]&=4^{\\cancel3\\times\\frac{-1}{\\cancel3}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[10pt]&=4^{-1}&&\\scriptstyle 3(-1/3)=-1\\\\[10pt]&=\\boxed{\\frac14}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -348,7 +348,7 @@ window.iitOthersData = {
             "D": "\\(\\frac15\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}81^{-1/4}&=(3^4)^{-1/4}&&\\scriptstyle 81=3^4\\\\[7pt]&=3^{\\cancel4\\times\\frac{-1}{\\cancel4}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=3^{-1}&&\\\\[7pt]&=\\boxed{\\frac13}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}81^{-1/4}&=(3^4)^{-1/4}&&\\scriptstyle \\substack{81=3^4\\\\3^2\\times3^2=81}\\\\[10pt]&=3^{\\cancel4\\times\\frac{-1}{\\cancel4}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[10pt]&=3^{-1}&&\\scriptstyle 4(-1/4)=-1\\\\[10pt]&=\\boxed{\\frac13}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -360,7 +360,7 @@ window.iitOthersData = {
             "D": "\\(\\frac12\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}32^{-4/5}&=(2^5)^{-4/5}&&\\scriptstyle 32=2^5\\\\[7pt]&=2^{\\cancel5\\times\\frac{-4}{\\cancel5}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=2^{-4}&&\\\\[7pt]&=\\frac1{2^4}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\\\[7pt]&=\\boxed{\\frac1{16}}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}32^{-4/5}&=(2^5)^{-4/5}&&\\scriptstyle \\substack{32=2^5\\\\2^5=32}\\\\[10pt]&=2^{\\cancel5\\times\\frac{-4}{\\cancel5}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[10pt]&=2^{-4}&&\\scriptstyle 5(-4/5)=-4\\\\[10pt]&=\\frac1{2^4}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\\\[10pt]&=\\boxed{\\frac1{16}}&&\\scriptstyle 2^4=16\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -372,7 +372,7 @@ window.iitOthersData = {
             "D": "\\(5a\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(25a^2)^{1/2}&=(5^2)^{1/2}(a^2)^{1/2}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=5|a|&&\\scriptstyle \\sqrt{a^2}=|a|\\\\[7pt]&=\\boxed{5a}&&\\scriptstyle a\\ge0\\end{aligned}\\]</div><p>Assume positive variables, as intended by the options.</p>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(25a^2)^{1/2}&=(5^2)^{1/2}(a^2)^{1/2}&&\\scriptstyle \\substack{(ab)^n=a^nb^n\\\\25=5^2}\\\\[10pt]&=5|a|&&\\scriptstyle \\sqrt{a^2}=|a|\\\\[10pt]&=\\boxed{5a}&&\\scriptstyle a\\ge0\\end{aligned}\\]</div><p>Assume positive variables, as intended by the options.</p>",
           "marks": 1
         },
         {
@@ -384,7 +384,7 @@ window.iitOthersData = {
             "D": "\\(3x^{-2}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(27x^{-3})^{1/3}&=(3^3)^{1/3}x^{-\\cancel3\\times\\frac1{\\cancel3}}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=3x^{-1}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac3x}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(27x^{-3})^{1/3}&=(3^3)^{1/3}x^{-\\cancel3\\times\\frac1{\\cancel3}}&&\\scriptstyle \\substack{(ab)^n=a^nb^n\\\\27=3^3}\\\\[10pt]&=3x^{-1}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{3(1/3)=1\\\\-3(1/3)=-1}}\\\\[10pt]&=\\boxed{\\frac3x}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -396,7 +396,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{8n^2}{m^4}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(64m^{-6}n^3)^{2/3}&=(4^3)^{2/3}m^{-2\\times\\cancel3\\times\\frac2{\\cancel3}}n^{\\cancel3\\times\\frac2{\\cancel3}}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=4^2m^{-4}n^2&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{16n^2}{m^4}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(64m^{-6}n^3)^{2/3}&=(4^3)^{2/3}m^{-2\\times\\cancel3\\times\\frac2{\\cancel3}}n^{\\cancel3\\times\\frac2{\\cancel3}}&&\\scriptstyle \\substack{(ab)^n=a^nb^n\\\\64=4^3}\\\\[10pt]&=4^2m^{-4}n^2&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{3(2/3)=2\\\\-6(2/3)=-4\\\\3(2/3)=2}}\\\\[10pt]&=\\boxed{\\frac{16n^2}{m^4}}&&\\scriptstyle \\substack{a^{-n}=\\frac1{a^n}\\\\4^2=16}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -408,7 +408,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{3ab^2}c\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(81a^4b^8c^{-4})^{1/4}&=(3^4)^{1/4}(a^4)^{1/4}(b^8)^{1/4}(c^{-4})^{1/4}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=3ab^2c^{-1}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{3ab^2}{c}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div><p>Assume positive variables, as intended by the options.</p>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(81a^4b^8c^{-4})^{1/4}&=(3^4)^{1/4}(a^4)^{1/4}(b^8)^{1/4}(c^{-4})^{1/4}&&\\scriptstyle \\substack{(ab)^n=a^nb^n\\\\81=3^4}\\\\[10pt]&=3ab^2c^{-1}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{4/4=1,\\;8/4=2\\\\-4/4=-1}}\\\\[10pt]&=\\boxed{\\frac{3ab^2}{c}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div><p>Assume positive variables, as intended by the options.</p>",
           "marks": 1
         },
         {
@@ -420,7 +420,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{x^2}{y^2}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(3x^{-3}y^3)^{-2}&=3^{-2}x^{(-3)(-2)}y^{3(-2)}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=3^{-2}x^6y^{-6}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{x^6}{9y^6}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(3x^{-3}y^3)^{-2}&=3^{-2}x^{(-3)(-2)}y^{3(-2)}&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=3^{-2}x^6y^{-6}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{(-3)(-2)=6\\\\3(-2)=-6}}\\\\[10pt]&=\\boxed{\\frac{x^6}{9y^6}}&&\\scriptstyle \\substack{a^{-n}=\\frac1{a^n}\\\\3^2=9}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -432,7 +432,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{c^2}{ab^2}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(6ab^2c^{-3})^{-1}&=6^{-1}a^{-1}b^{2(-1)}c^{(-3)(-1)}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=6^{-1}a^{-1}b^{-2}c^3&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{c^3}{6ab^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(6ab^2c^{-3})^{-1}&=6^{-1}a^{-1}b^{2(-1)}c^{(-3)(-1)}&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=6^{-1}a^{-1}b^{-2}c^3&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{2(-1)=-2\\\\(-3)(-1)=3}}\\\\[10pt]&=\\boxed{\\frac{c^3}{6ab^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -444,7 +444,7 @@ window.iitOthersData = {
             "D": "\\(81a^3b\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(-3a^{3/4}b^{-1/4})^4&=(-3)^4a^{\\frac3{\\cancel4}\\times\\cancel4}b^{\\frac{-1}{\\cancel4}\\times\\cancel4}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=81a^3b^{-1}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{81a^3}{b}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(-3a^{3/4}b^{-1/4})^4&=(-3)^4a^{\\frac3{\\cancel4}\\times\\cancel4}b^{\\frac{-1}{\\cancel4}\\times\\cancel4}&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=81a^3b^{-1}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{(-3)^4=9\\times9=81\\\\(3/4)4=3,\\;(-1/4)4=-1}}\\\\[10pt]&=\\boxed{\\frac{81a^3}{b}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -456,7 +456,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{2a^2}b\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(32a^{10}b^{-5})^{1/5}&=(2^5)^{1/5}a^{\\frac{2\\times\\cancel5}{\\cancel5}}b^{-\\frac{\\cancel5}{\\cancel5}}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=2a^2b^{-1}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{2a^2}{b}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(32a^{10}b^{-5})^{1/5}&=(2^5)^{1/5}a^{\\frac{2\\times\\cancel5}{\\cancel5}}b^{-\\frac{\\cancel5}{\\cancel5}}&&\\scriptstyle \\substack{(ab)^n=a^nb^n\\\\32=2^5}\\\\[10pt]&=2a^2b^{-1}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{5/5=1,\\;10/5=2\\\\-5/5=-1}}\\\\[10pt]&=\\boxed{\\frac{2a^2}{b}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -468,7 +468,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{x^3y^2}{z^4}\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\sqrt[3]{x^{18}y^{-12}z^3}&=(x^{18}y^{-12}z^3)^{1/3}&&\\scriptstyle a^{1/n}=\\sqrt[n]{a}\\\\[7pt]&=x^{\\frac{6\\times\\cancel3}{\\cancel3}}y^{-\\frac{4\\times\\cancel3}{\\cancel3}}z^{\\frac{\\cancel3}{\\cancel3}}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=x^6y^{-4}z&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{x^6z}{y^4}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\sqrt[3]{x^{18}y^{-12}z^3}&=(x^{18}y^{-12}z^3)^{1/3}&&\\scriptstyle a^{1/n}=\\sqrt[n]{a}\\\\[10pt]&=x^{\\frac{6\\times\\cancel3}{\\cancel3}}y^{-\\frac{4\\times\\cancel3}{\\cancel3}}z^{\\frac{\\cancel3}{\\cancel3}}&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=x^6y^{-4}z&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\18/3=6,\\;-12/3=-4,\\;3/3=1}\\\\[10pt]&=\\boxed{\\frac{x^6z}{y^4}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -480,7 +480,7 @@ window.iitOthersData = {
             "D": "\\(1\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{x^{m+n}x^{n+l}x^{l+m}}{(x^mx^nx^l)^2}&=\\frac{x^{m+n+n+l+l+m}}{(x^{m+n+l})^2}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\frac{\\cancel{x^{2(m+n+l)}}}{\\cancel{x^{2(m+n+l)}}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=x^0&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\boxed{1}&&\\scriptstyle a^0=1\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{x^{m+n}x^{n+l}x^{l+m}}{(x^mx^nx^l)^2}&=\\frac{x^{m+n+n+l+l+m}}{(x^{m+n+l})^2}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[10pt]&=\\frac{\\cancel{x^{2(m+n+l)}}}{\\cancel{x^{2(m+n+l)}}}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{m+n+n+l+l+m\\\\=2(m+n+l)}}\\\\[10pt]&=x^0&&\\scriptstyle \\substack{\\frac{a^m}{a^n}=a^{m-n}\\\\2(m+n+l)-2(m+n+l)=0}\\\\[10pt]&=\\boxed{1}&&\\scriptstyle a^0=1\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -492,7 +492,7 @@ window.iitOthersData = {
             "D": "\\(a^{x-z}b^{y-x}c^{z-y}\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(ab)^{y-z}(bc)^{z-x}(ca)^{x-y}&=a^{y-z}b^{y-z}b^{z-x}c^{z-x}c^{x-y}a^{x-y}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=a^{\\cancel y-z+x-\\cancel y}b^{y-\\cancel z+\\cancel z-x}c^{z-\\cancel x+\\cancel x-y}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{a^{x-z}b^{y-x}c^{z-y}}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(ab)^{y-z}(bc)^{z-x}(ca)^{x-y}&=a^{y-z}b^{y-z}b^{z-x}c^{z-x}c^{x-y}a^{x-y}&&\\scriptstyle (ab)^n=a^nb^n\\\\[10pt]&=a^{\\cancel y-z+x-\\cancel y}b^{y-\\cancel z+\\cancel z-x}c^{z-\\cancel x+\\cancel x-y}&&\\scriptstyle \\substack{a^m a^n=a^{m+n}\\\\\\substack{(y-z)+(x-y)=x-z\\\\(y-z)+(z-x)=y-x\\\\(z-x)+(x-y)=z-y}}\\\\[10pt]&=\\boxed{a^{x-z}b^{y-x}c^{z-y}}&&\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -504,7 +504,7 @@ window.iitOthersData = {
             "D": "\\(\\frac1{a^2}\\)"
           },
           "answer": "B",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{a^{7+2n}(a^2)^{3n+2}}{(a^4)^{2n+3}}&=\\frac{a^{7+2n}a^{6n+4}}{a^{8n+12}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=a^{7+2n+6n+4-(8n+12)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=a^{11+\\cancel{8n}-\\cancel{8n}-12}&&\\\\[7pt]&=a^{-1}&&\\\\[7pt]&=\\boxed{\\frac1a}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{a^{7+2n}(a^2)^{3n+2}}{(a^4)^{2n+3}}&=\\frac{a^{7+2n}a^{6n+4}}{a^{8n+12}}&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{2(3n+2)=6n+4\\\\4(2n+3)=8n+12}}\\\\[10pt]&=a^{7+2n+6n+4-(8n+12)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[10pt]&=a^{11+\\cancel{8n}-\\cancel{8n}-12}&&\\scriptstyle 7+4=11,\\;2n+6n=8n\\\\[10pt]&=a^{-1}&&\\scriptstyle 11-12=-1\\\\[10pt]&=\\boxed{\\frac1a}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -516,7 +516,7 @@ window.iitOthersData = {
             "D": "\\(\\frac25\\)"
           },
           "answer": "D",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\left(\\frac{16}{625}\\right)^{1/4}&=\\frac{(2^4)^{1/4}}{(5^4)^{1/4}}&&\\scriptstyle (\\frac ab)^n=\\frac{a^n}{b^n}\\\\[7pt]&=\\frac{2^{\\frac{\\cancel4}{\\cancel4}}}{5^{\\frac{\\cancel4}{\\cancel4}}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac25}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\left(\\frac{16}{625}\\right)^{1/4}&=\\frac{(2^4)^{1/4}}{(5^4)^{1/4}}&&\\scriptstyle \\substack{(\\frac ab)^n=\\frac{a^n}{b^n}\\\\16=2^4,\\;625=5^4}\\\\[10pt]&=\\frac{2^{\\frac{\\cancel4}{\\cancel4}}}{5^{\\frac{\\cancel4}{\\cancel4}}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[10pt]&=\\boxed{\\frac25}&&\\scriptstyle 4/4=1\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -528,7 +528,7 @@ window.iitOthersData = {
             "D": "\\(\\frac42\\)"
           },
           "answer": "A",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\left(\\frac{81}{16}\\right)^{-1/4}&=\\left(\\frac{3^4}{2^4}\\right)^{-1/4}&&\\\\[7pt]&=\\left(\\frac32\\right)^{-1}&&\\scriptstyle (\\frac ab)^n=\\frac{a^n}{b^n}\\\\[7pt]&=\\boxed{\\frac23}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\left(\\frac{81}{16}\\right)^{-1/4}&=\\left(\\frac{3^4}{2^4}\\right)^{-1/4}&&\\scriptstyle 81=3^4,\\;16=2^4\\\\[10pt]&=\\left(\\frac32\\right)^{-1}&&\\scriptstyle \\substack{(\\frac ab)^n=\\frac{a^n}{b^n}\\\\4(-1/4)=-1}\\\\[10pt]&=\\boxed{\\frac23}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -540,7 +540,7 @@ window.iitOthersData = {
             "D": "\\(28\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}81^{-1}3^{-5}3^9 64^{5/6}(\\sqrt[3]3)^6&=(3^4)^{-1}3^{-5}3^9(2^6)^{5/6}(3^{1/3})^6&&\\scriptstyle a^{1/n}=\\sqrt[n]{a}\\\\[7pt]&=3^{-4}3^{-5}3^9 2^5 3^2&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=3^{-\\cancel{(4+5)}+\\cancel9}2^5 3^2&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=1\\times32\\times9&&\\scriptstyle a^0=1\\\\[7pt]&=\\boxed{288}&&\\end{aligned}\\]</div>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}81^{-1}3^{-5}3^9 64^{5/6}(\\sqrt[3]3)^6&=(3^4)^{-1}3^{-5}3^9(2^6)^{5/6}(3^{1/3})^6&&\\scriptstyle \\substack{a^{1/n}=\\sqrt[n]{a}\\\\81=3^4,\\;64=2^6}\\\\[10pt]&=3^{-4}3^{-5}3^9 2^5 3^2&&\\scriptstyle \\substack{(a^m)^n=a^{mn}\\\\\\substack{4(-1)=-4\\\\6(5/6)=5,\\;6/3=2}}\\\\[10pt]&=3^{-\\cancel{(4+5)}+\\cancel9}2^5 3^2&&\\scriptstyle \\substack{a^m a^n=a^{m+n}\\\\-4-5+9=0}\\\\[10pt]&=1\\times32\\times9&&\\scriptstyle \\substack{a^0=1\\\\2^5=32,\\;3^2=9}\\\\[10pt]&=\\boxed{288}&&\\scriptstyle 32\\times9=288\\end{aligned}\\]</div>",
           "marks": 1
         },
         {
@@ -552,7 +552,7 @@ window.iitOthersData = {
             "D": "\\(\\frac{x^2}{y^2}\\)"
           },
           "answer": "C",
-          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\sqrt{\\frac{y^3}x}\\sqrt{\\frac yx}&=\\sqrt{\\frac{y^3}{x}\\cdot\\frac yx}&&\\scriptstyle \\sqrt u\\sqrt v=\\sqrt{uv}\\\\[7pt]&=\\sqrt{\\frac{y^4}{x^2}}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{\\frac{y^2}{x}}&&\\scriptstyle (\\frac ab)^n=\\frac{a^n}{b^n}\\end{aligned}\\]</div><p>Assume positive variables, as intended by the options.</p>",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\sqrt{\\frac{y^3}x}\\sqrt{\\frac yx}&=\\sqrt{\\frac{y^3}{x}\\cdot\\frac yx}&&\\scriptstyle \\sqrt u\\sqrt v=\\sqrt{uv}\\\\[10pt]&=\\sqrt{\\frac{y^4}{x^2}}&&\\scriptstyle \\substack{a^m a^n=a^{m+n}\\\\y^3y=y^4,\\;xx=x^2}\\\\[10pt]&=\\boxed{\\frac{y^2}{x}}&&\\scriptstyle \\substack{(\\frac ab)^n=\\frac{a^n}{b^n}\\\\\\sqrt{y^4}=y^2,\\;\\sqrt{x^2}=x}\\end{aligned}\\]</div><p>Assume positive variables, as intended by the options.</p>",
           "marks": 1
         }
       ]
