@@ -2220,6 +2220,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         <span class="grade-pill">6</span><span class="grade-label">Class 6</span><span class="grade-sub">IIT Foundation</span><span class="grade-arrow">▶</span>
       </div>
       <div class="chapter-list" id="iit-f-g6">
+        <div class="ch-item" onclick="selectChapter('Kinematics','6','🏃',this,false,'kinematics')"><span class="ch-icon">🏃</span><span class="ch-name">Kinematics</span></div>
         <div class="ch-item" onclick="selectChapter('Physical Quantities and Measurement','6','📏',this,false,'ch1')"><span class="ch-icon">📏</span><span class="ch-name">Physical Quantities &amp; Measurement</span></div>
         <div class="ch-item" onclick="selectChapter('Motion','6','🏃',this,false,'ch2')"><span class="ch-icon">🏃</span><span class="ch-name">Motion</span></div>
         <div class="ch-item" onclick="selectChapter('Force and Simple Machines','6','⚙️',this,false,'ch3')"><span class="ch-icon">⚙️</span><span class="ch-name">Force &amp; Simple Machines</span></div>
@@ -5516,7 +5517,7 @@ function renderIITOthTabs() {
     const color=iitColor(i);
     const levels=selected?availableWorksheetLevels(w):[];
     return tab(label,color,selected,'selectIITOthWorksheet('+i+')',String(label).match(/\d+/)?.[0]||String(label).charAt(0))+
-      levels.map(l=>tab(l.label,l.dot,l.id===IITOTH.level,"selectIITOthLevel('"+l.id+"')",l.label.slice(-1))).join('');
+      levels.map(l=>{const label=CUR.slug==='kinematics' ? ({core:'Level-I',optimal:'Level-II',achiever:'Level-III'}[l.id]||l.label) : l.label;return tab(label,l.dot,l.id===IITOTH.level,"selectIITOthLevel('"+l.id+"')",label.split('-').pop());}).join('');
   }).join('');
   const inlineTabs = grouped ? groups.map((g,i)=>tab(g,iitColor(i),active.group===g,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1)+(active.group===g?worksheetTabs:'')).join('') : worksheetTabs;
   document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<div class="iit-worksheet-tabs-with-tools iit-desc-tabs"><div class="iit-desc-tabrows"><div class="iit-desc-tabrow iit-desc-inline">'+inlineTabs+'</div></div>'+iitRenderedUtilityHTML()+'</div>';
