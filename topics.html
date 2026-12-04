@@ -5530,6 +5530,7 @@ function renderIITOthTabs() {
   const inlineTabs = grouped ? groups.map((g,i)=>tab(g,iitColor(i),active.group===g,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1)+(active.group===g?worksheetTabs:'')).join('') : worksheetTabs;
   document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<div class="iit-worksheet-tabs-with-tools iit-desc-tabs"><div class="iit-desc-tabrows"><div class="iit-desc-tabrow iit-desc-inline">'+inlineTabs+'</div></div>'+iitRenderedUtilityHTML()+'</div>';
   document.getElementById('iitOthLevelTabsWrap').innerHTML='';
+  if(CUR.slug==='kinematics' && parseGradeId(CUR.grade)[1]==='6'){const b=document.createElement('button');b.type='button';b.className='pyq-tab iit-desc-tab';b.textContent='🎯 WS-2 Practice Tests';b.style.cssText='background:#6d28d9;color:white;flex-shrink:0';b.onclick=()=>switchSection('mock',document.getElementById('btn-iit-practice'));document.getElementById('iitOthWorksheetTabsWrap').append(b);}
 }
 
 function renderIITOthLevel() {
@@ -5651,7 +5652,7 @@ async function loadMock() {
   document.querySelectorAll('[data-mock]').forEach(s=>s.remove());
   await new Promise(res => {
     const s = document.createElement('script');
-    s.dataset.mock = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/mocktest.js`;
+    s.dataset.mock = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/mocktest.js?v=20261204-2`;
     s.onload = () => res(true); s.onerror = () => { console.warn('Unable to load chapter resource:', s.src); s.remove(); res(false); }; document.head.appendChild(s);
   });
   window.mockTestData
@@ -7409,5 +7410,5 @@ function renderPracticeSets(d,wrap){
  function finish(){if(submitted||answers.some(a=>!a))return;if(!confirm('Submit all answers? You cannot change them afterward.'))return;submitted=true;const items=set.questions.map((q,i)=>({...q,selected:answers[i],correct:answers[i]===q.answer}));const score=items.filter(q=>q.correct).length,stats={};items.forEach(q=>{for(const k of [q.difficulty,q.topic]){const a=stats[k]||(stats[k]={correct:0,total:0});a.total++;a.correct+=Number(q.correct)}});const record={title:d.title+' · '+set.title,date:new Date().toISOString(),score,total:items.length,seconds:Math.round((Date.now()-started)/1000),stats,items};const n=root();n.append(el('h2','Result · '+set.title),el('h3',score+'/'+items.length+' · '+(score/items.length*100).toFixed(1)+'%'),el('p','Correct: '+score+' | Incorrect: '+(items.length-score)+' | Time: '+record.seconds+' s'));let saved=false;try{const uid=window.p4fPracticeUid;if(uid){const key='p4f-practice:'+uid;const history=JSON.parse(localStorage.getItem(key)||'[]');history.unshift(record);localStorage.setItem(key,JSON.stringify(history.slice(0,100)));saved=true}}catch{}n.append(el('p',saved?'Saved to Student Dashboard on this browser.':'Result not saved: student sign-in or browser storage unavailable.'));const table=el('table');Object.entries(stats).forEach(([k,v])=>{const tr=el('tr');tr.append(el('td',k),el('td',v.correct+'/'+v.total),el('td',Math.round(v.correct/v.total*100)+'%'));table.append(tr)});n.append(table,el('h3','Question-wise review'));items.forEach((q,i)=>{const a=el('article');a.append(el('strong',(i+1)+'. '+q.question),el('p',(q.correct?'Correct':'Incorrect')+' · Your answer: '+q.selected+'. '+q.options[q.selected]),el('p','Correct answer: '+q.answer+'. '+q.options[q.answer]),el('p',q.explanation));n.append(a)});n.append(button('All sets',home));if(saved){const a=el('a',' Open Student Dashboard');a.href='/student#practiceResults';n.append(a)}}
  home();
 }
-</script></body>
+</script><style>#sectionBar #btn-iit-practice{--tab-colour:#d97706;flex-shrink:0!important;white-space:nowrap!important}#iitOthWorksheetTabsWrap>button{margin:6px 0;display:inline-flex!important;align-items:center;min-height:36px}</style></body>
 </html><script>(()=>{let pending=false;function layout(){document.querySelectorAll('.options,.mock-options').forEach(box=>{const opts=[...box.querySelectorAll(':scope > .option,:scope > .mock-opt')];if(opts.length!==4)return;const max=Math.max(...opts.map(o=>o.textContent.trim().length));const w=box.clientWidth;if(!w)return;const cols=max<=22&&w>=620?4:max<=75&&w>=420?2:1;box.classList.add('p4f-auto-options');box.style.setProperty('--option-cols',cols)})}function queue(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;layout()})}}new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',queue);queue()})()</script>
