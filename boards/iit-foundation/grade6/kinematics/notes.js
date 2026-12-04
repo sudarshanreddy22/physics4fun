@@ -1,5 +1,5 @@
 window.chapterNotes = {
-  "title": "Kinematics – Scalars and Vectors",
+  "title": "Kinematics",
   "grade": 6,
   "icon": "🏃",
   "sections": [
@@ -66,6 +66,71 @@ window.chapterNotes = {
     {
       "heading": "Quick revision",
       "content": "<div style='line-height:1.7;padding:12px'><table style='width:100%;border-collapse:collapse'><tr><th>Scalar</th><th>Vector</th></tr><tr><td>Magnitude only (with sign where applicable)</td><td>Magnitude and direction</td></tr><tr><td>Distance, speed, mass</td><td>Displacement, velocity, force</td></tr><tr><td>Ordinary algebra</td><td>Vector algebra</td></tr></table></div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Rest and motion",
+      "content": "<div style='line-height:1.8;padding:12px'><b>Rest:</b> An object is at rest if its position does not change with time relative to a chosen reference frame.<br><b>Motion:</b> An object is in motion if its position changes with time relative to that frame.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Frame of reference",
+      "content": "<div style='line-height:1.8;padding:12px'>A reference body or coordinate system relative to which position and motion are observed. A tree, building or roadside lamp can serve as a reference. Three mutually perpendicular axes X, Y and Z may be attached to the frame. If coordinates change with time, the object is moving relative to that frame.<br><b>Example:</b> A train changes its position relative to a tree beside the track.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Relative nature of rest and motion",
+      "content": "<div style='line-height:1.8;padding:12px'>Rest and motion are relative, not absolute.<table style='width:100%;border-collapse:collapse'><tr><th>Object</th><th>Reference</th><th>State</th></tr><tr><td>Seated passenger</td><td>Train window</td><td>Rest</td></tr><tr><td>Seated passenger</td><td>Platform</td><td>Motion</td></tr><tr><td>Person on platform</td><td>Another stationary person on platform</td><td>Rest</td></tr><tr><td>Person on platform</td><td>Moving train</td><td>Motion</td></tr></table></div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Translatory motion",
+      "content": "<div style='line-height:1.8;padding:12px'>In pure translation, all points of a body undergo the same displacement over a given time and the body does not change its orientation. The paths can be straight or curved.<br><b>Trajectory:</b> The path joining successive positions of a moving particle.<br><b>Example:</b> A car moving along a straight road.<br><b>Path is relative:</b> An object released from an aeroplane moving horizontally at constant velocity falls vertically relative to the pilot and follows a parabola relative to the ground, neglecting air resistance.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Rotatory motion",
+      "content": "<div style='line-height:1.8;padding:12px'>A body rotates about an imaginary line called the axis of rotation. Points away from the axis trace circles centred on that axis. The axis may be inside or outside the body.<br><b>Examples:</b> Spinning top, wheel, clock hands.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Translatory versus rotatory motion",
+      "content": "<div style='line-height:1.8;padding:12px'>In pure translation the body changes location without changing orientation. In rotation the body turns about an axis. A rolling marble or bicycle wheel can execute both simultaneously.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Oscillatory or vibratory motion",
+      "content": "<div style='line-height:1.8;padding:12px'>Repeated to-and-fro movement about a mean position.<br><b>Examples:</b> Oscillating table fan, pendulum of a wall clock, swinging cradle, repeatedly opening and closing a refrigerator door.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Combined motion",
+      "content": "<div style='line-height:1.8;padding:12px'>A moving vehicle translates while its wheels rotate. A rolling billiard ball spins and changes its location.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Circular motion",
+      "content": "<div style='line-height:1.8;padding:12px'>Motion along a circular path. A particle on a rotating body away from its axis traces a circle and returns to its starting position after one complete revolution.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Periodic motion",
+      "content": "<div style='line-height:1.8;padding:12px'>Motion that repeats after equal intervals of time.<br><b>Examples:</b> Uniform circular motion, an ideal vibrating spring and an ideal pendulum.<br><b>Important:</b> The textbook lists bouncing balls and all circular or oscillatory motion as periodic. Strictly, repetition must occur at equal time intervals; a real bouncing ball generally does not satisfy this condition.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Random motion",
+      "content": "<div style='line-height:1.8;padding:12px'>Irregular motion with frequent unpredictable changes in direction or speed.<br><b>Examples:</b> A football player on the ground, a flying housefly.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "One-, two- and three-dimensional motion",
+      "content": "<div style='line-height:1.8;padding:12px'><table style='width:100%'><tr><th>Type</th><th>Coordinates needed</th><th>Example</th></tr><tr><td>One-dimensional</td><td>One</td><td>Stone falling vertically</td></tr><tr><td>Two-dimensional</td><td>Two</td><td>Oblique projectile</td></tr><tr><td>Three-dimensional</td><td>Three</td><td>Housefly in flight</td></tr></table></div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Distance and displacement — introduction",
+      "content": "<div style='line-height:1.8;padding:12px'>The supplied beginning of Synopsis 3 revisits scalars and vectors. Distance is a scalar; displacement is a vector directed from the initial to final position. For a path A → B → C, displacement is \\(\\overrightarrow{AC}\\).<div style='text-align:center;font-size:24px;line-height:1.4'>B<br>↗　↘<br>A ─────→ C</div></div>",
       "icon": "◆"
     }
   ]
