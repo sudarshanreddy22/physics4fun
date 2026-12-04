@@ -5535,7 +5535,8 @@ function renderIITOthLevel() {
     IITOTH.level = available[0].id;
   }
 
-  const qArray = worksheetQuestions(worksheet, IITOTH.level);
+  const offset = hasLevels ? available.slice(0,available.findIndex(l=>l.id===IITOTH.level)).reduce((n,l)=>n+(worksheet[l.id]||[]).length,0) : 0;
+  const qArray = worksheetQuestions(worksheet, IITOTH.level).map((q,i)=>({...q,no:offset+i+1}));
   ACTIVE_QARRAY = qArray;
   IIT_PRACTICE.index = 0;
 
@@ -6225,7 +6226,7 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('click', e => {
-  if (e.target.closest('.option,.mock-opt,.p4f-multi-tools')) return;
+  if (e.target.closest('.option,.mock-opt,.p4f-multi-tools,.p4f-special')) return;
   const card = e.target.closest('.mcq-card,.question-item'); if (!card) return;
   const exp = card.querySelector('.explanation'); if (exp) exp.style.display = exp.style.display==='block'?'none':'block';
 });
@@ -7279,7 +7280,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 .options[data-multi="1"] .opt-label{border-radius:4px!important}
 .options[data-multi="1"] .option{cursor:pointer}
 .options[data-multi="1"] .option.p4f-picked{outline:2px solid #7c3aed;outline-offset:-2px}
-.p4f-multi-check{width:18px;height:18px;accent-color:#7c3aed;flex-shrink:0;pointer-events:none}
+.p4f-multi-check{width:18px;height:18px;accent-color:#7c3aed;flex-shrink:0;pointer-events:auto!important;touch-action:manipulation}
 .p4f-multi-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0;font-size:inherit}
 .p4f-multi-tools button{background:#6941c6;color:white;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;font:inherit}
 .p4f-multi-tools button:disabled{opacity:.5;cursor:default}
@@ -7297,10 +7298,11 @@ function prepare(box){
  box.after(tools);
  const btn=tools.querySelector('button'),status=tools.querySelector('[role=status]');
  opts.forEach(o=>{
-  const c=document.createElement('input');c.type='checkbox';c.className='p4f-multi-check';c.tabIndex=-1;c.setAttribute('aria-hidden','true');o.prepend(c);
-  o.tabIndex=0;o.setAttribute('role','checkbox');o.setAttribute('aria-checked','false');
-  function toggle(e){e.stopPropagation();if(box.classList.contains('answered'))return;c.checked=!c.checked;o.classList.toggle('p4f-picked',c.checked);o.setAttribute('aria-checked',String(c.checked));btn.disabled=!opts.some(x=>x.classList.contains('p4f-picked'));}
-  o.addEventListener('click',toggle);o.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();toggle(e);}});
+  const c=document.createElement('input');c.type='checkbox';c.className='p4f-multi-check';c.setAttribute('aria-label','Option '+o.dataset.opt);o.prepend(c);
+  const sync=()=>{o.classList.toggle('p4f-picked',c.checked);btn.disabled=!opts.some(x=>x.querySelector('input').checked);};
+  c.addEventListener('change',sync);
+  o.addEventListener('click',e=>{e.stopPropagation();if(e.target===c||c.disabled)return;c.checked=!c.checked;sync();});
+
  });
  btn.addEventListener('click',e=>{
   e.stopPropagation();if(btn.disabled)return;
@@ -7354,18 +7356,19 @@ function scan(){
  wrap.addEventListener('click',e=>e.stopPropagation());
  const selected={};let input;
  if(isMatch){
- const cols=el('div','','p4f-match-cols');for(const [title,items] of [['Column I',left],['Column II',right]]){const col=el('div');col.append(el('strong',title));items.forEach(([k,v])=>col.append(el('p',k+') '+v)));cols.append(col);}wrap.append(cols,el('div','Choose one or more matches for each row.'));
- for(const [k] of left){selected[k]=new Set();const row=el('div','','p4f-match-row');row.append(el('strong',k+') →'));for(const [j] of right){const b=el('button',j);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{if(selected[k].has(j))selected[k].delete(j);else selected[k].add(j);b.setAttribute('aria-pressed',String(selected[k].has(j)));});row.append(b);}wrap.append(row);}
+ const cols=el('div','','p4f-match-cols');for(const [title,items] of [['Column I',left],['Column II',right]]){const col=el('div');col.append(el('strong',title));items.forEach(([k,v])=>col.append(el('p',k+') '+v)));cols.append(col);}wrap.append(cols,el('div','Type matching letters for each row, separated by commas if needed.'));
+ for(const [k] of left){const row=el('label','','p4f-match-row');row.append(el('strong',k+') →'));const field=el('input');field.type='text';field.placeholder='Match letter(s)';field.autocomplete='off';field.autocapitalize='none';field.setAttribute('aria-label','Matches for '+k);field.dataset.match=k;selected[k]=new Set();field.addEventListener('input',()=>{selected[k]=new Set(field.value.toLowerCase().match(/[p-t]/g)||[]);});row.append(field);wrap.append(row);}
+
  }else{const label=el('label','Enter your integer answer:');input=el('input');input.type='text';input.inputMode='numeric';input.placeholder='e.g. 0';input.setAttribute('aria-label','Integer answer');label.append(document.createElement('br'),input);wrap.append(label);}
  const controls=el('div','','p4f-match-row'),submit=el('button','Check Answer','p4f-submit'),reset=el('button','Reset'),status=el('div');submit.type=reset.type='button';status.setAttribute('role','status');controls.append(submit,reset);wrap.append(controls,status);
  submit.onclick=()=>{
  if(isInt&&!/^[+-]?\d+$/.test(input.value.trim())){status.textContent='Enter a valid whole number.';return;}
- if(isMatch&&left.some(([k])=>!selected[k].size)){status.textContent='Choose a match for every row.';return;}
- let count=0;if(isMatch){const rows=wrap.querySelectorAll('.p4f-match-row');left.forEach(([k],i)=>{const correct=key[k].every(j=>selected[k].has(j))&&selected[k].size===key[k].length;if(correct)count++;rows[i].querySelectorAll('button').forEach(b=>{if(key[k].includes(b.textContent)){b.style.background='#15803d';b.style.color='white';}else if(selected[k].has(b.textContent)){b.style.background='#b91c1c';b.style.color='white';}b.disabled=true;});});status.textContent=count+'/'+left.length+' rows correct. Answer: '+ans;}else{count=Number(input.value)===Number(ans)?1:0;status.textContent=count?'Correct!':'Incorrect. Correct answer: '+ans;input.disabled=true;}
+ if(isMatch&&left.some(([k])=>!selected[k].size||!/^[p-t](?:[ ,;]*[p-t])*$/i.test(wrap.querySelector('input[data-match="'+k+'"]').value.trim()))){status.textContent='Choose a match for every row.';return;}
+ let count=0;if(isMatch){const rows=wrap.querySelectorAll('.p4f-match-row');left.forEach(([k],i)=>{const correct=key[k].every(j=>selected[k].has(j))&&selected[k].size===key[k].length;if(correct)count++;const field=rows[i].querySelector('input');field.style.borderColor=correct?'#15803d':'#b91c1c';field.disabled=true;});status.textContent=count+'/'+left.length+' rows correct. Answer: '+ans;}else{count=Number(input.value)===Number(ans)?1:0;status.textContent=count?'Correct!':'Incorrect. Correct answer: '+ans;input.disabled=true;}
  status.style.color=count===(isMatch?left.length:1)?'#16a34a':count?'#d97706':'#dc2626';submit.disabled=true;
  const exp=card.querySelector('.explanation');if(exp){exp.style.display='block';exp.setAttribute('aria-hidden','false');if(typeof syncIITManualSolution==='function')syncIITManualSolution(card,true);if(typeof typesetMathSafe==='function')typesetMathSafe(exp);}
  };
- reset.onclick=()=>{if(input){input.value='';input.disabled=false;}Object.values(selected).forEach(x=>x.clear());wrap.querySelectorAll('button[aria-pressed]').forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false');b.style.background='';b.style.color='';});submit.disabled=false;status.textContent='';const exp=card.querySelector('.explanation');if(exp){exp.style.display='none';if(typeof syncIITManualSolution==='function')syncIITManualSolution(card,false);}};
+ reset.onclick=()=>{if(input){input.value='';input.disabled=false;}Object.values(selected).forEach(x=>x.clear());wrap.querySelectorAll('input[data-match]').forEach(f=>{f.value='';f.disabled=false;f.style.borderColor='';});wrap.querySelectorAll('button[aria-pressed]').forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false');b.style.background='';b.style.color='';});submit.disabled=false;status.textContent='';const exp=card.querySelector('.explanation');if(exp){exp.style.display='none';if(typeof syncIITManualSolution==='function')syncIITManualSolution(card,false);}};
  if(input)input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!submit.disabled)submit.click();});
  });
 }
