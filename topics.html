@@ -2878,6 +2878,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         <span class="sec-icon-3d">💡</span>Examples
       </div>
       <div class="sec-btn sec-desc" id="btn-iit-formulas" style="display:none;" onclick="switchSection('iitformulas',this)"><span class="sec-icon-3d">🧮</span>Formulas</div>
+      <div class="sec-btn sec-mock" id="btn-iit-practice" style="display:none;" onclick="switchSection('mock',this)"><span class="sec-icon-3d">🎯</span><span>Practice Tests</span></div>
       <div class="sec-btn sec-gloss" id="btn-iit-worksheets" style="display:none;" onclick="switchSection('iitoth',this)">
         <span class="sec-icon-3d">📚</span>Worksheets
       </div>
@@ -3185,7 +3186,7 @@ function selectChapter(name, grade, icon, el, hasPyq, slug) {
 const PYQ_GRADES = ['cbse-g10', 'cbse-g12', 'ap-g10', 'ap-inter-1', 'ap-inter-2'];
 
 const NON_IIT_SECTION_BTN_IDS = ['btn-notes','btn-pyq','btn-desc','btn-objective','btn-runthrough','btn-ppt','btn-flash','btn-sim','btn-games','btn-mind','btn-gloss'];
-const IIT_SECTION_BTN_IDS = ['btn-iit-notes','btn-iit-ppt','btn-iit-playlearn','btn-iit-compexams','btn-iit-examples','btn-iit-formulas','btn-iit-worksheets'];
+const IIT_SECTION_BTN_IDS = ['btn-iit-notes','btn-iit-ppt','btn-iit-playlearn','btn-iit-compexams','btn-iit-examples','btn-iit-formulas','btn-iit-worksheets','btn-iit-practice'];
 
 function updateSectionVisibility() {
   const downloadsBtn = document.getElementById('downloadsBtn');
@@ -3198,6 +3199,7 @@ function updateSectionVisibility() {
     // show only Notes/PPTs/Competitive Exams/Examples/Worksheets + global view toggle
     NON_IIT_SECTION_BTN_IDS.forEach(id => { const b = document.getElementById(id); if (b) b.style.display = 'none'; });
     IIT_SECTION_BTN_IDS.forEach(id => { const b = document.getElementById(id); if (b) b.style.display = 'flex'; });
+    const practiceBtn=document.getElementById('btn-iit-practice'); if(practiceBtn)practiceBtn.style.display=CUR.slug==='kinematics' && parseGradeId(CUR.grade)[1]==='6'?'flex':'none';
     if (globalToggle) globalToggle.style.display = 'flex';
     return;
   }
