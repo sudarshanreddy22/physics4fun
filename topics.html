@@ -5515,7 +5515,7 @@ function renderIITOthTabs() {
   if (!active) return;
   const groups = [...new Set(IITOTH.worksheets.map(w=>w.group).filter(Boolean))];
   const grouped = groups.length > 0;
-  const tab = (label, color, selected, action, letter) => `<button type="button" class="pyq-tab iit-desc-tab${selected?' active':''}" style="--ws-accent:${color}" aria-pressed="${selected}" onclick="${action}"><span class="tab-dot" style="background:${color}">${letter}</span>${label}</button>`;
+  const tab = (label, color, selected, action, letter) => { const numbered=String(label).match(/^(WS|Worksheet|Level)\s*[-–]?\s*(\d+|III|II|I|C|O|A)$/i); const body=numbered ? `<span>${numbered[1].toLowerCase()==='level'?'Level':'WS'}-</span><span class="tab-dot iit-trailing-number" style="background:${color}">${numbered[2]}</span>` : `<span class="tab-dot" style="background:${color}">${letter}</span>${label}`; return `<button type="button" class="pyq-tab iit-desc-tab${selected?' active':''}" style="--ws-accent:${color}" aria-pressed="${selected}" aria-label="${label}" onclick="${action}">${body}</button>`; };
   const worksheetTabs = IITOTH.worksheets.map((w,i)=>{
     if(grouped && w.group!==active.group) return '';
     const selected=i===IITOTH.worksheetIdx;
@@ -7392,5 +7392,6 @@ document.addEventListener('keydown',e=>{const h=e.target.closest('.iit-q-card[on
 new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();
 })();
 </script>
+<style>.iit-desc-tab .tab-dot.iit-trailing-number{border-radius:6px!important;min-width:22px;width:auto!important;padding:0 5px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin:0!important;box-sizing:border-box}</style>
 </body>
 </html><script>(()=>{let pending=false;function layout(){document.querySelectorAll('.options,.mock-options').forEach(box=>{const opts=[...box.querySelectorAll(':scope > .option,:scope > .mock-opt')];if(opts.length!==4)return;const max=Math.max(...opts.map(o=>o.textContent.trim().length));const w=box.clientWidth;if(!w)return;const cols=max<=22&&w>=620?4:max<=75&&w>=420?2:1;box.classList.add('p4f-auto-options');box.style.setProperty('--option-cols',cols)})}function queue(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;layout()})}}new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',queue);queue()})()</script>
