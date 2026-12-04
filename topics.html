@@ -4698,11 +4698,13 @@ function toggleIITAnswer(btn) {
 }
 
 function toggleIITCardAnswer(event, card) {
-  if (event && event.target && event.target.closest('a,button,.option,input,label')) return;
+  if (event && event.target && event.target.closest('a,button,.option,input,label,select,textarea,.p4f-special,.p4f-multi-tools,.explanation,.iit-example-solution')) return;
+  if(event)event.stopPropagation();
   const box = card.querySelector('.explanation');
   if (!box) return;
   const open = box.style.display !== 'block';
-  box.style.display = open ? 'block' : 'none';
+  box.style.setProperty('display',open?'block':'none','important');
+  box.classList.toggle('show',open);
   box.setAttribute('aria-hidden', open ? 'false' : 'true');
   const indicator = card.querySelector('.iit-desc-reveal');
   if (indicator) indicator.textContent = open ? '▼' : '▶';
@@ -5315,10 +5317,12 @@ function buildIITExamplesHTML(qArray){
   return iitRenderedUtilityHTML()+nav+`<div class="iit-questions" id="iitQuestions">${cards}</div>`;
 }
 function toggleIITExampleSolution(event,card){
-  if(event && event.target && event.target.closest('button,a,.iit-palette-num')) return;
+  if(event && event.target && event.target.closest('button,a,input,label,select,textarea,.iit-palette-num,.iit-example-solution,.explanation')) return;
+  if(event)event.stopPropagation();
   const box=card.querySelector('.iit-example-solution');
   if(!box)return;
   const open=!box.classList.contains('show');
+  box.style.setProperty('display',open?'block':'none','important');
   box.classList.toggle('show',open);
   box.setAttribute('aria-hidden',open?'false':'true');
   syncIITManualSolution(card,open);
@@ -6229,7 +6233,8 @@ document.addEventListener('click', e => {
 document.addEventListener('click', e => {
   if (e.target.closest('.option,.mock-opt,.p4f-multi-tools,.p4f-special')) return;
   const card = e.target.closest('.mcq-card,.question-item'); if (!card) return;
-  const exp = card.querySelector('.explanation'); if (exp) exp.style.display = exp.style.display==='block'?'none':'block';
+  if (card.matches('.iit-q-card[onclick]') || e.target.closest('button,a,input,label,select,textarea,.explanation,.iit-example-solution')) return;
+  const exp = card.querySelector('.explanation'); if (exp) { const open=exp.style.display!=='block'; exp.style.setProperty('display',open?'block':'none','important'); exp.setAttribute('aria-hidden',String(!open)); if(open)typesetMathSafe(exp); }
 });
 
 /* ══════ HELPERS ══════ */
@@ -7374,6 +7379,17 @@ function scan(){
  });
 }
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
+<style>
+.iit-q-card[onclick] .mcq-header{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:rgba(124,58,237,.15)}
+.iit-q-card[onclick] .mcq-header:focus-visible{outline:2px solid #7c3aed;outline-offset:3px}
+</style>
+<script>
+(function(){
+function sync(){document.querySelectorAll('.iit-q-card[onclick] .mcq-header:not([data-p4f-tap])').forEach(h=>{h.dataset.p4fTap='1';h.setAttribute('role','button');h.tabIndex=0;h.setAttribute('aria-label','Show or hide question solution');});}
+document.addEventListener('keydown',e=>{const h=e.target.closest('.iit-q-card[onclick] .mcq-header');if(h&&e.target===h&&(e.key==='Enter'||e.key===' ')){e.preventDefault();h.click();}});
+new MutationObserver(sync).observe(document.body,{childList:true,subtree:true});sync();
 })();
 </script>
 </body>
