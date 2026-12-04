@@ -1,1 +1,710 @@
-window.iitOthersData = {"worksheets":[{"name":"WS-1","questions":[{"question":"Simplify / evaluate: \\(a^6 a^8\\)","options":{"A":"\\(a^{13}\\)","B":"\\(a^{14}\\)","C":"\\(a^4\\)","D":"\\(a^{15}\\)"},"answer":"B","explanation":"\\(a^{6+8}=a^{14}\\)","marks":1},{"question":"Simplify / evaluate: \\(x^5 x^{-3}\\)","options":{"A":"\\(x^2\\)","B":"\\(x^3\\)","C":"\\(x^4\\)","D":"\\(x^5\\)"},"answer":"A","explanation":"\\(x^{5-3}=x^2\\)","marks":1},{"question":"Simplify / evaluate: \\(z^9 z^3 z^{-6}\\)","options":{"A":"\\(z^5\\)","B":"\\(z^4\\)","C":"\\(z^2\\)","D":"\\(z^6\\)"},"answer":"D","explanation":"\\(z^{9+3-6}=z^6\\)","marks":1},{"question":"Simplify / evaluate: \\(a^2b^3 a^5b^2\\)","options":{"A":"\\(a^7b^5\\)","B":"\\(a^5b^7\\)","C":"\\(a^5b^5\\)","D":"\\(\\text{None}\\)"},"answer":"A","explanation":"\\(a^{2+5}b^{3+2}=a^7b^5\\)","marks":1},{"question":"Simplify / evaluate: \\(5x^7\\cdot3x^4\\)","options":{"A":"\\(15x^{13}\\)","B":"\\(x^{11}\\)","C":"\\(15x^{11}\\)","D":"\\(\\frac{15}{x^{11}}\\)"},"answer":"C","explanation":"\\(5\\cdot3x^{7+4}=15x^{11}\\)","marks":1},{"question":"Simplify / evaluate: \\(p^3q^4\\cdot p^5q^{-5}\\)","options":{"A":"\\(\\frac p{q^8}\\)","B":"\\(\\frac{p^8}q\\)","C":"\\(\\frac pq\\)","D":"\\(\\frac p{q^2}\\)"},"answer":"B","explanation":"\\(p^{3+5}q^{4-5}=\\frac{p^8}q\\)","marks":1},{"question":"Simplify / evaluate: \\(x^7y^{-5}\\cdot x^{-5}y^3\\)","options":{"A":"\\(\\frac{x^2}y\\)","B":"\\(\\frac x{y^2}\\)","C":"\\(\\frac{x^2}{y^2}\\)","D":"\\(\\frac xy\\)"},"answer":"C","explanation":"\\(x^{7-5}y^{-5+3}=\\frac{x^2}{y^2}\\)","marks":1},{"question":"Simplify / evaluate: \\(x^{-2}y^5\\cdot x^0y^{-7}\\)","options":{"A":"\\(\\frac1{x^2y^2}\\)","B":"\\(\\frac{x^2}{y^2}\\)","C":"\\(\\frac1{x^2y}\\)","D":"\\(\\frac1{xy^2}\\)"},"answer":"A","explanation":"\\(x^{-2}y^{-2}=\\frac1{x^2y^2}\\)","marks":1},{"question":"Simplify / evaluate: \\(x^6y^4z^{-2}\\cdot x^{-3}y^{-5}z^{-1}\\cdot x^2z^4\\)","options":{"A":"\\(\\frac{x^5}y\\)","B":"\\(x^5z\\)","C":"\\(\\frac{x^2}z\\)","D":"\\(\\frac{x^5z}y\\)"},"answer":"D","explanation":"\\(x^{6-3+2}y^{4-5}z^{-2-1+4}=\\frac{x^5z}y\\)","marks":1},{"question":"Simplify / evaluate: \\(\\frac{x^{12}}{x^7}\\)","options":{"A":"\\(x^4\\)","B":"\\(x^6\\)","C":"\\(x^5\\)","D":"\\(x^2\\)"},"answer":"C","explanation":"\\(x^{12-7}=x^5\\)","marks":1},{"question":"Simplify / evaluate: \\(\\frac{z^6}{z^{-3}}\\)","options":{"A":"\\(z^4\\)","B":"\\(z^9\\)","C":"\\(z^2\\)","D":"\\(z^3\\)"},"answer":"B","explanation":"\\(z^{6-(-3)}=z^9\\)","marks":1},{"question":"Simplify / evaluate: \\(\\frac{m^5n^3}{m^2n^{-4}}\\)","options":{"A":"\\(m^3n^3\\)","B":"\\(m^3n^5\\)","C":"\\(mn^3\\)","D":"\\(m^3n^7\\)"},"answer":"D","explanation":"\\(m^{5-2}n^{3+4}=m^3n^7\\)","marks":1},{"question":"Simplify / evaluate: \\(18x^9\\div6x^7\\)","options":{"A":"\\(3x^2\\)","B":"\\(\\frac3{x^2}\\)","C":"\\(\\frac{x^2}3\\)","D":"\\(3x\\)"},"answer":"A","explanation":"\\(3x^{9-7}=3x^2\\)","marks":1},{"question":"Simplify / evaluate: \\(7a^{12}\\div56a^{15}\\)","options":{"A":"\\(\\frac8{a^3}\\)","B":"\\(\\frac1{8a^3}\\)","C":"\\(\\frac{a^3}8\\)","D":"\\(8a^3\\)"},"answer":"B","explanation":"\\(\\frac18a^{-3}=\\frac1{8a^3}\\)","marks":1},{"question":"Simplify / evaluate: \\(a^{13}b^7\\div a^5b^{-3}\\)","options":{"A":"\\(a^8b^8\\)","B":"\\(a^5b^{10}\\)","C":"\\(a^8b^{10}\\)","D":"\\(a^8b^4\\)"},"answer":"C","explanation":"\\(a^{13-5}b^{7+3}=a^8b^{10}\\)","marks":1},{"question":"Simplify / evaluate: \\(7x^{14}\\div21x^{-10}\\)","options":{"A":"\\(\\frac{x^{24}}3\\)","B":"\\(\\frac{x^3}{24}\\)","C":"\\(3x^{24}\\)","D":"\\(\\frac3{x^{24}}\\)"},"answer":"A","explanation":"\\(\\frac13x^{14+10}=\\frac{x^{24}}3\\)","marks":1},{"question":"Simplify / evaluate: \\(p^{11}\\div p^{11}\\)","options":{"A":"\\(2\\)","B":"\\(3\\)","C":"\\(4\\)","D":"\\(1\\)"},"answer":"D","explanation":"\\(p^0=1\\)","marks":1},{"question":"Simplify / evaluate: \\(\\frac{a^7b^5c^4}{a^{-2}b^3c^6}\\)","options":{"A":"\\(\\frac{a^9b^2}{c^2}\\)","B":"\\(\\frac{a^2b^9}{c^2}\\)","C":"\\(\\frac{a^9b^2}{c^4}\\)","D":"\\(\\frac{a^2b^9}{c^4}\\)"},"answer":"A","explanation":"\\(a^{7+2}b^{5-3}c^{4-6}=\\frac{a^9b^2}{c^2}\\)","marks":1},{"question":"Simplify / evaluate: \\((a^3)^2\\)","options":{"A":"\\(a^5\\)","B":"\\(a^6\\)","C":"\\(a^4\\)","D":"\\(a^3\\)"},"answer":"B","explanation":"\\(a^{3\\cdot2}=a^6\\)","marks":1},{"question":"Simplify / evaluate: \\((2x^2y)^4\\)","options":{"A":"\\(16x^8y^8\\)","B":"\\(16x^8y^4\\)","C":"\\(8x^8y^4\\)","D":"\\(16x^4y^8\\)"},"answer":"B","explanation":"\\(2^4x^8y^4=16x^8y^4\\)","marks":1},{"question":"Simplify / evaluate: \\((m^2n^{-3})^4\\)","options":{"A":"\\(\\frac{m^8}{n^8}\\)","B":"\\(\\frac{m^4}{n^4}\\)","C":"\\(\\frac{m^8}{n^{12}}\\)","D":"\\(\\frac{m^{12}}{n^8}\\)"},"answer":"C","explanation":"\\(m^8n^{-12}=\\frac{m^8}{n^{12}}\\)","marks":1},{"question":"Simplify / evaluate: \\((x^2y^{-3})^{-2}\\)","options":{"A":"\\(\\frac{y^4}{x^4}\\)","B":"\\(\\frac{x^4}{y^6}\\)","C":"\\(\\frac{y^6}{x^6}\\)","D":"\\(\\frac{y^6}{x^4}\\)"},"answer":"D","explanation":"\\(x^{-4}y^6=\\frac{y^6}{x^4}\\)","marks":1},{"question":"Simplify / evaluate: \\((3x^3y^{-3})^2\\)","options":{"A":"\\(\\frac{9x^6}{y^6}\\)","B":"\\(\\frac{3x^6}{y^6}\\)","C":"\\(\\frac{x^6}{y^6}\\)","D":"\\(\\frac{9x^3}{y^3}\\)"},"answer":"A","explanation":"\\(9x^6y^{-6}=\\frac{9x^6}{y^6}\\)","marks":1},{"question":"Simplify / evaluate: \\((5m^4n^{-3})^3\\)","options":{"A":"\\(\\frac{125m^{12}}{n^5}\\)","B":"\\(\\frac{125m^5}{n^{12}}\\)","C":"\\(\\frac{125m^{12}}{n^9}\\)","D":"\\(\\frac{m^{12}}{n^9}\\)"},"answer":"C","explanation":"\\(5^3m^{12}n^{-9}=\\frac{125m^{12}}{n^9}\\)","marks":1},{"question":"Simplify / evaluate: \\(36^{1/2}\\)","options":{"A":"\\(3\\)","B":"\\(6\\)","C":"\\(4\\)","D":"\\(9\\)"},"answer":"B","explanation":"\\(\\sqrt{36}=6\\)","marks":1},{"question":"Simplify / evaluate: \\(27^{2/3}\\)","options":{"A":"\\(1\\)","B":"\\(7\\)","C":"\\(9\\)","D":"\\(13\\)"},"answer":"C","explanation":"\\((3^3)^{2/3}=3^2=9\\)","marks":1},{"question":"Simplify / evaluate: \\(16^{-3/4}\\)","options":{"A":"\\(\\frac14\\)","B":"\\(\\frac13\\)","C":"\\(\\frac17\\)","D":"\\(\\frac18\\)"},"answer":"D","explanation":"\\(2^{-3}=\\frac18\\)","marks":1},{"question":"Simplify / evaluate: \\(64^{-1/3}\\)","options":{"A":"\\(\\frac12\\)","B":"\\(\\frac14\\)","C":"\\(\\frac16\\)","D":"\\(\\frac34\\)"},"answer":"B","explanation":"\\((4^3)^{-1/3}=\\frac14\\)","marks":1},{"question":"Simplify / evaluate: \\(81^{-1/4}\\)","options":{"A":"\\(\\frac12\\)","B":"\\(\\frac16\\)","C":"\\(\\frac13\\)","D":"\\(\\frac15\\)"},"answer":"C","explanation":"\\(3^{-1}=\\frac13\\)","marks":1},{"question":"Simplify / evaluate: \\(32^{-4/5}\\)","options":{"A":"\\(\\frac1{16}\\)","B":"\\(\\frac2{16}\\)","C":"\\(\\frac4{16}\\)","D":"\\(\\frac12\\)"},"answer":"A","explanation":"\\(2^{-4}=\\frac1{16}\\)","marks":1},{"question":"Simplify / evaluate: \\((25a^2)^{1/2}\\)","options":{"A":"\\(4a\\)","B":"\\(3a\\)","C":"\\(2a\\)","D":"\\(5a\\)"},"answer":"D","explanation":"\\(5a\\) (Assuming positive variables as intended by the options.)","marks":1},{"question":"Simplify / evaluate: \\((27x^{-3})^{1/3}\\)","options":{"A":"\\(3x\\)","B":"\\(3x^2\\)","C":"\\(\\frac3x\\)","D":"\\(3x^{-2}\\)"},"answer":"C","explanation":"\\(3x^{-1}=\\frac3x\\)","marks":1},{"question":"Simplify / evaluate: \\((64m^{-6}n^3)^{2/3}\\)","options":{"A":"\\(\\frac{16n^2}{m^2}\\)","B":"\\(\\frac{16n^3}{m^3}\\)","C":"\\(\\frac{16n^2}{m^4}\\)","D":"\\(\\frac{8n^2}{m^4}\\)"},"answer":"C","explanation":"\\(16m^{-4}n^2=\\frac{16n^2}{m^4}\\)","marks":1},{"question":"Simplify / evaluate: \\((81a^4b^8c^{-4})^{1/4}\\)","options":{"A":"\\(\\frac{3a^2b^2}c\\)","B":"\\(\\frac{3a^2b}c\\)","C":"\\(\\frac{3ab}c\\)","D":"\\(\\frac{3ab^2}c\\)"},"answer":"D","explanation":"\\(\\frac{3ab^2}c\\) (Assuming positive variables as intended by the options.)","marks":1},{"question":"Simplify / evaluate: \\((3x^{-3}y^3)^{-2}\\)","options":{"A":"\\(\\frac{x^6}{9y^6}\\)","B":"\\(\\frac{x^5}{9y^5}\\)","C":"\\(\\frac{x^4}{9y^4}\\)","D":"\\(\\frac{x^2}{y^2}\\)"},"answer":"A","explanation":"\\(3^{-2}x^6y^{-6}=\\frac{x^6}{9y^6}\\)","marks":1},{"question":"Simplify / evaluate: \\((6ab^2c^{-3})^{-1}\\)","options":{"A":"\\(\\frac{c^3}{6ab}\\)","B":"\\(\\frac{c^3}{6ab^2}\\)","C":"\\(\\frac c{6ab}\\)","D":"\\(\\frac{c^2}{ab^2}\\)"},"answer":"B","explanation":"\\(\\frac{c^3}{6ab^2}\\)","marks":1},{"question":"Simplify / evaluate: \\((-3a^{3/4}b^{-1/4})^4\\)","options":{"A":"\\(\\frac{81}{b^3}\\)","B":"\\(\\frac8{a^3b}\\)","C":"\\(\\frac{81a^3}b\\)","D":"\\(81a^3b\\)"},"answer":"C","explanation":"\\((-3)^4a^3b^{-1}=\\frac{81a^3}b\\)","marks":1},{"question":"Simplify / evaluate: \\((32a^{10}b^{-5})^{1/5}\\)","options":{"A":"\\(2ab\\)","B":"\\(2a^2b\\)","C":"\\(2ab^2\\)","D":"\\(\\frac{2a^2}b\\)"},"answer":"D","explanation":"\\(2a^2b^{-1}=\\frac{2a^2}b\\)","marks":1},{"question":"Simplify / evaluate: \\(\\sqrt[3]{x^{18}y^{-12}z^3}\\)","options":{"A":"\\(\\frac{x^6z}{y^4}\\)","B":"\\(\\frac{xz}y\\)","C":"\\(\\frac{x^6z^6}{y^4}\\)","D":"\\(\\frac{x^3y^2}{z^4}\\)"},"answer":"A","explanation":"\\(\\frac{x^6z}{y^4}\\)","marks":1},{"question":"Simplify / evaluate: \\(\\frac{x^{m+n}x^{n+l}x^{l+m}}{(x^mx^nx^l)^2}\\)","options":{"A":"\\(2\\)","B":"\\(3\\)","C":"\\(0\\)","D":"\\(1\\)"},"answer":"D","explanation":"\\(x^{2(m+n+l)-2(m+n+l)}=1\\)","marks":1},{"question":"Simplify / evaluate: \\((ab)^{y-z}(bc)^{z-x}(ca)^{x-y}\\)","options":{"A":"\\(a^{x+z}b^{y+x}c^{z+x}\\)","B":"\\(a^{x+y}b^{y+z}c^{z+x}\\)","C":"\\(a^xb^yc^z\\)","D":"\\(a^{x-z}b^{y-x}c^{z-y}\\)"},"answer":"D","explanation":"\\(a^{x-z}b^{y-x}c^{z-y}\\)","marks":1},{"question":"Simplify / evaluate: \\(\\frac{a^{7+2n}(a^2)^{3n+2}}{(a^4)^{2n+3}}\\)","options":{"A":"\\(a\\)","B":"\\(\\frac1a\\)","C":"\\(a^2\\)","D":"\\(\\frac1{a^2}\\)"},"answer":"B","explanation":"\\(a^{7+2n+6n+4-8n-12}=a^{-1}=\\frac1a\\)","marks":1},{"question":"Simplify / evaluate: \\(\\left(\\frac{16}{625}\\right)^{1/4}\\)","options":{"A":"\\(\\frac52\\)","B":"\\(2\\)","C":"\\(5\\)","D":"\\(\\frac25\\)"},"answer":"D","explanation":"\\(\\frac25\\)","marks":1},{"question":"Simplify / evaluate: \\(\\left(\\frac{81}{16}\\right)^{-1/4}\\)","options":{"A":"\\(\\frac23\\)","B":"\\(2\\)","C":"\\(3\\)","D":"\\(\\frac42\\)"},"answer":"A","explanation":"\\(\\left(\\frac32\\right)^{-1}=\\frac23\\)","marks":1},{"question":"Simplify / evaluate: \\(81^{-1}3^{-5}3^9 64^{5/6}(\\sqrt[3]3)^6\\)","options":{"A":"\\(280\\)","B":"\\(820\\)","C":"\\(288\\)","D":"\\(28\\)"},"answer":"C","explanation":"\\(3^{-4-5+9}2^5 3^2=288\\)","marks":1},{"question":"Simplify / evaluate: \\(\\sqrt{\\frac{y^3}x}\\sqrt{\\frac yx}\\)","options":{"A":"\\(\\frac{y^2}{x^2}\\)","B":"\\(\\frac yx\\)","C":"\\(\\frac{y^2}x\\)","D":"\\(\\frac{x^2}{y^2}\\)"},"answer":"C","explanation":"\\(\\sqrt{\\frac{y^4}{x^2}}=\\frac{y^2}{x}\\) (Assuming positive variables as intended by the options.)","marks":1}]},{"name":"WS-2","questions":[{"question":"Simplify / evaluate: \\((-4)^3\\)","options":{"A":"\\(64\\)","B":"\\(-12\\)","C":"\\(-64\\)","D":"\\(12\\)"},"answer":"C","explanation":"\\((-4)(-4)(-4)=-64\\)","marks":1},{"question":"Simplify / evaluate: \\(a\\times a\\times a\\times c\\times c\\times d\\times d\\)","options":{"A":"\\(a^3c^2d^2\\)","B":"\\(a^2c^3d^2\\)","C":"\\(a^3c^2d^3\\)","D":"\\(a^3c^3d^2\\)"},"answer":"A","explanation":"\\(a^3c^2d^2\\)","marks":1},{"question":"Simplify / evaluate: \\(2\\times2\\times a\\times a\\)","options":{"A":"\\(2\\times a\\)","B":"\\(2^2a^2\\)","C":"\\(2^2a\\)","D":"\\(2a^2\\)"},"answer":"B","explanation":"\\(2^2a^2\\)","marks":1},{"question":"Simplify / evaluate: \\(343\\text{ in exponential notation}\\)","options":{"A":"\\(7^2\\)","B":"\\(3^4\\)","C":"\\(7^3\\)","D":"\\(3^5\\)"},"answer":"C","explanation":"\\(7\\times7\\times7=343\\)","marks":1},{"question":"Simplify / evaluate: \\(2\\times10^3\\)","options":{"A":"\\(200\\)","B":"\\(2000\\)","C":"\\(20000\\)","D":"\\(20\\)"},"answer":"B","explanation":"\\(2\\times1000=2000\\)","marks":1},{"question":"Simplify / evaluate: \\(0\\times10^2\\)","options":{"A":"\\(0\\)","B":"\\(100\\)","C":"\\(1000\\)","D":"\\(1\\)"},"answer":"A","explanation":"\\(0\\times100=0\\)","marks":1},{"question":"Simplify / evaluate: \\((-3)(-2)^3\\)","options":{"A":"\\(42\\)","B":"\\(3\\)","C":"\\(8\\)","D":"\\(24\\)"},"answer":"D","explanation":"\\((-3)(-8)=24\\)","marks":1},{"question":"Simplify / evaluate: \\((-3)^2(-5)^2\\)","options":{"A":"\\(225\\)","B":"\\(-225\\)","C":"\\(125\\)","D":"\\(-125\\)"},"answer":"A","explanation":"\\(9\\times25=225\\)","marks":1},{"question":"Simplify / evaluate: \\(\\text{Which is greatest: }3^4,4^3,2^4,4^2?\\)","options":{"A":"\\(3^4\\)","B":"\\(2^4\\)","C":"\\(4^2\\)","D":"\\(4^3\\)"},"answer":"A","explanation":"\\(81>64>16\\)","marks":1},{"question":"Simplify / evaluate: \\(2^2\\times2^3\\)","options":{"A":"\\(2^5\\)","B":"\\(5^2\\)","C":"\\(2^2\\)","D":"\\(2^3\\)"},"answer":"A","explanation":"\\(2^{2+3}=2^5\\)","marks":1},{"question":"Simplify / evaluate: \\(3^7\\div3^4\\)","options":{"A":"\\(72\\)","B":"\\(27\\)","C":"\\(9\\)","D":"\\(3\\)"},"answer":"B","explanation":"\\(3^{7-4}=27\\)","marks":1},{"question":"Simplify / evaluate: \\(a^9\\div a^2\\)","options":{"A":"\\(a^9\\)","B":"\\(a^2\\)","C":"\\(a^{18}\\)","D":"\\(a^7\\)"},"answer":"D","explanation":"\\(a^{9-2}=a^7\\)","marks":1}]}]};
+window.iitOthersData = {
+  "worksheets": [
+    {
+      "name": "WS-1",
+      "questions": [
+        {
+          "question": "Simplify / evaluate: \\(a^6 a^8\\)",
+          "options": {
+            "A": "\\(a^{13}\\)",
+            "B": "\\(a^{14}\\)",
+            "C": "\\(a^4\\)",
+            "D": "\\(a^{15}\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}a^6 a^8&=a^{6+8}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{a^{14}}&&\\scriptstyle 6+8=14\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(x^5 x^{-3}\\)",
+          "options": {
+            "A": "\\(x^2\\)",
+            "B": "\\(x^3\\)",
+            "C": "\\(x^4\\)",
+            "D": "\\(x^5\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^5 x^{-3}&=x^{5+(-3)}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{x^2}&&\\scriptstyle 5-3=2\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(z^9 z^3 z^{-6}\\)",
+          "options": {
+            "A": "\\(z^5\\)",
+            "B": "\\(z^4\\)",
+            "C": "\\(z^2\\)",
+            "D": "\\(z^6\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}z^9 z^3 z^{-6}&=z^{9+3-6}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=z^{12-6}&&\\\\[7pt]&=\\boxed{z^6}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(a^2b^3 a^5b^2\\)",
+          "options": {
+            "A": "\\(a^7b^5\\)",
+            "B": "\\(a^5b^7\\)",
+            "C": "\\(a^5b^5\\)",
+            "D": "\\(\\text{None}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}a^2b^3 a^5b^2&=(a^2a^5)(b^3b^2)&&\\\\[7pt]&=a^{2+5}b^{3+2}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{a^7b^5}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(5x^7\\cdot3x^4\\)",
+          "options": {
+            "A": "\\(15x^{13}\\)",
+            "B": "\\(x^{11}\\)",
+            "C": "\\(15x^{11}\\)",
+            "D": "\\(\\frac{15}{x^{11}}\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}5x^7\\cdot3x^4&=(5\\times3)x^{7+4}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{15x^{11}}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(p^3q^4\\cdot p^5q^{-5}\\)",
+          "options": {
+            "A": "\\(\\frac p{q^8}\\)",
+            "B": "\\(\\frac{p^8}q\\)",
+            "C": "\\(\\frac pq\\)",
+            "D": "\\(\\frac p{q^2}\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}p^3q^4\\cdot p^5q^{-5}&=p^{3+5}q^{4+(-5)}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=p^8q^{-1}&&\\\\[7pt]&=\\boxed{\\frac{p^8}{q}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(x^7y^{-5}\\cdot x^{-5}y^3\\)",
+          "options": {
+            "A": "\\(\\frac{x^2}y\\)",
+            "B": "\\(\\frac x{y^2}\\)",
+            "C": "\\(\\frac{x^2}{y^2}\\)",
+            "D": "\\(\\frac xy\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^7y^{-5}\\cdot x^{-5}y^3&=x^{7-5}y^{-5+3}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=x^2y^{-2}&&\\\\[7pt]&=\\boxed{\\frac{x^2}{y^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(x^{-2}y^5\\cdot x^0y^{-7}\\)",
+          "options": {
+            "A": "\\(\\frac1{x^2y^2}\\)",
+            "B": "\\(\\frac{x^2}{y^2}\\)",
+            "C": "\\(\\frac1{x^2y}\\)",
+            "D": "\\(\\frac1{xy^2}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^{-2}y^5\\cdot x^0y^{-7}&=x^{-2+0}y^{5-7}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=x^{-2}y^{-2}&&\\\\[7pt]&=\\boxed{\\frac1{x^2y^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(x^6y^4z^{-2}\\cdot x^{-3}y^{-5}z^{-1}\\cdot x^2z^4\\)",
+          "options": {
+            "A": "\\(\\frac{x^5}y\\)",
+            "B": "\\(x^5z\\)",
+            "C": "\\(\\frac{x^2}z\\)",
+            "D": "\\(\\frac{x^5z}y\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}x^6y^4z^{-2}\\cdot x^{-3}y^{-5}z^{-1}\\cdot x^2z^4&=x^{6-3+2}y^{4-5}z^{-2-1+4}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=x^5y^{-1}z&&\\\\[7pt]&=\\boxed{\\frac{x^5z}{y}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\frac{x^{12}}{x^7}\\)",
+          "options": {
+            "A": "\\(x^4\\)",
+            "B": "\\(x^6\\)",
+            "C": "\\(x^5\\)",
+            "D": "\\(x^2\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{x^{12}}{x^7}&=x^{12-7}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\boxed{x^5}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\frac{z^6}{z^{-3}}\\)",
+          "options": {
+            "A": "\\(z^4\\)",
+            "B": "\\(z^9\\)",
+            "C": "\\(z^2\\)",
+            "D": "\\(z^3\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{z^6}{z^{-3}}&=z^{6-(-3)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=z^{6+3}&&\\\\[7pt]&=\\boxed{z^9}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\frac{m^5n^3}{m^2n^{-4}}\\)",
+          "options": {
+            "A": "\\(m^3n^3\\)",
+            "B": "\\(m^3n^5\\)",
+            "C": "\\(mn^3\\)",
+            "D": "\\(m^3n^7\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{m^5n^3}{m^2n^{-4}}&=m^{5-2}n^{3-(-4)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=m^3n^{3+4}&&\\\\[7pt]&=\\boxed{m^3n^7}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(18x^9\\div6x^7\\)",
+          "options": {
+            "A": "\\(3x^2\\)",
+            "B": "\\(\\frac3{x^2}\\)",
+            "C": "\\(\\frac{x^2}3\\)",
+            "D": "\\(3x\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}18x^9\\div6x^7&=\\frac{18}{6}x^{9-7}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\boxed{3x^2}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(7a^{12}\\div56a^{15}\\)",
+          "options": {
+            "A": "\\(\\frac8{a^3}\\)",
+            "B": "\\(\\frac1{8a^3}\\)",
+            "C": "\\(\\frac{a^3}8\\)",
+            "D": "\\(8a^3\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}7a^{12}\\div56a^{15}&=\\frac7{56}a^{12-15}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\frac18a^{-3}&&\\\\[7pt]&=\\boxed{\\frac1{8a^3}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(a^{13}b^7\\div a^5b^{-3}\\)",
+          "options": {
+            "A": "\\(a^8b^8\\)",
+            "B": "\\(a^5b^{10}\\)",
+            "C": "\\(a^8b^{10}\\)",
+            "D": "\\(a^8b^4\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}a^{13}b^7\\div a^5b^{-3}&=a^{13-5}b^{7-(-3)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=a^8b^{7+3}&&\\\\[7pt]&=\\boxed{a^8b^{10}}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(7x^{14}\\div21x^{-10}\\)",
+          "options": {
+            "A": "\\(\\frac{x^{24}}3\\)",
+            "B": "\\(\\frac{x^3}{24}\\)",
+            "C": "\\(3x^{24}\\)",
+            "D": "\\(\\frac3{x^{24}}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}7x^{14}\\div21x^{-10}&=\\frac7{21}x^{14-(-10)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\frac13x^{24}&&\\\\[7pt]&=\\boxed{\\frac{x^{24}}3}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(p^{11}\\div p^{11}\\)",
+          "options": {
+            "A": "\\(2\\)",
+            "B": "\\(3\\)",
+            "C": "\\(4\\)",
+            "D": "\\(1\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}p^{11}\\div p^{11}&=p^{11-11}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=p^0&&\\\\[7pt]&=\\boxed{1}&&\\scriptstyle a^0=1\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\frac{a^7b^5c^4}{a^{-2}b^3c^6}\\)",
+          "options": {
+            "A": "\\(\\frac{a^9b^2}{c^2}\\)",
+            "B": "\\(\\frac{a^2b^9}{c^2}\\)",
+            "C": "\\(\\frac{a^9b^2}{c^4}\\)",
+            "D": "\\(\\frac{a^2b^9}{c^4}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{a^7b^5c^4}{a^{-2}b^3c^6}&=a^{7-(-2)}b^{5-3}c^{4-6}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=a^9b^2c^{-2}&&\\\\[7pt]&=\\boxed{\\frac{a^9b^2}{c^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((a^3)^2\\)",
+          "options": {
+            "A": "\\(a^5\\)",
+            "B": "\\(a^6\\)",
+            "C": "\\(a^4\\)",
+            "D": "\\(a^3\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(a^3)^2&=a^{3\\times2}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{a^6}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((2x^2y)^4\\)",
+          "options": {
+            "A": "\\(16x^8y^8\\)",
+            "B": "\\(16x^8y^4\\)",
+            "C": "\\(8x^8y^4\\)",
+            "D": "\\(16x^4y^8\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(2x^2y)^4&=2^4(x^2)^4y^4&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=2^4x^{2\\times4}y^4&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{16x^8y^4}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((m^2n^{-3})^4\\)",
+          "options": {
+            "A": "\\(\\frac{m^8}{n^8}\\)",
+            "B": "\\(\\frac{m^4}{n^4}\\)",
+            "C": "\\(\\frac{m^8}{n^{12}}\\)",
+            "D": "\\(\\frac{m^{12}}{n^8}\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(m^2n^{-3})^4&=m^{2\\times4}n^{-3\\times4}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=m^8n^{-12}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{m^8}{n^{12}}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((x^2y^{-3})^{-2}\\)",
+          "options": {
+            "A": "\\(\\frac{y^4}{x^4}\\)",
+            "B": "\\(\\frac{x^4}{y^6}\\)",
+            "C": "\\(\\frac{y^6}{x^6}\\)",
+            "D": "\\(\\frac{y^6}{x^4}\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(x^2y^{-3})^{-2}&=x^{2\\times(-2)}y^{(-3)\\times(-2)}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=x^{-4}y^6&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{y^6}{x^4}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((3x^3y^{-3})^2\\)",
+          "options": {
+            "A": "\\(\\frac{9x^6}{y^6}\\)",
+            "B": "\\(\\frac{3x^6}{y^6}\\)",
+            "C": "\\(\\frac{x^6}{y^6}\\)",
+            "D": "\\(\\frac{9x^3}{y^3}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(3x^3y^{-3})^2&=3^2x^{3\\times2}y^{-3\\times2}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=9x^6y^{-6}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{9x^6}{y^6}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((5m^4n^{-3})^3\\)",
+          "options": {
+            "A": "\\(\\frac{125m^{12}}{n^5}\\)",
+            "B": "\\(\\frac{125m^5}{n^{12}}\\)",
+            "C": "\\(\\frac{125m^{12}}{n^9}\\)",
+            "D": "\\(\\frac{m^{12}}{n^9}\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(5m^4n^{-3})^3&=5^3m^{4\\times3}n^{-3\\times3}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=125m^{12}n^{-9}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{125m^{12}}{n^9}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(36^{1/2}\\)",
+          "options": {
+            "A": "\\(3\\)",
+            "B": "\\(6\\)",
+            "C": "\\(4\\)",
+            "D": "\\(9\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}36^{1/2}&=(6^2)^{1/2}&&\\scriptstyle 36=6^2\\\\[7pt]&=6^{2\\times1/2}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{6}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(27^{2/3}\\)",
+          "options": {
+            "A": "\\(1\\)",
+            "B": "\\(7\\)",
+            "C": "\\(9\\)",
+            "D": "\\(13\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}27^{2/3}&=(3^3)^{2/3}&&\\scriptstyle 27=3^3\\\\[7pt]&=3^{3\\times2/3}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=3^2&&\\\\[7pt]&=\\boxed{9}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(16^{-3/4}\\)",
+          "options": {
+            "A": "\\(\\frac14\\)",
+            "B": "\\(\\frac13\\)",
+            "C": "\\(\\frac17\\)",
+            "D": "\\(\\frac18\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}16^{-3/4}&=(2^4)^{-3/4}&&\\scriptstyle 16=2^4\\\\[7pt]&=2^{4\\times(-3/4)}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=2^{-3}&&\\\\[7pt]&=\\frac1{2^3}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\\\[7pt]&=\\boxed{\\frac18}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(64^{-1/3}\\)",
+          "options": {
+            "A": "\\(\\frac12\\)",
+            "B": "\\(\\frac14\\)",
+            "C": "\\(\\frac16\\)",
+            "D": "\\(\\frac34\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}64^{-1/3}&=(4^3)^{-1/3}&&\\scriptstyle 64=4^3\\\\[7pt]&=4^{3\\times(-1/3)}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=4^{-1}&&\\\\[7pt]&=\\boxed{\\frac14}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(81^{-1/4}\\)",
+          "options": {
+            "A": "\\(\\frac12\\)",
+            "B": "\\(\\frac16\\)",
+            "C": "\\(\\frac13\\)",
+            "D": "\\(\\frac15\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}81^{-1/4}&=(3^4)^{-1/4}&&\\scriptstyle 81=3^4\\\\[7pt]&=3^{4\\times(-1/4)}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=3^{-1}&&\\\\[7pt]&=\\boxed{\\frac13}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(32^{-4/5}\\)",
+          "options": {
+            "A": "\\(\\frac1{16}\\)",
+            "B": "\\(\\frac2{16}\\)",
+            "C": "\\(\\frac4{16}\\)",
+            "D": "\\(\\frac12\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}32^{-4/5}&=(2^5)^{-4/5}&&\\scriptstyle 32=2^5\\\\[7pt]&=2^{5\\times(-4/5)}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=2^{-4}&&\\\\[7pt]&=\\frac1{2^4}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\\\[7pt]&=\\boxed{\\frac1{16}}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((25a^2)^{1/2}\\)",
+          "options": {
+            "A": "\\(4a\\)",
+            "B": "\\(3a\\)",
+            "C": "\\(2a\\)",
+            "D": "\\(5a\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(25a^2)^{1/2}&=(5^2)^{1/2}(a^2)^{1/2}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=5|a|&&\\scriptstyle \\sqrt{a^2}=|a|\\\\[7pt]&=\\boxed{5a}&&\\scriptstyle a\\ge0\\end{aligned}\\]</div><p>Assume positive variables, as intended by the options.</p>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((27x^{-3})^{1/3}\\)",
+          "options": {
+            "A": "\\(3x\\)",
+            "B": "\\(3x^2\\)",
+            "C": "\\(\\frac3x\\)",
+            "D": "\\(3x^{-2}\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(27x^{-3})^{1/3}&=(3^3)^{1/3}x^{-3\\times1/3}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=3x^{-1}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac3x}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((64m^{-6}n^3)^{2/3}\\)",
+          "options": {
+            "A": "\\(\\frac{16n^2}{m^2}\\)",
+            "B": "\\(\\frac{16n^3}{m^3}\\)",
+            "C": "\\(\\frac{16n^2}{m^4}\\)",
+            "D": "\\(\\frac{8n^2}{m^4}\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(64m^{-6}n^3)^{2/3}&=(4^3)^{2/3}m^{-6\\times2/3}n^{3\\times2/3}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=4^2m^{-4}n^2&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{16n^2}{m^4}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((81a^4b^8c^{-4})^{1/4}\\)",
+          "options": {
+            "A": "\\(\\frac{3a^2b^2}c\\)",
+            "B": "\\(\\frac{3a^2b}c\\)",
+            "C": "\\(\\frac{3ab}c\\)",
+            "D": "\\(\\frac{3ab^2}c\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(81a^4b^8c^{-4})^{1/4}&=(3^4)^{1/4}(a^4)^{1/4}(b^8)^{1/4}(c^{-4})^{1/4}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=3ab^2c^{-1}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{3ab^2}{c}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div><p>Assume positive variables, as intended by the options.</p>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((3x^{-3}y^3)^{-2}\\)",
+          "options": {
+            "A": "\\(\\frac{x^6}{9y^6}\\)",
+            "B": "\\(\\frac{x^5}{9y^5}\\)",
+            "C": "\\(\\frac{x^4}{9y^4}\\)",
+            "D": "\\(\\frac{x^2}{y^2}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(3x^{-3}y^3)^{-2}&=3^{-2}x^{(-3)(-2)}y^{3(-2)}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=3^{-2}x^6y^{-6}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{x^6}{9y^6}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((6ab^2c^{-3})^{-1}\\)",
+          "options": {
+            "A": "\\(\\frac{c^3}{6ab}\\)",
+            "B": "\\(\\frac{c^3}{6ab^2}\\)",
+            "C": "\\(\\frac c{6ab}\\)",
+            "D": "\\(\\frac{c^2}{ab^2}\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(6ab^2c^{-3})^{-1}&=6^{-1}a^{-1}b^{2(-1)}c^{(-3)(-1)}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=6^{-1}a^{-1}b^{-2}c^3&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{c^3}{6ab^2}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((-3a^{3/4}b^{-1/4})^4\\)",
+          "options": {
+            "A": "\\(\\frac{81}{b^3}\\)",
+            "B": "\\(\\frac8{a^3b}\\)",
+            "C": "\\(\\frac{81a^3}b\\)",
+            "D": "\\(81a^3b\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(-3a^{3/4}b^{-1/4})^4&=(-3)^4a^{(3/4)4}b^{(-1/4)4}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=81a^3b^{-1}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{81a^3}{b}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((32a^{10}b^{-5})^{1/5}\\)",
+          "options": {
+            "A": "\\(2ab\\)",
+            "B": "\\(2a^2b\\)",
+            "C": "\\(2ab^2\\)",
+            "D": "\\(\\frac{2a^2}b\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(32a^{10}b^{-5})^{1/5}&=(2^5)^{1/5}a^{10/5}b^{-5/5}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=2a^2b^{-1}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{2a^2}{b}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\sqrt[3]{x^{18}y^{-12}z^3}\\)",
+          "options": {
+            "A": "\\(\\frac{x^6z}{y^4}\\)",
+            "B": "\\(\\frac{xz}y\\)",
+            "C": "\\(\\frac{x^6z^6}{y^4}\\)",
+            "D": "\\(\\frac{x^3y^2}{z^4}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\sqrt[3]{x^{18}y^{-12}z^3}&=(x^{18}y^{-12}z^3)^{1/3}&&\\scriptstyle a^{1/n}=\\sqrt[n]{a}\\\\[7pt]&=x^{18/3}y^{-12/3}z^{3/3}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=x^6y^{-4}z&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac{x^6z}{y^4}}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\frac{x^{m+n}x^{n+l}x^{l+m}}{(x^mx^nx^l)^2}\\)",
+          "options": {
+            "A": "\\(2\\)",
+            "B": "\\(3\\)",
+            "C": "\\(0\\)",
+            "D": "\\(1\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{x^{m+n}x^{n+l}x^{l+m}}{(x^mx^nx^l)^2}&=\\frac{x^{m+n+n+l+l+m}}{(x^{m+n+l})^2}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\frac{x^{2(m+n+l)}}{x^{2(m+n+l)}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=x^0&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\boxed{1}&&\\scriptstyle a^0=1\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((ab)^{y-z}(bc)^{z-x}(ca)^{x-y}\\)",
+          "options": {
+            "A": "\\(a^{x+z}b^{y+x}c^{z+x}\\)",
+            "B": "\\(a^{x+y}b^{y+z}c^{z+x}\\)",
+            "C": "\\(a^xb^yc^z\\)",
+            "D": "\\(a^{x-z}b^{y-x}c^{z-y}\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(ab)^{y-z}(bc)^{z-x}(ca)^{x-y}&=a^{y-z}b^{y-z}b^{z-x}c^{z-x}c^{x-y}a^{x-y}&&\\scriptstyle (ab)^n=a^nb^n\\\\[7pt]&=a^{y-z+x-y}b^{y-z+z-x}c^{z-x+x-y}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{a^{x-z}b^{y-x}c^{z-y}}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\frac{a^{7+2n}(a^2)^{3n+2}}{(a^4)^{2n+3}}\\)",
+          "options": {
+            "A": "\\(a\\)",
+            "B": "\\(\\frac1a\\)",
+            "C": "\\(a^2\\)",
+            "D": "\\(\\frac1{a^2}\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\frac{a^{7+2n}(a^2)^{3n+2}}{(a^4)^{2n+3}}&=\\frac{a^{7+2n}a^{6n+4}}{a^{8n+12}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=a^{7+2n+6n+4-(8n+12)}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=a^{11+8n-8n-12}&&\\\\[7pt]&=a^{-1}&&\\\\[7pt]&=\\boxed{\\frac1a}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\left(\\frac{16}{625}\\right)^{1/4}\\)",
+          "options": {
+            "A": "\\(\\frac52\\)",
+            "B": "\\(2\\)",
+            "C": "\\(5\\)",
+            "D": "\\(\\frac25\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\left(\\frac{16}{625}\\right)^{1/4}&=\\frac{(2^4)^{1/4}}{(5^4)^{1/4}}&&\\scriptstyle (\\frac ab)^n=\\frac{a^n}{b^n}\\\\[7pt]&=\\frac{2^{4/4}}{5^{4/4}}&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=\\boxed{\\frac25}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\left(\\frac{81}{16}\\right)^{-1/4}\\)",
+          "options": {
+            "A": "\\(\\frac23\\)",
+            "B": "\\(2\\)",
+            "C": "\\(3\\)",
+            "D": "\\(\\frac42\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\left(\\frac{81}{16}\\right)^{-1/4}&=\\left(\\frac{3^4}{2^4}\\right)^{-1/4}&&\\\\[7pt]&=\\left(\\frac32\\right)^{-1}&&\\scriptstyle (\\frac ab)^n=\\frac{a^n}{b^n}\\\\[7pt]&=\\boxed{\\frac23}&&\\scriptstyle a^{-n}=\\frac1{a^n}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(81^{-1}3^{-5}3^9 64^{5/6}(\\sqrt[3]3)^6\\)",
+          "options": {
+            "A": "\\(280\\)",
+            "B": "\\(820\\)",
+            "C": "\\(288\\)",
+            "D": "\\(28\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}81^{-1}3^{-5}3^9 64^{5/6}(\\sqrt[3]3)^6&=(3^4)^{-1}3^{-5}3^9(2^6)^{5/6}(3^{1/3})^6&&\\scriptstyle a^{1/n}=\\sqrt[n]{a}\\\\[7pt]&=3^{-4}3^{-5}3^9 2^5 3^2&&\\scriptstyle (a^m)^n=a^{mn}\\\\[7pt]&=3^{-4-5+9}2^5 3^2&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=1\\times32\\times9&&\\scriptstyle a^0=1\\\\[7pt]&=\\boxed{288}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\sqrt{\\frac{y^3}x}\\sqrt{\\frac yx}\\)",
+          "options": {
+            "A": "\\(\\frac{y^2}{x^2}\\)",
+            "B": "\\(\\frac yx\\)",
+            "C": "\\(\\frac{y^2}x\\)",
+            "D": "\\(\\frac{x^2}{y^2}\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}\\sqrt{\\frac{y^3}x}\\sqrt{\\frac yx}&=\\sqrt{\\frac{y^3}{x}\\cdot\\frac yx}&&\\scriptstyle \\sqrt u\\sqrt v=\\sqrt{uv}\\\\[7pt]&=\\sqrt{\\frac{y^4}{x^2}}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{\\frac{y^2}{x}}&&\\scriptstyle (\\frac ab)^n=\\frac{a^n}{b^n}\\end{aligned}\\]</div><p>Assume positive variables, as intended by the options.</p>",
+          "marks": 1
+        }
+      ]
+    },
+    {
+      "name": "WS-2",
+      "questions": [
+        {
+          "question": "Simplify / evaluate: \\((-4)^3\\)",
+          "options": {
+            "A": "\\(64\\)",
+            "B": "\\(-12\\)",
+            "C": "\\(-64\\)",
+            "D": "\\(12\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(-4)^3&=(-4)(-4)(-4)&&\\scriptstyle a^n=\\underbrace{a\\times\\cdots\\times a}_{n\\text{ factors}}\\\\[7pt]&=16(-4)&&\\\\[7pt]&=\\boxed{-64}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(a\\times a\\times a\\times c\\times c\\times d\\times d\\)",
+          "options": {
+            "A": "\\(a^3c^2d^2\\)",
+            "B": "\\(a^2c^3d^2\\)",
+            "C": "\\(a^3c^2d^3\\)",
+            "D": "\\(a^3c^3d^2\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}a\\times a\\times a\\times c\\times c\\times d\\times d&=(a\\times a\\times a)(c\\times c)(d\\times d)&&\\\\[7pt]&=\\boxed{a^3c^2d^2}&&\\scriptstyle a^n=\\underbrace{a\\times\\cdots\\times a}_{n\\text{ factors}}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(2\\times2\\times a\\times a\\)",
+          "options": {
+            "A": "\\(2\\times a\\)",
+            "B": "\\(2^2a^2\\)",
+            "C": "\\(2^2a\\)",
+            "D": "\\(2a^2\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}2\\times2\\times a\\times a&=(2\\times2)(a\\times a)&&\\\\[7pt]&=\\boxed{2^2a^2}&&\\scriptstyle a^n=\\underbrace{a\\times\\cdots\\times a}_{n\\text{ factors}}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(343\\text{ in exponential notation}\\)",
+          "options": {
+            "A": "\\(7^2\\)",
+            "B": "\\(3^4\\)",
+            "C": "\\(7^3\\)",
+            "D": "\\(3^5\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}343\\text{ in exponential notation}&=7\\times49&&\\\\[7pt]&=7\\times7\\times7&&\\\\[7pt]&=\\boxed{7^3}&&\\scriptstyle a^n=\\underbrace{a\\times\\cdots\\times a}_{n\\text{ factors}}\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(2\\times10^3\\)",
+          "options": {
+            "A": "\\(200\\)",
+            "B": "\\(2000\\)",
+            "C": "\\(20000\\)",
+            "D": "\\(20\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}2\\times10^3&=2\\times(10\\times10\\times10)&&\\scriptstyle a^n=\\underbrace{a\\times\\cdots\\times a}_{n\\text{ factors}}\\\\[7pt]&=2\\times1000&&\\\\[7pt]&=\\boxed{2000}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(0\\times10^2\\)",
+          "options": {
+            "A": "\\(0\\)",
+            "B": "\\(100\\)",
+            "C": "\\(1000\\)",
+            "D": "\\(1\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}0\\times10^2&=0\\times(10\\times10)&&\\scriptstyle a^n=\\underbrace{a\\times\\cdots\\times a}_{n\\text{ factors}}\\\\[7pt]&=0\\times100&&\\\\[7pt]&=\\boxed{0}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((-3)(-2)^3\\)",
+          "options": {
+            "A": "\\(42\\)",
+            "B": "\\(3\\)",
+            "C": "\\(8\\)",
+            "D": "\\(24\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(-3)(-2)^3&=(-3)[(-2)(-2)(-2)]&&\\scriptstyle a^n=\\underbrace{a\\times\\cdots\\times a}_{n\\text{ factors}}\\\\[7pt]&=(-3)(-8)&&\\\\[7pt]&=\\boxed{24}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\((-3)^2(-5)^2\\)",
+          "options": {
+            "A": "\\(225\\)",
+            "B": "\\(-225\\)",
+            "C": "\\(125\\)",
+            "D": "\\(-125\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}(-3)^2(-5)^2&=[(-3)(-3)][(-5)(-5)]&&\\scriptstyle a^n=\\underbrace{a\\times\\cdots\\times a}_{n\\text{ factors}}\\\\[7pt]&=9\\times25&&\\\\[7pt]&=\\boxed{225}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(\\text{Which is greatest: }3^4,4^3,2^4,4^2?\\)",
+          "options": {
+            "A": "\\(3^4\\)",
+            "B": "\\(2^4\\)",
+            "C": "\\(4^2\\)",
+            "D": "\\(4^3\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto\">\\[\\begin{aligned}3^4&=3\\times3\\times3\\times3=81\\\\4^3&=4\\times4\\times4=64\\\\2^4&=2\\times2\\times2\\times2=16\\\\4^2&=4\\times4=16\\end{aligned}\\]</div><p>Since \\(81>64>16\\), the greatest is \\(\\boxed{3^4}\\).</p>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(2^2\\times2^3\\)",
+          "options": {
+            "A": "\\(2^5\\)",
+            "B": "\\(5^2\\)",
+            "C": "\\(2^2\\)",
+            "D": "\\(2^3\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}2^2\\times2^3&=2^{2+3}&&\\scriptstyle a^m a^n=a^{m+n}\\\\[7pt]&=\\boxed{2^5}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(3^7\\div3^4\\)",
+          "options": {
+            "A": "\\(72\\)",
+            "B": "\\(27\\)",
+            "C": "\\(9\\)",
+            "D": "\\(3\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}3^7\\div3^4&=3^{7-4}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=3^3&&\\\\[7pt]&=3\\times3\\times3&&\\scriptstyle a^n=\\underbrace{a\\times\\cdots\\times a}_{n\\text{ factors}}\\\\[7pt]&=\\boxed{27}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        },
+        {
+          "question": "Simplify / evaluate: \\(a^9\\div a^2\\)",
+          "options": {
+            "A": "\\(a^9\\)",
+            "B": "\\(a^2\\)",
+            "C": "\\(a^{18}\\)",
+            "D": "\\(a^7\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"overflow-x:auto;max-width:100%;padding:4px 0\">\\[\\begin{aligned}a^9\\div a^2&=a^{9-2}&&\\scriptstyle \\frac{a^m}{a^n}=a^{m-n}\\\\[7pt]&=\\boxed{a^7}&&\\end{aligned}\\]</div>",
+          "marks": 1
+        }
+      ]
+    }
+  ]
+};
