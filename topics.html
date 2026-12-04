@@ -7319,5 +7319,58 @@ function scan(){document.querySelectorAll('.iit-q-card .options:not([data-multi]
 new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
 })();
 </script>
+<style>
+.p4f-special{margin:12px 0;display:grid;gap:12px;font-size:inherit}
+.p4f-match-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.p4f-match-cols>div{border:1px solid #a78bfa;border-radius:8px;padding:10px}
+.p4f-match-cols p{margin:8px 0}
+.p4f-match-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.p4f-match-row button,.p4f-special button{font:inherit;border:1px solid #a78bfa;border-radius:6px;padding:7px 12px;background:transparent;color:inherit;cursor:pointer}
+.p4f-match-row button[aria-pressed=true]{background:#6941c6;color:white}
+.p4f-special button.p4f-submit{background:#6941c6;color:white}
+.p4f-special input{font:inherit;color:inherit;background:transparent;border:1px solid #a78bfa;border-radius:7px;padding:10px;width:min(240px,100%)}
+.p4f-special button:disabled{opacity:.65;cursor:default}
+</style><script>
+(function(){
+function el(tag,txt,cls){const n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n;}
+function scan(){
+ if(typeof ACTIVE_QARRAY==='undefined'||!Array.isArray(ACTIVE_QARRAY))return;
+ document.querySelectorAll('#iitOthBody .iit-q-card:not([data-special-ready])').forEach(card=>{
+ const q=ACTIVE_QARRAY[Number(card.dataset.qidx)];if(!q||Object.keys(q.options||{}).length)return;
+ const raw=String(q.question||''),ans=String(q.answer??'').trim();
+ const isMatch=/^Matrix match:/i.test(raw),isInt=/^Integer:/i.test(raw)&&/^[+-]?\d+$/.test(ans);
+ if(!isMatch&&!isInt)return;
+ let left=[],right=[],key={};
+ if(isMatch){
+ const parts=[...raw.matchAll(/\(([a-dp-t])\)\s*([\s\S]*?)(?=\([a-dp-t]\)|$)/gi)];
+ for(const m of parts){const k=m[1].toLowerCase(),v=m[2].replace(/\s*\(Tap to reveal the answer\.\)/gi,'').replace(/\s*Match(?: with)?\s*:?\s*$/i,'').replace(/[;, .]+$/,'').trim();(k<='d'?left:right).push([k,v]);}
+ for(const m of ans.matchAll(/([a-d])\s*[-–—:]\s*([p-t](?:\s*,\s*[p-t])*)/gi))key[m[1]]=m[2].split(',').map(x=>x.trim());
+ if(!left.length||!right.length||!left.every(([k])=>key[k]))return;
+ }
+ card.dataset.specialReady='1';
+ const question=card.querySelector('.mcq-question'),wrap=el('div','','p4f-special');
+ question.textContent=isMatch?'Matrix matching — Match Column I with Column II.':raw.replace(/^Integer:\s*/i,'').replace(/\s*\(Tap to reveal the answer\.\)/gi,'');
+ card.querySelector('.mcq-header').after(wrap);
+ wrap.addEventListener('click',e=>e.stopPropagation());
+ const selected={};let input;
+ if(isMatch){
+ const cols=el('div','','p4f-match-cols');for(const [title,items] of [['Column I',left],['Column II',right]]){const col=el('div');col.append(el('strong',title));items.forEach(([k,v])=>col.append(el('p',k+') '+v)));cols.append(col);}wrap.append(cols,el('div','Choose one or more matches for each row.'));
+ for(const [k] of left){selected[k]=new Set();const row=el('div','','p4f-match-row');row.append(el('strong',k+') →'));for(const [j] of right){const b=el('button',j);b.type='button';b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{if(selected[k].has(j))selected[k].delete(j);else selected[k].add(j);b.setAttribute('aria-pressed',String(selected[k].has(j)));});row.append(b);}wrap.append(row);}
+ }else{const label=el('label','Enter your integer answer:');input=el('input');input.type='text';input.inputMode='numeric';input.placeholder='e.g. 0';input.setAttribute('aria-label','Integer answer');label.append(document.createElement('br'),input);wrap.append(label);}
+ const controls=el('div','','p4f-match-row'),submit=el('button','Check Answer','p4f-submit'),reset=el('button','Reset'),status=el('div');submit.type=reset.type='button';status.setAttribute('role','status');controls.append(submit,reset);wrap.append(controls,status);
+ submit.onclick=()=>{
+ if(isInt&&!/^[+-]?\d+$/.test(input.value.trim())){status.textContent='Enter a valid whole number.';return;}
+ if(isMatch&&left.some(([k])=>!selected[k].size)){status.textContent='Choose a match for every row.';return;}
+ let count=0;if(isMatch){const rows=wrap.querySelectorAll('.p4f-match-row');left.forEach(([k],i)=>{const correct=key[k].every(j=>selected[k].has(j))&&selected[k].size===key[k].length;if(correct)count++;rows[i].querySelectorAll('button').forEach(b=>{if(key[k].includes(b.textContent)){b.style.background='#15803d';b.style.color='white';}else if(selected[k].has(b.textContent)){b.style.background='#b91c1c';b.style.color='white';}b.disabled=true;});});status.textContent=count+'/'+left.length+' rows correct. Answer: '+ans;}else{count=Number(input.value)===Number(ans)?1:0;status.textContent=count?'Correct!':'Incorrect. Correct answer: '+ans;input.disabled=true;}
+ status.style.color=count===(isMatch?left.length:1)?'#16a34a':count?'#d97706':'#dc2626';submit.disabled=true;
+ const exp=card.querySelector('.explanation');if(exp){exp.style.display='block';exp.setAttribute('aria-hidden','false');if(typeof syncIITManualSolution==='function')syncIITManualSolution(card,true);if(typeof typesetMathSafe==='function')typesetMathSafe(exp);}
+ };
+ reset.onclick=()=>{if(input){input.value='';input.disabled=false;}Object.values(selected).forEach(x=>x.clear());wrap.querySelectorAll('button[aria-pressed]').forEach(b=>{b.disabled=false;b.setAttribute('aria-pressed','false');b.style.background='';b.style.color='';});submit.disabled=false;status.textContent='';const exp=card.querySelector('.explanation');if(exp){exp.style.display='none';if(typeof syncIITManualSolution==='function')syncIITManualSolution(card,false);}};
+ if(input)input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!submit.disabled)submit.click();});
+ });
+}
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan();
+})();
+</script>
 </body>
 </html><script>(()=>{let pending=false;function layout(){document.querySelectorAll('.options,.mock-options').forEach(box=>{const opts=[...box.querySelectorAll(':scope > .option,:scope > .mock-opt')];if(opts.length!==4)return;const max=Math.max(...opts.map(o=>o.textContent.trim().length));const w=box.clientWidth;if(!w)return;const cols=max<=22&&w>=620?4:max<=75&&w>=420?2:1;box.classList.add('p4f-auto-options');box.style.setProperty('--option-cols',cols)})}function queue(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;layout()})}}new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',queue);queue()})()</script>
