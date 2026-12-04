@@ -409,6 +409,330 @@ window.iitOthersData = {
           "number": 32
         }
       ]
+    },
+    {
+      "name": "WS-2",
+      "core": [
+        {
+          "question": "A body is said to be at rest",
+          "options": {
+            "A": "Its position does not change with surroundings",
+            "B": "Its position does not change with time",
+            "C": "Both A and B",
+            "D": "None"
+          },
+          "answer": "C",
+          "explanation": "Position remains unchanged with time relative to the chosen surroundings.",
+          "marks": 1,
+          "number": 1
+        },
+        {
+          "question": "Any motion that repeats itself at regular intervals of time is",
+          "options": {
+            "A": "Circular motion",
+            "B": "Random motion",
+            "C": "Periodic motion",
+            "D": "None"
+          },
+          "answer": "C",
+          "explanation": "Regular repetition defines periodic motion.",
+          "marks": 1,
+          "number": 2
+        },
+        {
+          "question": "Motion of a football player on the ground is an example of",
+          "options": {
+            "A": "Circular motion",
+            "B": "Random motion",
+            "C": "Periodic motion",
+            "D": "None"
+          },
+          "answer": "B",
+          "explanation": "The player frequently changes direction and speed.",
+          "marks": 1,
+          "number": 3
+        },
+        {
+          "question": "Which is not an example of linear motion?",
+          "options": {
+            "A": "A body in uniform circular motion",
+            "B": "Wheel rotating at uniform speed on road",
+            "C": "Body rolling down an inclined plane",
+            "D": "All the above"
+          },
+          "answer": "D",
+          "explanation": "Textbook key: D. The rolling bodies combine translation and rotation; their centres can nevertheless move along straight paths.",
+          "marks": 1,
+          "number": 4
+        },
+        {
+          "question": "Circular motion is the special case of",
+          "options": {
+            "A": "Rotatory motion",
+            "B": "Translatory motion",
+            "C": "Vibratory motion",
+            "D": "None"
+          },
+          "answer": "A",
+          "explanation": "Textbook key: A. A particle rotating about an axis traces a circle; circular translation without body rotation is also possible.",
+          "marks": 1,
+          "number": 5
+        },
+        {
+          "question": "Irregular motion of bodies changing the nature of motion frequently is called",
+          "options": {
+            "A": "Regular motion",
+            "B": "Random motion",
+            "C": "Linear motion",
+            "D": "None"
+          },
+          "answer": "B",
+          "explanation": "Random motion changes irregularly.",
+          "marks": 1,
+          "number": 6
+        },
+        {
+          "question": "Statement I: A person sitting in a moving train is at rest with respect to other seated passengers. Statement II: Rest and motion are unrelative terms.",
+          "options": {
+            "A": "Both true",
+            "B": "Both false",
+            "C": "I true, II false",
+            "D": "I false, II true"
+          },
+          "answer": "C",
+          "explanation": "Rest and motion depend on the reference frame.",
+          "marks": 1,
+          "number": 7
+        },
+        {
+          "question": "Oscillatory motion is also known as (multiple choice)",
+          "options": {
+            "A": "To and fro motion",
+            "B": "Back and forth motion",
+            "C": "Linear motion",
+            "D": "Circular motion"
+          },
+          "answer": "A, B",
+          "explanation": "Oscillation is repeated movement about a mean position.",
+          "marks": 1,
+          "number": 8
+        },
+        {
+          "question": "The motion of a ceiling fan (multiple choice)",
+          "options": {
+            "A": "Circular",
+            "B": "Rotatory",
+            "C": "Rectilinear",
+            "D": "Curvilinear"
+          },
+          "answer": "A, B",
+          "explanation": "The fan rotates; points on its blades trace circles. Circular paths are also curvilinear, though the textbook key lists A and B.",
+          "marks": 1,
+          "number": 9
+        },
+        {
+          "question": "The Sudarshan chakra of Lord Krishna, when hurled, executes (multiple choice)",
+          "options": {
+            "A": "Oscillatory motion",
+            "B": "Linear motion",
+            "C": "Rotatory motion",
+            "D": "Translatory motion"
+          },
+          "answer": "C, D",
+          "explanation": "It spins while moving from one place to another.",
+          "marks": 1,
+          "number": 10
+        },
+        {
+          "question": "Passage: Ramu is a passenger in a moving bus. His friend Krishna stands beside a tree on the roadside. Ramu is in a state of ___ with respect to the driver.",
+          "options": {
+            "A": "Rest",
+            "B": "Motion",
+            "C": "Both A and B",
+            "D": "Direction"
+          },
+          "answer": "A",
+          "explanation": "Ramu and the driver maintain their relative positions.",
+          "marks": 1,
+          "number": 11
+        },
+        {
+          "question": "Passage: Ramu travels in a bus while Krishna stands beside a roadside tree. Krishna is in a state of ___ with respect to the passengers.",
+          "options": {
+            "A": "Rest",
+            "B": "Motion",
+            "C": "Both A and B",
+            "D": "Direction and rest"
+          },
+          "answer": "B",
+          "explanation": "Krishna's position changes relative to the moving bus.",
+          "marks": 1,
+          "number": 12
+        },
+        {
+          "question": "Passage: Krishna stands beside a roadside tree while Ramu travels in a bus. Krishna and the tree are in a state of ___ with respect to the road.",
+          "options": {
+            "A": "Rest",
+            "B": "Motion",
+            "C": "Both A and B",
+            "D": "Direction and motion"
+          },
+          "answer": "A",
+          "explanation": "Both remain stationary relative to the road.",
+          "marks": 1,
+          "number": 13
+        },
+        {
+          "question": "Matrix match: (a) Wheel and needle of a sewing machine; (b) Rolling drum on a straight road; (c) Girl sitting in a moving cradle at constant rate; (d) Buzzing bee. Match: (p) Rotatory; (q) Rectilinear; (r) Oscillatory; (s) Periodic; (t) Random.",
+          "options": {},
+          "answer": "a–s; b–t; c–r; d–t",
+          "explanation": "Printed key: a–s, b–t, c–r, d–t. Correction: a rolling drum on a straight road combines rotation (p) and rectilinear translation (q), not necessarily random motion. The sewing machine wheel rotates and its needle oscillates periodically.",
+          "marks": 1,
+          "number": 14
+        },
+        {
+          "question": "Integer: An umpire stands behind the stumps while a fielder runs towards the ball. What is the umpire's state with respect to the fielder? Take rest as 9 and motion as 5.",
+          "options": {},
+          "answer": "5",
+          "explanation": "The umpire's position changes relative to the running fielder.",
+          "marks": 1,
+          "number": 15
+        }
+      ],
+      "optimal": [
+        {
+          "question": "A person sitting in a moving train is at rest when he compares his position with",
+          "options": {
+            "A": "Trees outside",
+            "B": "Fields outside",
+            "C": "Inner walls of train",
+            "D": "None"
+          },
+          "answer": "C",
+          "explanation": "The person and inner walls move together.",
+          "marks": 1,
+          "number": 16
+        },
+        {
+          "question": "A freely falling stone describes",
+          "options": {
+            "A": "Linear motion",
+            "B": "Curvilinear motion",
+            "C": "Rectilinear motion",
+            "D": "None"
+          },
+          "answer": "C",
+          "explanation": "A stone released from rest falls vertically along a straight line. A is also synonymous with C in standard terminology.",
+          "marks": 1,
+          "number": 17
+        },
+        {
+          "question": "A body projected upwards at an oblique angle to the horizontal is an example of",
+          "options": {
+            "A": "One-dimensional motion",
+            "B": "Two-dimensional motion",
+            "C": "Oscillatory motion",
+            "D": "Circular motion"
+          },
+          "answer": "B",
+          "explanation": "Both horizontal and vertical coordinates change.",
+          "marks": 1,
+          "number": 18
+        },
+        {
+          "question": "Find the odd one out.",
+          "options": {
+            "A": "Apple falling from a tree",
+            "B": "Car moving on a straight road",
+            "C": "Coins moving over a carrom board",
+            "D": "Giant wheel"
+          },
+          "answer": "D",
+          "explanation": "The giant wheel rotates about an axis.",
+          "marks": 1,
+          "number": 19
+        },
+        {
+          "question": "Which are examples of curvilinear motion? (multiple choice)",
+          "options": {
+            "A": "Stone thrown horizontally from a height",
+            "B": "Javelin thrown by an athlete",
+            "C": "Apple falling from a tree",
+            "D": "Bullet fired from a gun"
+          },
+          "answer": "A, B, D",
+          "explanation": "Under gravity, obliquely or horizontally launched projectiles follow curved paths, neglecting air resistance.",
+          "marks": 1,
+          "number": 20
+        }
+      ],
+      "achiever": [
+        {
+          "question": "A linear motion can be",
+          "options": {
+            "A": "Rectilinear motion",
+            "B": "Curvilinear motion",
+            "C": "Both A and B",
+            "D": "None"
+          },
+          "answer": "C",
+          "explanation": "Printed key: C, using linear in the broad sense of translatory motion. In standard usage linear motion means straight-line motion, so A is the precise answer.",
+          "marks": 1,
+          "number": 21
+        },
+        {
+          "question": "A stone thrown upward at an oblique angle describes",
+          "options": {
+            "A": "Curvilinear motion",
+            "B": "Rectilinear motion",
+            "C": "Motion of rotation",
+            "D": "None"
+          },
+          "answer": "A",
+          "explanation": "Its projectile path is curved.",
+          "marks": 1,
+          "number": 22
+        },
+        {
+          "question": "The Earth going around the Sun describes the motion of",
+          "options": {
+            "A": "Rotation only",
+            "B": "Revolution only",
+            "C": "Both A and B",
+            "D": "Curvilinear motion"
+          },
+          "answer": "C",
+          "explanation": "Earth spins on its axis and revolves around the Sun; its orbital path is also curved.",
+          "marks": 1,
+          "number": 23
+        },
+        {
+          "question": "An electric fan running at constant speed performs",
+          "options": {
+            "A": "Motion of revolution",
+            "B": "Motion of rotation",
+            "C": "Periodic motion",
+            "D": "Both B and C"
+          },
+          "answer": "D",
+          "explanation": "The blades rotate and repeat their positions at regular intervals.",
+          "marks": 1,
+          "number": 24
+        },
+        {
+          "question": "A mosquito in flight describes",
+          "options": {
+            "A": "Linear motion",
+            "B": "Oscillatory motion",
+            "C": "Vibratory motion",
+            "D": "Random motion"
+          },
+          "answer": "D",
+          "explanation": "Its flight changes direction irregularly.",
+          "marks": 1,
+          "number": 25
+        }
+      ]
     }
   ]
 };
