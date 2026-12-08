@@ -2878,10 +2878,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         <span class="sec-icon-3d" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 26l2-8L23 2l7 7-16 16-9 1zm14-20 7 7M4 30h24"/></svg></span>Examples
       </div>
       <div class="sec-btn sec-desc" id="btn-iit-formulas" style="display:none;" onclick="switchSection('iitformulas',this)"><span class="sec-icon-3d" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M9 8h14M10 15h4m-2-2v4m6-2h4M10 23h4m4-2 4 4m0-4-4 4"/></svg></span>Formulas</div>
-      <div class="sec-btn sec-mock" id="btn-iit-practice" style="display:none;" onclick="switchSection('mock',this)"><span class="sec-icon-3d" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="18" r="11"/><path d="M12 3h8m-4 0v4m0 5v7l5 3"/></svg></span><span>Mock Tests</span></div>
       <div class="sec-btn sec-gloss" id="btn-iit-worksheets" style="display:none;" onclick="switchSection('iitoth',this)">
         <span class="sec-icon-3d" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="20" height="25" rx="2"/><path d="M11 11h12M11 17h12M11 23h8"/></svg></span>Worksheets
       </div>
+      <div class="sec-btn sec-mock" id="btn-iit-practice" style="display:none;" onclick="switchSection('mock',this)"><span class="sec-icon-3d" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="18" r="11"/><path d="M12 3h8m-4 0v4m0 5v7l5 3"/></svg></span><span>Mock Tests</span></div>
 
 
 
@@ -3200,7 +3200,7 @@ function updateSectionVisibility() {
     // show only Notes/PPTs/Competitive Exams/Examples/Worksheets + global view toggle
     NON_IIT_SECTION_BTN_IDS.forEach(id => { const b = document.getElementById(id); if (b) b.style.display = 'none'; });
     IIT_SECTION_BTN_IDS.forEach(id => { const b = document.getElementById(id); if (b) b.style.display = 'flex'; });
-    const practiceBtn=document.getElementById('btn-iit-practice'); if(practiceBtn)practiceBtn.style.display=CUR.slug==='kinematics' && parseGradeId(CUR.grade)[1]==='6'?'flex':'none';
+    const practiceBtn=document.getElementById('btn-iit-practice'); if(practiceBtn)practiceBtn.style.display='flex';
     if (globalToggle) globalToggle.style.display = 'flex';
     return;
   }
@@ -7077,11 +7077,11 @@ window.P4F_GRADE8_MOTION_WORKSHEETS = window.P4F_GRADE8_MOTION_SOURCE.worksheets
     return panels().find(p=>getComputedStyle(p).display!=='none') || fromCur || document.getElementById('panel-notes');
   };
   const storageKey=(p)=>{
-    const c=window.CUR||{};
-    const isIITMediumDefault=(c.board==='iit-foundation' && (p.id==='panel-iitexamples'||p.id==='panel-iitoth'));
+    const c=CUR||{};
+    const isIITMediumDefault=(isIITFoundation() && (p.id==='panel-iitexamples'||p.id==='panel-iitoth'));
     // Fresh, medium (100%) initial scale for IIT Examples and Worksheets only.
     // Other boards/sections retain their existing saved A+/A− preferences.
-    return ['physics4fun',isIITMediumDefault?'font-iit-medium-v27':'font-v21',c.board||'',c.grade||'',c.slug||'',p.id].join(':');
+    return ['physics4fun',isIITMediumDefault?'font-iit-medium-v28':'font-v21',c.board||'',c.grade||'',c.slug||'',p.id].join(':');
   };
   const scale=(p)=>{
     const k=storageKey(p);
@@ -7530,4 +7530,15 @@ html body #sectionBar .sec-btn[id].active,html body #sectionBar .sec-btn[id]:hov
 html body #sectionBar .sec-icon-3d{background:linear-gradient(145deg,#ddd6fe 0%,#a78bfa 24%,#7c3aed 55%,#4c1d95 100%)!important;box-shadow:inset 0 1px 2px #ffffffb0,inset 0 -2px 3px #2e106580,0 3px 5px #16052d80!important;border-radius:6px!important}
 html body #sectionBar .sec-icon-3d svg{filter:drop-shadow(0 1px 1px #2e1065)!important}
 </style></body>
-</html><script>(()=>{let pending=false;function layout(){document.querySelectorAll('.options,.mock-options').forEach(box=>{const opts=[...box.querySelectorAll(':scope > .option,:scope > .mock-opt')];if(opts.length!==4)return;const max=Math.max(...opts.map(o=>o.textContent.trim().length));const w=box.clientWidth;if(!w)return;const cols=max<=22&&w>=620?4:max<=75&&w>=420?2:1;box.classList.add('p4f-auto-options');box.style.setProperty('--option-cols',cols)})}function queue(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;layout()})}}new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',queue);queue()})()</script>
+</html><script>(()=>{let pending=false;function layout(){document.querySelectorAll('.options,.mock-options').forEach(box=>{const opts=[...box.querySelectorAll(':scope > .option,:scope > .mock-opt')];if(opts.length!==4)return;const max=Math.max(...opts.map(o=>o.textContent.trim().length));const w=box.clientWidth;if(!w)return;const cols=max<=22&&w>=620?4:max<=75&&w>=420?2:1;box.classList.add('p4f-auto-options');box.style.setProperty('--option-cols',cols)})}function queue(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;layout()})}}new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',queue);queue()})()</script><style id="p4f-iit-common-question-ui">
+:is(#panel-iitoth,#panel-iitexamples) .iit-q-card{font-size:16px!important}
+:is(#panel-iitoth,#panel-iitexamples) .iit-q-card :is(.mcq-question,.option,.opt-text,.opt-label){font-size:1em!important}
+:is(#panel-iitoth,#panel-iitexamples) .opt-label{width:1.8em!important;height:1.8em!important;border-radius:6px!important}
+:is(#panel-iitoth,#panel-iitexamples) .option.correct{border:2px solid #228b22!important;background:transparent!important}
+:is(#panel-iitoth,#panel-iitexamples) .option.wrong{border:2px solid #dc2626!important;background:transparent!important}
+.p4f-question-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:auto;padding-top:8px}
+.p4f-question-actions button{background:transparent;color:var(--text-sub);border:1px solid var(--card-border);border-radius:6px;padding:5px 8px;cursor:pointer}
+.p4f-question-actions button[aria-pressed=true]{color:#d97706}
+</style><script>
+(()=>{function decorate(){if(!isIITFoundation())return;document.querySelectorAll('#panel-iitoth .iit-q-card,#panel-iitexamples .iit-q-card').forEach(card=>{if(card.querySelector('.p4f-question-actions'))return;const question=card.querySelector('.mcq-question')?.textContent||card.textContent;const key='p4f:bookmark:'+CUR.grade+':'+CUR.slug+':'+CUR.section+':'+question;const row=document.createElement('div');row.className='p4f-question-actions';const b=document.createElement('button'),r=document.createElement('button');b.type=r.type='button';b.title='Bookmark question';r.title='Report question';b.setAttribute('aria-label',b.title);r.setAttribute('aria-label',r.title);b.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';r.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 21V3m0 1h14l-3 5 3 5H5"/></svg>';try{b.setAttribute('aria-pressed',String(localStorage.getItem(key)==='1'))}catch(e){}b.onclick=e=>{e.stopPropagation();const on=b.getAttribute('aria-pressed')!=='true';try{if(on)localStorage.setItem(key,'1');else localStorage.removeItem(key);b.setAttribute('aria-pressed',String(on))}catch(e){alert('Bookmark storage unavailable')}};r.onclick=e=>{e.stopPropagation();const reason=prompt('Describe the issue with this question.');if(!reason?.trim())return;try{localStorage.setItem('p4f:report:'+key,JSON.stringify({question,reason,date:new Date().toISOString()}));alert('Report saved on this device.')}catch(e){alert('Report storage unavailable')}};row.append(b,r);card.append(row)})}new MutationObserver(decorate).observe(document.body,{childList:true,subtree:true});decorate()})();
+</script>
