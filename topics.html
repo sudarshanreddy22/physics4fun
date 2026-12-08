@@ -7556,4 +7556,11 @@ html body #sectionBar .sec-icon-3d svg{filter:drop-shadow(0 1px 1px #2e1065)!imp
 .p4f-report-v2 button{touch-action:manipulation;min-height:44px}
 </style><script>
 (()=>{const b=document.getElementById('p4fToolbarSolution');if(!b)return;let queued=false;function sync(){queued=false;const visible=isIITFoundation()&&['iitoth','iitexamples'].includes(CUR.section)&&IIT_PRACTICE.mode==='practice';b.hidden=!visible;const on=IIT_PRACTICE.solutionOn===true;b.setAttribute('aria-checked',String(on));const label=b.querySelector('.cbse-switch-label');if(label.textContent!==(on?'ON':'OFF'))label.textContent=on?'ON':'OFF'}function queue(){if(!queued){queued=true;requestAnimationFrame(sync)}}new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});document.addEventListener('click',queue);queue()})();
-</script>
+</script><style id="p4f-unclutter-main-header">
+.p4f-topbar #bc-grade,.p4f-topbar #breadcrumb .bc-sep{display:none!important}
+.p4f-topbar .header-center{min-width:0!important;flex:1 1 auto!important}
+.p4f-topbar #breadcrumb,.p4f-topbar #bc-chapter{min-width:0!important;max-width:100%!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p4f-topbar #p4fAuth{flex-shrink:0!important}
+html:not([data-p4f-layout="desktop"]) #p4fContentTools #universalToolbar{max-width:100%!important;flex:1 1 auto!important;flex-wrap:wrap!important;overflow:visible!important;justify-content:flex-end!important}
+html:not([data-p4f-layout="desktop"]) #p4fCurrentSection{flex:0 1 auto!important;max-width:100%!important}
+</style>
