@@ -7238,7 +7238,7 @@ function curriculumScope(p){const map={'CBSE':['cbse-board','cbse-g'],'ICSE':['c
 
 
 onAuthStateChanged(auth,async user=>{
- if(!user){closeWorkspace();nav.hidden=true;home('signin-required');return}
+ if(!user){closeWorkspace();nav.hidden=true;location.replace('/');return}
  try{
   const token=await user.getIdTokenResult();
   if(token.claims.admin===true){username.textContent=user.displayName||user.email?.split('@')[0]||'Super Admin';userButton.hidden=false;link.hidden=true;let adminProfile;try{adminProfile=(await getDoc(doc(db,'users',user.uid))).data()}catch{}activateRole(user,adminProfile||{},'admin');document.documentElement.classList.add('p4f-access-allowed');return}
@@ -7254,7 +7254,7 @@ onAuthStateChanged(auth,async user=>{
   document.documentElement.classList.add('p4f-access-allowed');
  }catch(err){console.error('Physics4Fun profile access check failed:',err);home('access-error')}
 },err=>{console.error('Physics4Fun auth state:',err);home('auth-error')});
-logout.addEventListener('click',async()=>{logout.disabled=true;try{await signOut(auth);closeMenu();home()}catch(err){alert('Sign out failed: '+err.message)}finally{logout.disabled=false}});
+logout.addEventListener('click',async()=>{logout.disabled=true;try{await signOut(auth);closeMenu();location.replace('/')}catch(err){alert('Sign out failed: '+err.message)}finally{logout.disabled=false}});
 }catch(err){console.error('Physics4Fun Firebase loading failed:',err);home('firebase-error')}
 </script>
 <script id="p4f-navigation-script">
