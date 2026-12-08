@@ -2078,13 +2078,13 @@ body,button,input,select,textarea,.mcq-question,.opt-text,.option,.explanation{f
 h1,h2,h3,.brand,.sec-btn,.header-center{font-family:Manrope,Inter,system-ui,sans-serif!important}
 body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .mcq-question,.opt-text,.explanation{line-height:1.65}
-</style></head>
+</style><style id="p4f-title-polish">#breadcrumb,#bc-grade,#bc-chapter,#p4fCurrentSection{display:none!important}.brand,.header-center .brand,.site-title,.brand-name,.logo-text,h1,h2,h3{font-family:Manrope,Inter,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:-.025em!important}.header-center .brand,.brand-name,.site-title{line-height:1.2!important}</style></head>
 <body class="light"><a id="p4fSkipContent" href="#content">Skip to learning content</a>
 
 <!-- HEADER -->
 <header class="header p4f-topbar">
   <button type="button" id="p4fNavToggle" aria-label="Open learning menu" aria-expanded="false" aria-controls="sectionBar"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-  <div class="header-center"><span class="brand">Physics4Fun</span><div class="breadcrumb" id="breadcrumb">
+  <div class="header-center"><span class="brand">Physics4Fun</span><div class="breadcrumb" id="breadcrumb" hidden style="display:none!important">
       <span class="bc-chip" id="bc-grade">—</span>
       <span class="bc-sep">›</span>
       <span class="bc-chip active" id="bc-chapter">—</span>
@@ -2892,7 +2892,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
     </div>
 
-    <div id="p4fContentTools"><span id="p4fCurrentSection" aria-live="polite"></span>  <div class="header-right" id="universalToolbar" aria-label="Universal display controls"><button type="button" id="p4fToolbarSolution" class="cbse-solution-switch iit-solution-switch" role="switch" aria-checked="false" onclick="toggleIITSolutionSwitch(this)" hidden><span>Solutions</span><span class="cbse-switch-track"><span></span></span><span class="cbse-switch-label">OFF</span></button><button class="gv-btn" id="p4fDeviceToggle" type="button" title="Switch layout" aria-label="Switch layout"><svg data-device="desktop" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg><svg data-device="mobile" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
+    <div id="p4fContentTools"><span id="p4fCurrentSection" hidden style="display:none!important" aria-live="polite"></span>  <div class="header-right" id="universalToolbar" aria-label="Universal display controls"><button type="button" id="p4fToolbarSolution" class="cbse-solution-switch iit-solution-switch" role="switch" aria-checked="false" onclick="toggleIITSolutionSwitch(this)" hidden><span>Solutions</span><span class="cbse-switch-track"><span></span></span><span class="cbse-switch-label">OFF</span></button><button class="gv-btn" id="p4fDeviceToggle" type="button" title="Switch layout" aria-label="Switch layout"><svg data-device="desktop" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg><svg data-device="mobile" viewBox="0 0 24 24" aria-hidden="true" hidden><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg></button>
     <button class="gv-btn" id="universalMulti" title="Show all questions" onclick="universalSetView('multi')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
     <button class="gv-btn active" id="universalSingle" title="Show one question" onclick="universalSetView('single')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8"/></svg></button>
     <button class="gv-btn" title="Decrease text size" onclick="globalAdjustFont(-0.1)">A-</button>
@@ -7510,7 +7510,7 @@ html .p4f-topbar #breadcrumb{display:none!important}
 #p4fContentTools #breadcrumb{display:flex!important;align-items:center;gap:5px;flex-wrap:wrap}
 @media(min-width:851px){html #sectionBar{inset:56px auto 0 0!important;width:235px!important;min-width:235px!important;max-width:235px!important;height:calc(100dvh - 56px)!important;transform:none!important;visibility:visible!important;pointer-events:auto!important;z-index:950!important}html #p4fNavToggle,html #p4fNavClose,html #p4fNavShade{display:none!important}html body>.main{margin-left:235px!important;min-width:0!important}html #p4fRoleWorkspace{left:235px!important}}
 @media(max-width:850px){html #sectionBar{width:min(280px,85vw)!important;min-width:0!important;max-width:85vw!important;transition:transform .2s,visibility .2s!important}html body>.main{margin-left:0!important}}
-</style><script>(()=>{const b=document.getElementById('breadcrumb'),t=document.getElementById('p4fContentTools');if(b&&t)t.prepend(b)})();</script><style id="p4f-topics-hidden-drawer-v6">
+</style><script>(()=>{const b=document.getElementById('breadcrumb'),t=document.getElementById('p4fContentTools');if(b){b.hidden=true;b.style.setProperty('display','none','important')}})();</script><style id="p4f-topics-hidden-drawer-v6">
 html body #sectionBar{position:fixed!important;inset:56px auto 0 0!important;width:min(280px,85vw)!important;min-width:0!important;max-width:85vw!important;height:calc(100dvh - 56px)!important;transform:translateX(-105%)!important;visibility:hidden!important;pointer-events:none!important;z-index:10020!important;background:#f5f3ff!important;padding:12px!important;gap:5px!important;transition:transform .2s,visibility .2s!important}
 html.p4f-nav-open body #sectionBar{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
 html body #p4fNavToggle{display:inline-flex!important;align-items:center;justify-content:center;grid-column:1!important;grid-row:1!important;justify-self:start!important;width:36px!important;height:36px!important;background:#f5f3ff!important;color:#5b21b6!important;border:1px solid #ddd6fe!important;border-radius:9px!important}
