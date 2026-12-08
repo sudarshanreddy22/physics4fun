@@ -7522,5 +7522,12 @@ html body #sectionBar{padding:12px 16px!important;gap:6px!important}
 html body #sectionBar .sec-btn[id]{text-align:left!important;justify-content:flex-start!important;align-items:center!important;gap:6px!important;box-sizing:border-box!important;font:600 14px system-ui!important;letter-spacing:normal!important;text-transform:none!important;padding:8px!important;min-height:36px!important;border-radius:9px!important}
 html body #sectionBar .sec-icon-3d{display:inline-grid!important;place-items:center!important;width:20px!important;height:20px!important;flex:0 0 20px!important;border-radius:9px!important;background:linear-gradient(145deg,#c4b5fd,#8b5cf6 45%,#5b21b6)!important;box-shadow:0 2px 3px #2e106540!important;transform:none!important;padding:0!important}
 html body #sectionBar .sec-icon-3d svg{width:15px!important;height:15px!important;filter:drop-shadow(0 1px 1px #3b076488)!important}
+</style><style id="p4f-topic-white-menu-v8">
+html body #sectionBar{background:linear-gradient(155deg,#2e1065,#5b21b6 70%,#4c1d95)!important;border-right:1px solid #7c3aed!important}
+html body #sectionBar .p4f-drawer-heading,html body #sectionBar .p4f-drawer-label{color:#fff!important;text-transform:none!important;letter-spacing:normal!important}
+html body #sectionBar .sec-btn[id]{color:#fff!important;background:transparent!important}
+html body #sectionBar .sec-btn[id].active,html body #sectionBar .sec-btn[id]:hover{background:#7c3aed!important;color:#fff!important}
+html body #sectionBar .sec-icon-3d{background:linear-gradient(145deg,#ddd6fe 0%,#a78bfa 24%,#7c3aed 55%,#4c1d95 100%)!important;box-shadow:inset 0 1px 2px #ffffffb0,inset 0 -2px 3px #2e106580,0 3px 5px #16052d80!important;border-radius:6px!important}
+html body #sectionBar .sec-icon-3d svg{filter:drop-shadow(0 1px 1px #2e1065)!important}
 </style></body>
 </html><script>(()=>{let pending=false;function layout(){document.querySelectorAll('.options,.mock-options').forEach(box=>{const opts=[...box.querySelectorAll(':scope > .option,:scope > .mock-opt')];if(opts.length!==4)return;const max=Math.max(...opts.map(o=>o.textContent.trim().length));const w=box.clientWidth;if(!w)return;const cols=max<=22&&w>=620?4:max<=75&&w>=420?2:1;box.classList.add('p4f-auto-options');box.style.setProperty('--option-cols',cols)})}function queue(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;layout()})}}new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});window.addEventListener('resize',queue);queue()})()</script>
