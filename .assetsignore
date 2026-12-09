@@ -2,3 +2,15 @@
 **/node_modules
 **/.DS_Store
 **/.wrangler
+/.git/
+/firebase-functions/
+/admin-backend/
+/functions/
+/firebase.json
+/firestore.rules
+/wrangler.jsonc
+/.gitignore
+/.assetsignore
+/package-lock.json
+/ADMIN_SETUP.md
+/README.md
