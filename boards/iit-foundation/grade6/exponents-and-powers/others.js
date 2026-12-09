@@ -703,6 +703,614 @@ window.iitOthersData = {
           "answer": "D",
           "explanation": "<div style=\"max-width:100%;overflow-x:auto\"><table style=\"border-collapse:collapse;width:auto;max-width:100%;margin:0 auto 0 0;font-size:inherit\"><tbody><tr><td colspan=\"2\" style=\"text-align:left;padding:6px 0\">\\(\\displaystyle a^9\\div a^2\\)</td></tr><tr><td style=\"text-align:left;vertical-align:middle;padding:8px 12px 8px 0;white-space:nowrap\">\\(\\displaystyle =\\frac{\\overset{a^7}{\\cancel{a^9}}}{\\underset{1}{\\cancel{a^2}}}\\)</td><td style=\"text-align:left;vertical-align:middle;padding:8px 10px;border-left:1px solid #a78bfa;background:rgba(124,58,237,.07);\">\\(\\displaystyle \\frac{a^m}{a^n}=a^{m-n}\\)</td></tr><tr><td style=\"text-align:left;vertical-align:middle;padding:8px 12px 8px 0;white-space:nowrap\">\\(\\displaystyle =\\boxed{a^7}\\)</td><td style=\"text-align:left;vertical-align:middle;padding:8px 10px;\"></td></tr></tbody></table></div>",
           "marks": 1
+        },
+        {
+          "question": "\\((-4m)^3\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(64m^3\\)",
+            "B": "\\(-64m^3\\)",
+            "C": "\\(16m^3\\)",
+            "D": "\\(-16m^3\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle (-4)^3m^3=-64m^3\\)</div>",
+          "marks": 1
+        },
+        {
+          "question": "\\(\\frac{3^7}{3^2}\\times3^5\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(3^{10}\\)",
+            "B": "\\(3^9\\)",
+            "C": "\\(3^7\\)",
+            "D": "\\(3^5\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 3^{7-2+5}=3^{10}\\)</div>",
+          "marks": 1
+        },
+        {
+          "question": "\\(\\frac{2^{20}}{2^{15}}\\times2^3\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(2^6\\)",
+            "B": "\\(2^7\\)",
+            "C": "\\(2^8\\)",
+            "D": "\\(2^9\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 2^{20-15+3}=2^8\\)</div>",
+          "marks": 1
+        },
+        {
+          "question": "\\(2^0+3^0+4^0\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(0\\)",
+            "B": "\\(2\\)",
+            "C": "\\(3\\)",
+            "D": "\\(1\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 1+1+1=3\\)</div>",
+          "marks": 1
+        },
+        {
+          "question": "\\((3^0+2^0)\\times5^0\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(2\\)",
+            "B": "\\(1\\)",
+            "C": "\\(0\\)",
+            "D": "\\(3\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle (1+1)\\times1=2\\)</div>",
+          "marks": 1
+        },
+        {
+          "question": "\\(25^4\\div5^3\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(5^2\\)",
+            "B": "\\(5^5\\)",
+            "C": "\\(5^3\\)",
+            "D": "\\(5\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 5^{2\\times4-3}=5^5\\)</div>",
+          "marks": 1
+        },
+        {
+          "question": "\\(5^4\\times5^3\\times5^{-5}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(25\\)",
+            "B": "\\(50\\)",
+            "C": "\\(75\\)",
+            "D": "\\(100\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 5^{4+3-5}=5^2=25\\)</div>",
+          "marks": 1
+        },
+        {
+          "question": "\\([4^{-2}\\div6^{-2}]^2\\times3^{-4}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(\\frac1{32}\\)",
+            "B": "\\(\\frac1{16}\\)",
+            "C": "\\(\\frac1{24}\\)",
+            "D": "\\(\\frac1{64}\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle (\\frac64)^4\\times3^{-4}=(\\frac12)^4=\\frac1{16}\\)</div>",
+          "marks": 1
+        }
+      ]
+    },
+    {
+      "name": "WS-3",
+      "questions": [
+        {
+          "question": "\\(2^4\\times2^6\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(2^{10}\\)",
+            "B": "\\(2^2\\)",
+            "C": "\\(2^4\\)",
+            "D": "\\(2^6\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 2^{4+6}=2^{10}\\)</div>",
+          "marks": 1,
+          "level": "CUQ"
+        },
+        {
+          "question": "\\(5^{-2}\\times5^2\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(0\\)",
+            "B": "\\(1\\)",
+            "C": "\\(5^4\\)",
+            "D": "\\(5\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 5^{-2+2}=5^0=1\\)</div>",
+          "marks": 1,
+          "level": "CUQ"
+        },
+        {
+          "question": "\\(\\frac{3^6\\times2^5}{2^3}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(3^6\\times2^8\\)",
+            "B": "\\((3\\times2)^6\\times2^3\\)",
+            "C": "\\(3^6\\times2^2\\)",
+            "D": "\\(3^6\\times2\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 3^6\\times2^{5-3}=3^6\\times2^2\\)</div>",
+          "marks": 1,
+          "level": "CUQ"
+        },
+        {
+          "question": "\\(2^0\\times5^0+2^2\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(5^1\\)",
+            "B": "\\(2^1\\)",
+            "C": "\\((2\\times5+2)^0\\)",
+            "D": "\\(2^2\\times5^0\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 1\\times1+4=5\\)</div>",
+          "marks": 1,
+          "level": "CUQ"
+        },
+        {
+          "question": "\\(((24)^4)^2\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\((3\\times2^3)^6\\)",
+            "B": "\\((3\\times2^3)^8\\)",
+            "C": "\\((3\\times2^2)^6\\)",
+            "D": "\\((3\\times2^2)^8\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 24^{4\\times2}=(3\\times2^3)^8\\)</div>",
+          "marks": 1,
+          "level": "CUQ"
+        },
+        {
+          "question": "\\(\\frac{16^4}{81^4}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\((\\frac32)^8\\)",
+            "B": "\\((\\frac23)^8\\)",
+            "C": "\\((\\frac23)^{16}\\)",
+            "D": "\\((\\frac32)^{16}\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle (\\frac{2^4}{3^4})^4=(\\frac23)^{16}\\)</div>",
+          "marks": 1,
+          "level": "CUQ"
+        },
+        {
+          "question": "\\(23^{-3}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(2^{-3}3^{-3}\\)",
+            "B": "\\(2^3\\cdot3^3\\)",
+            "C": "\\(23^3\\)",
+            "D": "\\(\\frac1{23^3}\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 23^{-3}=\\frac1{23^3}\\)</div>",
+          "marks": 1,
+          "level": "CUQ"
+        },
+        {
+          "question": "\\(\\underbrace{2014\\times2014\\times\\cdots\\times2014}_{2014\\text{ times}}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(2\\times2014^0\\)",
+            "B": "\\((2014)^{2014}\\)",
+            "C": "\\((2014)^4\\)",
+            "D": "\\(2014\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 2014^{2014}\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\((2^3)^3\\times(2^7)^2\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(2^9\\times2^{14}\\)",
+            "B": "\\((2^3)^5\\)",
+            "C": "\\((2^7)^2\\)",
+            "D": "\\(2^{15+14}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 2^{3\\times3}\\times2^{7\\times2}=2^9\\times2^{14}\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\(a^{x+y-z}\\times a^{y+z-x}\\times a^{z+x-y}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(a^{2x+2y+2z}\\)",
+            "B": "\\(1\\)",
+            "C": "\\(a^{2x+2y-z}\\)",
+            "D": "\\(a^{x+y+z}\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle a^{x+y-z+y+z-x+z+x-y}=a^{x+y+z}\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\(2^{2x}=1\\) — Find the unknown.",
+          "options": {
+            "A": "\\(0\\)",
+            "B": "\\(1\\)",
+            "C": "\\(\\frac12\\)",
+            "D": "\\(2\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 2x=0\\Rightarrow x=0\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\(3^{3+x}=3^{9-x}\\) — Find the unknown.",
+          "options": {
+            "A": "\\(0\\)",
+            "B": "\\(1\\)",
+            "C": "\\(3\\)",
+            "D": "\\(6\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 3+x=9-x\\Rightarrow2x=6\\Rightarrow x=3\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\((-1)^{2010}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(-1\\)",
+            "B": "\\(1\\)",
+            "C": "\\(2010\\)",
+            "D": "\\(-2010\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle (-1)^{2\\times1005}=1\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\(8^{x+2}=2^{4x-3}\\) — Find the unknown.",
+          "options": {
+            "A": "\\(6\\)",
+            "B": "\\(9\\)",
+            "C": "\\(3\\)",
+            "D": "\\(5\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 3(x+2)=4x-3\\Rightarrow x=9\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\((a^{4n}a^{3n}a^{2n})^2\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(a^{28n}\\)",
+            "B": "\\(a^{18n^2}\\)",
+            "C": "\\(a^{18n}\\)",
+            "D": "\\(a^{28n^2}\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle a^{2(4n+3n+2n)}=a^{18n}\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\((\\frac{32}{243})^{-3/5}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(\\frac{27}{8}\\)",
+            "B": "\\(\\frac8{27}\\)",
+            "C": "\\(\\frac{2^3}{3^3}\\)",
+            "D": "\\(\\frac8{72}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle ((\\frac23)^5)^{-3/5}=(\\frac32)^3=\\frac{27}{8}\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\(\\sqrt[3]{x^3}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(-x\\)",
+            "B": "\\(x\\)",
+            "C": "\\(1\\)",
+            "D": "\\(x^3\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle x\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\((7^0-3^0)\\times6^0\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(1\\)",
+            "B": "\\((7^0+3^0)\\)",
+            "C": "\\(5\\)",
+            "D": "\\(0\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle (1-1)\\times1=0\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\((\\frac{15}{23})^{-10}\\times(\\frac{23}{15})^{-20}=(\\frac{15}{23})^x\\) — Find the unknown.",
+          "options": {
+            "A": "\\(15\\)",
+            "B": "\\(1\\)",
+            "C": "\\(10\\)",
+            "D": "\\(0\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle x=-10+20=10\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\(\\frac{a^{10}}{a^{12}}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(a^2\\)",
+            "B": "\\(a^{22}\\)",
+            "C": "\\(a^{-2}\\)",
+            "D": "\\(a^{5/6}\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle a^{10-12}=a^{-2}\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\(x^{m-n}\\cdot x^{n-p}\\cdot x^{p-m}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(0\\)",
+            "B": "\\(1\\)",
+            "C": "\\(x^{p-m-n}\\)",
+            "D": "\\(x\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle x^{m-n+n-p+p-m}=x^0=1\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\(\\frac{a^{15}b^4}{a^6b^2}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(a^2b^9\\)",
+            "B": "\\(a^9b^2\\)",
+            "C": "\\(a^{-9}b^2\\)",
+            "D": "\\(a^9b^{-2}\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle a^{15-6}b^{4-2}=a^9b^2\\)</div>",
+          "marks": 1,
+          "level": "Level-I"
+        },
+        {
+          "question": "\\(2^n=64,\\quad 2^{n-3}=?\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(6\\)",
+            "B": "\\(8\\)",
+            "C": "\\(12\\)",
+            "D": "\\(10\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle n=6\\Rightarrow2^{6-3}=8\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\(\\sqrt[5]{243}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(3\\)",
+            "B": "\\(\\frac13\\)",
+            "C": "\\(3^5\\)",
+            "D": "\\(-3\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle \\sqrt[5]{3^5}=3\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\(\\sqrt[3]{27a^3b^2}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(3ab^2\\)",
+            "B": "\\(27ab\\)",
+            "C": "\\(3ab^{2/3}\\)",
+            "D": "\\(3ab\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 3ab^{2/3}\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\((\\frac23)^4\\times(\\frac23)^{-4}=(\\frac23)^{3a}\\) — Find the unknown.",
+          "options": {
+            "A": "\\(3\\)",
+            "B": "\\(2\\)",
+            "C": "\\(1\\)",
+            "D": "\\(0\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 3a=4-4=0\\Rightarrow a=0\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\(4\\times8^m=2^5\\) — Find the unknown.",
+          "options": {
+            "A": "\\(3\\)",
+            "B": "\\(2\\)",
+            "C": "\\(1\\)",
+            "D": "\\(0\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 2+3m=5\\Rightarrow m=1\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\((\\frac54)^{-5}\\times(\\frac54)^{-10}=(\\frac54)^{3x}\\) — Find the unknown.",
+          "options": {
+            "A": "\\(5\\)",
+            "B": "\\(-5\\)",
+            "C": "\\(4\\)",
+            "D": "\\(-3\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 3x=-5-10=-15\\Rightarrow x=-5\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\(5^x=1000,\\quad5^{x+2}=?\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(2000\\)",
+            "B": "\\(2500\\)",
+            "C": "\\(25000\\)",
+            "D": "\\(40\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 1000\\times25=25000\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\(\\frac pq=(\\frac23)^3\\div(\\frac32)^{-3},\\quad(\\frac pq)^{-10}=?\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(3\\)",
+            "B": "\\(2\\)",
+            "C": "\\(1\\)",
+            "D": "\\(0\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle \\frac pq=1\\Rightarrow1^{-10}=1\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\(8^{x-1}=2^{x+3}\\) — Find the unknown.",
+          "options": {
+            "A": "\\(1\\)",
+            "B": "\\(2\\)",
+            "C": "\\(3\\)",
+            "D": "\\(4\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 3x-3=x+3\\Rightarrow x=3\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\([(\\frac14)^2-(\\frac14)^3]\\times2^6\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(1\\)",
+            "B": "\\(2\\)",
+            "C": "\\(3\\)",
+            "D": "\\(4\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle (\\frac1{16}-\\frac1{64})\\times64=4-1=3\\)</div>",
+          "marks": 1,
+          "level": "Level-II"
+        },
+        {
+          "question": "\\(4\\times8^m=2^5,\\quad[\\frac1{m^{-1}}]^{-1}=?\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(1\\)",
+            "B": "\\(2\\)",
+            "C": "\\(3\\)",
+            "D": "\\(4\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 2+3m=5\\Rightarrow m=1\\Rightarrow1^{-1}=1\\)</div>",
+          "marks": 1,
+          "level": "Level-III"
+        },
+        {
+          "question": "\\(7^x=2401,\\quad7^{x-4}=?\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(343\\)",
+            "B": "\\(49\\)",
+            "C": "\\(7\\)",
+            "D": "\\(1\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle x=4\\Rightarrow7^0=1\\)</div>",
+          "marks": 1,
+          "level": "Level-III"
+        },
+        {
+          "question": "\\(32^{-2/5}\\div125^{-2/3}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(\\frac4{25}\\)",
+            "B": "\\(\\frac{25}4\\)",
+            "C": "\\(\\frac25\\)",
+            "D": "\\(\\frac52\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 2^{-2}\\div5^{-2}=\\frac{25}4\\)</div>",
+          "marks": 1,
+          "level": "Level-III"
+        },
+        {
+          "question": "\\((x^m)^{n-p}(x^n)^{p-m}(x^p)^{m-n}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\(0\\)",
+            "B": "\\(x^{m-n-p}\\)",
+            "C": "\\(x^2\\)",
+            "D": "\\(1\\)"
+          },
+          "answer": "D",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle x^{mn-mp+np-nm+pm-pn}=x^0=1\\)</div>",
+          "marks": 1,
+          "level": "Level-III"
+        },
+        {
+          "question": "\\(4^x=1024\\) — Find the unknown.",
+          "options": {
+            "A": "\\(10\\)",
+            "B": "\\(5\\)",
+            "C": "\\(\\frac32\\)",
+            "D": "\\(\\frac53\\)"
+          },
+          "answer": "B",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 2^{2x}=2^{10}\\Rightarrow x=5\\)</div>",
+          "marks": 1,
+          "level": "Level-III"
+        },
+        {
+          "question": "\\((\\frac57)^{-5}\\) — Simplify / evaluate.",
+          "options": {
+            "A": "\\((\\frac75)^5\\)",
+            "B": "\\(\\frac{5^5}{7^5}\\)",
+            "C": "\\((5\\times7)^{-5}\\)",
+            "D": "\\((\\frac75)^{-5}\\)"
+          },
+          "answer": "A",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle (\\frac75)^5\\)</div>",
+          "marks": 1,
+          "level": "Level-III"
+        },
+        {
+          "question": "\\(27^{x+1}=9^{x+3}\\) — Find the unknown.",
+          "options": {
+            "A": "\\(1\\)",
+            "B": "\\(2\\)",
+            "C": "\\(3\\)",
+            "D": "\\(4\\)"
+          },
+          "answer": "C",
+          "explanation": "<div style=\"text-align:left\">\\(\\displaystyle 3(x+1)=2(x+3)\\Rightarrow x=3\\)</div>",
+          "marks": 1,
+          "level": "Level-III"
         }
       ]
     }
