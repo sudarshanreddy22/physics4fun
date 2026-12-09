@@ -2891,7 +2891,7 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
       <div class="sec-btn sec-desc" id="btn-iit-formulas" style="display:none;" onclick="switchSection('iitformulas',this)"><span class="sec-icon-3d" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="22" height="26" rx="3"/><path d="M9 8h14M10 15h4m-2-2v4m6-2h4M10 23h4m4-2 4 4m0-4-4 4"/></svg></span>Formulas</div>
       <div class="sec-btn sec-gloss" id="btn-iit-worksheets" style="display:none;" onclick="switchSection('iitoth',this)">
         <span class="sec-icon-3d" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="4" width="20" height="25" rx="2"/><path d="M11 11h12M11 17h12M11 23h8"/></svg></span>Worksheets
-      </div>
+      </div><div id="p4fWorksheetTree" hidden aria-label="Worksheet navigation"></div>
       <div class="sec-btn sec-mock" id="btn-iit-practice" style="display:none;" onclick="switchSection('mock',this)"><span class="sec-icon-3d" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="18" r="11"/><path d="M12 3h8m-4 0v4m0 5v7l5 3"/></svg></span><span>Mock Tests</span></div>
 
 
@@ -5537,6 +5537,18 @@ function renderIITOthTabs() {
   const inlineTabs = grouped ? groups.map((g,i)=>tab(g,iitColor(i),active.group===g,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1)+(active.group===g?worksheetTabs:'')).join('') : worksheetTabs;
   document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<div class="iit-worksheet-tabs-with-tools iit-desc-tabs"><div class="iit-desc-tabrows"><div class="iit-desc-tabrow iit-desc-inline">'+inlineTabs+'</div></div>'+iitRenderedUtilityHTML()+'</div>';
   document.getElementById('iitOthLevelTabsWrap').innerHTML='';
+  renderWorksheetDrawer();
+}
+function renderWorksheetDrawer(){
+ const host=document.getElementById('p4fWorksheetTree');if(!host)return;
+ host.replaceChildren();host.hidden=CUR.section!=='iitoth';
+ const groups=new Map();IITOTH.worksheets.forEach((w,i)=>{const g=w.group||'';if(!groups.has(g))groups.set(g,[]);groups.get(g).push([w,i])});
+ const btn=(label,active,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className='p4f-ws-link'+(active?' active':'');b.onclick=fn;return b};
+ const close=()=>document.getElementById('p4fNavClose')?.click();
+ for(const [group,items] of groups){let parent=host;if(group){const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=group;d.open=items.some(([,i])=>i===IITOTH.worksheetIdx);d.append(summary);host.append(d);parent=d}
+ for(const [w,i] of items){const levels=availableWorksheetLevels(w),selected=i===IITOTH.worksheetIdx,label=w.name||'Worksheet '+(i+1);if(!levels.length){parent.append(btn(label,selected,()=>{selectIITOthWorksheet(i);close()}));continue}
+ const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=label;d.open=selected;d.append(summary);for(const l of levels){const name=CUR.slug==='kinematics'?({core:'Level-I',optimal:'Level-II',achiever:'Level-III'}[l.id]||l.label):l.label;d.append(btn(name,selected&&IITOTH.level===l.id,()=>{if(i!==IITOTH.worksheetIdx)selectIITOthWorksheet(i);selectIITOthLevel(l.id);close()}))}parent.append(d)}
+ }
 }
 
 function renderIITOthLevel() {
@@ -7613,4 +7625,12 @@ html body #sectionBar #p4fAuthMenu #p4fRoleNav button,html body #sectionBar #p4f
 html body #sectionBar #p4fAuthMenu button:hover{background:#ffffff22!important}
 html body #sectionBar #p4fAuthMenu #p4fSignOut{color:#fecaca!important}
 html body #sectionBar #p4fAuthMenu:has(#p4fRoleNav[hidden]){display:none!important}
-</style>
+</style><style id="p4f-worksheet-drawer-tree">
+#p4fWorksheetTree[hidden]{display:none!important}
+#p4fWorksheetTree{display:block!important;flex-shrink:0;padding-left:12px;color:white}
+#p4fWorksheetTree details{padding:3px 0 3px 8px}
+#p4fWorksheetTree summary{cursor:pointer;padding:8px 4px;font-size:13px;font-weight:600}
+#p4fWorksheetTree .p4f-ws-link{display:block;width:100%;text-align:left;color:white;background:transparent;border:0;padding:9px 8px;border-radius:7px;font:500 13px system-ui;cursor:pointer}
+#p4fWorksheetTree .p4f-ws-link.active{background:#7c3aed;font-weight:700}
+#iitOthWorksheetTabsWrap .iit-desc-tabrows{display:none!important}
+</style><script>(()=>{const tree=document.getElementById('p4fWorksheetTree'),bar=document.getElementById('sectionBar'),entry=document.getElementById('btn-iit-worksheets');if(!tree||!bar||!entry)return;entry.addEventListener('click',()=>{tree.hidden=false;document.documentElement.classList.add('p4f-nav-open');document.getElementById('p4fNavShade').hidden=false;document.getElementById('p4fNavToggle').setAttribute('aria-expanded','true')});bar.addEventListener('click',e=>{const b=e.target.closest('.sec-btn');if(b&&b!==entry)tree.hidden=true});document.getElementById('p4fChapterSelect')?.addEventListener('change',()=>{tree.replaceChildren();tree.hidden=true})})();</script>
