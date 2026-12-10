@@ -2517,8 +2517,21 @@ function renderIITOthTabs() {
     return tab(label,color,selected,'selectIITOthWorksheet('+i+')',String(label).match(/\d+/)?.[0]||String(label).charAt(0))+
       levels.map(l=>{const label=CUR.slug==='kinematics' ? ({core:'Level-I',optimal:'Level-II',achiever:'Level-III'}[l.id]||l.label) : l.label;return tab(label,l.dot,l.id===IITOTH.level,"selectIITOthLevel('"+l.id+"')",label.split('-').pop());}).join('');
   }).join('');
-  const inlineTabs = grouped ? groups.map((g,i)=>tab(g,iitColor(i),active.group===g,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1)+(active.group===g?worksheetTabs:'')).join('') : worksheetTabs;
-  document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<div class="iit-worksheet-tabs-with-tools iit-desc-tabs"><div class="iit-desc-tabrows"><div class="iit-desc-tabrow iit-desc-inline">'+inlineTabs+'</div></div>'+iitRenderedUtilityHTML()+'</div>';
+  const groupRows = grouped ? groups.map((g,i)=>{
+    const selected=active.group===g;
+    const heading=tab(g,iitColor(i),selected,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1);
+    if(!selected)return '<div class="p4f-ws-group">'+heading+'</div>';
+    const conceptRows=[], regularRows=[];
+    IITOTH.worksheets.forEach((w,j)=>{
+      if(w.group!==g)return;
+      const label=w.name||'Worksheet '+(j+1), chosen=j===IITOTH.worksheetIdx;
+      const item=tab(label,iitColor(j),chosen,'selectIITOthWorksheet('+j+')',String(label).match(/\d+/)?.[0]||String(label).charAt(0));
+      const levels=chosen?availableWorksheetLevels(w).map(l=>tab(l.label,l.dot,l.id===IITOTH.level,"selectIITOthLevel('"+l.id+"')",l.label.split('-').pop())).join(''):'';
+      (/concept/i.test(label)?conceptRows:regularRows).push(item+levels);
+    });
+    return '<div class="p4f-ws-group">'+heading+'<div class="p4f-ws-children"><div class="p4f-ws-horizontal">'+regularRows.join('')+'</div>'+(conceptRows.length?'<div class="p4f-ws-horizontal">'+conceptRows.join('')+'</div>':'')+'</div></div>';
+  }).join('') : '<div class="iit-desc-tabrow iit-desc-inline">'+worksheetTabs+'</div>';
+  document.getElementById('iitOthWorksheetTabsWrap').innerHTML='<style>.p4f-ws-group{display:flex;flex-direction:column;align-items:stretch;gap:5px;width:100%;min-width:0}.p4f-ws-group>.pyq-tab{align-self:stretch;justify-content:flex-start}.p4f-ws-group>.pyq-tab:after{content:"▸";margin-left:auto}.p4f-ws-group>.pyq-tab.active:after{content:"▾"}.p4f-ws-children{display:grid;gap:5px;padding:0 0 4px 8px}.p4f-ws-horizontal{display:flex;flex-wrap:nowrap;gap:5px;overflow-x:auto;min-width:0}.p4f-ws-horizontal>.pyq-tab{flex:0 0 auto;white-space:nowrap}.p4f-ws-group+.p4f-ws-group{margin-top:5px}</style><div class="iit-worksheet-tabs-with-tools iit-desc-tabs"><div class="iit-desc-tabrows" style="min-width:0;flex:1">'+groupRows+'</div>'+iitRenderedUtilityHTML()+'</div>';
   document.getElementById('iitOthLevelTabsWrap').innerHTML='';
   renderWorksheetDrawer();
 }
