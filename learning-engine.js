@@ -2525,12 +2525,13 @@ function renderIITOthTabs() {
 function renderWorksheetDrawer(){
  const host=document.getElementById('p4fWorksheetTree');if(!host)return;
  host.replaceChildren();host.hidden=CUR.section!=='iitoth';
+ const exclusive=(d)=>{d.addEventListener('toggle',()=>{if(!d.open||!d.parentElement)return;for(const sibling of d.parentElement.children){if(sibling!==d&&sibling.tagName==='DETAILS'&&sibling.open)sibling.open=false;}});return d;};
  const groups=new Map();IITOTH.worksheets.forEach((w,i)=>{const g=w.group||'';if(!groups.has(g))groups.set(g,[]);groups.get(g).push([w,i])});
  const btn=(label,active,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.className='p4f-ws-link'+(active?' active':'');b.onclick=fn;return b};
  const close=()=>{if(matchMedia("(max-width:850px)").matches)document.getElementById("p4fNavClose")?.click()};
- for(const [group,items] of groups){let parent=host;if(group){const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=group;d.open=items.some(([,i])=>i===IITOTH.worksheetIdx);d.append(summary);host.append(d);parent=d}
+ for(const [group,items] of groups){let parent=host;if(group){const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=group;d.open=items.some(([,i])=>i===IITOTH.worksheetIdx);d.append(summary);host.append(exclusive(d));parent=d}
  for(const [w,i] of items){const levels=availableWorksheetLevels(w),selected=i===IITOTH.worksheetIdx,label=w.name||'Worksheet '+(i+1);if(!levels.length){parent.append(btn(label,selected,()=>{selectIITOthWorksheet(i);close()}));continue}
- const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=label;d.open=selected;d.append(summary);for(const l of levels){const name=CUR.slug==='kinematics'?({core:'Level-I',optimal:'Level-II',achiever:'Level-III'}[l.id]||l.label):l.label;d.append(btn(name,selected&&IITOTH.level===l.id,()=>{if(i!==IITOTH.worksheetIdx)selectIITOthWorksheet(i);selectIITOthLevel(l.id);close()}))}parent.append(d)}
+ const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=label;d.open=selected;d.append(summary);for(const l of levels){const name=CUR.slug==='kinematics'?({core:'Level-I',optimal:'Level-II',achiever:'Level-III'}[l.id]||l.label):l.label;d.append(btn(name,selected&&IITOTH.level===l.id,()=>{if(i!==IITOTH.worksheetIdx)selectIITOthWorksheet(i);selectIITOthLevel(l.id);close()}))}parent.append(exclusive(d))}
  }
 }
 
