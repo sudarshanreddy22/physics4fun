@@ -1688,7 +1688,7 @@ function toggleIITAnswer(btn) {
 }
 
 function toggleIITCardAnswer(event, card) {
-  if (event && event.target && event.target.closest('a,button,.option,input,label,select,textarea,.p4f-special,.p4f-multi-tools,.explanation,.iit-example-solution')) return;
+  if (event && event.target && event.target.closest('a,button,.option,input,label,select,textarea,.p4f-special,.p4f-multi-tools,.p4f-sim-pane,.p4f-sim-tabs,.p4f-method-tabs,.iit-example-solution')) return;
   if(event)event.stopPropagation();
   const box = card.querySelector('.explanation');
   if (!box) return;
