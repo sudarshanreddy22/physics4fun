@@ -1,4 +1,2 @@
-/* PPTs - Chapter 3 | Grade 9 — TEMPLATE: replace url with real slide deck link */
-window.pptsData = [
-  { title: "Chapter 3 — Overview", slides: 12, icon: "📊", source: "onedrive", url: "#" }
-];
+/* CBSE IX | Sound Waves */
+window.pptsData = [{title:"Notes",slides:22,icon:"📖",source:"html",url:"https://physics4fun.in/boards/cbse/grade9/ch4/sound_waves_notes.html"}];
