@@ -1607,6 +1607,10 @@ function setIITLevel(level) {
 }
 
 /* ══ Shared Multi-Questions/Single-Question card viewer (reused by IIT Foundation, Competitive Exams, Premier Institutes and Others) ══ */
+function worksheetSolutionMethods(q){const methods=Array.isArray(q.methods)?q.methods.filter(m=>m&&typeof m.solution==='string'&&m.solution.trim()):[];const items=[{name:'Detailed method',solution:q.explanation},...methods];if(q.shortcut&&typeof q.shortcut==='string')items.push({name:'Shortcut method',solution:q.shortcut});return '<div class="p4f-method-tabs">'+items.map((m,i)=>'<button type="button" aria-pressed="'+(i===0)+'" onclick="switchWorksheetMethod(event,this,'+i+')">'+escapeWorksheetLabel(m.name||('Method '+(i+1)))+'</button>').join('')+'</div>'+items.map((m,i)=>'<div class="p4f-method-body" data-method="'+i+'" '+(i?'hidden':'')+'>'+formatIITSolution(m.solution)+'</div>').join('');}
+function escapeWorksheetLabel(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function switchWorksheetMethod(e,b,i){e.stopPropagation();const box=b.closest('.explanation');box.querySelectorAll('.p4f-method-body').forEach(p=>p.hidden=Number(p.dataset.method)!==i);box.querySelectorAll('.p4f-method-tabs button').forEach((p,j)=>p.setAttribute('aria-pressed',String(j===i)));typesetMathSafe(box);}
+function worksheetSolutionView(card,on){if(!card||!card.closest('#iitOthBody'))return;const box=card.querySelector('.explanation');if(!box)return;card.classList.toggle('p4f-solution-only',on);let back=card.querySelector('.p4f-back-question');if(!back){back=document.createElement('button');back.type='button';back.className='p4f-back-question';back.textContent='← Question';back.setAttribute('onclick','event.stopPropagation();toggleIITCardAnswer(null,this.closest(".iit-q-card"))');box.before(back)}back.hidden=!on;if(on){const first=box.querySelector('.p4f-method-tabs button');if(first)first.click();}}
 function formatIITSolution(explanation) {
   const raw = String(explanation || '');
   const match = raw.match(/^\s*(<div[^>]*>\s*<svg\b[\s\S]*?<\/svg>\s*<\/div>)/i);
@@ -1658,7 +1662,7 @@ function buildQuestionCardsHTML(qArray, opts) {
       ${imageHtml}
       ${Object.keys(options).length ? `<div class="options ${optionsLayoutClass(options)}" data-answer="${q.answer}">${optsHtml}</div>` : ''}
       ${showAnswerButton && q.answer ? `<div class="iit-answer-wrap"><div class="iit-answer-box">${mathify(q.answer)}</div></div>` : ''}
-      ${q.explanation ? `<div class="explanation" style="display:none;margin-top:10px;padding:10px;background:var(--sbg-desc);border-radius:8px;border-left:3px solid var(--col-desc);">${formatIITSolution(q.explanation)}${q.solutionSimulation ? `<div style="margin-top:12px" onclick="event.stopPropagation()"><iframe title="Interactive solution for question ${q.no||idx+1}" src="${q.solutionSimulation}" loading="lazy" sandbox="allow-scripts" style="width:100%;height:680px;border:1px solid #ddd6fe;border-radius:12px;background:white;display:block"></iframe></div>` : ''}</div>` : ''}
+      ${q.explanation ? `<div class="explanation" style="display:none;margin-top:10px;padding:10px;background:var(--sbg-desc);border-radius:8px;border-left:3px solid var(--col-desc);">${worksheetDescUI?worksheetSolutionMethods(q):formatIITSolution(q.explanation)}${q.solutionSimulation ? `<div style="margin-top:12px" onclick="event.stopPropagation()"><iframe title="Interactive solution for question ${q.no||idx+1}" src="${q.solutionSimulation}" loading="lazy" sandbox="allow-scripts" style="width:100%;height:680px;border:1px solid #ddd6fe;border-radius:12px;background:white;display:block"></iframe></div>` : ''}</div>` : ''}
     </div>`;
   }).join('') : `<div class="no-content-state"><div class="no-content-icon">🎯</div><h3>No questions yet</h3><p>Questions for this section are being prepared.</p></div>`;
 
@@ -1685,6 +1689,7 @@ function toggleIITCardAnswer(event, card) {
   box.setAttribute('aria-hidden', open ? 'false' : 'true');
   const indicator = card.querySelector('.iit-desc-reveal');
   if (indicator) indicator.textContent = open ? '▼' : '▶';
+  worksheetSolutionView(card,open);
   syncIITManualSolution(card,open);
   if (open) typesetMathSafe(box);
 }
@@ -1779,6 +1784,7 @@ function applyIITSolutionState(root,card){
   const button=document.getElementById('p4fToolbarSolution');
   if(button){button.setAttribute('aria-checked',String(on));button.querySelector('.cbse-switch-label').textContent=on?'ON':'OFF';}
   if(!card)return;
+  worksheetSolutionView(card,on);
   card.querySelectorAll('.explanation,.iit-example-solution,.iit-answer-wrap').forEach(box=>{
     box.classList.toggle('show',on);
     box.style.setProperty('display',on?'block':'none','important');
