@@ -72,13 +72,17 @@ allow update: if admin() && request.resource.data.diff(resource.data).affectedKe
 match /questionCorrections/{id}{
   allow get: if admin() || active();
   allow list: if false;
-  allow create, update: if (admin() || (teacher() && exists(/databases/$(database)/documents/questionEditors/$(request.auth.uid)))) &&
-    request.resource.data.keys().hasOnly(['text','updatedBy','updatedAt']) &&
+  allow create, update: if (admin() || teacher()) &&
+    request.resource.data.keys().hasOnly(['text','solution','updatedBy','updatedAt']) && (!('solution' in request.resource.data) || (request.resource.data.solution is string && request.resource.data.solution.size() <= 30000)) &&
     request.resource.data.text is string && request.resource.data.text.size() > 0 &&
     request.resource.data.text.size() <= 12000 &&
     request.resource.data.updatedBy == request.auth.uid &&
     request.resource.data.updatedAt == request.time;
   allow delete: if admin();
+}
+match /users/{uid}/preferences/learning {
+ allow get: if request.auth != null && request.auth.uid == uid;
+ allow create, update: if request.auth != null && request.auth.uid == uid && (admin() || active()) && request.resource.data.keys().hasOnly(['board','grade','chapter','section','updatedAt']) && request.resource.data.keys().hasAll(['board','grade','chapter','section','updatedAt']) && request.resource.data.board is string && request.resource.data.board.size() <= 100 && request.resource.data.grade is string && request.resource.data.grade.size() <= 100 && request.resource.data.chapter is string && request.resource.data.chapter.size() <= 300 && request.resource.data.section is string && request.resource.data.section.size() <= 100 && request.resource.data.updatedAt == request.time;
 }
 match /questionEditors/{uid}{
   allow get: if admin() || (request.auth != null && request.auth.uid == uid);
