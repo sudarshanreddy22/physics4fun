@@ -748,8 +748,7 @@ window.iitOthersData = {
           "answer": "A",
           "explanation": "Distance has magnitude only.",
           "marks": 1,
-          "number": 1,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=1"
+          "number": 1
         },
         {
           "question": "The actual length of the path covered by a moving object is",
@@ -762,8 +761,7 @@ window.iitOthersData = {
           "answer": "A",
           "explanation": "Distance is the total path length.",
           "marks": 1,
-          "number": 2,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=2"
+          "number": 2
         },
         {
           "question": "If displacement is zero, distance covered",
@@ -776,8 +774,7 @@ window.iitOthersData = {
           "answer": "A",
           "explanation": "A return journey has zero displacement but nonzero distance.",
           "marks": 1,
-          "number": 3,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=3"
+          "number": 3
         },
         {
           "question": "A body moves along a circular path and returns to its initial position.",
@@ -790,8 +787,7 @@ window.iitOthersData = {
           "answer": "A",
           "explanation": "Initial and final positions coincide.",
           "marks": 1,
-          "number": 4,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=4"
+          "number": 4
         },
         {
           "question": "Statement I: For the curved path P→Q→R→S→T, distance is the length of the curve PQRST. Statement II: The length of the path covered by a particle is called distance.",
@@ -804,8 +800,7 @@ window.iitOthersData = {
           "answer": "A",
           "explanation": "Both describe actual path length.",
           "marks": 1,
-          "number": 5,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=5"
+          "number": 5
         },
         {
           "question": "For a particle moving along a straight line, choose correct statements.",
@@ -818,8 +813,7 @@ window.iitOthersData = {
           "answer": "A, D",
           "explanation": "Without reversal distance equals displacement magnitude; a return gives zero displacement.",
           "marks": 1,
-          "number": 6,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=6"
+          "number": 6
         },
         {
           "question": "Passage: A boy walks along square ABCD of side 5 m. Along ABCD, distance travelled is",
@@ -832,8 +826,7 @@ window.iitOthersData = {
           "answer": "C",
           "explanation": "AB + BC + CD = 5 + 5 + 5 = 15 m.",
           "marks": 1,
-          "number": 7,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=7"
+          "number": 7
         },
         {
           "question": "Passage: Square ABCD of side 5 m. Along CDA, displacement magnitude is",
@@ -846,8 +839,7 @@ window.iitOthersData = {
           "answer": "C",
           "explanation": "CA = √(5² + 5²) = 5√2 m.",
           "marks": 1,
-          "number": 8,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=8"
+          "number": 8
         },
         {
           "question": "Passage: Square ABCD of side 5 m. Total distance along ABCDA is",
@@ -860,8 +852,7 @@ window.iitOthersData = {
           "answer": "D",
           "explanation": "4 × 5 = 20 m.",
           "marks": 1,
-          "number": 9,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=9"
+          "number": 9
         }
       ],
       "optimal": [
@@ -876,8 +867,7 @@ window.iitOthersData = {
           "answer": "B",
           "explanation": "Distance = 1.5 × 2πR = 3πR; endpoints are opposite, so displacement magnitude = 2R.",
           "marks": 1,
-          "number": 10,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=10"
+          "number": 10
         },
         {
           "question": "A man walks 4 m north, 3 m east and climbs a pole 12 m high. Displacement magnitude and distance are",
@@ -890,8 +880,7 @@ window.iitOthersData = {
           "answer": "A",
           "explanation": "Distance = 4 + 3 + 12 = 19 m.<br>Displacement = √(4² + 3² + 12²) = √169 = 13 m.",
           "marks": 1,
-          "number": 11,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=11"
+          "number": 11
         },
         {
           "question": "An object moves from A to C along a rectangle of sides 5 km and 3 km. Find displacement magnitude.",
@@ -904,8 +893,7 @@ window.iitOthersData = {
           "answer": "A",
           "explanation": "AC = √(5² + 3²) = √34 km.",
           "marks": 1,
-          "number": 12,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=12"
+          "number": 12
         },
         {
           "question": "Passage: A cyclist moves along a circle of diameter 14 m. Ratio of displacement magnitude to distance for half a revolution is",
@@ -918,8 +906,7 @@ window.iitOthersData = {
           "answer": "C",
           "explanation": "14 : 22 = 7 : 11, using π = 22/7.",
           "marks": 1,
-          "number": 13,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=13"
+          "number": 13
         },
         {
           "question": "Passage: Circle of diameter 14 m. Ratio of displacement magnitude to distance for three-fourths of a revolution is",
@@ -932,8 +919,7 @@ window.iitOthersData = {
           "answer": "B",
           "explanation": "Chord = 7√2 m; distance = ¾ × 44 = 33 m.",
           "marks": 1,
-          "number": 14,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=14"
+          "number": 14
         },
         {
           "question": "Passage: Circle of diameter 14 m. Ratio of displacement magnitude to distance for one complete revolution is",
@@ -946,8 +932,7 @@ window.iitOthersData = {
           "answer": "D",
           "explanation": "Displacement = 0; distance = 44 m.",
           "marks": 1,
-          "number": 15,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=15"
+          "number": 15
         },
         {
           "question": "Matrix match: (a) Distance; (b) Displacement; (c) Circumference; (d) Half circumference.<br>(p) 2πr; (q) πr; (r) Scalar quantity; (s) Does not depend on path; (t) Depends on path.",
@@ -955,8 +940,7 @@ window.iitOthersData = {
           "answer": "a–r,t; b–s; c–p; d–q",
           "explanation": "Distance is scalar and path-dependent; displacement is endpoint-dependent.",
           "marks": 1,
-          "number": 16,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=16"
+          "number": 16
         },
         {
           "question": "Integer: A room is 4 m × 3 m. An ant moves between diagonally opposite corners. Find displacement magnitude in m.",
@@ -964,8 +948,7 @@ window.iitOthersData = {
           "answer": "5",
           "explanation": "√(4² + 3²) = √25 = 5 m.",
           "marks": 1,
-          "number": 17,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=17"
+          "number": 17
         },
         {
           "question": "Integer: On a round trip a person travels a total of 6 km and returns to the starting point. Find distance in km.",
@@ -973,8 +956,7 @@ window.iitOthersData = {
           "answer": "6",
           "explanation": "The stated total distance is 6 km. The printed key gives 12 km, which would require 6 km each way.",
           "marks": 1,
-          "number": 18,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=18"
+          "number": 18
         },
         {
           "question": "Integer: A boy travels 5 km from home to the market and returns home. Find displacement magnitude in km.",
@@ -982,8 +964,7 @@ window.iitOthersData = {
           "answer": "0",
           "explanation": "Initial and final positions coincide.",
           "marks": 1,
-          "number": 19,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=19"
+          "number": 19
         },
         {
           "question": "Integer: Equilateral triangle ABC has side 2 m. A particle travels A→B→C. Find displacement magnitude in m.",
@@ -991,8 +972,7 @@ window.iitOthersData = {
           "answer": "2",
           "explanation": "Displacement magnitude = AC = 2 m. Distance = AB + BC = 4 m.",
           "marks": 1,
-          "number": 20,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=20"
+          "number": 20
         },
         {
           "question": "A boy walks A→B (4 km), B→C (3 km), C→D (2 km). Total distance is",
@@ -1005,8 +985,7 @@ window.iitOthersData = {
           "answer": "B",
           "explanation": "4 + 3 + 2 = 9 km.",
           "marks": 1,
-          "number": 21,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=21"
+          "number": 21
         },
         {
           "question": "You travel 3 km east and then 3 km west. Distance and displacement magnitude are",
@@ -1019,8 +998,7 @@ window.iitOthersData = {
           "answer": "A",
           "explanation": "Distance = 3 + 3 = 6 km; displacement = 3 − 3 = 0 km.",
           "marks": 1,
-          "number": 22,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=22"
+          "number": 22
         },
         {
           "question": "A person moves 4 km east from P to Q, then 3 km north from Q to R. Displacement magnitude is",
@@ -1033,8 +1011,7 @@ window.iitOthersData = {
           "answer": "D",
           "explanation": "PR = √(4² + 3²) = 5 km.",
           "marks": 1,
-          "number": 23,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=23"
+          "number": 23
         },
         {
           "question": "A stone thrown vertically upwards reaches a maximum height of 40 m and returns to the thrower's hands. Choose correct statements.",
@@ -1047,8 +1024,7 @@ window.iitOthersData = {
           "answer": "C, D",
           "explanation": "Distance = 40 + 40 = 80 m; displacement = 0.",
           "marks": 1,
-          "number": 24,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=24"
+          "number": 24
         },
         {
           "question": "Matrix match: (a) A→B→A, each leg R; (b) one revolution of circle radius R; (c) half revolution of circle radius R; (d) right triangle ABC, AB = 4 m, BC = 3 m, motion A→B→C (displacement only). Match distance and displacement magnitudes for a–c.<br>(p) πR; (q) 2R; (r) 0; (s) 2πR; (t) 5 m.",
@@ -1056,10 +1032,10 @@ window.iitOthersData = {
           "answer": "a–q,r; b–r,s; c–p,q; d–t",
           "explanation": "Round trip: 2R and 0. Full circle: 2πR and 0. Half circle: πR and 2R. Triangle: √(4² + 3²) = 5 m.",
           "marks": 1,
-          "number": 25,
-          "solutionSimulation": "/boards/iit-foundation/grade6/kinematics/ws3-simulations.html?q=25"
+          "number": 25
         }
       ]
     }
   ]
 };
+(function(){const template="<!doctype html><html><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><style>*{box-sizing:border-box}body{font:15px system-ui;margin:0;padding:12px;color:#243047;background:white}#controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}label{font-size:13px;font-weight:600}output{color:#6941c6}input{display:block;width:100%;accent-color:#6941c6}svg{width:100%;max-height:240px;background:#f8fafc;border-radius:12px}.stats{display:flex;gap:12px}.stats div{flex:1;padding:8px;border:1px solid #ddd;border-radius:10px}strong{display:block;font-size:20px}button{background:#6941c6;color:white;border:0;border-radius:8px;padding:9px 15px;margin:5px 6px 8px 0}#reset{background:#475569}p{font-size:13px;margin:6px 0}</style><svg id=\"diagram\" viewBox=\"0 0 500 260\" role=\"img\" aria-label=\"Motion path and displacement\"></svg><button id=\"play\">▶ Play Motion</button><button id=\"reset\">Reset</button><div id=\"controls\"></div><div class=\"stats\"><div style=\"color:#6941c6\">Distance<strong id=\"distance\"></strong></div><div style=\"color:#228b22\">Displacement magnitude<strong id=\"displacement\"></strong></div></div><p>Violet: actual path • Green dashed arrow: displacement</p><p id=\"detail\"></p><p id=\"hint\"></p><script>function lab(mode, controls){\nconst root=document.getElementById('controls'), svg=document.getElementById('diagram'), ns='http://www.w3.org/2000/svg';\nlet sliders=[], progress=1, raf=0;\ncontrols.forEach(c=>{let l=document.createElement('label');l.textContent=c[0]+' ';let o=document.createElement('output');l.append(o);let s=document.createElement('input');s.type='range';s.min=c[1];s.max=c[2];s.value=c[3];s.step=c[4];l.append(s);root.append(l);sliders.push(s);s.oninput=()=>{cancelAnimationFrame(raf);progress=1;draw()};});\nfunction el(tag,attrs,txt){let n=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));if(txt)n.textContent=txt;svg.append(n);return n}\nfunction draw(){\nlet v=sliders.map(s=>+s.value);sliders.forEach((s,i)=>s.parentNode.querySelector('output').textContent=v[i]+(controls[i][0].includes('%')?'%':controls[i][0].includes('Sides')||controls[i][0].includes('Revolutions')?'':' m'));\nlet [a,b,c]=v, pts=[], guide=[];\nif(mode==='line'){pts=[[a,0],[b,0]];guide=[[-10,0],[10,0]]}\nif(mode==='return'){pts=[[0,0],[a,0],[a-b,0]]}\nif(mode==='right'){pts=[[0,0],[a,0],[a,b]]}\nif(mode==='rect'){guide=[[0,0],[a,0],[a,b],[0,b],[0,0]];pts=guide.slice(0,c+1)}\nif(mode==='triangle'){guide=[[0,0],[a/2,a*Math.sqrt(3)/2],[a,0],[0,0]];pts=guide.slice(0,b+1)}\nif(mode==='circle'){guide=Array.from({length:129},(_,i)=>[a*Math.cos(i*Math.PI/64),a*Math.sin(i*Math.PI/64)]);pts=Array.from({length:257},(_,i)=>[a*Math.cos(i/256*b*2*Math.PI),a*Math.sin(i/256*b*2*Math.PI)])}\nif(mode==='vertical'){let f=b/100;pts=f<=.5?[[0,0],[0,2*a*f]]:[[0,0],[0,a],[0,2*a*(1-f)]];guide=[[0,0],[0,a]]}\nlet lens=pts.slice(1).map((p,i)=>Math.hypot(p[0]-pts[i][0],p[1]-pts[i][1])), total=lens.reduce((x,y)=>x+y,0), target=total*progress, walked=[pts[0]], left=target;\nfor(let i=0;i<lens.length;i++){if(left>=lens[i]){walked.push(pts[i+1]);left-=lens[i]}else{let t=left/lens[i];walked.push(pts[i].map((x,j)=>x+(pts[i+1][j]-x)*t));break}}\nlet start=pts[0], end=walked[walked.length-1], all=pts.concat(guide), xs=all.map(p=>p[0]),ys=all.map(p=>p[1]), xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=Math.min(...ys),ymax=Math.max(...ys),scale=Math.min(420/Math.max(1,xmax-xmin),190/Math.max(1,ymax-ymin)), map=p=>[250+(p[0]-(xmin+xmax)/2)*scale,130-(p[1]-(ymin+ymax)/2)*scale], poly=p=>p.map(q=>map(q).join(',')).join(' ');\nsvg.innerHTML='<defs><marker id=\"arrow\" markerWidth=\"8\" markerHeight=\"8\" refX=\"7\" refY=\"4\" orient=\"auto\"><path d=\"M0 0L8 4L0 8Z\" fill=\"#228b22\"/></marker></defs>';\nif(guide.length)el('polyline',{points:poly(guide),fill:'none',stroke:'#cbd5e1','stroke-width':3,'stroke-dasharray':'5 5'});\nel('polyline',{points:poly(pts),fill:'none',stroke:'#ddd6fe','stroke-width':7,'stroke-linejoin':'round'});\nel('polyline',{points:poly(walked),fill:'none',stroke:'#6941c6','stroke-width':5,'stroke-linejoin':'round'});\nlet [x,y]=map(start),[u,w]=map(end), disp=Math.hypot(end[0]-start[0],end[1]-start[1]);\nif(disp>1e-7)el('line',{x1:x,y1:y,x2:u,y2:w,stroke:'#228b22','stroke-width':3,'stroke-dasharray':'7 4','marker-end':'url(#arrow)'});\nel('circle',{cx:x,cy:y,r:7,fill:'#6941c6'});el('circle',{cx:u,cy:w,r:6,fill:'#228b22',stroke:'white','stroke-width':2});el('text',{x:x-10,y:y-13,fill:'#334155','font-size':13},disp<1e-7?'Start = End':'Start');if(disp>1e-7)el('text',{x:u+8,y:w+18,fill:'#334155','font-size':13},'End');\nlet distance=mode==='circle'?2*Math.PI*a*b*progress:target;\ndocument.getElementById('distance').textContent=distance.toFixed(2)+' m';document.getElementById('displacement').textContent=disp.toFixed(2)+' m';document.getElementById('detail').textContent=mode==='line'||mode==='return'||mode==='vertical'?'Signed displacement: '+(mode==='vertical'?end[1]-start[1]:end[0]-start[0]).toFixed(2)+' m': 'Displacement magnitude never exceeds distance.';\n}\ndocument.getElementById('play').onclick=()=>{cancelAnimationFrame(raf);let t=performance.now();function tick(now){progress=Math.min(1,(now-t)/3500);draw();if(progress<1)raf=requestAnimationFrame(tick)}raf=requestAnimationFrame(tick)};\ndocument.getElementById('reset').onclick=()=>{cancelAnimationFrame(raf);sliders.forEach((s,i)=>s.value=controls[i][3]);progress=1;draw()};draw();\n}\n\nconst C=(name,min,max,value,step=1)=>[name,min,max,value,step];\nconst line=(a,b)=>['line',[C('Initial position',-10,10,a),C('Final position',-10,10,b)]], ret=(a,b)=>['return',[C('Forward distance',0,20,a),C('Backward distance',0,20,b)]], right=(a,b)=>['right',[C('East distance',1,15,a),C('North distance',1,15,b)]], rect=(a,b,c)=>['rect',[C('Length',1,15,a),C('Width',1,15,b),C('Sides travelled',1,4,c)]], circle=(a,b)=>['circle',[C('Radius',1,15,a),C('Revolutions',0,2,b,.25)]], tri=(a,b)=>['triangle',[C('Side length',1,15,a),C('Sides travelled',1,3,b)]], vert=(a)=>['vertical',[C('Maximum height',1,50,a),C('Journey completed (%)',0,100,100)]];\nconst cases=[line(1,4),right(4,3),ret(6,6),circle(5,1),tri(4,2),ret(5,2),rect(5,5,3),rect(5,5,2),rect(5,5,4),circle(5,1.5),right(5,12),rect(5,3,2),circle(7,.5),circle(7,.75),circle(7,1),circle(5,.5),right(4,3),ret(3,3),ret(5,5),tri(2,2),tri(4,2),ret(3,3),right(4,3),vert(40),circle(5,1)];\nconst hints=['Distance has magnitude only.','Compare actual path with direct displacement.','Return to start: displacement is zero.','One revolution returns to start.','Illustrative bent path: actual path length exceeds direct separation.','Change backward distance to compare distance and displacement.','Three sides of a square.','Two sides give the same diagonal magnitude as C to A.','Complete square perimeter.','One and a half revolutions.','The 4 m north and 3 m east legs combine to 5 m horizontally; the diagram shows this 5 m and the 12 m climb in a vertical plane. Add 4 + 3 + 12 for actual distance.','Rectangle diagonal.','Half circumference.','Three quarters of a circle.','Complete circumference.','Change revolutions to compare circumference and half circumference.','Room diagonal; diagram shows two perpendicular sides.','Illustration assumes 3 km each way, 6 km total.','Home to market and back.','Two sides of an equilateral triangle.','Illustrative bent path; actual question legs are 4, 3 and 2 km.','3 km east and 3 km west; numerical values shown in metres on this generic model.','4 km east and 3 km north; numerical values shown in metres on this generic model.','Upward and downward journey.','Change revolutions to compare half and full circles.'];\nlet q=Math.max(1,Math.min(25,Number(new URLSearchParams(location.search).get('q'))||1));lab(...cases[q-1]);document.getElementById('hint').textContent=hints[q-1];</script></html>";const ws=window.iitOthersData.worksheets.find(w=>w.name==='WS-3');for(const q of [...ws.core,...ws.optimal]){const html=template.replace("Number(new URLSearchParams(location.search).get('q'))||1",String(q.number));q.solutionSimulation='data:text/html;charset=utf-8,'+encodeURIComponent(html).replace(/'/g,'%27');}})();
