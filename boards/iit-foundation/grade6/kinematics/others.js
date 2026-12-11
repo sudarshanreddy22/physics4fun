@@ -733,6 +733,308 @@ window.iitOthersData = {
           "number": 25
         }
       ]
+    },
+    {
+      "name": "WS-3",
+      "core": [
+        {
+          "question": "Distance is",
+          "options": {
+            "A": "Scalar quantity",
+            "B": "Vector quantity",
+            "C": "Both",
+            "D": "None"
+          },
+          "answer": "A",
+          "explanation": "Distance has magnitude only.",
+          "marks": 1,
+          "number": 1
+        },
+        {
+          "question": "The actual length of the path covered by a moving object is",
+          "options": {
+            "A": "Distance",
+            "B": "Displacement",
+            "C": "Path",
+            "D": "None"
+          },
+          "answer": "A",
+          "explanation": "Distance is the total path length.",
+          "marks": 1,
+          "number": 2
+        },
+        {
+          "question": "If displacement is zero, distance covered",
+          "options": {
+            "A": "May or may not be zero",
+            "B": "Must be zero",
+            "C": "Is negative",
+            "D": "All are true"
+          },
+          "answer": "A",
+          "explanation": "A return journey has zero displacement but nonzero distance.",
+          "marks": 1,
+          "number": 3
+        },
+        {
+          "question": "A body moves along a circular path and returns to its initial position.",
+          "options": {
+            "A": "Magnitude of displacement = 0",
+            "B": "Distance = 0",
+            "C": "Both A and B",
+            "D": "None"
+          },
+          "answer": "A",
+          "explanation": "Initial and final positions coincide.",
+          "marks": 1,
+          "number": 4
+        },
+        {
+          "question": "Statement I: For the curved path P→Q→R→S→T, distance is the length of the curve PQRST. Statement II: The length of the path covered by a particle is called distance.",
+          "options": {
+            "A": "Both true",
+            "B": "Both false",
+            "C": "I true, II false",
+            "D": "I false, II true"
+          },
+          "answer": "A",
+          "explanation": "Both describe actual path length.",
+          "marks": 1,
+          "number": 5
+        },
+        {
+          "question": "For a particle moving along a straight line, choose correct statements.",
+          "options": {
+            "A": "Displacement magnitude may equal distance",
+            "B": "Displacement magnitude always equals distance",
+            "C": "Displacement magnitude never equals distance",
+            "D": "Displacement magnitude can be zero while distance may or may not be zero"
+          },
+          "answer": "A, D",
+          "explanation": "Without reversal distance equals displacement magnitude; a return gives zero displacement.",
+          "marks": 1,
+          "number": 6
+        },
+        {
+          "question": "Passage: A boy walks along square ABCD of side 5 m. Along ABCD, distance travelled is",
+          "options": {
+            "A": "5 m",
+            "B": "10 m",
+            "C": "15 m",
+            "D": "20 m"
+          },
+          "answer": "C",
+          "explanation": "AB + BC + CD = 5 + 5 + 5 = 15 m.",
+          "marks": 1,
+          "number": 7
+        },
+        {
+          "question": "Passage: Square ABCD of side 5 m. Along CDA, displacement magnitude is",
+          "options": {
+            "A": "5 m",
+            "B": "10√2 m",
+            "C": "5√2 m",
+            "D": "10 m"
+          },
+          "answer": "C",
+          "explanation": "CA = √(5² + 5²) = 5√2 m.",
+          "marks": 1,
+          "number": 8
+        },
+        {
+          "question": "Passage: Square ABCD of side 5 m. Total distance along ABCDA is",
+          "options": {
+            "A": "40 m",
+            "B": "5 m",
+            "C": "10 m",
+            "D": "20 m"
+          },
+          "answer": "D",
+          "explanation": "4 × 5 = 20 m.",
+          "marks": 1,
+          "number": 9
+        }
+      ],
+      "optimal": [
+        {
+          "question": "A particle moves in a circle of radius R. After one and a half revolutions, distance and displacement magnitude are",
+          "options": {
+            "A": "2R, 3R",
+            "B": "3πR, 2R",
+            "C": "2R, 2R",
+            "D": "3πR, 4πR"
+          },
+          "answer": "B",
+          "explanation": "Distance = 1.5 × 2πR = 3πR; endpoints are opposite, so displacement magnitude = 2R.",
+          "marks": 1,
+          "number": 10
+        },
+        {
+          "question": "A man walks 4 m north, 3 m east and climbs a pole 12 m high. Displacement magnitude and distance are",
+          "options": {
+            "A": "13 m and 19 m",
+            "B": "19 m and 13 m",
+            "C": "3 m and 9 m",
+            "D": "9 m and 3 m"
+          },
+          "answer": "A",
+          "explanation": "Distance = 4 + 3 + 12 = 19 m.<br>Displacement = √(4² + 3² + 12²) = √169 = 13 m.",
+          "marks": 1,
+          "number": 11
+        },
+        {
+          "question": "An object moves from A to C along a rectangle of sides 5 km and 3 km. Find displacement magnitude.",
+          "options": {
+            "A": "√34 km",
+            "B": "√24 km",
+            "C": "√30 km",
+            "D": "√20 km"
+          },
+          "answer": "A",
+          "explanation": "AC = √(5² + 3²) = √34 km.",
+          "marks": 1,
+          "number": 12
+        },
+        {
+          "question": "Passage: A cyclist moves along a circle of diameter 14 m. Ratio of displacement magnitude to distance for half a revolution is",
+          "options": {
+            "A": "11:7",
+            "B": "11:14",
+            "C": "7:11",
+            "D": "9:10"
+          },
+          "answer": "C",
+          "explanation": "14 : 22 = 7 : 11, using π = 22/7.",
+          "marks": 1,
+          "number": 13
+        },
+        {
+          "question": "Passage: Circle of diameter 14 m. Ratio of displacement magnitude to distance for three-fourths of a revolution is",
+          "options": {
+            "A": "0",
+            "B": "7√2:33",
+            "C": "7:44",
+            "D": "9:10"
+          },
+          "answer": "B",
+          "explanation": "Chord = 7√2 m; distance = ¾ × 44 = 33 m.",
+          "marks": 1,
+          "number": 14
+        },
+        {
+          "question": "Passage: Circle of diameter 14 m. Ratio of displacement magnitude to distance for one complete revolution is",
+          "options": {
+            "A": "11:28",
+            "B": "11:7",
+            "C": "11:14",
+            "D": "0"
+          },
+          "answer": "D",
+          "explanation": "Displacement = 0; distance = 44 m.",
+          "marks": 1,
+          "number": 15
+        },
+        {
+          "question": "Matrix match: (a) Distance; (b) Displacement; (c) Circumference; (d) Half circumference.<br>(p) 2πr; (q) πr; (r) Scalar quantity; (s) Does not depend on path; (t) Depends on path.",
+          "options": {},
+          "answer": "a–r,t; b–s; c–p; d–q",
+          "explanation": "Distance is scalar and path-dependent; displacement is endpoint-dependent.",
+          "marks": 1,
+          "number": 16
+        },
+        {
+          "question": "Integer: A room is 4 m × 3 m. An ant moves between diagonally opposite corners. Find displacement magnitude in m.",
+          "options": {},
+          "answer": "5",
+          "explanation": "√(4² + 3²) = √25 = 5 m.",
+          "marks": 1,
+          "number": 17
+        },
+        {
+          "question": "Integer: On a round trip a person travels a total of 6 km and returns to the starting point. Find distance in km.",
+          "options": {},
+          "answer": "6",
+          "explanation": "The stated total distance is 6 km. The printed key gives 12 km, which would require 6 km each way.",
+          "marks": 1,
+          "number": 18
+        },
+        {
+          "question": "Integer: A boy travels 5 km from home to the market and returns home. Find displacement magnitude in km.",
+          "options": {},
+          "answer": "0",
+          "explanation": "Initial and final positions coincide.",
+          "marks": 1,
+          "number": 19
+        },
+        {
+          "question": "Integer: Equilateral triangle ABC has side 2 m. A particle travels A→B→C. Find displacement magnitude in m.",
+          "options": {},
+          "answer": "2",
+          "explanation": "Displacement magnitude = AC = 2 m. Distance = AB + BC = 4 m.",
+          "marks": 1,
+          "number": 20
+        },
+        {
+          "question": "A boy walks A→B (4 km), B→C (3 km), C→D (2 km). Total distance is",
+          "options": {
+            "A": "12 km",
+            "B": "9 km",
+            "C": "10 km",
+            "D": "5 km"
+          },
+          "answer": "B",
+          "explanation": "4 + 3 + 2 = 9 km.",
+          "marks": 1,
+          "number": 21
+        },
+        {
+          "question": "You travel 3 km east and then 3 km west. Distance and displacement magnitude are",
+          "options": {
+            "A": "6 km, 0 km",
+            "B": "0 km, 6 km",
+            "C": "4 km, 6 km",
+            "D": "6 km, 4 km"
+          },
+          "answer": "A",
+          "explanation": "Distance = 3 + 3 = 6 km; displacement = 3 − 3 = 0 km.",
+          "marks": 1,
+          "number": 22
+        },
+        {
+          "question": "A person moves 4 km east from P to Q, then 3 km north from Q to R. Displacement magnitude is",
+          "options": {
+            "A": "0",
+            "B": "3 km",
+            "C": "4 km",
+            "D": "5 km"
+          },
+          "answer": "D",
+          "explanation": "PR = √(4² + 3²) = 5 km.",
+          "marks": 1,
+          "number": 23
+        },
+        {
+          "question": "A stone thrown vertically upwards reaches a maximum height of 40 m and returns to the thrower's hands. Choose correct statements.",
+          "options": {
+            "A": "Total distance = 40 m",
+            "B": "Total displacement = 80 m",
+            "C": "Total displacement = zero",
+            "D": "Total distance = 80 m"
+          },
+          "answer": "C, D",
+          "explanation": "Distance = 40 + 40 = 80 m; displacement = 0.",
+          "marks": 1,
+          "number": 24
+        },
+        {
+          "question": "Matrix match: (a) A→B→A, each leg R; (b) one revolution of circle radius R; (c) half revolution of circle radius R; (d) right triangle ABC, AB = 4 m, BC = 3 m, motion A→B→C (displacement only). Match distance and displacement magnitudes for a–c.<br>(p) πR; (q) 2R; (r) 0; (s) 2πR; (t) 5 m.",
+          "options": {},
+          "answer": "a–q,r; b–r,s; c–p,q; d–t",
+          "explanation": "Round trip: 2R and 0. Full circle: 2πR and 0. Half circle: πR and 2R. Triangle: √(4² + 3²) = 5 m.",
+          "marks": 1,
+          "number": 25
+        }
+      ]
     }
   ]
 };
