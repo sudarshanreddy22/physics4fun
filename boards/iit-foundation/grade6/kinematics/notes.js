@@ -132,6 +132,51 @@ window.chapterNotes = {
       "heading": "Distance and displacement — introduction",
       "content": "<div style='line-height:1.8;padding:12px'>The supplied beginning of Synopsis 3 revisits scalars and vectors. Distance is a scalar; displacement is a vector directed from the initial to final position. For a path A → B → C, displacement is \\(\\overrightarrow{AC}\\).<div style='text-align:center;font-size:24px;line-height:1.4'>B<br>↗　↘<br>A ─────→ C</div></div>",
       "icon": "◆"
+    },
+    {
+      "heading": "Position vector",
+      "content": "<div style='line-height:1.8;padding:12px'>Position relative to origin O is represented by a vector: \\(\\vec r=x\\hat i+y\\hat j+z\\hat k\\). The origin is a fixed reference point.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Distance",
+      "content": "<div style='line-height:1.8;padding:12px'>Actual length of the path travelled. Scalar quantity; SI unit metre (m). Distance is non-negative and depends on the path. A bus travels 15,000 m from A to B and returns: total distance = 30,000 m.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Displacement",
+      "content": "<div style='line-height:1.8;padding:12px'>Change in position from initial to final point, with direction. Vector quantity; SI unit metre (m). \\(\\Delta\\vec r=\\vec r_f-\\vec r_i\\). For the returning bus, displacement = 0.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Positive, negative and zero displacement",
+      "content": "<div style='line-height:1.8;padding:12px'>On a number line, \\(\\Delta x=x_f-x_i\\). Taking right as positive: +1 to +4 gives +3; −3 to −1 gives +2; +5 to +2 gives −3. Returning to the initial point gives zero.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Distance and displacement along perpendicular paths",
+      "content": "<div style='line-height:1.8;padding:12px'><svg viewBox='0 0 260 140' style='width:100%;max-width:320px'><path d='M30 115 L30 25 L190 25' fill='none' stroke='#6941c6' stroke-width='3'/><path d='M30 115 L190 25' stroke='#228b22' stroke-width='3' stroke-dasharray='6 3'/><path d='M190 25 l-15 3 7 10z' fill='#228b22'/><g fill='currentColor' font-size='12'><text x='15' y='130'>A</text><text x='15' y='20'>B</text><text x='195' y='25'>C</text><text x='4' y='75'>3 m</text><text x='95' y='18'>4 m</text><text x='110' y='85'>5 m</text></g></svg><br>Distance = 3 + 4 = 7 m.<br>Displacement magnitude = \\(\\sqrt{3^2+4^2}=5\\,m\\).</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Circular path",
+      "content": "<div style='line-height:1.8;padding:12px'><svg viewBox='0 0 240 140' style='width:100%;max-width:300px'><circle cx='120' cy='70' r='50' fill='none' stroke='#6941c6' stroke-width='3'/><path d='M70 70 H170' stroke='#228b22' stroke-width='3'/><path d='M170 70 l-12 -5 v10z' fill='#228b22'/><g fill='currentColor' font-size='13'><text x='53' y='74'>A</text><text x='178' y='74'>B</text><text x='122' y='62'>R</text></g></svg><br>Half revolution: distance = πR, displacement magnitude = 2R.<br>Full revolution: distance = 2πR, displacement = 0.<br>One and a half revolutions: distance = 3πR, displacement magnitude = 2R.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Distance versus displacement",
+      "content": "<div style='line-height:1.8;padding:12px'><table style='width:100%'><tr><th>Distance</th><th>Displacement</th></tr><tr><td>Actual path length</td><td>Directed change in position</td></tr><tr><td>Scalar</td><td>Vector</td></tr><tr><td>Depends on path</td><td>Depends only on endpoints</td></tr><tr><td>SI unit m</td><td>SI unit m</td></tr></table>\\(|\\Delta\\vec r|\\leq d\\). Equality holds for straight motion without reversal.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Solved example 1",
+      "content": "<div style='line-height:1.8;padding:12px'>A person moves A to B (4 km), B to C (4 km), C to D (3 km).<br>Distance = 4 + 4 + 3 = 11 km.</div>",
+      "icon": "◆"
+    },
+    {
+      "heading": "Solved example 2",
+      "content": "<div style='line-height:1.8;padding:12px'>A person walks 4 km east and 3 km north.<br>Distance = 4 + 3 = 7 km.<br>\\(\\begin{aligned}|\\Delta\\vec r|&=\\sqrt{4^2+3^2}\\\\&=\\sqrt{25}\\\\&=5\\text{ km}\\end{aligned}\\), towards northeast.</div>",
+      "icon": "◆"
     }
   ]
 };
