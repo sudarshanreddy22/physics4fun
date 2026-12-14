@@ -1,4 +1,4 @@
-// IIT Foundation worksheets: existing WS-1, WS-2, WS-4 preserved; WS-3 added.
+// IIT Foundation worksheets: WS-3 updated from Motion - 1D (pp. 24–26); WS-1, WS-2 and WS-4 preserved.
 window.iitOthersData = {
   "worksheets": [
     {
@@ -946,11 +946,9 @@ window.iitOthersData = {
     },
     {
       "name": "WS-3",
-      "core": [],
-      "optimal": [],
       "achiever": [
         {
-          "question": "The speed of a body moving along a straight path changes from 5 m/s to 10 m/s in 5 s. Find the acceleration of the body.",
+          "question": "The speed of a body moving along a straight path changes uniformly from 5 m/s to 10 m/s in 5 s. Find its acceleration.",
           "options": {
             "A": "0.5 m/s²",
             "B": "1 m/s²",
@@ -958,13 +956,19 @@ window.iitOthersData = {
             "D": "2 m/s²"
           },
           "answer": "B",
-          "explanation": "a = (10 − 5)/5 = 1 m/s².",
+          "explanation": "Given: u = 5 m/s, v = 10 m/s, t = 5 s. From v = u + at, a = \\(\\frac{v-u}{t}\\). a = \\(\\frac{10-5}{5}\\) = <b>1 m/s² (B)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 1,
+          "solutionSteps": [
+            "Given: u = 5 m/s, v = 10 m/s, t = 5 s.",
+            "From v = u + at, a = \\(\\frac{v-u}{t}\\).",
+            "a = \\(\\frac{10-5}{5}\\) = <b>1 m/s² (B)</b>."
+          ]
         },
         {
-          "question": "The speed of a body moving along a straight path decreases from 10 m/s to 5 m/s in 2 s. Find the deceleration.",
+          "question": "The speed of a body moving along a straight path decreases uniformly from 10 m/s to 5 m/s in 2 s. Find the deceleration.",
           "options": {
             "A": "1.5 m/s²",
             "B": "2 m/s²",
@@ -972,13 +976,19 @@ window.iitOthersData = {
             "D": "3.5 m/s²"
           },
           "answer": "C",
-          "explanation": "Magnitude of deceleration = (10 − 5)/2 = 2.5 m/s².",
+          "explanation": "Given: u = 10 m/s, v = 5 m/s, t = 2 s. a = \\(\\frac{v-u}{t}\\) = \\(\\frac{5-10}{2}\\) = −2.5 m/s². Deceleration is the magnitude of the negative acceleration: <b>2.5 m/s² (C)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 2,
+          "solutionSteps": [
+            "Given: u = 10 m/s, v = 5 m/s, t = 2 s.",
+            "a = \\(\\frac{v-u}{t}\\) = \\(\\frac{5-10}{2}\\) = −2.5 m/s².",
+            "Deceleration is the magnitude of the negative acceleration: <b>2.5 m/s² (C)</b>."
+          ]
         },
         {
-          "question": "A vehicle is moving on a straight level road with a constant speed of 10 m/s. Due to application of brakes, it comes to rest in 5 s. Find the deceleration.",
+          "question": "A vehicle moving at 10 m/s on a straight level road is braked uniformly and comes to rest in 5 s. Find its deceleration.",
           "options": {
             "A": "8 m/s²",
             "B": "6 m/s²",
@@ -986,10 +996,16 @@ window.iitOthersData = {
             "D": "2 m/s²"
           },
           "answer": "D",
-          "explanation": "Deceleration = 10/5 = 2 m/s².",
+          "explanation": "Given: u = 10 m/s, v = 0, t = 5 s. Take the direction of motion as positive. Apply v = u + at: 0 = 10 + 5a. a = −2 m/s²; hence deceleration = <b>2 m/s² (D)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 3,
+          "solutionSteps": [
+            "Given: u = 10 m/s, v = 0, t = 5 s. Take the direction of motion as positive.",
+            "Apply v = u + at: 0 = 10 + 5a.",
+            "a = −2 m/s²; hence deceleration = <b>2 m/s² (D)</b>."
+          ]
         },
         {
           "question": "The velocity of a car changes from 7 m/s to 19 m/s in 3 s. If the car is uniformly accelerated, find the acceleration of the car.",
@@ -1000,13 +1016,19 @@ window.iitOthersData = {
             "D": "8 m/s²"
           },
           "answer": "B",
-          "explanation": "a = (19 − 7)/3 = 4 m/s².",
+          "explanation": "Given: u = 7 m/s, v = 19 m/s, t = 3 s. a = \\(\\frac{v-u}{t}\\) = \\(\\frac{19-7}{3}\\). Therefore a = <b>4 m/s² (B)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 4,
+          "solutionSteps": [
+            "Given: u = 7 m/s, v = 19 m/s, t = 3 s.",
+            "a = \\(\\frac{v-u}{t}\\) = \\(\\frac{19-7}{3}\\).",
+            "Therefore a = <b>4 m/s² (B)</b>."
+          ]
         },
         {
-          "question": "An Ostrich can acquire a velocity of 144 km/h in 2 s while a Leopard can acquire a velocity of 108 km/h in 3 s. Find the ratio of their accelerations.",
+          "question": "Starting from rest, an ostrich acquires a speed of 144 km/h in 2 s while a leopard acquires a speed of 108 km/h in 3 s. Find the ratio of their average accelerations (ostrich : leopard).",
           "options": {
             "A": "2 : 1",
             "B": "2 : 3",
@@ -1014,10 +1036,16 @@ window.iitOthersData = {
             "D": "4 : 3"
           },
           "answer": "A",
-          "explanation": "144 km/h = 40 m/s; 108 km/h = 30 m/s. Accelerations 20 and 10 m/s², ratio 2:1.",
+          "explanation": "Convert to SI units by multiplying by 5/18: 144 km/h = 40 m/s and 108 km/h = 30 m/s. Ostrich: a₁ = 40/2 = 20 m/s². Leopard: a₂ = 30/3 = 10 m/s². Ratio a₁ : a₂ = 20 : 10 = <b>2 : 1 (A)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 5,
+          "solutionSteps": [
+            "Convert to SI units by multiplying by 5/18: 144 km/h = 40 m/s and 108 km/h = 30 m/s.",
+            "Ostrich: a₁ = 40/2 = 20 m/s². Leopard: a₂ = 30/3 = 10 m/s².",
+            "Ratio a₁ : a₂ = 20 : 10 = <b>2 : 1 (A)</b>."
+          ]
         },
         {
           "question": "A bus is moving with a constant speed of 75 km/h. The driver observes the red signal and applies the brakes. If the speed of the bus reduces uniformly to 21 km/h in 3 s, find the retardation produced in the bus.",
@@ -1028,10 +1056,16 @@ window.iitOthersData = {
             "D": "6 m/s²"
           },
           "answer": "C",
-          "explanation": "Speed change = 54 km/h = 15 m/s; retardation = 15/3 = 5 m/s².",
+          "explanation": "The decrease in speed = 75 − 21 = 54 km/h = 54 × 5/18 = 15 m/s. Since the speed decreases uniformly in 3 s, a = −15/3 = −5 m/s². Magnitude of retardation = <b>5 m/s² (C)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 6,
+          "solutionSteps": [
+            "The decrease in speed = 75 − 21 = 54 km/h = 54 × 5/18 = 15 m/s.",
+            "Since the speed decreases uniformly in 3 s, a = −15/3 = −5 m/s².",
+            "Magnitude of retardation = <b>5 m/s² (C)</b>."
+          ]
         },
         {
           "question": "The speed of a body moving with constant acceleration changes from 5 m/s to 15 m/s in 5 s. Find the displacement of the body.",
@@ -1041,15 +1075,22 @@ window.iitOthersData = {
             "C": "150 m",
             "D": "200 m"
           },
-          "answer": "B",
-          "explanation": "s = [(u + v)/2]t = 10 × 5 = 50 m. PDF key gives option 2, inconsistent with calculation.",
+          "answer": "A",
+          "explanation": "Given: u = 5 m/s, v = 15 m/s, t = 5 s. For constant acceleration, average velocity = \\(\\frac{u+v}{2}\\) = 10 m/s. s = average velocity × time = 10 × 5 = <b>50 m (A)</b>. The printed key gives option 2, but the calculation gives option 1.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "sourceNote": "Source PDF has an inconsistency or incomplete wording; see explanation.",
-          "paper": "WS-3"
+          "sourceNote": "The printed key says option 2; the physically correct answer is option 1 (50 m).",
+          "paper": "WS-3",
+          "number": 7,
+          "solutionSteps": [
+            "Given: u = 5 m/s, v = 15 m/s, t = 5 s.",
+            "For constant acceleration, average velocity = \\(\\frac{u+v}{2}\\) = 10 m/s.",
+            "s = average velocity × time = 10 × 5 = <b>50 m (A)</b>.",
+            "The printed key gives option 2, but the calculation gives option 1."
+          ]
         },
         {
-          "question": "A body moving with acceleration covers a displacement of 5 m in 2 s. Find the velocity after 2 s if its initial velocity is 1 m/s.",
+          "question": "A body moving with uniform acceleration covers a displacement of 5 m in 2 s. Find its velocity after 2 s if its initial velocity is 1 m/s.",
           "options": {
             "A": "2 m/s",
             "B": "3 m/s",
@@ -1057,13 +1098,19 @@ window.iitOthersData = {
             "D": "5 m/s"
           },
           "answer": "C",
-          "explanation": "s = [(u + v)/2]t, hence 5 = 1 + v, v = 4 m/s.",
+          "explanation": "Given: s = 5 m, t = 2 s, u = 1 m/s. Use s = \\(\\frac{u+v}{2}\\) × t: 5 = (1 + v) × 2/2. Thus v = 5 − 1 = <b>4 m/s (C)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 8,
+          "solutionSteps": [
+            "Given: s = 5 m, t = 2 s, u = 1 m/s.",
+            "Use s = \\(\\frac{u+v}{2}\\) × t: 5 = (1 + v) × 2/2.",
+            "Thus v = 5 − 1 = <b>4 m/s (C)</b>."
+          ]
         },
         {
-          "question": "A cyclist moving with an initial velocity of 4 m/s is uniformly accelerated at ___ m/s². Find the distance travelled by the cyclist in 6 s.",
+          "question": "A cyclist moving with an initial velocity of 4 m/s is uniformly accelerated at 3 m/s². Find the distance travelled by the cyclist in 6 s.",
           "options": {
             "A": "78 m",
             "B": "58 m",
@@ -1071,11 +1118,17 @@ window.iitOthersData = {
             "D": "98 m"
           },
           "answer": "A",
-          "explanation": "The acceleration value is missing in the source PDF; the answer key gives option 1.",
+          "explanation": "The PDF leaves the acceleration blank. Using its keyed distance of 78 m, a = 2(78 − 4 × 6)/6² = 3 m/s². This value has been supplied in the question. Given: u = 4 m/s, a = 3 m/s², t = 6 s. s = ut + ½at² = 4 × 6 + ½ × 3 × 6² = 24 + 54 = <b>78 m (A)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "sourceNote": "Source PDF has an inconsistency or incomplete wording; see explanation.",
-          "paper": "WS-3"
+          "sourceNote": "The PDF omits the acceleration; 3 m/s² is inferred from the printed answer 78 m (option 1).",
+          "paper": "WS-3",
+          "number": 9,
+          "solutionSteps": [
+            "The PDF leaves the acceleration blank. Using its keyed distance of 78 m, a = 2(78 − 4 × 6)/6² = 3 m/s². This value has been supplied in the question.",
+            "Given: u = 4 m/s, a = 3 m/s², t = 6 s.",
+            "s = ut + ½at² = 4 × 6 + ½ × 3 × 6² = 24 + 54 = <b>78 m (A)</b>."
+          ]
         },
         {
           "question": "The brakes of an automobile can produce a constant deceleration of 2 m/s². After application of brakes the vehicle comes to rest in 9 s. Find the stopping distance.",
@@ -1086,10 +1139,16 @@ window.iitOthersData = {
             "D": "81 m"
           },
           "answer": "D",
-          "explanation": "u = 2 × 9 = 18 m/s; s = (18 + 0) × 9/2 = 81 m.",
+          "explanation": "Given: a = −2 m/s², v = 0 and t = 9 s. Using v = u + at: u = 0 − (−2 × 9) = 18 m/s. s = \\(\\frac{u+v}{2}\\) × t = \\(\\frac{18+0}{2}\\) × 9 = <b>81 m (D)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 10,
+          "solutionSteps": [
+            "Given: a = −2 m/s², v = 0 and t = 9 s.",
+            "Using v = u + at: u = 0 − (−2 × 9) = 18 m/s.",
+            "s = \\(\\frac{u+v}{2}\\) × t = \\(\\frac{18+0}{2}\\) × 9 = <b>81 m (D)</b>."
+          ]
         },
         {
           "question": "Due to application of brakes which produce a uniform deceleration of 4 m/s² a car comes to rest in 50 m. The initial speed of the car is",
@@ -1100,10 +1159,16 @@ window.iitOthersData = {
             "D": "20 m/s"
           },
           "answer": "D",
-          "explanation": "u² = 2as = 400, so u = 20 m/s.",
+          "explanation": "Given: a = −4 m/s², v = 0 and s = 50 m. Use v² − u² = 2as: 0 − u² = 2 × (−4) × 50 = −400. Taking the positive speed, u = √400 = <b>20 m/s (D)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 11,
+          "solutionSteps": [
+            "Given: a = −4 m/s², v = 0 and s = 50 m.",
+            "Use v² − u² = 2as: 0 − u² = 2 × (−4) × 50 = −400.",
+            "Taking the positive speed, u = √400 = <b>20 m/s (D)</b>."
+          ]
         },
         {
           "question": "A bullet moving at 35 m/s penetrates 2.8 m in a wooden plank and comes to rest. Assuming uniform retardation, find the time of penetration of the bullet.",
@@ -1114,13 +1179,19 @@ window.iitOthersData = {
             "D": "0.8 s"
           },
           "answer": "A",
-          "explanation": "t = 2s/(u+v) = 5.6/35 = 0.16 s.",
+          "explanation": "Given: u = 35 m/s, v = 0 and s = 2.8 m. With uniform retardation, s = \\(\\frac{u+v}{2}\\) × t, so t = \\(\\frac{2s}{u+v}\\). t = \\(\\frac{2\\times 2.8}{35+0}\\) = <b>0.16 s (A)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 12,
+          "solutionSteps": [
+            "Given: u = 35 m/s, v = 0 and s = 2.8 m.",
+            "With uniform retardation, s = \\(\\frac{u+v}{2}\\) × t, so t = \\(\\frac{2s}{u+v}\\).",
+            "t = \\(\\frac{2\\times 2.8}{35+0}\\) = <b>0.16 s (A)</b>."
+          ]
         },
         {
-          "question": "Two cars started off the race with accelerations 3 m/s² and 8 m/s². Find the time after which the separation between them is 36 km.",
+          "question": "Two cars start a race simultaneously from rest at the same point, in the same direction, with uniform accelerations of 3 m/s² and 8 m/s². After how much time will they be 36 km apart?",
           "options": {
             "A": "20 s",
             "B": "10 s",
@@ -1128,10 +1199,16 @@ window.iitOthersData = {
             "D": "120 s"
           },
           "answer": "D",
-          "explanation": "Assuming both start from rest: 36000 = (1/2)(8−3)t²; t = 120 s.",
+          "explanation": "Given: a₁ = 3 m/s², a₂ = 8 m/s², u₁ = u₂ = 0, separation = 36,000 m. s₁ = ½ × 3t² and s₂ = ½ × 8t². Therefore s₂ − s₁ = ½(8 − 3)t² = 2.5t². 2.5t² = 36,000 ⇒ t² = 14,400 ⇒ t = <b>120 s (D)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 13,
+          "solutionSteps": [
+            "Given: a₁ = 3 m/s², a₂ = 8 m/s², u₁ = u₂ = 0, separation = 36,000 m.",
+            "s₁ = ½ × 3t² and s₂ = ½ × 8t². Therefore s₂ − s₁ = ½(8 − 3)t² = 2.5t².",
+            "2.5t² = 36,000 ⇒ t² = 14,400 ⇒ t = <b>120 s (D)</b>."
+          ]
         },
         {
           "question": "A bullet is fired into wood. The bullet penetrates for 7 s to come to rest. Find the distance travelled by the bullet in the wood if the retardation offered by the wood is 0.4 m/s².",
@@ -1142,10 +1219,16 @@ window.iitOthersData = {
             "D": "9.8 m"
           },
           "answer": "D",
-          "explanation": "Initial speed = 0.4 × 7 = 2.8 m/s; s = (2.8/2) × 7 = 9.8 m.",
+          "explanation": "Given: a = −0.4 m/s², v = 0 and t = 7 s. From v = u + at, u = 0.4 × 7 = 2.8 m/s. Distance = \\(\\frac{u+v}{2}\\) × t = 1.4 × 7 = <b>9.8 m (D)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 14,
+          "solutionSteps": [
+            "Given: a = −0.4 m/s², v = 0 and t = 7 s.",
+            "From v = u + at, u = 0.4 × 7 = 2.8 m/s.",
+            "Distance = \\(\\frac{u+v}{2}\\) × t = 1.4 × 7 = <b>9.8 m (D)</b>."
+          ]
         },
         {
           "question": "A deer is running at constant speed. It watches a lion and increases its speed by 5 m/s each second. If after watching the lion it travels 400 m in 10 s, find its velocity before it watches the lion.",
@@ -1156,13 +1239,19 @@ window.iitOthersData = {
             "D": "15 m/s"
           },
           "answer": "D",
-          "explanation": "400 = 10u + 0.5 × 5 × 100; u = 15 m/s.",
+          "explanation": "Given: a = 5 m/s², t = 10 s and s = 400 m. Use s = ut + ½at²: 400 = 10u + ½ × 5 × 10² = 10u + 250. 10u = 150 ⇒ u = <b>15 m/s (D)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 15,
+          "solutionSteps": [
+            "Given: a = 5 m/s², t = 10 s and s = 400 m.",
+            "Use s = ut + ½at²: 400 = 10u + ½ × 5 × 10² = 10u + 250.",
+            "10u = 150 ⇒ u = <b>15 m/s (D)</b>."
+          ]
         },
         {
-          "question": "Ref Q.15: The deer running at that speed (speed after 10 s) observes a hunter and accelerates. It covers 240 m in 3 s. Find the acceleration of the deer.",
+          "question": "Continuing from Q15, the deer now accelerates uniformly again and covers 240 m in 3 s. Starting at its speed after the first 10 s, find the new acceleration.",
           "options": {
             "A": "10 m/s²",
             "B": "5 m/s²",
@@ -1170,14 +1259,20 @@ window.iitOthersData = {
             "D": "7.5 m/s²"
           },
           "answer": "A",
-          "explanation": "The source incorrectly references Q14; using deer in Q15, speed after 10 s = 65 m/s, so a = 10 m/s².",
+          "explanation": "From Q15, the speed after 10 s is v = 15 + 5 × 10 = 65 m/s. This is the initial speed for the next stage. Apply s = ut + ½at²: 240 = 65 × 3 + ½a × 3². 240 − 195 = 4.5a ⇒ a = 45/4.5 = <b>10 m/s² (A)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "sourceNote": "Source PDF has an inconsistency or incomplete wording; see explanation.",
-          "paper": "WS-3"
+          "sourceNote": "Corrected the source’s reference from Q14 to Q15.",
+          "paper": "WS-3",
+          "number": 16,
+          "solutionSteps": [
+            "From Q15, the speed after 10 s is v = 15 + 5 × 10 = 65 m/s. This is the initial speed for the next stage.",
+            "Apply s = ut + ½at²: 240 = 65 × 3 + ½a × 3².",
+            "240 − 195 = 4.5a ⇒ a = 45/4.5 = <b>10 m/s² (A)</b>."
+          ]
         },
         {
-          "question": "The seconds hand of a clock is 14 cm long. The average speed of the tip of the seconds hand in 15 s is _____ cm/s.",
+          "question": "The second hand of a clock is 14 cm long. Find the average speed of its tip in 15 s (take π = 22/7).",
           "options": {
             "A": "22/15",
             "B": "11/15",
@@ -1185,12 +1280,137 @@ window.iitOthersData = {
             "D": "28/30"
           },
           "answer": "A",
-          "explanation": "Arc in 15 s = (15/60) × 2π × 14 = 7π cm. Average speed = 7π/15 ≈ 22/15 cm/s.",
+          "explanation": "The second hand completes one revolution in 60 s. In 15 s it makes 15/60 = ¼ of a revolution. Distance along the arc = ¼ × 2πr = ¼ × 2 × 22/7 × 14 = 22 cm. Average speed = distance/time = <b>22/15 cm/s (A)</b>.",
           "exam": "Foundation MCQ",
           "marks": 1,
-          "paper": "WS-3"
+          "paper": "WS-3",
+          "number": 17,
+          "solutionSteps": [
+            "The second hand completes one revolution in 60 s. In 15 s it makes 15/60 = ¼ of a revolution.",
+            "Distance along the arc = ¼ × 2πr = ¼ × 2 × 22/7 × 14 = 22 cm.",
+            "Average speed = distance/time = <b>22/15 cm/s (A)</b>."
+          ]
         },
-        
+        {
+          "question": "Statement I: In circular motion the displacement of a body at any time is zero.<br>Statement II: The magnitude of displacement is the straight-line distance between the initial and final positions.",
+          "options": {
+            "A": "Both Statement I and Statement II are true",
+            "B": "Both Statement I and Statement II are false",
+            "C": "Only Statement I is true",
+            "D": "Only Statement II is true"
+          },
+          "answer": "D",
+          "explanation": "Statement I is false: for a partial revolution the final point generally differs from the starting point; displacement is the chord joining them. Only after an integer number of complete revolutions does displacement return to zero. Statement II correctly defines the magnitude of displacement. <b>Only II is true (D).</b>",
+          "solutionSteps": [
+            "Statement I is false: for a partial revolution the final point generally differs from the starting point; displacement is the chord joining them.",
+            "Only after an integer number of complete revolutions does displacement return to zero.",
+            "Statement II correctly defines the magnitude of displacement. <b>Only II is true (D).</b>"
+          ],
+          "exam": "Statement Type",
+          "marks": 1,
+          "paper": "WS-3",
+          "number": 18
+        },
+        {
+          "question": "Assertion (A): The displacement of a body may be zero even when its distance travelled is not zero.<br>Reason (R): Displacement is the longest distance between the initial and final positions.",
+          "options": {
+            "A": "Both A and R are true, and R correctly explains A",
+            "B": "Both A and R are true, but R does not explain A",
+            "C": "A is true, R is false",
+            "D": "A is false, R is true"
+          },
+          "answer": "C",
+          "explanation": "A is true. For example, travel 4 m forward and return 4 m: distance = 8 m, displacement = 0. R is false. Displacement is the directed change in position; its magnitude is the straight-line (shortest) separation, not the longest path. <b>A is true and R is false (C).</b>",
+          "solutionSteps": [
+            "A is true. For example, travel 4 m forward and return 4 m: distance = 8 m, displacement = 0.",
+            "R is false. Displacement is the directed change in position; its magnitude is the straight-line (shortest) separation, not the longest path.",
+            "<b>A is true and R is false (C).</b>"
+          ],
+          "exam": "Assertion–Reason",
+          "marks": 1,
+          "paper": "WS-3",
+          "number": 19
+        },
+        {
+          "question": "Assertion (A): The average and instantaneous velocities have the same value in uniform motion (constant velocity).<br>Reason (R): In uniform motion, the velocity of an object increases enormously.",
+          "options": {
+            "A": "Both A and R are true, and R correctly explains A",
+            "B": "Both A and R are true, but R does not explain A",
+            "C": "A is true, R is false",
+            "D": "A is false, R is true"
+          },
+          "answer": "C",
+          "explanation": "A is true. For constant velocity v, displacement s = vt, so average velocity = s/t = v, equal to instantaneous velocity. R is false. In uniform straight-line motion the velocity remains constant and acceleration is zero. <b>A is true and R is false (C).</b>",
+          "solutionSteps": [
+            "A is true. For constant velocity v, displacement s = vt, so average velocity = s/t = v, equal to instantaneous velocity.",
+            "R is false. In uniform straight-line motion the velocity remains constant and acceleration is zero.",
+            "<b>A is true and R is false (C).</b>"
+          ],
+          "exam": "Assertion–Reason",
+          "marks": 1,
+          "paper": "WS-3",
+          "number": 20
+        },
+        {
+          "question": "Assertion (A): The speedometer of an automobile measures its average speed.<br>Reason (R): Average velocity is equal to total displacement divided by total time taken.",
+          "options": {
+            "A": "Both A and R are true, and R correctly explains A",
+            "B": "Both A and R are true, but R does not explain A",
+            "C": "A is true, R is false",
+            "D": "A is false, R is true"
+          },
+          "answer": "D",
+          "explanation": "A is false. A speedometer measures instantaneous speed, not average speed over the journey. R is true. By definition, average velocity = total displacement / total time. <b>A is false and R is true (D).</b>",
+          "solutionSteps": [
+            "A is false. A speedometer measures instantaneous speed, not average speed over the journey.",
+            "R is true. By definition, average velocity = total displacement / total time.",
+            "<b>A is false and R is true (D).</b>"
+          ],
+          "exam": "Assertion–Reason",
+          "marks": 1,
+          "paper": "WS-3",
+          "number": 21
+        },
+        {
+          "question": "Assertion (A): An object can have constant speed but variable velocity.<br>Reason (R): Speed is scalar, whereas velocity is vector.",
+          "options": {
+            "A": "Both A and R are true, and R correctly explains A",
+            "B": "Both A and R are true, but R does not explain A",
+            "C": "A is true, R is false",
+            "D": "A is false, R is true"
+          },
+          "answer": "A",
+          "explanation": "A is true. In uniform circular motion the magnitude of velocity remains constant, but its direction changes continuously. R is true. Speed has magnitude only; velocity has both magnitude and direction. Thus a direction change changes velocity without changing speed. <b>Both A and R are true, and R explains A (A).</b>",
+          "solutionSteps": [
+            "A is true. In uniform circular motion the magnitude of velocity remains constant, but its direction changes continuously.",
+            "R is true. Speed has magnitude only; velocity has both magnitude and direction. Thus a direction change changes velocity without changing speed.",
+            "<b>Both A and R are true, and R explains A (A).</b>"
+          ],
+          "exam": "Assertion–Reason",
+          "marks": 1,
+          "paper": "WS-3",
+          "number": 22
+        },
+        {
+          "question": "Assertion (A): A body moving continuously along a straight line is momentarily at rest when it reverses direction.<br>Reason (R): A body cannot have acceleration if its velocity is zero at a given instant of time.",
+          "options": {
+            "A": "Both A and R are true, and R correctly explains A",
+            "B": "Both A and R are true, but R does not explain A",
+            "C": "A is true, R is false",
+            "D": "A is false, R is true"
+          },
+          "answer": "C",
+          "explanation": "A is true. During a smooth one-dimensional reversal, velocity passes through zero as it changes sign. R is false. For instance, at the highest point of a vertically thrown ball, instantaneous velocity is zero but acceleration due to gravity is still downward. <b>A is true and R is false (C).</b>",
+          "solutionSteps": [
+            "A is true. During a smooth one-dimensional reversal, velocity passes through zero as it changes sign.",
+            "R is false. For instance, at the highest point of a vertically thrown ball, instantaneous velocity is zero but acceleration due to gravity is still downward.",
+            "<b>A is true and R is false (C).</b>"
+          ],
+          "exam": "Assertion–Reason",
+          "marks": 1,
+          "paper": "WS-3",
+          "number": 23
+        }
       ]
     },
     {
@@ -2114,3 +2334,174 @@ window.iitOthersData = {
     }
   ]
 };
+
+// WS-3 (Motion - 1D, pp. 24–26): question-specific, self-contained solution
+// simulations. Same data-URL iframe contract as Grade 6 Kinematics.
+// Models assume constant acceleration (or uniform circular motion), as stated.
+(function () {
+  const line = (title, note, t, u, a, label='Body', extra={}) => ({
+    mode:'line',title,note, duration:t, lanes:[{label,u,a,t}],...extra
+  });
+  const circular = (title,note,r,period,duration,unit='m',clock=false) => ({
+    mode:'circle',title,note,r,period,duration,unit,clock
+  });
+  const cases = [
+    line('Acceleration from a change in velocity','The slope of the velocity–time line is (10 − 5)/5 = 1 m/s².',5,5,1),
+    line('Uniform deceleration','The slope is −2.5 m/s². Its magnitude is the deceleration, 2.5 m/s².',2,10,-2.5),
+    line('Vehicle braking to rest','The vehicle reaches zero velocity after 5 s; acceleration is −2 m/s².',5,10,-2,'Vehicle'),
+    line('Uniform acceleration of a car','The increase in velocity is 12 m/s over 3 s, giving 4 m/s².',3,7,4,'Car'),
+    {mode:'line',title:'Ostrich and leopard — acceleration comparison',note:'Acceleration ratio = 20 : 10 = 2 : 1. The animation assumes a constant acceleration in each observation interval.',duration:3,lanes:[{label:'Ostrich',u:0,a:20,t:2},{label:'Leopard',u:0,a:10,t:3}],comparison:'ratio'},
+    line('Bus slowing at a red signal','75 km/h → 20.83 m/s; 21 km/h → 5.83 m/s. The deceleration is 5 m/s².',3,75/3.6,-5,'Bus'),
+    line('Displacement from a velocity–time graph','The area under the graph is a trapezium: (5 + 15)/2 × 5 = 50 m.',5,5,2),
+    line('Finding the final velocity','An initial speed of 1 m/s and displacement of 5 m in 2 s require a final speed of 4 m/s.',2,1,1.5),
+    line('Cyclist with uniform acceleration','The inferred acceleration is 3 m/s². Distance = 4 × 6 + ½ × 3 × 6² = 78 m.',6,4,3,'Cyclist'),
+    line('Stopping distance of an automobile','The vehicle slows from 18 m/s to rest at 2 m/s²; the triangular graph area is 81 m.',9,18,-2,'Vehicle'),
+    line('Finding initial speed before braking','At a constant deceleration of 4 m/s², a starting speed of 20 m/s gives a 50 m stopping distance.',5,20,-4,'Car'),
+    line('Uniform retardation in a material','A particle moving at 35 m/s comes to rest after travelling 2.8 m. The area under its graph gives the distance.',0.16,35,-218.75,'Particle'),
+    {mode:'line',title:'Two cars accelerating from rest',note:'At 120 s the cars are 21,600 m and 57,600 m from the start: separation = 36,000 m. Idealised constant acceleration.',duration:120,lanes:[{label:'Car 1',u:0,a:3,t:120},{label:'Car 2',u:0,a:8,t:120}],comparison:'separation'},
+    line('Uniform stopping in a material','A particle’s velocity falls from 2.8 m/s to zero in 7 s. Its stopping displacement is 9.8 m.',7,2.8,-0.4,'Particle'),
+    line('Accelerating deer — first stage','Starting at 15 m/s, it reaches 65 m/s after 10 s and covers 400 m.',10,15,5,'Deer'),
+    line('Accelerating deer — second stage','Starting this segment at 65 m/s, it reaches 95 m/s over 3 s; the area under the graph is 240 m.',3,65,10,'Deer'),
+    circular('Clock hand — a quarter revolution','The tip traces a 7π cm arc in 15 s. Its average speed is 7π/15 ≈ 22/15 cm/s.',14,60,15,'cm',true),
+    circular('Displacement during circular motion','Illustrative radius 2 m: a partial revolution gives nonzero displacement (the chord). At a complete revolution the chord becomes zero.',2,8,8),
+    line('Out-and-back journey','Illustrative example: travel 4 m forward, then 4 m backward. Distance is 8 m while final displacement is zero.',4,4,-2,'Body',{turn:2}),
+    line('Average versus instantaneous velocity','Illustrative example at 4 m/s: the velocity is constant, so average velocity and instantaneous velocity both equal 4 m/s.',4,4,0),
+    line('Instantaneous speed versus average velocity','Illustrative example: the speedometer reads the current speed. At 4 s it reads 10 m/s, whereas average velocity is 6 m/s.',4,2,2,'Car'),
+    circular('Constant speed, changing velocity','Illustrative radius 2 m: the purple tangent arrow changes direction as the body moves around the circle, while its length (speed) is constant.',2,8,8),
+    line('Reversing direction at zero velocity','Illustrative example: at 2 s, velocity is zero, but acceleration remains −2 m/s². Then the body moves in the opposite direction.',4,4,-2,'Body',{turn:2})
+  ];
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WS-3 motion simulation</title><style>
+*{box-sizing:border-box}body{font:14px/1.4 system-ui,sans-serif;color:#24334b;margin:0;background:transparent;padding:6px}main{background:#fff;border:1px solid #e4dff6;border-radius:12px;padding:12px;max-width:900px;margin:auto}h2{font-size:17px;line-height:1.25;margin:0 40px 5px 0;color:#472b91}p{margin:4px 0 8px}#note{font-size:13px;color:#475569}canvas{display:block;width:100%;background:#faf9ff;border:1px solid #e8e1fa;border-radius:9px}#motion{height:184px}#chart{height:175px;margin-top:9px}.controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0 5px}button{font:inherit;font-weight:650;border:0;border-radius:7px;background:#6941c6;color:white;padding:8px 11px;cursor:pointer}button.secondary{background:#475569}button:focus-visible,input:focus-visible{outline:3px solid #2b9d86;outline-offset:2px}label{font-weight:600;font-size:13px}.scrub{display:flex;align-items:center;gap:8px;flex:1;min-width:140px}.scrub input{width:100%;min-width:50px;accent-color:#6941c6}.scrub output{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}#metrics{display:grid;gap:6px;margin-top:8px}.lane{border-left:3px solid #6941c6;background:#f6f4fc;border-radius:6px;padding:7px 8px}.lane h3{font-size:13px;margin:0 0 5px}.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}.metric small{color:#526078;display:block;font-size:11px}.metric strong{font-size:13px;font-weight:750;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}#comparison{background:#edf8f1;border-radius:6px;padding:7px 9px;color:#166534;font-weight:700;margin:8px 0 0}.legend{font-size:12px;display:flex;gap:12px;flex-wrap:wrap;color:#475569;margin:7px 0 0}.key:before{content:'';display:inline-block;width:14px;height:3px;background:var(--key);vertical-align:middle;margin-right:4px}.caption{font-size:11px;color:#64748b;margin:5px 0 0} [hidden]{display:none!important}@media(max-width:360px){main{padding:9px}#motion{height:172px}#chart{height:158px}.controls button{font-size:12px;padding:7px 8px}.readings{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main><h2 id="title"></h2><p id="note"></p><canvas id="motion" role="img" aria-label="Animated motion diagram"></canvas><div class="legend" id="legend"></div><div class="controls"><button id="play" type="button">▶ Play Motion</button><button class="secondary" id="reset" type="button">Reset</button><button class="secondary" id="turn" type="button" hidden>At reversal</button><label class="scrub">Time <input id="time" type="range" min="0" max="1000" value="1000" aria-label="Simulation time"><output id="timeValue"></output></label></div><div id="metrics"></div><div id="comparison" hidden></div><canvas id="chart" role="img" aria-label="Velocity or speed versus time graph"></canvas><p class="caption">Playback is time-scaled. Use the slider to inspect any instant.</p></main><script>`;
+  function render(c) {
+    'use strict';
+    const el=id=>document.getElementById(id);
+    const color=['#6941c6','#087e8b'], green='#228b22', grey='#64748b', ink='#24334b';
+    const circle=c.mode==='circle', unit=c.unit||'m', V=unit+'/s', A=unit+'/s²';
+    let t=c.duration, raf=0, playing=false;
+    const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+    const fmt=n=>Math.abs(n)<1e-8?'0':Number(n.toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3});
+    const x=(l,z)=>l.u*z+0.5*l.a*z*z, vel=(l,z)=>l.u+l.a*z;
+    const crossing=l=>l.a===0?Infinity:-l.u/l.a;
+    const dist=(l,z)=>{const turn=crossing(l);return turn>0&&turn<z?Math.abs(x(l,turn))+Math.abs(x(l,z)-x(l,turn)):Math.abs(x(l,z));};
+    const end=l=>Math.min(t,l.t);
+    const name=(str)=>{const d=document.createElement('span');d.className='key';return d;};
+    el('title').textContent=c.title;
+    el('note').textContent=c.note;
+    function legend(label,col) {const d=name();d.textContent=label;d.style.setProperty('--key',col);el('legend').appendChild(d);}
+    if(circle){legend('Arc / velocity',color[0]);legend('Displacement chord',green);}
+    else{c.lanes.forEach((l,i)=>legend(l.label,color[i]));legend('Velocity direction',green);}
+    function canvas(id){
+      const cv=el(id), rect=cv.getBoundingClientRect();
+      if(rect.width<2||rect.height<2)return null;
+      const w=rect.width,h=rect.height,dpr=Math.min(window.devicePixelRatio||1,2);
+      const nw=Math.round(w*dpr),nh=Math.round(h*dpr);
+      if(cv.width!==nw||cv.height!==nh){cv.width=nw;cv.height=nh;}
+      const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);g.lineCap='round';g.lineJoin='round';
+      return {g,w,h};
+    }
+    function text(g,s,x,y,fill=ink,align='left',size=12){g.fillStyle=fill;g.textAlign=align;g.textBaseline='middle';g.font=size+'px system-ui,sans-serif';g.fillText(s,x,y);}
+    function seg(g,x1,y1,x2,y2,col,width=1,dash=[]){g.beginPath();g.setLineDash(dash);g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col;g.lineWidth=width;g.stroke();g.setLineDash([]);}
+    function dot(g,x,y,r,col){g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=col;g.fill();}
+    function arrow(g,x1,y1,x2,y2,col,width=2){
+      if(Math.hypot(x2-x1,y2-y1)<1)return;
+      seg(g,x1,y1,x2,y2,col,width);const a=Math.atan2(y2-y1,x2-x1);
+      g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-8*Math.cos(a-.48),y2-8*Math.sin(a-.48));g.lineTo(x2-8*Math.cos(a+.48),y2-8*Math.sin(a+.48));g.closePath();g.fillStyle=col;g.fill();
+    }
+    function track(){
+      const b=canvas('motion');if(!b)return;const {g,w,h}=b;
+      if(circle){
+        const cx=w/2,cy=h/2+1,R=Math.min(w*.28,h*.34), a0=-Math.PI/2,theta=a0+2*Math.PI*t/c.period;
+        const px=cx+R*Math.cos(theta),py=cy+R*Math.sin(theta),sx=cx,sy=cy-R;
+        g.beginPath();g.arc(cx,cy,R,0,2*Math.PI);g.strokeStyle='#dcd4f2';g.lineWidth=3;g.stroke();
+        if(c.clock)for(let k=0;k<12;k++){const a=a0+2*Math.PI*k/12;seg(g,cx+(R-5)*Math.cos(a),cy+(R-5)*Math.sin(a),cx+R*Math.cos(a),cy+R*Math.sin(a),grey,1.6);}
+        if(c.clock){text(g,'12',cx,cy-R-12,grey,'center',11);text(g,'3',cx+R+13,cy,grey,'center',11);text(g,'6',cx,cy+R+13,grey,'center',11);text(g,'9',cx-R-12,cy,grey,'center',11);}
+        seg(g,cx,cy,px,py,grey,c.clock?3:1.5,c.clock?[]:[4,3]);
+        g.beginPath();g.arc(cx,cy,R,a0,theta);g.strokeStyle=color[0];g.lineWidth=5;g.stroke();
+        arrow(g,sx,sy,px,py,green,2);
+        dot(g,sx,sy,4,grey);dot(g,cx,cy,3,grey);dot(g,px,py,5,color[0]);
+        const len=Math.min(33,R*.65);arrow(g,px,py,px-len*Math.sin(theta),py+len*Math.cos(theta),color[0],2);
+        text(g,'r = '+fmt(c.r)+' '+unit,cx,cy+15,ink,'center',11);
+        return;
+      }
+      const positions=[0];
+      c.lanes.forEach(l=>{positions.push(x(l,l.t));const k=crossing(l);if(k>0&&k<l.t)positions.push(x(l,k));});
+      const min=Math.min(...positions), max=Math.max(...positions), span=Math.max(max-min,1e-9);
+      const left=29,right=w-29,map=z=>left+(right-left)*(z-min)/span;
+      const vmax=Math.max(1,...c.lanes.flatMap(l=>[Math.abs(l.u),Math.abs(vel(l,l.t))]));
+      c.lanes.forEach((l,i)=>{
+        const z=end(l),p=x(l,z),currentV=vel(l,z),py=c.lanes.length===1?h*.5:45+i*(h-65),sx=map(0),px=map(p);
+        text(g,l.label+'  •  '+fmt(p)+' '+unit,12,py-29,color[i],'left',12);
+        seg(g,left,py,right,py,'#dcd4f2',3);seg(g,sx,py-12,sx,py+12,grey,1.5);
+        const turn=crossing(l),furthest=turn>0&&turn<z?x(l,turn):p;
+        seg(g,sx,py,map(furthest),py,color[i],4);
+        if(turn>0&&turn<z)seg(g,map(furthest),py+7,px,py+7,'#a78bfa',3,[4,3]);
+        dot(g,px,py,6,color[i]);
+        const length=clamp(Math.abs(currentV)/vmax*32,0,32);
+        // Keep arrows in the diagram by anchoring them before/after the current point when needed.
+        const ax=clamp(px,12+length,w-12-length);
+        arrow(g,ax,py-12,ax+Math.sign(currentV)*length,py-12,green,2);
+        text(g,fmt(min)+' '+unit,left,py+22,grey,'left',10);
+        text(g,fmt(max)+' '+unit,right,py+22,grey,'right',10);
+      });
+    }
+    function chart(){
+      const b=canvas('chart');if(!b)return;const {g,w,h}=b;
+      const left=48,right=w-13,top=25,bottom=h-30;
+      const values=circle?[0,2*Math.PI*c.r/c.period]:[0,...c.lanes.flatMap(l=>[l.u,vel(l,l.t)])];
+      const lo=Math.min(...values),hi=Math.max(...values),range=Math.max(hi-lo,1);
+      const ymin=lo<0?lo-range*.13:0,ymax=hi+range*.18;
+      const X=z=>left+(right-left)*z/c.duration,Y=v=>bottom-(bottom-top)*(v-ymin)/(ymax-ymin);
+      text(g,(circle?'Speed':'Velocity')+' ('+V+')',left,12,ink,'left',11);
+      for(let i=0;i<=4;i++){const y=ymin+i*(ymax-ymin)/4;seg(g,left,Y(y),right,Y(y),'#e8e3f2',1);text(g,fmt(y),left-5,Y(y),grey,'right',10);}
+      for(let i=0;i<=4;i++){const z=i*c.duration/4;seg(g,X(z),top,X(z),bottom,'#eeeaf5',1);text(g,fmt(z),X(z),bottom+10,grey,'center',10);}
+      seg(g,left,top,left,bottom,grey,1);seg(g,left,Y(0),right,Y(0),grey,1.4);
+      text(g,'Time (s)',right,h-7,ink,'right',10);
+      const graphLanes=circle?[{u:values[1],a:0,t:c.duration}]:c.lanes;
+      graphLanes.forEach((l,i)=>{
+        const z=end(l),vy=vel(l,z);
+        g.beginPath();g.moveTo(left,Y(0));g.lineTo(left,Y(l.u));g.lineTo(X(z),Y(vy));g.lineTo(X(z),Y(0));g.closePath();g.fillStyle=i?'rgba(8,126,139,0.13)':'rgba(105,65,198,0.14)';g.fill();
+        seg(g,left,Y(l.u),X(l.t),Y(vel(l,l.t)),color[i],1.3,[4,4]);
+        seg(g,left,Y(l.u),X(z),Y(vy),color[i],3);
+        dot(g,X(z),Y(vy),4,color[i]);
+      });
+      seg(g,X(t),top,X(t),bottom,grey,1,[3,3]);
+    }
+    function metric(label,value){return '<div class="metric"><small>'+label+'</small><strong>'+value+'</strong></div>';}
+    function card(label,i,items){return '<section class="lane" style="border-color:'+color[i]+'"><h3>'+label+'</h3><div class="readings">'+items.join('')+'</div></section>';}
+    function readings(){
+      if(circle){
+        const omega=2*Math.PI/c.period,speed=omega*c.r,travel=speed*t,d=2*c.r*Math.abs(Math.sin(omega*t/2));
+        el('metrics').innerHTML=card(c.clock?'Tip of second hand':'Body on circular path',0,[metric('Angle swept',fmt(t/c.period*360)+'°'),metric('Speed',fmt(speed)+' '+V),metric('Distance travelled',fmt(travel)+' '+unit),metric('Displacement magnitude',fmt(d)+' '+unit),metric('Average speed',t?fmt(speed)+' '+V:'—'),metric('Centripetal acceleration',fmt(speed*speed/c.r)+' '+A)]);
+      }else{
+        el('metrics').innerHTML=c.lanes.map((l,i)=>{const z=end(l),p=x(l,z),v=vel(l,z);return card(l.label+(c.lanes.length>1?' • t = '+fmt(z)+' s':''),i,[metric('Velocity',fmt(v)+' '+V),metric('Acceleration',fmt(l.a)+' '+A),metric('Displacement',fmt(p)+' '+unit),metric('Distance',fmt(dist(l,z))+' '+unit),metric('Avg. velocity',z?fmt(p/z)+' '+V:'—'),metric('Avg. speed',z?fmt(dist(l,z)/z)+' '+V:'—')]);}).join('');
+      }
+      const comparison=el('comparison');
+      if(c.comparison==='ratio'){comparison.hidden=false;comparison.textContent='Acceleration ratio (ostrich : leopard) = '+fmt(c.lanes[0].a/c.lanes[1].a)+' : 1';}
+      if(c.comparison==='separation'){comparison.hidden=false;comparison.textContent='Current separation = '+fmt(Math.abs(x(c.lanes[1],end(c.lanes[1]))-x(c.lanes[0],end(c.lanes[0]))))+' '+unit;}
+      if(c.turn!==undefined){comparison.hidden=false;comparison.textContent=Math.abs(t-c.turn)<1e-7?'At the reversal: velocity = 0; acceleration is still '+fmt(c.lanes[0].a)+' '+A+'.':'At t = '+fmt(c.turn)+' s, the velocity reaches zero and reverses direction.';}
+    }
+    function draw(){el('time').value=String(t/c.duration*1000);el('timeValue').textContent=fmt(t)+' s';track();chart();readings();}
+    function stop(){cancelAnimationFrame(raf);playing=false;el('play').textContent='▶ Play Motion';}
+    function seek(z){stop();t=clamp(z,0,c.duration);draw();}
+    el('play').addEventListener('click',()=>{
+      if(playing){stop();return;}
+      if(t>=c.duration)t=0;
+      const from=t,start=performance.now(),playTime=4400;
+      playing=true;el('play').textContent='⏸ Pause';draw();
+      function tick(now){t=clamp(from+(now-start)/playTime*c.duration,0,c.duration);draw();if(t<c.duration&&playing)raf=requestAnimationFrame(tick);else stop();}
+      raf=requestAnimationFrame(tick);
+    });
+    el('reset').addEventListener('click',()=>seek(0));
+    el('time').addEventListener('input',e=>seek(Number(e.target.value)/1000*c.duration));
+    if(c.turn!==undefined){el('turn').hidden=false;el('turn').addEventListener('click',()=>seek(c.turn));}
+    window.addEventListener('resize',()=>{track();chart();});
+    if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{track();chart();});observer.observe(el('motion'));observer.observe(el('chart'));}
+    draw();
+  }
+  const ws = window.iitOthersData.worksheets.find(w=>w.name==='WS-3');
+  if(!ws||ws.achiever.length!==cases.length)return;
+  ws.achiever.forEach((q,i)=>{
+    q.solutionSimulation='data:text/html;charset=utf-8,'+encodeURIComponent(html+'('+render.toString()+')('+JSON.stringify(cases[i])+');</script></body></html>').replace(/'/g,'%27');
+  });
+})();
