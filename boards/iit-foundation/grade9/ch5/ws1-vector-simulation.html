@@ -9,9 +9,9 @@
   html,body{height:100%;margin:0}
   body{font:14px/1.4 system-ui,sans-serif;color:#30244c;background:#fff}
   main{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px;max-width:1000px;margin:auto}
-  .stage{flex:1;min-height:0;border:1px solid #e6ddf6;border-radius:9px;background-color:#faf8ff;background-image:linear-gradient(#e9e3f3 1px,transparent 1px),linear-gradient(90deg,#e9e3f3 1px,transparent 1px);background-size:24px 24px;overflow:hidden}
-  svg{display:block;width:100%;height:100%}
-  #live{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:8px;border-radius:8px;background:#f1ebfc;color:#4c1d95;font-weight:650;font-variant-numeric:tabular-nums;text-align:center;min-height:38px}
+  .stage{flex:1;min-height:0;overflow:hidden;position:relative}
+  svg{display:block;width:100%;height:100%}svg.spatial{cursor:grab;touch-action:none}svg.spatial:active{cursor:grabbing}
+  #live{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:4px;color:#2d7e39;font-weight:500;font-variant-numeric:tabular-nums;text-align:center;min-height:38px}
   #live:empty{display:none}
   #caption{font-size:12px;color:#625777;text-align:center;margin:0}
   @media(max-width:420px){main{padding:6px;gap:6px}#live{font-size:12px;padding:6px}#caption{font-size:11px}}
@@ -21,7 +21,7 @@
 <main>
   <div class="stage"><svg id="diagram" viewBox="0 0 500 260" role="img" aria-label="Vector construction diagram"></svg></div>
   <div id="live"></div>
-  <p id="caption">Diagram values are illustrative where magnitudes are unspecified.</p>
+  <p id="caption"></p>
 </main>
 <script>
 (() => {
@@ -39,8 +39,16 @@
   const plus=(a,b)=>a.map((n,i)=>n+b[i]), minus=(a,b)=>a.map((n,i)=>n-b[i]);
   const times=(a,k)=>a.map(n=>n*k), magnitude=a=>Math.hypot(...a);
   const fmt=x=>String(+x.toFixed(2));
-  const spatial=cfg.v.some(v=>Math.abs(v[2])>1e-8);
-  let yaw=-.65, progress=1, raf;
+  const inherent3d=cfg.v.some(v=>Math.abs(v[2])>1e-8);
+  const c3=Array.isArray(cfg.spatialExample)&&cfg.spatialExample.length===cfg.v.length&&cfg.spatialExample.every(v=>v.length===3&&v.every(Number.isFinite));
+  const can3d=!!cfg.allow3d&&(inherent3d||c3);
+  let spatial=inherent3d, yaw=-.65, pitch=.45, progress=1, raf;
+  const caption=document.getElementById('caption');
+  function updateView(){
+    svg.classList.toggle('spatial',spatial);
+    caption.textContent=spatial?'Drag to rotate the 3D view.':inherent3d?'XY projection of the 3D vectors.':c3?'Illustrative vectors.':'';
+    if(can3d)parent.postMessage({type:'p4f-vector-view',spatial},'*');
+  }
   function element(tag,attrs,text) {
     const node=document.createElementNS(ns,tag);
     Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
@@ -56,7 +64,8 @@
     const H=mobile?Math.max(220,Math.min(350,svg.clientHeight)):260;
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     const mode=cfg.mode;
-    let vectors=cfg.v.map(v=>v.slice());
+    const base=spatial&&c3?cfg.spatialExample:cfg.v;
+    let vectors=base.map(v=>v.slice());
     if(cfg.sweep && vectors.length===2) {
       const length=magnitude(vectors[1]);
       const end=Math.atan2(vectors[1][1],vectors[1][0]);
@@ -64,10 +73,15 @@
       const a=start+(end-start)*t;
       vectors[1]=[length*Math.cos(a),length*Math.sin(a),0];
     } else vectors=vectors.map(v=>times(v,t));
-    const project=v=>spatial?[v[0]*Math.cos(yaw)-v[1]*Math.sin(yaw),v[2]+.42*(v[0]*Math.sin(yaw)+v[1]*Math.cos(yaw))]:v.slice(0,2);
+    const project=v=>{
+      if(!spatial)return v.slice(0,2);
+      const x=v[0]*Math.cos(yaw)-v[1]*Math.sin(yaw);
+      const depth=v[0]*Math.sin(yaw)+v[1]*Math.cos(yaw);
+      return [x,v[2]*Math.cos(pitch)+depth*Math.sin(pitch)];
+    };
     const arrows=[],guides=[];
     function arrow(a,b,label,color,width=3.3){arrows.push({a,b,label,color,width})}
-    const sum=vectors.reduce(plus,O),finalSum=cfg.v.reduce(plus,O);
+    const sum=vectors.reduce(plus,O),finalSum=base.reduce(plus,O);
     let start=O;
     vectors.forEach((v,i)=>{
       const label=cfg.labels?.[i]||String.fromCharCode(65+i);
@@ -86,15 +100,15 @@
       });
     }
     const axes=[];
-    if(spatial||cfg.showComponents) {
-      const length=Math.max(1,...cfg.v.map(magnitude))*.8;
+    if(spatial||inherent3d||cfg.showComponents) {
+      const length=Math.max(1,...base.map(magnitude))*.8;
       for(let i=0;i<(spatial?3:2);i++){
         const axis=O.slice();axis[i]=length;axes.push([O,axis,'XYZ'[i]]);
       }
     }
     // Fit the entire construction, including the final polygon and all guide lines.
-    const endpointList=[O,finalSum,...cfg.v,...arrows.flatMap(a=>[a.a,a.b]),...guides.flat(),...axes.map(a=>a[1])];
-    if(mode==='polygon'){let p=O;cfg.v.forEach(v=>{p=plus(p,v);endpointList.push(p)})}
+    const endpointList=[O,finalSum,...base,...arrows.flatMap(a=>[a.a,a.b]),...guides.flat(),...axes.map(a=>a[1])];
+    if(mode==='polygon'){let p=O;base.forEach(v=>{p=plus(p,v);endpointList.push(p)})}
     const projected=endpointList.map(project);
     const xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
     const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
@@ -119,7 +133,7 @@
         if(!occupied.some(o=>r.left<o.right+3&&r.right+3>o.left&&r.top<o.bottom+3&&r.bottom+3>o.top))break;
       }
       occupied.push(p);
-      element('text',{x:p.left+width/2,y:p.top+height-3,'text-anchor':'middle',fill:color,'font-size':16,'font-weight':650,stroke:'#faf8ff','stroke-width':4,'stroke-linejoin':'round','paint-order':'stroke'},text);
+      element('text',{x:p.left+width/2,y:p.top+height-3,'text-anchor':'middle',fill:color,'font-size':16,'font-weight':650,stroke:'#fff','stroke-width':4,'stroke-linejoin':'round','paint-order':'stroke'},text);
     }
     axes.forEach(([a,b,name])=>{const [,B]=line(a,b,'#7c879b',1.5,'5 4');label(name,B[0],B[1],'#64748b')});
     guides.forEach(([a,b])=>line(a,b,'#a1a1b5',1.5,'5 4'));
@@ -141,16 +155,16 @@
     element('circle',{cx:origin[0],cy:origin[1],r:3.3,fill:'#30244c'});
     labels.forEach(args=>label(...args));
     const output=[];
-    if(vectors.length===2 && !spatial) {
+    if(vectors.length===2 && !inherent3d && !spatial) {
       const [a,b]=vectors;
       const dot=a.reduce((s,x,i)=>s+x*b[i],0),product=magnitude(a)*magnitude(b);
-      if(product>1e-8)output.push('Angle: '+fmt(Math.acos(Math.max(-1,Math.min(1,dot/product)))*180/Math.PI)+'°');
+      if(product>1e-8)output.push('θ = '+fmt(Math.acos(Math.max(-1,Math.min(1,dot/product)))*180/Math.PI)+'°');
     }
-    if(mode!=='difference')output.push('|R| = '+fmt(magnitude(sum)));
+    if(mode!=='difference')output.push('Resultant magnitude = '+fmt(magnitude(sum)));
     if(mode==='difference'||mode==='both')output.push('|A − B| = '+fmt(magnitude(minus(vectors[0],vectors[1]))));
     live.replaceChildren(...output.map(text=>{const s=document.createElement('span');s.textContent=text;return s}));
   }
-  function reset(){cancelAnimationFrame(raf);yaw=-.65;draw(1)}
+  function reset(){cancelAnimationFrame(raf);spatial=inherent3d;yaw=-.65;pitch=.45;updateView();draw(1)}
   function play(){
     cancelAnimationFrame(raf);
     const start=performance.now();
@@ -161,8 +175,17 @@
     if(e.source!==parent || e.data?.type!=='p4f-vector-control')return;
     if(e.data.control==='play')play();
     if(e.data.control==='reset')reset();
-    if(e.data.control==='rotate'&&spatial){yaw+=Math.PI/6;draw(progress)}
+    if(e.data.control==='3d'&&can3d){spatial=!spatial;updateView();draw(progress)}
   });
+  let drag=null;
+  svg.addEventListener('pointerdown',e=>{if(!spatial)return;drag={x:e.clientX,y:e.clientY};svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener('pointermove',e=>{
+    if(!drag||!spatial)return;
+    yaw+=(e.clientX-drag.x)*.012;
+    pitch=Math.max(-1.45,Math.min(1.45,pitch+(e.clientY-drag.y)*.012));
+    drag={x:e.clientX,y:e.clientY};draw(progress);
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(name,()=>drag=null);
   reset();
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>draw(progress)).observe(svg);
 })();
