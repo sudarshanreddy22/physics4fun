@@ -956,15 +956,15 @@ window.iitOthersData = {
             "D": "2 m/s²"
           },
           "answer": "B",
-          "explanation": "Given: u = 5 m/s, v = 10 m/s, t = 5 s. From v = u + at, a = \\(\\frac{v-u}{t}\\). a = \\(\\frac{10-5}{5}\\) = <b>1 m/s² (B)</b>.",
+          "explanation": "Take the direction of motion as positive. Write all the given values, rearrange the first equation of motion, and calculate the acceleration.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=5\\,\\mathrm{m/s}\\\\\nv&=10\\,\\mathrm{m/s}\\\\\nt&=5\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\nv-u&=at\\\\\na&=\\frac{v-u}{t}\\\\\n&=\\frac{10-5}{5}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{5}{5}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{\\cancel{5}}{\\cancel{5}}\\,\\mathrm{m/s^2}\\\\\n&=\\boxed{1\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div><br><b>Answer: B — 1 m/s².</b> The positive sign indicates that the body is speeding up.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 1,
           "solutionSteps": [
-            "Given: u = 5 m/s, v = 10 m/s, t = 5 s.",
-            "From v = u + at, a = \\(\\frac{v-u}{t}\\).",
-            "a = \\(\\frac{10-5}{5}\\) = <b>1 m/s² (B)</b>."
+            "Take the direction of motion as positive. Write all the given values, rearrange the first equation of motion, and calculate the acceleration.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=5\\,\\mathrm{m/s}\\\\\nv&=10\\,\\mathrm{m/s}\\\\\nt&=5\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\nv-u&=at\\\\\na&=\\frac{v-u}{t}\\\\\n&=\\frac{10-5}{5}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{5}{5}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{\\cancel{5}}{\\cancel{5}}\\,\\mathrm{m/s^2}\\\\\n&=\\boxed{1\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div>",
+            "<b>Answer: B — 1 m/s².</b> The positive sign indicates that the body is speeding up."
           ]
         },
         {
@@ -976,15 +976,15 @@ window.iitOthersData = {
             "D": "3.5 m/s²"
           },
           "answer": "C",
-          "explanation": "Given: u = 10 m/s, v = 5 m/s, t = 2 s. a = \\(\\frac{v-u}{t}\\) = \\(\\frac{5-10}{2}\\) = −2.5 m/s². Deceleration is the magnitude of the negative acceleration: <b>2.5 m/s² (C)</b>.",
+          "explanation": "Take the initial direction of motion as positive. Find the signed acceleration first, then its magnitude (deceleration).<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=10\\,\\mathrm{m/s}\\\\\nv&=5\\,\\mathrm{m/s}\\\\\nt&=2\\,\\mathrm{s}\\\\[4pt]\na&=\\frac{v-u}{t}\\\\\n&=\\frac{5-10}{2}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{-5}{2}\\,\\mathrm{m/s^2}\\\\\n&=-2.5\\,\\mathrm{m/s^2}\\\\[4pt]\n|a|&=|-2.5|\\,\\mathrm{m/s^2}\\\\\n&=\\boxed{2.5\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div><br><b>Answer: C — 2.5 m/s².</b> Deceleration is the positive magnitude of the negative acceleration.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 2,
           "solutionSteps": [
-            "Given: u = 10 m/s, v = 5 m/s, t = 2 s.",
-            "a = \\(\\frac{v-u}{t}\\) = \\(\\frac{5-10}{2}\\) = −2.5 m/s².",
-            "Deceleration is the magnitude of the negative acceleration: <b>2.5 m/s² (C)</b>."
+            "Take the initial direction of motion as positive. Find the signed acceleration first, then its magnitude (deceleration).",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=10\\,\\mathrm{m/s}\\\\\nv&=5\\,\\mathrm{m/s}\\\\\nt&=2\\,\\mathrm{s}\\\\[4pt]\na&=\\frac{v-u}{t}\\\\\n&=\\frac{5-10}{2}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{-5}{2}\\,\\mathrm{m/s^2}\\\\\n&=-2.5\\,\\mathrm{m/s^2}\\\\[4pt]\n|a|&=|-2.5|\\,\\mathrm{m/s^2}\\\\\n&=\\boxed{2.5\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div>",
+            "<b>Answer: C — 2.5 m/s².</b> Deceleration is the positive magnitude of the negative acceleration."
           ]
         },
         {
@@ -996,15 +996,15 @@ window.iitOthersData = {
             "D": "2 m/s²"
           },
           "answer": "D",
-          "explanation": "Given: u = 10 m/s, v = 0, t = 5 s. Take the direction of motion as positive. Apply v = u + at: 0 = 10 + 5a. a = −2 m/s²; hence deceleration = <b>2 m/s² (D)</b>.",
+          "explanation": "The vehicle initially moves forward and comes to rest. Its final velocity is zero.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=10\\,\\mathrm{m/s}\\\\\nv&=0\\,\\mathrm{m/s}\\\\\nt&=5\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\na&=\\frac{v-u}{t}\\\\\n&=\\frac{0-10}{5}\\,\\mathrm{m/s^2}\\\\\n&=-\\frac{5\\times2}{5}\\,\\mathrm{m/s^2}\\\\\n&=-\\frac{\\cancel{5}\\times2}{\\cancel{5}}\\,\\mathrm{m/s^2}\\\\\n&=-2\\,\\mathrm{m/s^2}\\\\[4pt]\n|a|&=\\boxed{2\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div><br><b>Answer: D — 2 m/s².</b> The acceleration acts opposite to the direction of motion.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 3,
           "solutionSteps": [
-            "Given: u = 10 m/s, v = 0, t = 5 s. Take the direction of motion as positive.",
-            "Apply v = u + at: 0 = 10 + 5a.",
-            "a = −2 m/s²; hence deceleration = <b>2 m/s² (D)</b>."
+            "The vehicle initially moves forward and comes to rest. Its final velocity is zero.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=10\\,\\mathrm{m/s}\\\\\nv&=0\\,\\mathrm{m/s}\\\\\nt&=5\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\na&=\\frac{v-u}{t}\\\\\n&=\\frac{0-10}{5}\\,\\mathrm{m/s^2}\\\\\n&=-\\frac{5\\times2}{5}\\,\\mathrm{m/s^2}\\\\\n&=-\\frac{\\cancel{5}\\times2}{\\cancel{5}}\\,\\mathrm{m/s^2}\\\\\n&=-2\\,\\mathrm{m/s^2}\\\\[4pt]\n|a|&=\\boxed{2\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div>",
+            "<b>Answer: D — 2 m/s².</b> The acceleration acts opposite to the direction of motion."
           ]
         },
         {
@@ -1016,15 +1016,15 @@ window.iitOthersData = {
             "D": "8 m/s²"
           },
           "answer": "B",
-          "explanation": "Given: u = 7 m/s, v = 19 m/s, t = 3 s. a = \\(\\frac{v-u}{t}\\) = \\(\\frac{19-7}{3}\\). Therefore a = <b>4 m/s² (B)</b>.",
+          "explanation": "The car is uniformly accelerated. Calculate the change in velocity and divide it by the time.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=7\\,\\mathrm{m/s}\\\\\nv&=19\\,\\mathrm{m/s}\\\\\nt&=3\\,\\mathrm{s}\\\\[4pt]\na&=\\frac{v-u}{t}\\\\\n&=\\frac{19-7}{3}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{12}{3}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{3\\times4}{3}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{\\cancel{3}\\times4}{\\cancel{3}}\\,\\mathrm{m/s^2}\\\\\n&=\\boxed{4\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div><br><b>Answer: B — 4 m/s².</b>",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 4,
           "solutionSteps": [
-            "Given: u = 7 m/s, v = 19 m/s, t = 3 s.",
-            "a = \\(\\frac{v-u}{t}\\) = \\(\\frac{19-7}{3}\\).",
-            "Therefore a = <b>4 m/s² (B)</b>."
+            "The car is uniformly accelerated. Calculate the change in velocity and divide it by the time.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=7\\,\\mathrm{m/s}\\\\\nv&=19\\,\\mathrm{m/s}\\\\\nt&=3\\,\\mathrm{s}\\\\[4pt]\na&=\\frac{v-u}{t}\\\\\n&=\\frac{19-7}{3}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{12}{3}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{3\\times4}{3}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{\\cancel{3}\\times4}{\\cancel{3}}\\,\\mathrm{m/s^2}\\\\\n&=\\boxed{4\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div>",
+            "<b>Answer: B — 4 m/s².</b>"
           ]
         },
         {
@@ -1036,15 +1036,15 @@ window.iitOthersData = {
             "D": "4 : 3"
           },
           "answer": "A",
-          "explanation": "Convert to SI units by multiplying by 5/18: 144 km/h = 40 m/s and 108 km/h = 30 m/s. Ostrich: a₁ = 40/2 = 20 m/s². Leopard: a₂ = 30/3 = 10 m/s². Ratio a₁ : a₂ = 20 : 10 = <b>2 : 1 (A)</b>.",
+          "explanation": "Both animals start from rest. Let O denote the ostrich and L the leopard. Convert km/h to m/s using the factor 5/18, find each acceleration, then form their ratio.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u_O&=0\\,\\mathrm{m/s}\\\\\nt_O&=2\\,\\mathrm{s}\\\\\nv_O&=144\\times\\frac{5}{18}\\,\\mathrm{m/s}\\\\\n&=\\frac{18\\times8\\times5}{18}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel{18}\\times8\\times5}{\\cancel{18}}\\,\\mathrm{m/s}\\\\\n&=8\\times5\\,\\mathrm{m/s}\\\\\n&=40\\,\\mathrm{m/s}\\\\[4pt]\na_O&=\\frac{v_O-u_O}{t_O}\\\\\n&=\\frac{40-0}{2}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{\\cancel{2}\\times20}{\\cancel{2}}\\,\\mathrm{m/s^2}\\\\\n&=20\\,\\mathrm{m/s^2}\\\\[6pt]\nu_L&=0\\,\\mathrm{m/s}\\\\\nt_L&=3\\,\\mathrm{s}\\\\\nv_L&=108\\times\\frac{5}{18}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel{18}\\times6\\times5}{\\cancel{18}}\\,\\mathrm{m/s}\\\\\n&=6\\times5\\,\\mathrm{m/s}\\\\\n&=30\\,\\mathrm{m/s}\\\\\na_L&=\\frac{v_L-u_L}{t_L}\\\\\n&=\\frac{30-0}{3}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{\\cancel{3}\\times10}{\\cancel{3}}\\,\\mathrm{m/s^2}\\\\\n&=10\\,\\mathrm{m/s^2}\\\\[4pt]\n\\frac{a_O}{a_L}&=\\frac{20}{10}\\\\\n&=\\frac{\\cancel{10}\\times2}{\\cancel{10}\\times1}\\\\\n&=\\frac{2}{1}\\\\\na_O:a_L&=\\boxed{2:1}\\end{aligned}\\]</div><br><b>Answer: A — 2 : 1.</b> The ostrich has twice the average acceleration of the leopard.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 5,
           "solutionSteps": [
-            "Convert to SI units by multiplying by 5/18: 144 km/h = 40 m/s and 108 km/h = 30 m/s.",
-            "Ostrich: a₁ = 40/2 = 20 m/s². Leopard: a₂ = 30/3 = 10 m/s².",
-            "Ratio a₁ : a₂ = 20 : 10 = <b>2 : 1 (A)</b>."
+            "Both animals start from rest. Let O denote the ostrich and L the leopard. Convert km/h to m/s using the factor 5/18, find each acceleration, then form their ratio.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u_O&=0\\,\\mathrm{m/s}\\\\\nt_O&=2\\,\\mathrm{s}\\\\\nv_O&=144\\times\\frac{5}{18}\\,\\mathrm{m/s}\\\\\n&=\\frac{18\\times8\\times5}{18}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel{18}\\times8\\times5}{\\cancel{18}}\\,\\mathrm{m/s}\\\\\n&=8\\times5\\,\\mathrm{m/s}\\\\\n&=40\\,\\mathrm{m/s}\\\\[4pt]\na_O&=\\frac{v_O-u_O}{t_O}\\\\\n&=\\frac{40-0}{2}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{\\cancel{2}\\times20}{\\cancel{2}}\\,\\mathrm{m/s^2}\\\\\n&=20\\,\\mathrm{m/s^2}\\\\[6pt]\nu_L&=0\\,\\mathrm{m/s}\\\\\nt_L&=3\\,\\mathrm{s}\\\\\nv_L&=108\\times\\frac{5}{18}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel{18}\\times6\\times5}{\\cancel{18}}\\,\\mathrm{m/s}\\\\\n&=6\\times5\\,\\mathrm{m/s}\\\\\n&=30\\,\\mathrm{m/s}\\\\\na_L&=\\frac{v_L-u_L}{t_L}\\\\\n&=\\frac{30-0}{3}\\,\\mathrm{m/s^2}\\\\\n&=\\frac{\\cancel{3}\\times10}{\\cancel{3}}\\,\\mathrm{m/s^2}\\\\\n&=10\\,\\mathrm{m/s^2}\\\\[4pt]\n\\frac{a_O}{a_L}&=\\frac{20}{10}\\\\\n&=\\frac{\\cancel{10}\\times2}{\\cancel{10}\\times1}\\\\\n&=\\frac{2}{1}\\\\\na_O:a_L&=\\boxed{2:1}\\end{aligned}\\]</div>",
+            "<b>Answer: A — 2 : 1.</b> The ostrich has twice the average acceleration of the leopard."
           ]
         },
         {
@@ -1056,15 +1056,15 @@ window.iitOthersData = {
             "D": "6 m/s²"
           },
           "answer": "C",
-          "explanation": "The decrease in speed = 75 − 21 = 54 km/h = 54 × 5/18 = 15 m/s. Since the speed decreases uniformly in 3 s, a = −15/3 = −5 m/s². Magnitude of retardation = <b>5 m/s² (C)</b>.",
+          "explanation": "Find the change in speed in km/h first, convert that difference to m/s, then divide by the braking time.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=75\\,\\mathrm{km/h}\\\\\nv&=21\\,\\mathrm{km/h}\\\\\nt&=3\\,\\mathrm{s}\\\\[4pt]\nv-u&=(21-75)\\,\\mathrm{km/h}\\\\\n&=-54\\,\\mathrm{km/h}\\\\\n&=-54\\times\\frac{5}{18}\\,\\mathrm{m/s}\\\\\n&=-\\frac{\\cancel{18}\\times3\\times5}{\\cancel{18}}\\,\\mathrm{m/s}\\\\\n&=-3\\times5\\,\\mathrm{m/s}\\\\\n&=-15\\,\\mathrm{m/s}\\\\[4pt]\na&=\\frac{v-u}{t}\\\\\n&=\\frac{-15}{3}\\,\\mathrm{m/s^2}\\\\\n&=-\\frac{\\cancel{3}\\times5}{\\cancel{3}}\\,\\mathrm{m/s^2}\\\\\n&=-5\\,\\mathrm{m/s^2}\\\\\n|a|&=\\boxed{5\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div><br><b>Answer: C — 5 m/s².</b> The acceleration is negative because the bus slows down.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 6,
           "solutionSteps": [
-            "The decrease in speed = 75 − 21 = 54 km/h = 54 × 5/18 = 15 m/s.",
-            "Since the speed decreases uniformly in 3 s, a = −15/3 = −5 m/s².",
-            "Magnitude of retardation = <b>5 m/s² (C)</b>."
+            "Find the change in speed in km/h first, convert that difference to m/s, then divide by the braking time.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=75\\,\\mathrm{km/h}\\\\\nv&=21\\,\\mathrm{km/h}\\\\\nt&=3\\,\\mathrm{s}\\\\[4pt]\nv-u&=(21-75)\\,\\mathrm{km/h}\\\\\n&=-54\\,\\mathrm{km/h}\\\\\n&=-54\\times\\frac{5}{18}\\,\\mathrm{m/s}\\\\\n&=-\\frac{\\cancel{18}\\times3\\times5}{\\cancel{18}}\\,\\mathrm{m/s}\\\\\n&=-3\\times5\\,\\mathrm{m/s}\\\\\n&=-15\\,\\mathrm{m/s}\\\\[4pt]\na&=\\frac{v-u}{t}\\\\\n&=\\frac{-15}{3}\\,\\mathrm{m/s^2}\\\\\n&=-\\frac{\\cancel{3}\\times5}{\\cancel{3}}\\,\\mathrm{m/s^2}\\\\\n&=-5\\,\\mathrm{m/s^2}\\\\\n|a|&=\\boxed{5\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div>",
+            "<b>Answer: C — 5 m/s².</b> The acceleration is negative because the bus slows down."
           ]
         },
         {
@@ -1076,17 +1076,16 @@ window.iitOthersData = {
             "D": "200 m"
           },
           "answer": "A",
-          "explanation": "Given: u = 5 m/s, v = 15 m/s, t = 5 s. For constant acceleration, average velocity = \\(\\frac{u+v}{2}\\) = 10 m/s. s = average velocity × time = 10 × 5 = <b>50 m (A)</b>. The printed key gives option 2, but the calculation gives option 1.",
+          "explanation": "For constant acceleration, displacement is average velocity multiplied by time. Calculate the average velocity before multiplying.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=5\\,\\mathrm{m/s}\\\\\nv&=15\\,\\mathrm{m/s}\\\\\nt&=5\\,\\mathrm{s}\\\\[4pt]\n\\bar v&=\\frac{u+v}{2}\\\\\n&=\\frac{5+15}{2}\\,\\mathrm{m/s}\\\\\n&=\\frac{20}{2}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel{2}\\times10}{\\cancel{2}}\\,\\mathrm{m/s}\\\\\n&=10\\,\\mathrm{m/s}\\\\[4pt]\ns&=\\bar v\\,t\\\\\n&=10\\times5\\,\\mathrm{m}\\\\\n&=\\boxed{50\\,\\mathrm{m}}\\end{aligned}\\]</div><br><b>Answer: A — 50 m.</b> The printed key points to option 2, but option 1 is physically correct.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "sourceNote": "The printed key says option 2; the physically correct answer is option 1 (50 m).",
           "paper": "WS-3",
           "number": 7,
           "solutionSteps": [
-            "Given: u = 5 m/s, v = 15 m/s, t = 5 s.",
-            "For constant acceleration, average velocity = \\(\\frac{u+v}{2}\\) = 10 m/s.",
-            "s = average velocity × time = 10 × 5 = <b>50 m (A)</b>.",
-            "The printed key gives option 2, but the calculation gives option 1."
+            "For constant acceleration, displacement is average velocity multiplied by time. Calculate the average velocity before multiplying.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=5\\,\\mathrm{m/s}\\\\\nv&=15\\,\\mathrm{m/s}\\\\\nt&=5\\,\\mathrm{s}\\\\[4pt]\n\\bar v&=\\frac{u+v}{2}\\\\\n&=\\frac{5+15}{2}\\,\\mathrm{m/s}\\\\\n&=\\frac{20}{2}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel{2}\\times10}{\\cancel{2}}\\,\\mathrm{m/s}\\\\\n&=10\\,\\mathrm{m/s}\\\\[4pt]\ns&=\\bar v\\,t\\\\\n&=10\\times5\\,\\mathrm{m}\\\\\n&=\\boxed{50\\,\\mathrm{m}}\\end{aligned}\\]</div>",
+            "<b>Answer: A — 50 m.</b> The printed key points to option 2, but option 1 is physically correct."
           ]
         },
         {
@@ -1098,15 +1097,15 @@ window.iitOthersData = {
             "D": "5 m/s"
           },
           "answer": "C",
-          "explanation": "Given: s = 5 m, t = 2 s, u = 1 m/s. Use s = \\(\\frac{u+v}{2}\\) × t: 5 = (1 + v) × 2/2. Thus v = 5 − 1 = <b>4 m/s (C)</b>.",
+          "explanation": "The unknown quantity is final velocity. Substitute in the average-velocity equation and isolate the unknown.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}s&=5\\,\\mathrm{m}\\\\\nt&=2\\,\\mathrm{s}\\\\\nu&=1\\,\\mathrm{m/s}\\\\[4pt]\ns&=\\frac{u+v}{2}t\\\\\n5&=\\frac{1+v}{2}\\times2\\\\\n5&=\\frac{1+v}{\\cancel{2}}\\times\\cancel{2}\\\\\n5&=1+v\\\\\nv&=5-1\\\\\n&=\\boxed{4\\,\\mathrm{m/s}}\\end{aligned}\\]</div><br><b>Answer: C — 4 m/s.</b> The equation is evaluated in SI units.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 8,
           "solutionSteps": [
-            "Given: s = 5 m, t = 2 s, u = 1 m/s.",
-            "Use s = \\(\\frac{u+v}{2}\\) × t: 5 = (1 + v) × 2/2.",
-            "Thus v = 5 − 1 = <b>4 m/s (C)</b>."
+            "The unknown quantity is final velocity. Substitute in the average-velocity equation and isolate the unknown.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}s&=5\\,\\mathrm{m}\\\\\nt&=2\\,\\mathrm{s}\\\\\nu&=1\\,\\mathrm{m/s}\\\\[4pt]\ns&=\\frac{u+v}{2}t\\\\\n5&=\\frac{1+v}{2}\\times2\\\\\n5&=\\frac{1+v}{\\cancel{2}}\\times\\cancel{2}\\\\\n5&=1+v\\\\\nv&=5-1\\\\\n&=\\boxed{4\\,\\mathrm{m/s}}\\end{aligned}\\]</div>",
+            "<b>Answer: C — 4 m/s.</b> The equation is evaluated in SI units."
           ]
         },
         {
@@ -1118,16 +1117,16 @@ window.iitOthersData = {
             "D": "98 m"
           },
           "answer": "A",
-          "explanation": "The PDF leaves the acceleration blank. Using its keyed distance of 78 m, a = 2(78 − 4 × 6)/6² = 3 m/s². This value has been supplied in the question. Given: u = 4 m/s, a = 3 m/s², t = 6 s. s = ut + ½at² = 4 × 6 + ½ × 3 × 6² = 24 + 54 = <b>78 m (A)</b>.",
+          "explanation": "Use the second equation of motion. The original PDF omits acceleration; 3 m/s² was inferred from the printed key and is supplied in this question.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=4\\,\\mathrm{m/s}\\\\\na&=3\\,\\mathrm{m/s^2}\\\\\nt&=6\\,\\mathrm{s}\\\\[4pt]\ns&=ut+\\frac12at^2\\\\\n&=4(6)+\\frac12(3)(6)^2\\\\\n&=24+\\frac{3\\times36}{2}\\\\\n&=24+\\frac{3\\times2\\times18}{2}\\\\\n&=24+\\frac{3\\times\\cancel2\\times18}{\\cancel2}\\\\\n&=24+3\\times18\\\\\n&=24+54\\\\\n&=\\boxed{78\\,\\mathrm{m}}\\end{aligned}\\]</div><br><b>Answer: A — 78 m.</b> The cyclist does not reverse direction, so distance equals the magnitude of displacement.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "sourceNote": "The PDF omits the acceleration; 3 m/s² is inferred from the printed answer 78 m (option 1).",
           "paper": "WS-3",
           "number": 9,
           "solutionSteps": [
-            "The PDF leaves the acceleration blank. Using its keyed distance of 78 m, a = 2(78 − 4 × 6)/6² = 3 m/s². This value has been supplied in the question.",
-            "Given: u = 4 m/s, a = 3 m/s², t = 6 s.",
-            "s = ut + ½at² = 4 × 6 + ½ × 3 × 6² = 24 + 54 = <b>78 m (A)</b>."
+            "Use the second equation of motion. The original PDF omits acceleration; 3 m/s² was inferred from the printed key and is supplied in this question.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=4\\,\\mathrm{m/s}\\\\\na&=3\\,\\mathrm{m/s^2}\\\\\nt&=6\\,\\mathrm{s}\\\\[4pt]\ns&=ut+\\frac12at^2\\\\\n&=4(6)+\\frac12(3)(6)^2\\\\\n&=24+\\frac{3\\times36}{2}\\\\\n&=24+\\frac{3\\times2\\times18}{2}\\\\\n&=24+\\frac{3\\times\\cancel2\\times18}{\\cancel2}\\\\\n&=24+3\\times18\\\\\n&=24+54\\\\\n&=\\boxed{78\\,\\mathrm{m}}\\end{aligned}\\]</div>",
+            "<b>Answer: A — 78 m.</b> The cyclist does not reverse direction, so distance equals the magnitude of displacement."
           ]
         },
         {
@@ -1139,15 +1138,15 @@ window.iitOthersData = {
             "D": "81 m"
           },
           "answer": "D",
-          "explanation": "Given: a = −2 m/s², v = 0 and t = 9 s. Using v = u + at: u = 0 − (−2 × 9) = 18 m/s. s = \\(\\frac{u+v}{2}\\) × t = \\(\\frac{18+0}{2}\\) × 9 = <b>81 m (D)</b>.",
+          "explanation": "The acceleration is negative during braking. First calculate the initial velocity from the time needed to stop; then find the stopping distance.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}v&=0\\,\\mathrm{m/s}\\\\\na&=-2\\,\\mathrm{m/s^2}\\\\\nt&=9\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\nu&=v-at\\\\\n&=0-(-2)(9)\\\\\n&=0-(-18)\\\\\n&=18\\,\\mathrm{m/s}\\\\[4pt]\ns&=\\frac{u+v}{2}t\\\\\n&=\\frac{18+0}{2}\\times9\\\\\n&=\\frac{18}{2}\\times9\\\\\n&=\\frac{\\cancel2\\times9}{\\cancel2}\\times9\\\\\n&=9\\times9\\\\\n&=\\boxed{81\\,\\mathrm{m}}\\end{aligned}\\]</div><br><b>Answer: D — 81 m.</b>",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 10,
           "solutionSteps": [
-            "Given: a = −2 m/s², v = 0 and t = 9 s.",
-            "Using v = u + at: u = 0 − (−2 × 9) = 18 m/s.",
-            "s = \\(\\frac{u+v}{2}\\) × t = \\(\\frac{18+0}{2}\\) × 9 = <b>81 m (D)</b>."
+            "The acceleration is negative during braking. First calculate the initial velocity from the time needed to stop; then find the stopping distance.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}v&=0\\,\\mathrm{m/s}\\\\\na&=-2\\,\\mathrm{m/s^2}\\\\\nt&=9\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\nu&=v-at\\\\\n&=0-(-2)(9)\\\\\n&=0-(-18)\\\\\n&=18\\,\\mathrm{m/s}\\\\[4pt]\ns&=\\frac{u+v}{2}t\\\\\n&=\\frac{18+0}{2}\\times9\\\\\n&=\\frac{18}{2}\\times9\\\\\n&=\\frac{\\cancel2\\times9}{\\cancel2}\\times9\\\\\n&=9\\times9\\\\\n&=\\boxed{81\\,\\mathrm{m}}\\end{aligned}\\]</div>",
+            "<b>Answer: D — 81 m.</b>"
           ]
         },
         {
@@ -1159,15 +1158,15 @@ window.iitOthersData = {
             "D": "20 m/s"
           },
           "answer": "D",
-          "explanation": "Given: a = −4 m/s², v = 0 and s = 50 m. Use v² − u² = 2as: 0 − u² = 2 × (−4) × 50 = −400. Taking the positive speed, u = √400 = <b>20 m/s (D)</b>.",
+          "explanation": "The time is not given. Use the equation connecting initial velocity, final velocity, acceleration and displacement without time.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}v&=0\\,\\mathrm{m/s}\\\\\na&=-4\\,\\mathrm{m/s^2}\\\\\ns&=50\\,\\mathrm{m}\\\\[4pt]\nv^2-u^2&=2as\\\\\n0^2-u^2&=2(-4)(50)\\\\\n-u^2&=-8\\times50\\\\\n-u^2&=-400\\\\\nu^2&=\\frac{-400}{-1}\\\\\n&=\\frac{\\cancel{(-1)}\\times400}{\\cancel{(-1)}}\\\\\n&=400\\,\\mathrm{m^2/s^2}\\\\\nu&=\\sqrt{400}\\,\\mathrm{m/s}\\\\\n&=\\sqrt{20\\times20}\\,\\mathrm{m/s}\\\\\n&=\\boxed{20\\,\\mathrm{m/s}}\\end{aligned}\\]</div><br><b>Answer: D — 20 m/s.</b> Take the positive root because the question asks for speed.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 11,
           "solutionSteps": [
-            "Given: a = −4 m/s², v = 0 and s = 50 m.",
-            "Use v² − u² = 2as: 0 − u² = 2 × (−4) × 50 = −400.",
-            "Taking the positive speed, u = √400 = <b>20 m/s (D)</b>."
+            "The time is not given. Use the equation connecting initial velocity, final velocity, acceleration and displacement without time.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}v&=0\\,\\mathrm{m/s}\\\\\na&=-4\\,\\mathrm{m/s^2}\\\\\ns&=50\\,\\mathrm{m}\\\\[4pt]\nv^2-u^2&=2as\\\\\n0^2-u^2&=2(-4)(50)\\\\\n-u^2&=-8\\times50\\\\\n-u^2&=-400\\\\\nu^2&=\\frac{-400}{-1}\\\\\n&=\\frac{\\cancel{(-1)}\\times400}{\\cancel{(-1)}}\\\\\n&=400\\,\\mathrm{m^2/s^2}\\\\\nu&=\\sqrt{400}\\,\\mathrm{m/s}\\\\\n&=\\sqrt{20\\times20}\\,\\mathrm{m/s}\\\\\n&=\\boxed{20\\,\\mathrm{m/s}}\\end{aligned}\\]</div>",
+            "<b>Answer: D — 20 m/s.</b> Take the positive root because the question asks for speed."
           ]
         },
         {
@@ -1179,15 +1178,15 @@ window.iitOthersData = {
             "D": "0.8 s"
           },
           "answer": "A",
-          "explanation": "Given: u = 35 m/s, v = 0 and s = 2.8 m. With uniform retardation, s = \\(\\frac{u+v}{2}\\) × t, so t = \\(\\frac{2s}{u+v}\\). t = \\(\\frac{2\\times 2.8}{35+0}\\) = <b>0.16 s (A)</b>.",
+          "explanation": "Use the uniform-retardation displacement equation. Rearrange for time, then simplify the fraction one step at a time.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=35\\,\\mathrm{m/s}\\\\\nv&=0\\,\\mathrm{m/s}\\\\\ns&=2.8\\,\\mathrm{m}\\\\[4pt]\ns&=\\frac{u+v}{2}t\\\\\n2s&=(u+v)t\\\\\nt&=\\frac{2s}{u+v}\\\\\n&=\\frac{2\\times2.8}{35+0}\\,\\mathrm{s}\\\\\n&=\\frac{5.6}{35}\\,\\mathrm{s}\\\\\n&=\\frac{56}{350}\\,\\mathrm{s}\\\\\n&=\\frac{\\cancel{14}\\times4}{\\cancel{14}\\times25}\\,\\mathrm{s}\\\\\n&=\\frac{4}{25}\\,\\mathrm{s}\\\\\n&=\\frac{4\\times4}{25\\times4}\\,\\mathrm{s}\\\\\n&=\\frac{16}{100}\\,\\mathrm{s}\\\\\n&=\\boxed{0.16\\,\\mathrm{s}}\\end{aligned}\\]</div><br><b>Answer: A — 0.16 s.</b>",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 12,
           "solutionSteps": [
-            "Given: u = 35 m/s, v = 0 and s = 2.8 m.",
-            "With uniform retardation, s = \\(\\frac{u+v}{2}\\) × t, so t = \\(\\frac{2s}{u+v}\\).",
-            "t = \\(\\frac{2\\times 2.8}{35+0}\\) = <b>0.16 s (A)</b>."
+            "Use the uniform-retardation displacement equation. Rearrange for time, then simplify the fraction one step at a time.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=35\\,\\mathrm{m/s}\\\\\nv&=0\\,\\mathrm{m/s}\\\\\ns&=2.8\\,\\mathrm{m}\\\\[4pt]\ns&=\\frac{u+v}{2}t\\\\\n2s&=(u+v)t\\\\\nt&=\\frac{2s}{u+v}\\\\\n&=\\frac{2\\times2.8}{35+0}\\,\\mathrm{s}\\\\\n&=\\frac{5.6}{35}\\,\\mathrm{s}\\\\\n&=\\frac{56}{350}\\,\\mathrm{s}\\\\\n&=\\frac{\\cancel{14}\\times4}{\\cancel{14}\\times25}\\,\\mathrm{s}\\\\\n&=\\frac{4}{25}\\,\\mathrm{s}\\\\\n&=\\frac{4\\times4}{25\\times4}\\,\\mathrm{s}\\\\\n&=\\frac{16}{100}\\,\\mathrm{s}\\\\\n&=\\boxed{0.16\\,\\mathrm{s}}\\end{aligned}\\]</div>",
+            "<b>Answer: A — 0.16 s.</b>"
           ]
         },
         {
@@ -1199,15 +1198,15 @@ window.iitOthersData = {
             "D": "120 s"
           },
           "answer": "D",
-          "explanation": "Given: a₁ = 3 m/s², a₂ = 8 m/s², u₁ = u₂ = 0, separation = 36,000 m. s₁ = ½ × 3t² and s₂ = ½ × 8t². Therefore s₂ − s₁ = ½(8 − 3)t² = 2.5t². 2.5t² = 36,000 ⇒ t² = 14,400 ⇒ t = <b>120 s (D)</b>.",
+          "explanation": "Both cars begin from rest at the same point. Express the required separation in metres, write each displacement, subtract, and solve for the positive time.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u_1&=0\\,\\mathrm{m/s}\\\\\nu_2&=0\\,\\mathrm{m/s}\\\\\na_1&=3\\,\\mathrm{m/s^2}\\\\\na_2&=8\\,\\mathrm{m/s^2}\\\\\n\\Delta s&=36\\,\\mathrm{km}\\\\\n&=36\\times1000\\,\\mathrm{m}\\\\\n&=36000\\,\\mathrm{m}\\\\[4pt]\ns_1&=0\\times t+\\frac12(3)t^2\\\\\n&=\\frac{3t^2}{2}\\\\\ns_2&=0\\times t+\\frac12(8)t^2\\\\\n&=\\frac{8t^2}{2}\\\\[4pt]\ns_2-s_1&=\\frac{8t^2}{2}-\\frac{3t^2}{2}\\\\\n&=\\frac{(8-3)t^2}{2}\\\\\n&=\\frac{5t^2}{2}\\\\\n36000&=\\frac{5t^2}{2}\\\\\nt^2&=\\frac{36000\\times2}{5}\\\\\n&=\\frac{\\cancel5\\times7200\\times2}{\\cancel5}\\\\\n&=7200\\times2\\\\\n&=14400\\,\\mathrm{s^2}\\\\\nt&=\\sqrt{14400}\\,\\mathrm{s}\\\\\n&=\\sqrt{144\\times100}\\,\\mathrm{s}\\\\\n&=12\\times10\\,\\mathrm{s}\\\\\n&=\\boxed{120\\,\\mathrm{s}}\\end{aligned}\\]</div><br><b>Answer: D — 120 s.</b> The second car covers more distance because it has the greater acceleration.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 13,
           "solutionSteps": [
-            "Given: a₁ = 3 m/s², a₂ = 8 m/s², u₁ = u₂ = 0, separation = 36,000 m.",
-            "s₁ = ½ × 3t² and s₂ = ½ × 8t². Therefore s₂ − s₁ = ½(8 − 3)t² = 2.5t².",
-            "2.5t² = 36,000 ⇒ t² = 14,400 ⇒ t = <b>120 s (D)</b>."
+            "Both cars begin from rest at the same point. Express the required separation in metres, write each displacement, subtract, and solve for the positive time.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u_1&=0\\,\\mathrm{m/s}\\\\\nu_2&=0\\,\\mathrm{m/s}\\\\\na_1&=3\\,\\mathrm{m/s^2}\\\\\na_2&=8\\,\\mathrm{m/s^2}\\\\\n\\Delta s&=36\\,\\mathrm{km}\\\\\n&=36\\times1000\\,\\mathrm{m}\\\\\n&=36000\\,\\mathrm{m}\\\\[4pt]\ns_1&=0\\times t+\\frac12(3)t^2\\\\\n&=\\frac{3t^2}{2}\\\\\ns_2&=0\\times t+\\frac12(8)t^2\\\\\n&=\\frac{8t^2}{2}\\\\[4pt]\ns_2-s_1&=\\frac{8t^2}{2}-\\frac{3t^2}{2}\\\\\n&=\\frac{(8-3)t^2}{2}\\\\\n&=\\frac{5t^2}{2}\\\\\n36000&=\\frac{5t^2}{2}\\\\\nt^2&=\\frac{36000\\times2}{5}\\\\\n&=\\frac{\\cancel5\\times7200\\times2}{\\cancel5}\\\\\n&=7200\\times2\\\\\n&=14400\\,\\mathrm{s^2}\\\\\nt&=\\sqrt{14400}\\,\\mathrm{s}\\\\\n&=\\sqrt{144\\times100}\\,\\mathrm{s}\\\\\n&=12\\times10\\,\\mathrm{s}\\\\\n&=\\boxed{120\\,\\mathrm{s}}\\end{aligned}\\]</div>",
+            "<b>Answer: D — 120 s.</b> The second car covers more distance because it has the greater acceleration."
           ]
         },
         {
@@ -1219,15 +1218,15 @@ window.iitOthersData = {
             "D": "9.8 m"
           },
           "answer": "D",
-          "explanation": "Given: a = −0.4 m/s², v = 0 and t = 7 s. From v = u + at, u = 0.4 × 7 = 2.8 m/s. Distance = \\(\\frac{u+v}{2}\\) × t = 1.4 × 7 = <b>9.8 m (D)</b>.",
+          "explanation": "A body slows to rest with a constant negative acceleration. Determine its initial velocity before finding the stopping distance.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}v&=0\\,\\mathrm{m/s}\\\\\na&=-0.4\\,\\mathrm{m/s^2}\\\\\nt&=7\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\nu&=v-at\\\\\n&=0-(-0.4)(7)\\\\\n&=0-(-2.8)\\\\\n&=2.8\\,\\mathrm{m/s}\\\\[4pt]\ns&=\\frac{u+v}{2}t\\\\\n&=\\frac{2.8+0}{2}\\times7\\\\\n&=\\frac{2.8}{2}\\times7\\\\\n&=\\frac{28}{10\\times2}\\times7\\\\\n&=\\frac{\\cancel2\\times14}{10\\times\\cancel2}\\times7\\\\\n&=\\frac{14}{10}\\times7\\\\\n&=1.4\\times7\\\\\n&=\\boxed{9.8\\,\\mathrm{m}}\\end{aligned}\\]</div><br><b>Answer: D — 9.8 m.</b>",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 14,
           "solutionSteps": [
-            "Given: a = −0.4 m/s², v = 0 and t = 7 s.",
-            "From v = u + at, u = 0.4 × 7 = 2.8 m/s.",
-            "Distance = \\(\\frac{u+v}{2}\\) × t = 1.4 × 7 = <b>9.8 m (D)</b>."
+            "A body slows to rest with a constant negative acceleration. Determine its initial velocity before finding the stopping distance.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}v&=0\\,\\mathrm{m/s}\\\\\na&=-0.4\\,\\mathrm{m/s^2}\\\\\nt&=7\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\nu&=v-at\\\\\n&=0-(-0.4)(7)\\\\\n&=0-(-2.8)\\\\\n&=2.8\\,\\mathrm{m/s}\\\\[4pt]\ns&=\\frac{u+v}{2}t\\\\\n&=\\frac{2.8+0}{2}\\times7\\\\\n&=\\frac{2.8}{2}\\times7\\\\\n&=\\frac{28}{10\\times2}\\times7\\\\\n&=\\frac{\\cancel2\\times14}{10\\times\\cancel2}\\times7\\\\\n&=\\frac{14}{10}\\times7\\\\\n&=1.4\\times7\\\\\n&=\\boxed{9.8\\,\\mathrm{m}}\\end{aligned}\\]</div>",
+            "<b>Answer: D — 9.8 m.</b>"
           ]
         },
         {
@@ -1239,15 +1238,15 @@ window.iitOthersData = {
             "D": "15 m/s"
           },
           "answer": "D",
-          "explanation": "Given: a = 5 m/s², t = 10 s and s = 400 m. Use s = ut + ½at²: 400 = 10u + ½ × 5 × 10² = 10u + 250. 10u = 150 ⇒ u = <b>15 m/s (D)</b>.",
+          "explanation": "The deer speeds up by the same amount each second. Its initial velocity is unknown. Use the displacement equation and isolate that velocity.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}a&=5\\,\\mathrm{m/s^2}\\\\\nt&=10\\,\\mathrm{s}\\\\\ns&=400\\,\\mathrm{m}\\\\[4pt]\ns&=ut+\\frac12at^2\\\\\n400&=10u+\\frac12(5)(10)^2\\\\\n400&=10u+\\frac{5\\times100}{2}\\\\\n400&=10u+\\frac{5\\times\\cancel2\\times50}{\\cancel2}\\\\\n400&=10u+5\\times50\\\\\n400&=10u+250\\\\\n10u&=400-250\\\\\n&=150\\\\\nu&=\\frac{150}{10}\\\\\n&=\\frac{\\cancel{10}\\times15}{\\cancel{10}}\\\\\n&=\\boxed{15\\,\\mathrm{m/s}}\\end{aligned}\\]</div><br><b>Answer: D — 15 m/s.</b> This is the deer’s speed before it begins the first accelerated stage.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 15,
           "solutionSteps": [
-            "Given: a = 5 m/s², t = 10 s and s = 400 m.",
-            "Use s = ut + ½at²: 400 = 10u + ½ × 5 × 10² = 10u + 250.",
-            "10u = 150 ⇒ u = <b>15 m/s (D)</b>."
+            "The deer speeds up by the same amount each second. Its initial velocity is unknown. Use the displacement equation and isolate that velocity.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}a&=5\\,\\mathrm{m/s^2}\\\\\nt&=10\\,\\mathrm{s}\\\\\ns&=400\\,\\mathrm{m}\\\\[4pt]\ns&=ut+\\frac12at^2\\\\\n400&=10u+\\frac12(5)(10)^2\\\\\n400&=10u+\\frac{5\\times100}{2}\\\\\n400&=10u+\\frac{5\\times\\cancel2\\times50}{\\cancel2}\\\\\n400&=10u+5\\times50\\\\\n400&=10u+250\\\\\n10u&=400-250\\\\\n&=150\\\\\nu&=\\frac{150}{10}\\\\\n&=\\frac{\\cancel{10}\\times15}{\\cancel{10}}\\\\\n&=\\boxed{15\\,\\mathrm{m/s}}\\end{aligned}\\]</div>",
+            "<b>Answer: D — 15 m/s.</b> This is the deer’s speed before it begins the first accelerated stage."
           ]
         },
         {
@@ -1259,16 +1258,16 @@ window.iitOthersData = {
             "D": "7.5 m/s²"
           },
           "answer": "A",
-          "explanation": "From Q15, the speed after 10 s is v = 15 + 5 × 10 = 65 m/s. This is the initial speed for the next stage. Apply s = ut + ½at²: 240 = 65 × 3 + ½a × 3². 240 − 195 = 4.5a ⇒ a = 45/4.5 = <b>10 m/s² (A)</b>.",
+          "explanation": "First use the result of Q15 to calculate the deer’s velocity at the end of the first stage. That becomes the initial velocity for the second stage. Then solve for the second acceleration.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u_1&=15\\,\\mathrm{m/s}\\\\\na_1&=5\\,\\mathrm{m/s^2}\\\\\nt_1&=10\\,\\mathrm{s}\\\\[4pt]\nv_1&=u_1+a_1t_1\\\\\n&=15+5(10)\\\\\n&=15+50\\\\\n&=65\\,\\mathrm{m/s}\\\\[4pt]\nu_2&=65\\,\\mathrm{m/s}\\\\\ns_2&=240\\,\\mathrm{m}\\\\\nt_2&=3\\,\\mathrm{s}\\\\\ns_2&=u_2t_2+\\frac12a_2t_2^2\\\\\n240&=65(3)+\\frac12a_2(3)^2\\\\\n240&=195+\\frac{9a_2}{2}\\\\\n240-195&=\\frac{9a_2}{2}\\\\\n45&=\\frac{9a_2}{2}\\\\\na_2&=\\frac{45\\times2}{9}\\\\\n&=\\frac{\\cancel9\\times5\\times2}{\\cancel9}\\\\\n&=5\\times2\\\\\n&=\\boxed{10\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div><br><b>Answer: A — 10 m/s².</b> The source’s Q14 reference was corrected to Q15.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "sourceNote": "Corrected the source’s reference from Q14 to Q15.",
           "paper": "WS-3",
           "number": 16,
           "solutionSteps": [
-            "From Q15, the speed after 10 s is v = 15 + 5 × 10 = 65 m/s. This is the initial speed for the next stage.",
-            "Apply s = ut + ½at²: 240 = 65 × 3 + ½a × 3².",
-            "240 − 195 = 4.5a ⇒ a = 45/4.5 = <b>10 m/s² (A)</b>."
+            "First use the result of Q15 to calculate the deer’s velocity at the end of the first stage. That becomes the initial velocity for the second stage. Then solve for the second acceleration.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u_1&=15\\,\\mathrm{m/s}\\\\\na_1&=5\\,\\mathrm{m/s^2}\\\\\nt_1&=10\\,\\mathrm{s}\\\\[4pt]\nv_1&=u_1+a_1t_1\\\\\n&=15+5(10)\\\\\n&=15+50\\\\\n&=65\\,\\mathrm{m/s}\\\\[4pt]\nu_2&=65\\,\\mathrm{m/s}\\\\\ns_2&=240\\,\\mathrm{m}\\\\\nt_2&=3\\,\\mathrm{s}\\\\\ns_2&=u_2t_2+\\frac12a_2t_2^2\\\\\n240&=65(3)+\\frac12a_2(3)^2\\\\\n240&=195+\\frac{9a_2}{2}\\\\\n240-195&=\\frac{9a_2}{2}\\\\\n45&=\\frac{9a_2}{2}\\\\\na_2&=\\frac{45\\times2}{9}\\\\\n&=\\frac{\\cancel9\\times5\\times2}{\\cancel9}\\\\\n&=5\\times2\\\\\n&=\\boxed{10\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div>",
+            "<b>Answer: A — 10 m/s².</b> The source’s Q14 reference was corrected to Q15."
           ]
         },
         {
@@ -1280,15 +1279,15 @@ window.iitOthersData = {
             "D": "28/30"
           },
           "answer": "A",
-          "explanation": "The second hand completes one revolution in 60 s. In 15 s it makes 15/60 = ¼ of a revolution. Distance along the arc = ¼ × 2πr = ¼ × 2 × 22/7 × 14 = 22 cm. Average speed = distance/time = <b>22/15 cm/s (A)</b>.",
+          "explanation": "The tip travels along a circular arc. A second hand completes one revolution in sixty seconds. Calculate the fraction of a revolution, its arc length and then the average speed.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}r&=14\\,\\mathrm{cm}\\\\\nT&=60\\,\\mathrm{s}\\\\\nt&=15\\,\\mathrm{s}\\\\[4pt]\nf&=\\frac{t}{T}\\\\\n&=\\frac{15}{60}\\\\\n&=\\frac{\\cancel{15}}{\\cancel{15}\\times4}\\\\\n&=\\frac14\\\\[4pt]\nC&=2\\pi r\\\\\n&=2\\times\\frac{22}{7}\\times14\\\\\n&=2\\times\\frac{22}{7}\\times7\\times2\\\\\n&=2\\times\\frac{22}{\\cancel7}\\times\\cancel7\\times2\\\\\n&=2\\times22\\times2\\\\\n&=88\\,\\mathrm{cm}\\\\[4pt]\ns&=fC\\\\\n&=\\frac14\\times88\\\\\n&=\\frac{\\cancel4\\times22}{\\cancel4}\\\\\n&=22\\,\\mathrm{cm}\\\\[4pt]\nv_{\\rm avg}&=\\frac{s}{t}\\\\\n&=\\frac{22}{15}\\,\\mathrm{cm/s}\\\\\n&=\\boxed{\\frac{22}{15}\\,\\mathrm{cm/s}}\\end{aligned}\\]</div><br><b>Answer: A — 22/15 cm/s.</b> Average speed uses the arc length rather than the straight-line chord.",
           "exam": "Foundation MCQ",
           "marks": 1,
           "paper": "WS-3",
           "number": 17,
           "solutionSteps": [
-            "The second hand completes one revolution in 60 s. In 15 s it makes 15/60 = ¼ of a revolution.",
-            "Distance along the arc = ¼ × 2πr = ¼ × 2 × 22/7 × 14 = 22 cm.",
-            "Average speed = distance/time = <b>22/15 cm/s (A)</b>."
+            "The tip travels along a circular arc. A second hand completes one revolution in sixty seconds. Calculate the fraction of a revolution, its arc length and then the average speed.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}r&=14\\,\\mathrm{cm}\\\\\nT&=60\\,\\mathrm{s}\\\\\nt&=15\\,\\mathrm{s}\\\\[4pt]\nf&=\\frac{t}{T}\\\\\n&=\\frac{15}{60}\\\\\n&=\\frac{\\cancel{15}}{\\cancel{15}\\times4}\\\\\n&=\\frac14\\\\[4pt]\nC&=2\\pi r\\\\\n&=2\\times\\frac{22}{7}\\times14\\\\\n&=2\\times\\frac{22}{7}\\times7\\times2\\\\\n&=2\\times\\frac{22}{\\cancel7}\\times\\cancel7\\times2\\\\\n&=2\\times22\\times2\\\\\n&=88\\,\\mathrm{cm}\\\\[4pt]\ns&=fC\\\\\n&=\\frac14\\times88\\\\\n&=\\frac{\\cancel4\\times22}{\\cancel4}\\\\\n&=22\\,\\mathrm{cm}\\\\[4pt]\nv_{\\rm avg}&=\\frac{s}{t}\\\\\n&=\\frac{22}{15}\\,\\mathrm{cm/s}\\\\\n&=\\boxed{\\frac{22}{15}\\,\\mathrm{cm/s}}\\end{aligned}\\]</div>",
+            "<b>Answer: A — 22/15 cm/s.</b> Average speed uses the arc length rather than the straight-line chord."
           ]
         },
         {
@@ -1300,11 +1299,11 @@ window.iitOthersData = {
             "D": "Only Statement II is true"
           },
           "answer": "D",
-          "explanation": "Statement I is false: for a partial revolution the final point generally differs from the starting point; displacement is the chord joining them. Only after an integer number of complete revolutions does displacement return to zero. Statement II correctly defines the magnitude of displacement. <b>Only II is true (D).</b>",
+          "explanation": "Statement I is false. Take a circular path of radius 2 m. After half a revolution, the starting point and final point are at opposite ends of a diameter. After a full revolution, the body returns to the starting point.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}r&=2\\,\\mathrm{m}\\\\\n|\\Delta\\vec r|_{\\rm half}&=2r\\\\\n&=2\\times2\\,\\mathrm{m}\\\\\n&=4\\,\\mathrm{m}\\\\[4pt]\n|\\Delta\\vec r|_{\\rm full}&=0\\,\\mathrm{m}\\end{aligned}\\]</div><br>Statement II is true: magnitude of displacement is the straight-line distance between start and finish. <b>Answer: D — Only Statement II is true.</b>",
           "solutionSteps": [
-            "Statement I is false: for a partial revolution the final point generally differs from the starting point; displacement is the chord joining them.",
-            "Only after an integer number of complete revolutions does displacement return to zero.",
-            "Statement II correctly defines the magnitude of displacement. <b>Only II is true (D).</b>"
+            "Statement I is false. Take a circular path of radius 2 m. After half a revolution, the starting point and final point are at opposite ends of a diameter. After a full revolution, the body returns to the starting point.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}r&=2\\,\\mathrm{m}\\\\\n|\\Delta\\vec r|_{\\rm half}&=2r\\\\\n&=2\\times2\\,\\mathrm{m}\\\\\n&=4\\,\\mathrm{m}\\\\[4pt]\n|\\Delta\\vec r|_{\\rm full}&=0\\,\\mathrm{m}\\end{aligned}\\]</div>",
+            "Statement II is true: magnitude of displacement is the straight-line distance between start and finish. <b>Answer: D — Only Statement II is true.</b>"
           ],
           "exam": "Statement Type",
           "marks": 1,
@@ -1320,11 +1319,11 @@ window.iitOthersData = {
             "D": "A is false, R is true"
           },
           "answer": "C",
-          "explanation": "A is true. For example, travel 4 m forward and return 4 m: distance = 8 m, displacement = 0. R is false. Displacement is the directed change in position; its magnitude is the straight-line (shortest) separation, not the longest path. <b>A is true and R is false (C).</b>",
+          "explanation": "The assertion is true. For example, a person moves 4 m forward, then 4 m back to the starting point. Take forward as positive.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}s&=4+4\\,\\mathrm{m}\\\\\n&=8\\,\\mathrm{m}\\\\[4pt]\n\\Delta x&=4+(-4)\\,\\mathrm{m}\\\\\n&=4-4\\,\\mathrm{m}\\\\\n&=0\\,\\mathrm{m}\\end{aligned}\\]</div><br>The reason is false. Displacement is the directed change in position; its magnitude is the shortest straight-line separation. <b>Answer: C — A is true; R is false.</b>",
           "solutionSteps": [
-            "A is true. For example, travel 4 m forward and return 4 m: distance = 8 m, displacement = 0.",
-            "R is false. Displacement is the directed change in position; its magnitude is the straight-line (shortest) separation, not the longest path.",
-            "<b>A is true and R is false (C).</b>"
+            "The assertion is true. For example, a person moves 4 m forward, then 4 m back to the starting point. Take forward as positive.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}s&=4+4\\,\\mathrm{m}\\\\\n&=8\\,\\mathrm{m}\\\\[4pt]\n\\Delta x&=4+(-4)\\,\\mathrm{m}\\\\\n&=4-4\\,\\mathrm{m}\\\\\n&=0\\,\\mathrm{m}\\end{aligned}\\]</div>",
+            "The reason is false. Displacement is the directed change in position; its magnitude is the shortest straight-line separation. <b>Answer: C — A is true; R is false.</b>"
           ],
           "exam": "Assertion–Reason",
           "marks": 1,
@@ -1340,11 +1339,11 @@ window.iitOthersData = {
             "D": "A is false, R is true"
           },
           "answer": "C",
-          "explanation": "A is true. For constant velocity v, displacement s = vt, so average velocity = s/t = v, equal to instantaneous velocity. R is false. In uniform straight-line motion the velocity remains constant and acceleration is zero. <b>A is true and R is false (C).</b>",
+          "explanation": "The assertion is true. In uniform straight-line motion, velocity remains constant. For example, take a constant velocity of 4 m/s for 4 s.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}v&=4\\,\\mathrm{m/s}\\\\\nt&=4\\,\\mathrm{s}\\\\[4pt]\ns&=vt\\\\\n&=4\\times4\\,\\mathrm{m}\\\\\n&=16\\,\\mathrm{m}\\\\[4pt]\n\\bar v&=\\frac{s}{t}\\\\\n&=\\frac{16}{4}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel4\\times4}{\\cancel4}\\,\\mathrm{m/s}\\\\\n&=4\\,\\mathrm{m/s}\\\\\nv_{\\rm inst}&=4\\,\\mathrm{m/s}\\end{aligned}\\]</div><br>The reason is false. Velocity remains constant, not increasing; acceleration is zero. <b>Answer: C — A is true; R is false.</b>",
           "solutionSteps": [
-            "A is true. For constant velocity v, displacement s = vt, so average velocity = s/t = v, equal to instantaneous velocity.",
-            "R is false. In uniform straight-line motion the velocity remains constant and acceleration is zero.",
-            "<b>A is true and R is false (C).</b>"
+            "The assertion is true. In uniform straight-line motion, velocity remains constant. For example, take a constant velocity of 4 m/s for 4 s.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}v&=4\\,\\mathrm{m/s}\\\\\nt&=4\\,\\mathrm{s}\\\\[4pt]\ns&=vt\\\\\n&=4\\times4\\,\\mathrm{m}\\\\\n&=16\\,\\mathrm{m}\\\\[4pt]\n\\bar v&=\\frac{s}{t}\\\\\n&=\\frac{16}{4}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel4\\times4}{\\cancel4}\\,\\mathrm{m/s}\\\\\n&=4\\,\\mathrm{m/s}\\\\\nv_{\\rm inst}&=4\\,\\mathrm{m/s}\\end{aligned}\\]</div>",
+            "The reason is false. Velocity remains constant, not increasing; acceleration is zero. <b>Answer: C — A is true; R is false.</b>"
           ],
           "exam": "Assertion–Reason",
           "marks": 1,
@@ -1360,11 +1359,11 @@ window.iitOthersData = {
             "D": "A is false, R is true"
           },
           "answer": "D",
-          "explanation": "A is false. A speedometer measures instantaneous speed, not average speed over the journey. R is true. By definition, average velocity = total displacement / total time. <b>A is false and R is true (D).</b>",
+          "explanation": "The assertion is false: a speedometer shows instantaneous speed. To compare it with average velocity, consider a car speeding up uniformly from 2 m/s at 2 m/s² for 4 s.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=2\\,\\mathrm{m/s}\\\\\na&=2\\,\\mathrm{m/s^2}\\\\\nt&=4\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\n&=2+2(4)\\\\\n&=2+8\\\\\n&=10\\,\\mathrm{m/s}\\\\[4pt]\ns&=ut+\\frac12at^2\\\\\n&=2(4)+\\frac{2(4)^2}{2}\\\\\n&=8+\\frac{\\cancel2\\times16}{\\cancel2}\\\\\n&=8+16\\\\\n&=24\\,\\mathrm{m}\\\\[4pt]\n\\bar v&=\\frac{s}{t}\\\\\n&=\\frac{24}{4}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel4\\times6}{\\cancel4}\\,\\mathrm{m/s}\\\\\n&=6\\,\\mathrm{m/s}\\end{aligned}\\]</div><br>The speedometer shows 10 m/s at the end, but average velocity is 6 m/s. The reason correctly defines average velocity. <b>Answer: D — A is false; R is true.</b>",
           "solutionSteps": [
-            "A is false. A speedometer measures instantaneous speed, not average speed over the journey.",
-            "R is true. By definition, average velocity = total displacement / total time.",
-            "<b>A is false and R is true (D).</b>"
+            "The assertion is false: a speedometer shows instantaneous speed. To compare it with average velocity, consider a car speeding up uniformly from 2 m/s at 2 m/s² for 4 s.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=2\\,\\mathrm{m/s}\\\\\na&=2\\,\\mathrm{m/s^2}\\\\\nt&=4\\,\\mathrm{s}\\\\[4pt]\nv&=u+at\\\\\n&=2+2(4)\\\\\n&=2+8\\\\\n&=10\\,\\mathrm{m/s}\\\\[4pt]\ns&=ut+\\frac12at^2\\\\\n&=2(4)+\\frac{2(4)^2}{2}\\\\\n&=8+\\frac{\\cancel2\\times16}{\\cancel2}\\\\\n&=8+16\\\\\n&=24\\,\\mathrm{m}\\\\[4pt]\n\\bar v&=\\frac{s}{t}\\\\\n&=\\frac{24}{4}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel4\\times6}{\\cancel4}\\,\\mathrm{m/s}\\\\\n&=6\\,\\mathrm{m/s}\\end{aligned}\\]</div>",
+            "The speedometer shows 10 m/s at the end, but average velocity is 6 m/s. The reason correctly defines average velocity. <b>Answer: D — A is false; R is true.</b>"
           ],
           "exam": "Assertion–Reason",
           "marks": 1,
@@ -1380,11 +1379,11 @@ window.iitOthersData = {
             "D": "A is false, R is true"
           },
           "answer": "A",
-          "explanation": "A is true. In uniform circular motion the magnitude of velocity remains constant, but its direction changes continuously. R is true. Speed has magnitude only; velocity has both magnitude and direction. Thus a direction change changes velocity without changing speed. <b>Both A and R are true, and R explains A (A).</b>",
+          "explanation": "The assertion is true. Consider a body going around a circle of radius 2 m at constant speed, completing a revolution every 8 s. The direction of velocity is always tangent to the circle.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}r&=2\\,\\mathrm{m}\\\\\nT&=8\\,\\mathrm{s}\\\\[4pt]\nv_{\\rm speed}&=\\frac{2\\pi r}{T}\\\\\n&=\\frac{2\\pi\\times2}{8}\\,\\mathrm{m/s}\\\\\n&=\\frac{4\\pi}{8}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel4\\times\\pi}{\\cancel4\\times2}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\pi}{2}\\,\\mathrm{m/s}\\end{aligned}\\]</div><br>At opposite ends of the circle, the velocity arrows point in opposite directions although speed is unchanged. Speed is scalar and velocity is vector, so the reason correctly explains the assertion. <b>Answer: A.</b>",
           "solutionSteps": [
-            "A is true. In uniform circular motion the magnitude of velocity remains constant, but its direction changes continuously.",
-            "R is true. Speed has magnitude only; velocity has both magnitude and direction. Thus a direction change changes velocity without changing speed.",
-            "<b>Both A and R are true, and R explains A (A).</b>"
+            "The assertion is true. Consider a body going around a circle of radius 2 m at constant speed, completing a revolution every 8 s. The direction of velocity is always tangent to the circle.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}r&=2\\,\\mathrm{m}\\\\\nT&=8\\,\\mathrm{s}\\\\[4pt]\nv_{\\rm speed}&=\\frac{2\\pi r}{T}\\\\\n&=\\frac{2\\pi\\times2}{8}\\,\\mathrm{m/s}\\\\\n&=\\frac{4\\pi}{8}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\cancel4\\times\\pi}{\\cancel4\\times2}\\,\\mathrm{m/s}\\\\\n&=\\frac{\\pi}{2}\\,\\mathrm{m/s}\\end{aligned}\\]</div>",
+            "At opposite ends of the circle, the velocity arrows point in opposite directions although speed is unchanged. Speed is scalar and velocity is vector, so the reason correctly explains the assertion. <b>Answer: A.</b>"
           ],
           "exam": "Assertion–Reason",
           "marks": 1,
@@ -1400,11 +1399,11 @@ window.iitOthersData = {
             "D": "A is false, R is true"
           },
           "answer": "C",
-          "explanation": "A is true. During a smooth one-dimensional reversal, velocity passes through zero as it changes sign. R is false. For instance, at the highest point of a vertically thrown ball, instantaneous velocity is zero but acceleration due to gravity is still downward. <b>A is true and R is false (C).</b>",
+          "explanation": "The assertion is true for a smooth reversal along a straight line. Consider a body initially moving forward at 4 m/s with constant acceleration of −2 m/s². Calculate its velocity at the instant of reversal and one second afterwards.<br><div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=4\\,\\mathrm{m/s}\\\\\na&=-2\\,\\mathrm{m/s^2}\\\\[4pt]\nv(2)&=u+a(2)\\\\\n&=4+(-2)(2)\\\\\n&=4-4\\\\\n&=0\\,\\mathrm{m/s}\\\\[4pt]\nv(3)&=u+a(3)\\\\\n&=4+(-2)(3)\\\\\n&=4-6\\\\\n&=-2\\,\\mathrm{m/s}\\\\[4pt]\na&=\\frac{v(3)-v(2)}{3-2}\\\\\n&=\\frac{-2-0}{1}\\,\\mathrm{m/s^2}\\\\\n&=\\boxed{-2\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div><br>The body has zero instantaneous velocity at 2 s but a non-zero acceleration, then moves in the opposite direction. The reason is false. <b>Answer: C — A is true; R is false.</b>",
           "solutionSteps": [
-            "A is true. During a smooth one-dimensional reversal, velocity passes through zero as it changes sign.",
-            "R is false. For instance, at the highest point of a vertically thrown ball, instantaneous velocity is zero but acceleration due to gravity is still downward.",
-            "<b>A is true and R is false (C).</b>"
+            "The assertion is true for a smooth reversal along a straight line. Consider a body initially moving forward at 4 m/s with constant acceleration of −2 m/s². Calculate its velocity at the instant of reversal and one second afterwards.",
+            "<div style=\"max-width:100%;overflow-x:auto;padding:2px 0\">\\[\\begin{aligned}u&=4\\,\\mathrm{m/s}\\\\\na&=-2\\,\\mathrm{m/s^2}\\\\[4pt]\nv(2)&=u+a(2)\\\\\n&=4+(-2)(2)\\\\\n&=4-4\\\\\n&=0\\,\\mathrm{m/s}\\\\[4pt]\nv(3)&=u+a(3)\\\\\n&=4+(-2)(3)\\\\\n&=4-6\\\\\n&=-2\\,\\mathrm{m/s}\\\\[4pt]\na&=\\frac{v(3)-v(2)}{3-2}\\\\\n&=\\frac{-2-0}{1}\\,\\mathrm{m/s^2}\\\\\n&=\\boxed{-2\\,\\mathrm{m/s^2}}\\end{aligned}\\]</div>",
+            "The body has zero instantaneous velocity at 2 s but a non-zero acceleration, then moves in the opposite direction. The reason is false. <b>Answer: C — A is true; R is false.</b>"
           ],
           "exam": "Assertion–Reason",
           "marks": 1,
@@ -2336,7 +2335,7 @@ window.iitOthersData = {
 };
 
 // WS-3 (Motion - 1D, pp. 24–26): question-specific, self-contained solution
-// simulations. Same data-URL iframe contract as Grade 6 Kinematics.
+// simulations. Compact diagram / Play Motion / Reset as in Grade 6 Kinematics.
 // Models assume constant acceleration (or uniform circular motion), as stated.
 (function () {
   const line = (title, note, t, u, a, label='Body', extra={}) => ({
@@ -2346,53 +2345,66 @@ window.iitOthersData = {
     mode:'circle',title,note,r,period,duration,unit,clock
   });
   const cases = [
-    line('Acceleration from a change in velocity','The slope of the velocity–time line is (10 − 5)/5 = 1 m/s².',5,5,1),
-    line('Uniform deceleration','The slope is −2.5 m/s². Its magnitude is the deceleration, 2.5 m/s².',2,10,-2.5),
+    line('Acceleration from a change in velocity','Watch the velocity rise from 5 m/s to 10 m/s.',5,5,1),
+    line('Uniform deceleration','Watch the velocity decrease from 10 m/s to 5 m/s.',2,10,-2.5),
     line('Vehicle braking to rest','The vehicle reaches zero velocity after 5 s; acceleration is −2 m/s².',5,10,-2,'Vehicle'),
     line('Uniform acceleration of a car','The increase in velocity is 12 m/s over 3 s, giving 4 m/s².',3,7,4,'Car'),
     {mode:'line',title:'Ostrich and leopard — acceleration comparison',note:'Acceleration ratio = 20 : 10 = 2 : 1. The animation assumes a constant acceleration in each observation interval.',duration:3,lanes:[{label:'Ostrich',u:0,a:20,t:2},{label:'Leopard',u:0,a:10,t:3}],comparison:'ratio'},
     line('Bus slowing at a red signal','75 km/h → 20.83 m/s; 21 km/h → 5.83 m/s. The deceleration is 5 m/s².',3,75/3.6,-5,'Bus'),
-    line('Displacement from a velocity–time graph','The area under the graph is a trapezium: (5 + 15)/2 × 5 = 50 m.',5,5,2),
+    line('Displacement with uniform acceleration','Watch the body travel 50 m in 5 s.',5,5,2),
     line('Finding the final velocity','An initial speed of 1 m/s and displacement of 5 m in 2 s require a final speed of 4 m/s.',2,1,1.5),
     line('Cyclist with uniform acceleration','The inferred acceleration is 3 m/s². Distance = 4 × 6 + ½ × 3 × 6² = 78 m.',6,4,3,'Cyclist'),
-    line('Stopping distance of an automobile','The vehicle slows from 18 m/s to rest at 2 m/s²; the triangular graph area is 81 m.',9,18,-2,'Vehicle'),
+    line('Stopping distance of an automobile','The vehicle travels 81 m before stopping.',9,18,-2,'Vehicle'),
     line('Finding initial speed before braking','At a constant deceleration of 4 m/s², a starting speed of 20 m/s gives a 50 m stopping distance.',5,20,-4,'Car'),
-    line('Uniform retardation in a material','A particle moving at 35 m/s comes to rest after travelling 2.8 m. The area under its graph gives the distance.',0.16,35,-218.75,'Particle'),
+    line('Uniform retardation in a material','The particle comes to rest after travelling 2.8 m.',0.16,35,-218.75,'Particle'),
     {mode:'line',title:'Two cars accelerating from rest',note:'At 120 s the cars are 21,600 m and 57,600 m from the start: separation = 36,000 m. Idealised constant acceleration.',duration:120,lanes:[{label:'Car 1',u:0,a:3,t:120},{label:'Car 2',u:0,a:8,t:120}],comparison:'separation'},
     line('Uniform stopping in a material','A particle’s velocity falls from 2.8 m/s to zero in 7 s. Its stopping displacement is 9.8 m.',7,2.8,-0.4,'Particle'),
     line('Accelerating deer — first stage','Starting at 15 m/s, it reaches 65 m/s after 10 s and covers 400 m.',10,15,5,'Deer'),
-    line('Accelerating deer — second stage','Starting this segment at 65 m/s, it reaches 95 m/s over 3 s; the area under the graph is 240 m.',3,65,10,'Deer'),
+    line('Accelerating deer — second stage','The deer covers 240 m and reaches 95 m/s in 3 s.',3,65,10,'Deer'),
     circular('Clock hand — a quarter revolution','The tip traces a 7π cm arc in 15 s. Its average speed is 7π/15 ≈ 22/15 cm/s.',14,60,15,'cm',true),
     circular('Displacement during circular motion','Illustrative radius 2 m: a partial revolution gives nonzero displacement (the chord). At a complete revolution the chord becomes zero.',2,8,8),
     line('Out-and-back journey','Illustrative example: travel 4 m forward, then 4 m backward. Distance is 8 m while final displacement is zero.',4,4,-2,'Body',{turn:2}),
     line('Average versus instantaneous velocity','Illustrative example at 4 m/s: the velocity is constant, so average velocity and instantaneous velocity both equal 4 m/s.',4,4,0),
     line('Instantaneous speed versus average velocity','Illustrative example: the speedometer reads the current speed. At 4 s it reads 10 m/s, whereas average velocity is 6 m/s.',4,2,2,'Car'),
-    circular('Constant speed, changing velocity','Illustrative radius 2 m: the purple tangent arrow changes direction as the body moves around the circle, while its length (speed) is constant.',2,8,8),
+    circular('Constant speed, changing velocity','Illustrative radius 2 m: the purple tangent arrow changes direction as the body moves around the circle, while its length (speed) is constant. Heading is measured clockwise from the right.',2,8,8),
     line('Reversing direction at zero velocity','Illustrative example: at 2 s, velocity is zero, but acceleration remains −2 m/s². Then the body moves in the opposite direction.',4,4,-2,'Body',{turn:2})
   ];
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WS-3 motion simulation</title><style>
-*{box-sizing:border-box}body{font:14px/1.4 system-ui,sans-serif;color:#24334b;margin:0;background:transparent;padding:6px}main{background:#fff;border:1px solid #e4dff6;border-radius:12px;padding:12px;max-width:900px;margin:auto}h2{font-size:17px;line-height:1.25;margin:0 40px 5px 0;color:#472b91}p{margin:4px 0 8px}#note{font-size:13px;color:#475569}canvas{display:block;width:100%;background:#faf9ff;border:1px solid #e8e1fa;border-radius:9px}#motion{height:184px}#chart{height:175px;margin-top:9px}.controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:10px 0 5px}button{font:inherit;font-weight:650;border:0;border-radius:7px;background:#6941c6;color:white;padding:8px 11px;cursor:pointer}button.secondary{background:#475569}button:focus-visible,input:focus-visible{outline:3px solid #2b9d86;outline-offset:2px}label{font-weight:600;font-size:13px}.scrub{display:flex;align-items:center;gap:8px;flex:1;min-width:140px}.scrub input{width:100%;min-width:50px;accent-color:#6941c6}.scrub output{min-width:60px;text-align:right;font-variant-numeric:tabular-nums}#metrics{display:grid;gap:6px;margin-top:8px}.lane{border-left:3px solid #6941c6;background:#f6f4fc;border-radius:6px;padding:7px 8px}.lane h3{font-size:13px;margin:0 0 5px}.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 8px}.metric small{color:#526078;display:block;font-size:11px}.metric strong{font-size:13px;font-weight:750;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}#comparison{background:#edf8f1;border-radius:6px;padding:7px 9px;color:#166534;font-weight:700;margin:8px 0 0}.legend{font-size:12px;display:flex;gap:12px;flex-wrap:wrap;color:#475569;margin:7px 0 0}.key:before{content:'';display:inline-block;width:14px;height:3px;background:var(--key);vertical-align:middle;margin-right:4px}.caption{font-size:11px;color:#64748b;margin:5px 0 0} [hidden]{display:none!important}@media(max-width:360px){main{padding:9px}#motion{height:172px}#chart{height:158px}.controls button{font-size:12px;padding:7px 8px}.readings{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head><body><main><h2 id="title"></h2><p id="note"></p><canvas id="motion" role="img" aria-label="Animated motion diagram"></canvas><div class="legend" id="legend"></div><div class="controls"><button id="play" type="button">▶ Play Motion</button><button class="secondary" id="reset" type="button">Reset</button><button class="secondary" id="turn" type="button" hidden>At reversal</button><label class="scrub">Time <input id="time" type="range" min="0" max="1000" value="1000" aria-label="Simulation time"><output id="timeValue"></output></label></div><div id="metrics"></div><div id="comparison" hidden></div><canvas id="chart" role="img" aria-label="Velocity or speed versus time graph"></canvas><p class="caption">Playback is time-scaled. Use the slider to inspect any instant.</p></main><script>`;
+  // Pick only the quantities relevant to the exercise, not a full motion dashboard.
+  const focus = [
+    ['time','velocity','acceleration'], ['time','velocity','acceleration'],
+    ['time','velocity','acceleration'], ['time','velocity','acceleration'],
+    ['ratio','time'], ['time','velocity','acceleration'],
+    ['time','displacement','averageVelocity'], ['time','displacement','velocity'],
+    ['time','distance','velocity'], ['time','distance','velocity'],
+    ['initialSpeed','distance','velocity'], ['time','distance','velocity'],
+    ['separation','time'], ['time','distance','velocity'],
+    ['initialSpeed','displacement','velocity','time'], ['acceleration','displacement','velocity','time'],
+    ['time','distance','averageSpeed'], ['time','distance','displacement'],
+    ['time','distance','displacement'], ['time','velocity','averageVelocity'],
+    ['time','speed','averageVelocity'], ['time','speed','direction'],
+    ['time','velocity','acceleration']
+  ];
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Interactive solution</title><style>
+*{box-sizing:border-box}body{font:15px/1.4 system-ui,sans-serif;margin:0;padding:6px;color:#334155;background:transparent}main{background:#fff;border:1px solid #e8e1f6;border-radius:10px;padding:10px;max-width:740px;margin:0 auto}h2{font-size:15px;font-weight:700;margin:0 22px 6px 0;color:#472b91}canvas{display:block;width:100%;height:198px;background:#f9f7ff;border-radius:6px}.controls{display:flex;justify-content:center;gap:6px;margin:8px 0}button{font:inherit;padding:8px 12px;border:0;border-radius:7px;background:#6941c6;color:#fff;cursor:pointer}button:focus-visible{outline:3px solid #2b9d86;outline-offset:2px}#reset{background:#475569}.stats{display:flex;justify-content:center;gap:7px;text-align:center;flex-wrap:wrap;margin-top:9px}.stat{flex:1 1 72px;min-width:0}.stat small{display:block;font-size:12px;color:#475569}.stat strong{display:block;font-size:18px;color:#6941c6;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stats .stat:nth-child(2) strong{color:#228b22}#note{font-size:12px;color:#475569;margin:10px 0 0;text-align:center}@media(max-width:360px){body{padding:4px}main{padding:7px}canvas{height:176px}.stat strong{font-size:15px}.stat small{font-size:11px}.stats{gap:5px}}
+</style></head><body><main><h2 id="title"></h2><canvas id="motion" role="img" aria-label="Animated motion diagram"></canvas><div class="controls"><button id="play" type="button">▶ Play Motion</button><button id="reset" type="button" title="Return to the starting position">Reset</button></div><div class="stats" id="stats"></div><p id="note"></p></main><script>`;
   function render(c) {
     'use strict';
     const el=id=>document.getElementById(id);
-    const color=['#6941c6','#087e8b'], green='#228b22', grey='#64748b', ink='#24334b';
+    const purple='#6941c6',green='#228b22',blue='#087e8b',grey='#64748b',ink='#334155',colors=[purple,blue];
     const circle=c.mode==='circle', unit=c.unit||'m', V=unit+'/s', A=unit+'/s²';
-    let t=c.duration, raf=0, playing=false;
     const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
-    const fmt=n=>Math.abs(n)<1e-8?'0':Number(n.toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3});
-    const x=(l,z)=>l.u*z+0.5*l.a*z*z, vel=(l,z)=>l.u+l.a*z;
+    const fmt=n=>Math.abs(n)<1e-7?'0':Number(n.toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3});
+    const signed=n=>fmt(n).replace(/^-/, '−');
+    const pos=(l,z)=>l.u*z+0.5*l.a*z*z, velocity=(l,z)=>l.u+l.a*z;
     const crossing=l=>l.a===0?Infinity:-l.u/l.a;
-    const dist=(l,z)=>{const turn=crossing(l);return turn>0&&turn<z?Math.abs(x(l,turn))+Math.abs(x(l,z)-x(l,turn)):Math.abs(x(l,z));};
-    const end=l=>Math.min(t,l.t);
-    const name=(str)=>{const d=document.createElement('span');d.className='key';return d;};
+    const distance=(l,z)=>{const k=crossing(l);return k>0&&k<z?Math.abs(pos(l,k))+Math.abs(pos(l,z)-pos(l,k)):Math.abs(pos(l,z));};
+    const timeFor=l=>Math.min(t,l.t);
+    // Like Grade 6, first show a solved illustration; for reversal, show the critical instant.
+    let t=c.previewTime===undefined?c.duration:c.previewTime,raf=0,playing=false;
     el('title').textContent=c.title;
     el('note').textContent=c.note;
-    function legend(label,col) {const d=name();d.textContent=label;d.style.setProperty('--key',col);el('legend').appendChild(d);}
-    if(circle){legend('Arc / velocity',color[0]);legend('Displacement chord',green);}
-    else{c.lanes.forEach((l,i)=>legend(l.label,color[i]));legend('Velocity direction',green);}
-    function canvas(id){
-      const cv=el(id), rect=cv.getBoundingClientRect();
+    function canvas(){
+      const cv=el('motion'),rect=cv.getBoundingClientRect();
       if(rect.width<2||rect.height<2)return null;
       const w=rect.width,h=rect.height,dpr=Math.min(window.devicePixelRatio||1,2);
       const nw=Math.round(w*dpr),nh=Math.round(h*dpr);
@@ -2403,105 +2415,103 @@ window.iitOthersData = {
     function text(g,s,x,y,fill=ink,align='left',size=12){g.fillStyle=fill;g.textAlign=align;g.textBaseline='middle';g.font=size+'px system-ui,sans-serif';g.fillText(s,x,y);}
     function seg(g,x1,y1,x2,y2,col,width=1,dash=[]){g.beginPath();g.setLineDash(dash);g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=col;g.lineWidth=width;g.stroke();g.setLineDash([]);}
     function dot(g,x,y,r,col){g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle=col;g.fill();}
-    function arrow(g,x1,y1,x2,y2,col,width=2){
+    function arrow(g,x1,y1,x2,y2,col,width=2,dash=[]){
       if(Math.hypot(x2-x1,y2-y1)<1)return;
-      seg(g,x1,y1,x2,y2,col,width);const a=Math.atan2(y2-y1,x2-x1);
+      seg(g,x1,y1,x2,y2,col,width,dash);const a=Math.atan2(y2-y1,x2-x1);
       g.beginPath();g.moveTo(x2,y2);g.lineTo(x2-8*Math.cos(a-.48),y2-8*Math.sin(a-.48));g.lineTo(x2-8*Math.cos(a+.48),y2-8*Math.sin(a+.48));g.closePath();g.fillStyle=col;g.fill();
     }
-    function track(){
-      const b=canvas('motion');if(!b)return;const {g,w,h}=b;
-      if(circle){
-        const cx=w/2,cy=h/2+1,R=Math.min(w*.28,h*.34), a0=-Math.PI/2,theta=a0+2*Math.PI*t/c.period;
-        const px=cx+R*Math.cos(theta),py=cy+R*Math.sin(theta),sx=cx,sy=cy-R;
-        g.beginPath();g.arc(cx,cy,R,0,2*Math.PI);g.strokeStyle='#dcd4f2';g.lineWidth=3;g.stroke();
-        if(c.clock)for(let k=0;k<12;k++){const a=a0+2*Math.PI*k/12;seg(g,cx+(R-5)*Math.cos(a),cy+(R-5)*Math.sin(a),cx+R*Math.cos(a),cy+R*Math.sin(a),grey,1.6);}
-        if(c.clock){text(g,'12',cx,cy-R-12,grey,'center',11);text(g,'3',cx+R+13,cy,grey,'center',11);text(g,'6',cx,cy+R+13,grey,'center',11);text(g,'9',cx-R-12,cy,grey,'center',11);}
-        seg(g,cx,cy,px,py,grey,c.clock?3:1.5,c.clock?[]:[4,3]);
-        g.beginPath();g.arc(cx,cy,R,a0,theta);g.strokeStyle=color[0];g.lineWidth=5;g.stroke();
-        arrow(g,sx,sy,px,py,green,2);
-        dot(g,sx,sy,4,grey);dot(g,cx,cy,3,grey);dot(g,px,py,5,color[0]);
-        const len=Math.min(33,R*.65);arrow(g,px,py,px-len*Math.sin(theta),py+len*Math.cos(theta),color[0],2);
-        text(g,'r = '+fmt(c.r)+' '+unit,cx,cy+15,ink,'center',11);
-        return;
+    function drawCircle(g,w,h){
+      const cx=w/2,cy=h/2,R=Math.min(w*.28,h*.32),a0=-Math.PI/2,theta=a0+2*Math.PI*t/c.period;
+      const x=cx+R*Math.cos(theta),y=cy+R*Math.sin(theta),sx=cx,sy=cy-R;
+      g.beginPath();g.arc(cx,cy,R,0,2*Math.PI);g.strokeStyle='#ddd6fe';g.lineWidth=4;g.stroke();
+      if(c.clock){
+        for(let k=0;k<12;k++){const a=a0+2*Math.PI*k/12;seg(g,cx+(R-5)*Math.cos(a),cy+(R-5)*Math.sin(a),cx+R*Math.cos(a),cy+R*Math.sin(a),grey,1.5);}
+        [['12',cx,cy-R-13],['3',cx+R+13,cy],['6',cx,cy+R+13],['9',cx-R-13,cy]].forEach(([label,x,y])=>text(g,label,x,y,grey,'center',10));
       }
-      const positions=[0];
-      c.lanes.forEach(l=>{positions.push(x(l,l.t));const k=crossing(l);if(k>0&&k<l.t)positions.push(x(l,k));});
-      const min=Math.min(...positions), max=Math.max(...positions), span=Math.max(max-min,1e-9);
-      const left=29,right=w-29,map=z=>left+(right-left)*(z-min)/span;
-      const vmax=Math.max(1,...c.lanes.flatMap(l=>[Math.abs(l.u),Math.abs(vel(l,l.t))]));
+      seg(g,cx,cy,x,y,grey,c.clock?3:1.5,c.clock?[]:[4,3]);
+      g.beginPath();g.arc(cx,cy,R,a0,theta);g.strokeStyle=purple;g.lineWidth=5;g.stroke();
+      arrow(g,sx,sy,x,y,green,2,[5,4]);
+      dot(g,sx,sy,4,grey);dot(g,cx,cy,3,grey);dot(g,x,y,6,purple);
+      // The tangent arrow has constant length, but its direction changes.
+      const len=Math.min(30,R*.55);arrow(g,x,y,x-len*Math.sin(theta),y+len*Math.cos(theta),purple,2);
+      text(g,'Start',sx+8,sy-6,grey,'left',10);
+      text(g,'r: '+fmt(c.r)+' '+unit,cx,cy+13,ink,'center',11);
+    }
+    function drawLine(g,w,h){
+      const points=[0];
+      c.lanes.forEach(l=>{points.push(pos(l,l.t));const k=crossing(l);if(k>0&&k<l.t)points.push(pos(l,k));});
+      const min=Math.min(...points),max=Math.max(...points),span=Math.max(max-min,1e-9);
+      const left=27,right=w-27,map=z=>left+(right-left)*(z-min)/span;
+      const vmax=Math.max(1,...c.lanes.flatMap(l=>[Math.abs(l.u),Math.abs(velocity(l,l.t))]));
       c.lanes.forEach((l,i)=>{
-        const z=end(l),p=x(l,z),currentV=vel(l,z),py=c.lanes.length===1?h*.5:45+i*(h-65),sx=map(0),px=map(p);
-        text(g,l.label+'  •  '+fmt(p)+' '+unit,12,py-29,color[i],'left',12);
-        seg(g,left,py,right,py,'#dcd4f2',3);seg(g,sx,py-12,sx,py+12,grey,1.5);
-        const turn=crossing(l),furthest=turn>0&&turn<z?x(l,turn):p;
-        seg(g,sx,py,map(furthest),py,color[i],4);
-        if(turn>0&&turn<z)seg(g,map(furthest),py+7,px,py+7,'#a78bfa',3,[4,3]);
-        dot(g,px,py,6,color[i]);
-        const length=clamp(Math.abs(currentV)/vmax*32,0,32);
-        // Keep arrows in the diagram by anchoring them before/after the current point when needed.
-        const ax=clamp(px,12+length,w-12-length);
-        arrow(g,ax,py-12,ax+Math.sign(currentV)*length,py-12,green,2);
-        text(g,fmt(min)+' '+unit,left,py+22,grey,'left',10);
-        text(g,fmt(max)+' '+unit,right,py+22,grey,'right',10);
+        const z=timeFor(l),p=pos(l,z),v=velocity(l,z),y=c.lanes.length===1?h/2:44+i*(h-68),sx=map(0),px=map(p),col=colors[i];
+        text(g,l.label+' • '+fmt(p)+' '+unit,12,y-28,col,'left',12);
+        seg(g,left,y,right,y,'#ddd6fe',4);
+        seg(g,sx,y-10,sx,y+10,grey,1.5);
+        const k=crossing(l),far=k>0&&k<z?pos(l,k):p;
+        seg(g,sx,y,map(far),y,col,5);
+        if(k>0&&k<z)arrow(g,map(far),y+10,px,y+10,green,2,[4,3]);
+        dot(g,px,y,7,col);
+        // A velocity arrow above the body shows sign and changing magnitude.
+        const len=Math.abs(v)/vmax*28,anchor=clamp(px,12+len,w-12-len);
+        if(Math.abs(v)>1e-7)arrow(g,anchor,y-12,anchor+Math.sign(v)*len,y-12,green,2);
+        else text(g,'v = 0',clamp(px,21,w-21),y-13,green,'center',10);
+        text(g,fmt(min)+' '+unit,left,y+23,grey,'left',11);
+        text(g,fmt(max)+' '+unit,right,y+23,grey,'right',11);
       });
-    }
-    function chart(){
-      const b=canvas('chart');if(!b)return;const {g,w,h}=b;
-      const left=48,right=w-13,top=25,bottom=h-30;
-      const values=circle?[0,2*Math.PI*c.r/c.period]:[0,...c.lanes.flatMap(l=>[l.u,vel(l,l.t)])];
-      const lo=Math.min(...values),hi=Math.max(...values),range=Math.max(hi-lo,1);
-      const ymin=lo<0?lo-range*.13:0,ymax=hi+range*.18;
-      const X=z=>left+(right-left)*z/c.duration,Y=v=>bottom-(bottom-top)*(v-ymin)/(ymax-ymin);
-      text(g,(circle?'Speed':'Velocity')+' ('+V+')',left,12,ink,'left',11);
-      for(let i=0;i<=4;i++){const y=ymin+i*(ymax-ymin)/4;seg(g,left,Y(y),right,Y(y),'#e8e3f2',1);text(g,fmt(y),left-5,Y(y),grey,'right',10);}
-      for(let i=0;i<=4;i++){const z=i*c.duration/4;seg(g,X(z),top,X(z),bottom,'#eeeaf5',1);text(g,fmt(z),X(z),bottom+10,grey,'center',10);}
-      seg(g,left,top,left,bottom,grey,1);seg(g,left,Y(0),right,Y(0),grey,1.4);
-      text(g,'Time (s)',right,h-7,ink,'right',10);
-      const graphLanes=circle?[{u:values[1],a:0,t:c.duration}]:c.lanes;
-      graphLanes.forEach((l,i)=>{
-        const z=end(l),vy=vel(l,z);
-        g.beginPath();g.moveTo(left,Y(0));g.lineTo(left,Y(l.u));g.lineTo(X(z),Y(vy));g.lineTo(X(z),Y(0));g.closePath();g.fillStyle=i?'rgba(8,126,139,0.13)':'rgba(105,65,198,0.14)';g.fill();
-        seg(g,left,Y(l.u),X(l.t),Y(vel(l,l.t)),color[i],1.3,[4,4]);
-        seg(g,left,Y(l.u),X(z),Y(vy),color[i],3);
-        dot(g,X(z),Y(vy),4,color[i]);
-      });
-      seg(g,X(t),top,X(t),bottom,grey,1,[3,3]);
-    }
-    function metric(label,value){return '<div class="metric"><small>'+label+'</small><strong>'+value+'</strong></div>';}
-    function card(label,i,items){return '<section class="lane" style="border-color:'+color[i]+'"><h3>'+label+'</h3><div class="readings">'+items.join('')+'</div></section>';}
-    function readings(){
-      if(circle){
-        const omega=2*Math.PI/c.period,speed=omega*c.r,travel=speed*t,d=2*c.r*Math.abs(Math.sin(omega*t/2));
-        el('metrics').innerHTML=card(c.clock?'Tip of second hand':'Body on circular path',0,[metric('Angle swept',fmt(t/c.period*360)+'°'),metric('Speed',fmt(speed)+' '+V),metric('Distance travelled',fmt(travel)+' '+unit),metric('Displacement magnitude',fmt(d)+' '+unit),metric('Average speed',t?fmt(speed)+' '+V:'—'),metric('Centripetal acceleration',fmt(speed*speed/c.r)+' '+A)]);
-      }else{
-        el('metrics').innerHTML=c.lanes.map((l,i)=>{const z=end(l),p=x(l,z),v=vel(l,z);return card(l.label+(c.lanes.length>1?' • t = '+fmt(z)+' s':''),i,[metric('Velocity',fmt(v)+' '+V),metric('Acceleration',fmt(l.a)+' '+A),metric('Displacement',fmt(p)+' '+unit),metric('Distance',fmt(dist(l,z))+' '+unit),metric('Avg. velocity',z?fmt(p/z)+' '+V:'—'),metric('Avg. speed',z?fmt(dist(l,z)/z)+' '+V:'—')]);}).join('');
+      if(c.comparison==='separation'){
+        const p1=map(pos(c.lanes[0],timeFor(c.lanes[0]))),p2=map(pos(c.lanes[1],timeFor(c.lanes[1])));
+        seg(g,p1,h/2-5,p2,h/2-5,green,2,[4,3]);
       }
-      const comparison=el('comparison');
-      if(c.comparison==='ratio'){comparison.hidden=false;comparison.textContent='Acceleration ratio (ostrich : leopard) = '+fmt(c.lanes[0].a/c.lanes[1].a)+' : 1';}
-      if(c.comparison==='separation'){comparison.hidden=false;comparison.textContent='Current separation = '+fmt(Math.abs(x(c.lanes[1],end(c.lanes[1]))-x(c.lanes[0],end(c.lanes[0]))))+' '+unit;}
-      if(c.turn!==undefined){comparison.hidden=false;comparison.textContent=Math.abs(t-c.turn)<1e-7?'At the reversal: velocity = 0; acceleration is still '+fmt(c.lanes[0].a)+' '+A+'.':'At t = '+fmt(c.turn)+' s, the velocity reaches zero and reverses direction.';}
     }
-    function draw(){el('time').value=String(t/c.duration*1000);el('timeValue').textContent=fmt(t)+' s';track();chart();readings();}
+    function diagram(){const b=canvas();if(!b)return;const {g,w,h}=b;circle?drawCircle(g,w,h):drawLine(g,w,h);}
+    function stat(label,value){return '<div class="stat"><small>'+label+'</small><strong>'+value+'</strong></div>';}
+    function readings(){
+      let items={time:['Time',fmt(t)+' s']};
+      if(circle){
+        const speed=2*Math.PI*c.r/c.period,arc=speed*t,d=2*c.r*Math.abs(Math.sin(Math.PI*t/c.period)),deg=(360*t/c.period)%360;
+        Object.assign(items,{distance:['Distance',fmt(arc)+' '+unit],displacement:['Displacement',fmt(d)+' '+unit],averageSpeed:['Average speed',t?fmt(speed)+' '+V:'—'],speed:['Speed',fmt(speed)+' '+V],direction:['Heading ↻',fmt(deg)+'°']});
+      }else{
+        const l=c.lanes[0],z=timeFor(l),p=pos(l,z),v=velocity(l,z);
+        Object.assign(items,{initialSpeed:['Initial speed',fmt(Math.abs(l.u))+' '+V],velocity:['Velocity',signed(v)+' '+V],speed:['Instantaneous speed',fmt(Math.abs(v))+' '+V],acceleration:['Acceleration',signed(l.a)+' '+A],distance:['Distance',fmt(distance(l,z))+' '+unit],displacement:['Displacement',signed(p)+' '+unit],averageVelocity:['Average velocity',z?signed(p/z)+' '+V:'—']});
+        if(c.comparison==='ratio')items.ratio=['Acceleration ratio',fmt(c.lanes[0].a/c.lanes[1].a)+' : 1'];
+        if(c.comparison==='separation')items.separation=['Separation',fmt(Math.abs(pos(c.lanes[1],timeFor(c.lanes[1]))-p))+' '+unit];
+      }
+      const data=c.focus.map(k=>items[k]);
+      // Two-motion exercises show each quantity beside the ratio/separation.
+      if(c.comparison==='ratio')data.unshift(['Ostrich',fmt(c.lanes[0].a)+' '+A],['Leopard',fmt(c.lanes[1].a)+' '+A]);
+      if(c.comparison==='separation')data.unshift(['Car 1',fmt(pos(c.lanes[0],timeFor(c.lanes[0])))+' '+unit],['Car 2',fmt(pos(c.lanes[1],timeFor(c.lanes[1])))+' '+unit]);
+      el('stats').innerHTML=data.map(([label,value])=>stat(label,value)).join('');
+    }
+    function draw(){diagram();readings();}
     function stop(){cancelAnimationFrame(raf);playing=false;el('play').textContent='▶ Play Motion';}
-    function seek(z){stop();t=clamp(z,0,c.duration);draw();}
-    el('play').addEventListener('click',()=>{
-      if(playing){stop();return;}
-      if(t>=c.duration)t=0;
-      const from=t,start=performance.now(),playTime=4400;
-      playing=true;el('play').textContent='⏸ Pause';draw();
-      function tick(now){t=clamp(from+(now-start)/playTime*c.duration,0,c.duration);draw();if(t<c.duration&&playing)raf=requestAnimationFrame(tick);else stop();}
+    function reset(){stop();t=0;draw();}
+    function play(){
+      stop();playing=true;t=0;draw();el('play').textContent='⏸ Pause';
+      const start=performance.now(),run=3500,hold=c.turn===undefined?0:800,turnTime=c.turn===undefined?Infinity:run*c.turn/c.duration;
+      function tick(now){
+        if(!playing)return;
+        const elapsed=now-start;
+        // Briefly hold the precise instant of reversal, where velocity is zero.
+        const motionElapsed=elapsed<turnTime?elapsed:elapsed<turnTime+hold?turnTime:elapsed-hold;
+        t=clamp(motionElapsed/run*c.duration,0,c.duration);
+        draw();
+        if(t<c.duration)raf=requestAnimationFrame(tick);else stop();
+      }
       raf=requestAnimationFrame(tick);
-    });
-    el('reset').addEventListener('click',()=>seek(0));
-    el('time').addEventListener('input',e=>seek(Number(e.target.value)/1000*c.duration));
-    if(c.turn!==undefined){el('turn').hidden=false;el('turn').addEventListener('click',()=>seek(c.turn));}
-    window.addEventListener('resize',()=>{track();chart();});
-    if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(()=>{track();chart();});observer.observe(el('motion'));observer.observe(el('chart'));}
+    }
+    el('play').addEventListener('click',()=>playing?stop():play());
+    el('reset').addEventListener('click',reset);
+    window.addEventListener('resize',diagram);
+    if(typeof ResizeObserver==='function'){const observer=new ResizeObserver(diagram);observer.observe(el('motion'));}
     draw();
   }
-  const ws = window.iitOthersData.worksheets.find(w=>w.name==='WS-3');
-  if(!ws||ws.achiever.length!==cases.length)return;
+  const ws=window.iitOthersData.worksheets.find(w=>w.name==='WS-3');
+  if(!ws||ws.achiever.length!==cases.length||focus.length!==cases.length)return;
+  cases[17].previewTime=4; // partial circle: nonzero displacement
+  cases[22].previewTime=2; // exact reversal: zero velocity, nonzero acceleration
   ws.achiever.forEach((q,i)=>{
-    q.solutionSimulation='data:text/html;charset=utf-8,'+encodeURIComponent(html+'('+render.toString()+')('+JSON.stringify(cases[i])+');</script></body></html>').replace(/'/g,'%27');
+    const c={...cases[i],focus:focus[i]};
+    q.solutionSimulation='data:text/html;charset=utf-8,'+encodeURIComponent(html+'('+render.toString()+')('+JSON.stringify(c)+');</script></body></html>').replace(/'/g,'%27');
   });
 })();
