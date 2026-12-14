@@ -1647,17 +1647,30 @@ function formatIITSolution(explanation) {
 }
 /* Vectors-2 WS-1: keep the written calculation and the simulation as two
    distinct views. The shared card and answer-state APIs still own navigation. */
+// Share one relation column across all calculations, even across prose breaks.
+function vectorCalculationRow(step) {
+  const prefix = '\\(\\displaystyle ';
+  if (step.startsWith(prefix)) {
+    const expression = step.slice(prefix.length,-2);
+    const parts = expression.match(/^(.*?)(=|\\approx)(.*)$/);
+    if (parts || expression.startsWith('\\quad')) {
+      const [,left,sign,right] = parts || ['', '', '', expression];
+      const math = value => value ? prefix + value + '\\)' : '';
+      return `<span class="vector-lhs">${math(left)}</span><span class="vector-relation">${sign==='\\approx'?'≈':sign}</span><span>${math(right)}</span>`;
+    }
+  }
+  return `<div class="vector-step-copy">${mathify(step)}</div>`;
+}
 function vectorWorksheetSolutionHTML(q, idx) {
   const number = q.no || idx + 1;
   const steps = q.solutionSteps || [q.explanation];
   return `<div class="explanation vector-ws1-solution" style="display:none" aria-hidden="true" onclick="event.stopPropagation()">
     <div class="vector-ws1-toolbar" role="group" aria-label="Question ${number} solution controls">
       <span class="vector-ws1-number" aria-label="Question ${number}">${number}</span>
-      <strong>Written Solution</strong>
+      <strong class="vector-ws1-context">${mathify(q.solutionSummary || q.question)}</strong>
       <button type="button" class="vector-close" aria-label="Return to question" title="Return to question" onclick="vectorWorksheetClose(this)">×</button>
     </div>
     <div class="vector-ws1-written">
-      <div class="vector-ws1-context"><strong>${mathify(q.solutionSummary || q.question)}</strong></div>
       <div class="vector-figure vector-ws1-sim">
         <iframe title="Vector construction for question ${number}" data-src="${q.solutionSimulation}" sandbox="allow-scripts" allowfullscreen></iframe>
       <span class="vector-ws1-sim-controls">
@@ -1667,7 +1680,7 @@ function vectorWorksheetSolutionHTML(q, idx) {
         <button type="button" class="vector-expand" aria-label="Full screen simulation" title="Full screen simulation" onclick="vectorWorksheetFullscreen(this)">⛶ Full screen</button>
       </span>
       </div>
-      <div class="vector-ws1-steps">${steps.map(step=>`<div class="vector-step-copy">${mathify(step)}</div>`).join('')}</div>
+      <div class="vector-ws1-steps">${steps.map(vectorCalculationRow).join('')}</div>
     </div>
   </div>`;
 }
@@ -1679,7 +1692,7 @@ function vectorWorksheetSolutionView(card,on) {
   card.classList.toggle('vector-ws1-open',!!on);
   const diagram=box.querySelector('.vector-figure iframe');
   if(on && diagram && !diagram.hasAttribute('src'))diagram.src=diagram.dataset.src;
-  if(on)typesetMathSafe(box.querySelector('.vector-ws1-written'));
+  if(on)typesetMathSafe(box);
   else {
     vectorWorksheetExitFullscreen(box);
     diagram.contentWindow?.postMessage({type:'p4f-vector-control',control:'reset'},'*');
@@ -2550,7 +2563,7 @@ async function renderIITOthersView() {
     await new Promise(resolve => {
       const script = document.createElement('script');
       script.dataset.iitoth = '1';
-      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.6';
+      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.7';
       script.onload = resolve;
       script.onerror = () => { script.remove(); resolve(); };
       document.head.appendChild(script);
