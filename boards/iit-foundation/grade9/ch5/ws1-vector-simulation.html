@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector construction</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font:14px/1.4 system-ui,sans-serif;color:#30244c;background:#fff}
+  main{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px;max-width:1000px;margin:auto}
+  .stage{flex:1;min-height:0;border:1px solid #e6ddf6;border-radius:9px;background-color:#faf8ff;background-image:linear-gradient(#e9e3f3 1px,transparent 1px),linear-gradient(90deg,#e9e3f3 1px,transparent 1px);background-size:24px 24px;overflow:hidden}
+  svg{display:block;width:100%;height:100%}
+  #live{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:8px;border-radius:8px;background:#f1ebfc;color:#4c1d95;font-weight:650;font-variant-numeric:tabular-nums;text-align:center;min-height:38px}
+  #live:empty{display:none}
+  #caption{font-size:12px;color:#625777;text-align:center;margin:0}
+  @media(max-width:420px){main{padding:6px;gap:6px}#live{font-size:12px;padding:6px}#caption{font-size:11px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="stage"><svg id="diagram" viewBox="0 0 500 260" role="img" aria-label="Vector construction diagram"></svg></div>
+  <div id="live"></div>
+  <p id="caption">Diagram values are illustrative where magnitudes are unspecified.</p>
+</main>
+<script>
+(() => {
+  const svg = document.getElementById('diagram');
+  const live = document.getElementById('live');
+  const ns = 'http://www.w3.org/2000/svg';
+  let cfg;
+  try {
+    cfg = JSON.parse(new URLSearchParams(location.search).get('model'));
+    if (!Array.isArray(cfg.v) || !cfg.v.length || cfg.v.length>20 ||
+        !cfg.v.every(v=>v.length===3 && v.every(Number.isFinite)) ||
+        !['sum','both','difference','polygon'].includes(cfg.mode)) throw Error('Invalid model');
+  } catch(error) { live.textContent='The vector model could not be loaded.'; return; }
+  const O=[0,0,0], palette=['#6941c6','#b45309','#2563eb','#be185d'];
+  const plus=(a,b)=>a.map((n,i)=>n+b[i]), minus=(a,b)=>a.map((n,i)=>n-b[i]);
+  const times=(a,k)=>a.map(n=>n*k), magnitude=a=>Math.hypot(...a);
+  const fmt=x=>String(+x.toFixed(2));
+  const spatial=cfg.v.some(v=>Math.abs(v[2])>1e-8);
+  let yaw=-.65, progress=1, raf;
+  function element(tag,attrs,text) {
+    const node=document.createElementNS(ns,tag);
+    Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
+    if(text!==undefined)node.textContent=text;
+    svg.append(node); return node;
+  }
+  function draw(t) {
+    progress=t;
+    // A near-square view on phones uses the whole stage instead of letterboxing
+    // a wide desktop coordinate system and shrinking every label.
+    const mobile=svg.clientWidth>0 && svg.clientWidth<480;
+    const W=mobile?Math.max(280,svg.clientWidth):500;
+    const H=mobile?Math.max(220,Math.min(350,svg.clientHeight)):260;
+    svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+    const mode=cfg.mode;
+    let vectors=cfg.v.map(v=>v.slice());
+    if(cfg.sweep && vectors.length===2) {
+      const length=magnitude(vectors[1]);
+      const end=Math.atan2(vectors[1][1],vectors[1][0]);
+      const start=(cfg.startAngle==null?180:cfg.startAngle)*Math.PI/180;
+      const a=start+(end-start)*t;
+      vectors[1]=[length*Math.cos(a),length*Math.sin(a),0];
+    } else vectors=vectors.map(v=>times(v,t));
+    const project=v=>spatial?[v[0]*Math.cos(yaw)-v[1]*Math.sin(yaw),v[2]+.42*(v[0]*Math.sin(yaw)+v[1]*Math.cos(yaw))]:v.slice(0,2);
+    const arrows=[],guides=[];
+    function arrow(a,b,label,color,width=3.3){arrows.push({a,b,label,color,width})}
+    const sum=vectors.reduce(plus,O),finalSum=cfg.v.reduce(plus,O);
+    let start=O;
+    vectors.forEach((v,i)=>{
+      const label=cfg.labels?.[i]||String.fromCharCode(65+i);
+      arrow(mode==='polygon'?start:O,mode==='polygon'?plus(start,v):v,label,palette[i%palette.length]);
+      if(mode!=='polygon'&&i>0)guides.push([start,plus(start,v)]);
+      if(mode!=='polygon'&&i===1&&vectors.length===2)guides.push([v,plus(start,v)]);
+      start=plus(start,v);
+    });
+    if(mode!=='difference')arrow(O,sum,'R','#15803d',4);
+    if(mode==='difference'||mode==='both')arrow(vectors[1],vectors[0],'A − B','#be185d',3.7);
+    if(cfg.showComponents) {
+      vectors.forEach((v,i)=>{
+        const x=[v[0],0,0],y=[0,v[1],0],label=cfg.labels?.[i]||String.fromCharCode(65+i);
+        if(magnitude(x)>1e-6){arrow(O,x,label+'ₓ','#64748b',2);guides.push([x,v])}
+        if(magnitude(y)>1e-6){arrow(O,y,label+'ᵧ','#087f8c',2);guides.push([y,v])}
+      });
+    }
+    const axes=[];
+    if(spatial||cfg.showComponents) {
+      const length=Math.max(1,...cfg.v.map(magnitude))*.8;
+      for(let i=0;i<(spatial?3:2);i++){
+        const axis=O.slice();axis[i]=length;axes.push([O,axis,'XYZ'[i]]);
+      }
+    }
+    // Fit the entire construction, including the final polygon and all guide lines.
+    const endpointList=[O,finalSum,...cfg.v,...arrows.flatMap(a=>[a.a,a.b]),...guides.flat(),...axes.map(a=>a[1])];
+    if(mode==='polygon'){let p=O;cfg.v.forEach(v=>{p=plus(p,v);endpointList.push(p)})}
+    const projected=endpointList.map(project);
+    const xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
+    const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+    const scale=Math.min((W-90)/Math.max(maxx-minx,.01),(H-70)/Math.max(maxy-miny,.01));
+    const map=v=>{const [x,y]=project(v);return[W/2+(x-(minx+maxx)/2)*scale,H/2-(y-(miny+maxy)/2)*scale]};
+    svg.replaceChildren();
+    function line(a,b,color,width,dash='none') {
+      const A=map(a),B=map(b);
+      element('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-dasharray':dash});
+      return[A,B];
+    }
+    const occupied=[];
+    function label(text,x,y,color,dx=0,dy=-1) {
+      const width=Math.max(12,text.length*8.3),height=17;
+      // Fan nearby labels away from a shared arrow, keeping text inside the scene.
+      const offsets=[[dx*12,dy*14],[-dx*12,-dy*14],[0,-28],[0,28],[26,-18],[-26,-18],[26,18],[-26,18],[0,-43],[0,43]];
+      let p;
+      for(const [ox,oy] of offsets) {
+        const left=Math.max(6,Math.min(W-6-width,x+ox-width/2)),top=Math.max(4,Math.min(H-4-height,y+oy-height/2));
+        const r={left,top,right:left+width,bottom:top+height};
+        p=r;
+        if(!occupied.some(o=>r.left<o.right+3&&r.right+3>o.left&&r.top<o.bottom+3&&r.bottom+3>o.top))break;
+      }
+      occupied.push(p);
+      element('text',{x:p.left+width/2,y:p.top+height-3,'text-anchor':'middle',fill:color,'font-size':16,'font-weight':650,stroke:'#faf8ff','stroke-width':4,'stroke-linejoin':'round','paint-order':'stroke'},text);
+    }
+    axes.forEach(([a,b,name])=>{const [,B]=line(a,b,'#7c879b',1.5,'5 4');label(name,B[0],B[1],'#64748b')});
+    guides.forEach(([a,b])=>line(a,b,'#a1a1b5',1.5,'5 4'));
+    // Draw longer collinear vectors first so shorter vectors and arrowheads remain visible.
+    const ordered=arrows.slice().sort((a,b)=>magnitude(minus(b.b,b.a))-magnitude(minus(a.b,a.a)));
+    const labels=[];
+    ordered.forEach((a,i)=>{
+      const [A,B]=line(a.a,a.b,a.color,a.width);
+      const dx=B[0]-A[0],dy=B[1]-A[1],length=Math.hypot(dx,dy);
+      if(length>1){
+        const ux=dx/length,uy=dy/length,head=Math.min(12,length*.5);
+        element('polygon',{points:[B,[B[0]-head*ux+5*uy,B[1]-head*uy-5*ux],[B[0]-head*ux-5*uy,B[1]-head*uy+5*ux]].map(p=>p.join(',')).join(' '),fill:a.color});
+        labels.push([a.label,A[0]+dx*.64,A[1]+dy*.64,a.color,-uy,ux*(i%2?-1:1)]);
+      } else if(t>.99) {
+        element('circle',{cx:A[0],cy:A[1],r:4,fill:a.color});labels.push([a.label,A[0],A[1],a.color]);
+      }
+    });
+    const origin=map(O);
+    element('circle',{cx:origin[0],cy:origin[1],r:3.3,fill:'#30244c'});
+    labels.forEach(args=>label(...args));
+    const output=[];
+    if(vectors.length===2 && !spatial) {
+      const [a,b]=vectors;
+      const dot=a.reduce((s,x,i)=>s+x*b[i],0),product=magnitude(a)*magnitude(b);
+      if(product>1e-8)output.push('Angle: '+fmt(Math.acos(Math.max(-1,Math.min(1,dot/product)))*180/Math.PI)+'°');
+    }
+    if(mode!=='difference')output.push('|R| = '+fmt(magnitude(sum)));
+    if(mode==='difference'||mode==='both')output.push('|A − B| = '+fmt(magnitude(minus(vectors[0],vectors[1]))));
+    live.replaceChildren(...output.map(text=>{const s=document.createElement('span');s.textContent=text;return s}));
+  }
+  function reset(){cancelAnimationFrame(raf);yaw=-.65;draw(1)}
+  function play(){
+    cancelAnimationFrame(raf);
+    const start=performance.now();
+    function tick(now){const t=Math.min(1,(now-start)/3200);draw(t);if(t<1)raf=requestAnimationFrame(tick)}
+    raf=requestAnimationFrame(tick);
+  }
+  window.addEventListener('message',e=>{
+    if(e.source!==parent || e.data?.type!=='p4f-vector-control')return;
+    if(e.data.control==='play')play();
+    if(e.data.control==='reset')reset();
+    if(e.data.control==='rotate'&&spatial){yaw+=Math.PI/6;draw(progress)}
+  });
+  reset();
+  if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>draw(progress)).observe(svg);
+})();
+</script>
+</body>
+</html>
