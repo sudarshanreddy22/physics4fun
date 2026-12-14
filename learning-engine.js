@@ -1615,8 +1615,8 @@ function worksheetSolutionMethods(q){
    if(Array.isArray(q.solutionSteps)&&q.solutionSteps.length){
      return '<div class="p4f-solution-steps">'+q.solutionSteps.map((step,i)=>'<section class="p4f-solution-step"><span class="p4f-step-number">'+(i+1)+'</span><div class="p4f-step-copy">'+(typeof step==='string'?mathify(step):mathify(step.text||''))+'</div></section>').join('')+'</div>';
    }
-   const clean=String(solution||'').replace(/<br\\s*\\/?>(?=.)/gi,' ');
-   const parts=clean.split(/(?<=[.!?])\\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);
+   const clean=String(solution||'').replace(/<br\s*\/?>(?=.)/gi,' ');
+   const parts=clean.split(/(?<=[.!?])\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);
    if(parts.length<2)return formatIITSolution(clean);
    return '<div class="p4f-solution-steps">'+parts.map((part,i)=>'<section class="p4f-solution-step"><span class="p4f-step-number">'+(i+1)+'</span><div class="p4f-step-copy">'+formatIITSolution(part)+'</div></section>').join('')+'</div>';
  };
