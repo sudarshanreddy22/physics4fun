@@ -1663,7 +1663,7 @@ function vectorWorksheetSolutionHTML(q, idx) {
       <button type="button" class="vector-close" aria-label="Return to question" title="Return to question" onclick="vectorWorksheetClose(this)">×</button>
     </div>
     <div class="vector-ws1-written">
-      <div class="vector-ws1-context">${mathify(q.question)}</div>
+      <div class="vector-ws1-context"><strong>${mathify(q.solutionSummary || q.question)}</strong></div>
       <div class="vector-ws1-steps">${steps.map(step=>`<div class="vector-step-copy">${mathify(step)}</div>`).join('')}</div>
     </div>
     <div class="vector-ws1-sim" hidden>
@@ -1773,11 +1773,10 @@ function buildQuestionCardsHTML(qArray, opts) {
     const qnoClass = accent ? 'qno qno-accent' : 'qno mcq';
     const qnoStyle = accent ? ` style="--qc:${accent};"` : '';
     const imageHtml = q.image ? `<img class="mcq-question-image" src="${q.image}" alt="Question ${q.no||idx+1} figure" loading="lazy"${q.imageWidth ? ` style="width:min(${q.imageWidth},100%) !important;max-width:min(${q.imageWidth},100%) !important;"` : ''}>` : '';
-    return `<div class="mcq-card iit-q-card${tapCardForAnswer?' iit-example-card':''}${q.vectorWorksheetLayout?' vector-ws1-card':''}" data-qidx="${idx}" ${tapCardForAnswer && q.explanation ? 'onclick="toggleIITCardAnswer(event,this)"' : ''} style="display:${IIT_PRACTICE.mode==='list' || idx===IIT_PRACTICE.index ? 'flex':'none'};">
+    return `<div class="mcq-card iit-q-card${tapCardForAnswer?' iit-example-card':''}${q.vectorWorksheetLayout?' vector-ws1-card':''}" data-qidx="${idx}" ${tapCardForAnswer && q.explanation ? 'onclick="toggleIITCardAnswer(event,this)"' : ''} style="display:${IIT_PRACTICE.mode==='list' || idx===IIT_PRACTICE.index ? 'flex':'none'};${q.vectorWorksheetLayout&&accent?`--qc:${accent};`: ''}">
       <div class="p4f-question-content" style="display:contents"><div class="mcq-header"><span class="${qnoClass}"${qnoStyle}>${q.no||idx+1}</span><div class="mcq-question q-text" style="margin-bottom:0;flex:1;">${mathify(q.question)}</div>${(showExam && q.exam) || q.year ? badgesHtml : ''} ${worksheetDescUI && q.explanation ? `<span class="pyq-q-icon iit-desc-reveal" aria-hidden="true">▶</span>` : ''} </div>
       ${imageHtml}
       ${p4fWorksheetChoices(q,options,optsHtml)}
-      ${q.vectorWorksheetLayout?`<button type="button" class="vector-ws1-show" onclick="event.stopPropagation();toggleIITCardAnswer(null,this.closest('.iit-q-card'))">View solution</button>`:''}
       ${showAnswerButton && q.answer ? `<div class="iit-answer-wrap"><div class="iit-answer-box">${mathify(q.answer)}</div></div>` : ''}
       </div>${q.vectorWorksheetLayout ? vectorWorksheetSolutionHTML(q,idx) : q.explanation ? `<div class="explanation" style="display:none;margin-top:10px;padding:10px;background:var(--sbg-desc);border-radius:8px;border-left:3px solid var(--col-desc);"><button type="button" class="p4f-mobile-close" aria-label="Close solution" onclick="event.stopPropagation();const box=this.closest('.explanation');if(document.fullscreenElement===box)document.exitFullscreen();box.classList.remove('p4f-vector-expanded');toggleIITCardAnswer(null,this.closest('.iit-q-card'))">×</button>${q.solutionSimulation ? `${q.compactSimulationToolbar ? `<div class="p4f-sim-tabs p4f-vector-switch"><button type="button" aria-pressed="true" onclick="switchP4FSimulation(event,this,false)">Written Solution</button><button type="button" aria-pressed="false" onclick="switchP4FSimulation(event,this,true)">Show Simulation</button><div class="p4f-vector-controls"><button type="button" title="Play Motion" aria-label="Play Motion" onclick="p4fVectorControl(event,this,'play')">▶</button><button type="button" title="Reset" aria-label="Reset" onclick="p4fVectorControl(event,this,'reset')">↻</button>${q.spatialSimulation?`<button type="button" title="Rotate 3D view" aria-label="Rotate 3D view" onclick="p4fVectorControl(event,this,'rotate')">3D</button>`:''}<button type="button" title="Full screen" aria-label="Full screen" onclick="p4fVectorFull(event,this)">⛶</button></div></div>` : `<div class="p4f-sim-tabs"><button type="button" aria-pressed="true" onclick="switchP4FSimulation(event,this,false)">Written Solution</button><button type="button" aria-pressed="false" onclick="switchP4FSimulation(event,this,true)">Simulation</button></div>`}` : ''}<div class="p4f-written-pane">${worksheetDescUI?worksheetSolutionMethods(q):formatIITSolution(q.explanation)}</div>${q.solutionSimulation ? `<div class="p4f-sim-pane p4f-mobile-hide" style="margin-top:12px;position:relative;border:0;background:transparent" onclick="event.stopPropagation()"><div class="p4f-sim-toolbar" ${q.compactSimulationToolbar?'hidden':''} style="position:absolute;top:${q.compactSimulationToolbar?8:4}px;${q.compactSimulationToolbar?'left:8px':'right:8px'};z-index:2"><button type="button" title="Full screen simulation" aria-label="Full screen simulation" style="${q.compactSimulationToolbar?'height:34px;width:34px;padding:0;box-sizing:border-box;background:#6941c6;color:white':''}" onclick="p4fSimulationFullscreen(event,this)">⛶</button></div><iframe allowfullscreen title="Interactive solution for question ${q.no||idx+1}" src="${q.solutionSimulation}" loading="lazy" sandbox="allow-scripts" style="width:100%;height:780px;border:0;background:transparent;display:block"></iframe></div>` : ''}</div>` : ''}
     </div>`;
@@ -1912,6 +1911,7 @@ function applyIITSolutionState(root,card){
   if(indicator)indicator.textContent=on?'▼':'▶';
 }
 function toggleIITSolutionSwitch(button){
+  IIT_PRACTICE.vectorManualOpen=false;
   IIT_PRACTICE.solutionOn=!(IIT_PRACTICE.solutionOn===true);
   const root=button.closest('#iitOthBody,#iitExamplesBody')||activeQuestionCardsRoot();
   const card=root && (root.querySelector('.iit-single-viewport .iit-q-card')||root.querySelector('.iit-questions .iit-q-card[data-qidx="'+IIT_PRACTICE.index+'"]'));
@@ -1919,6 +1919,7 @@ function toggleIITSolutionSwitch(button){
 }
 function syncIITManualSolution(card,open){
   if(!card.closest('.iit-single-viewport') || !['iitoth','iitexamples'].includes(CUR.section))return;
+  IIT_PRACTICE.vectorManualOpen=card.classList.contains('vector-ws1-card')&&open;
   IIT_PRACTICE.solutionOn=open;
   applyIITSolutionState(activeQuestionCardsRoot(),card);
 }
@@ -1952,7 +1953,24 @@ function syncIITSingleViewport(root) {
   visible.style.setProperty('opacity', '1', 'important');
   container.style.setProperty('display', 'none', 'important');
   applyIITSolutionState(root,visible);
+  syncVectorWorksheetSpace(root);
 }
+/* Measure the actual available area below the navigation bar, rather than
+   guessing the header height. Never size other worksheets this way. */
+function syncVectorWorksheetSpace(root = document.getElementById('iitOthBody')) {
+  const host = root?.querySelector('.iit-single-viewport');
+  const card = host?.querySelector(':scope > .vector-ws1-card');
+  if(!card || IIT_PRACTICE.mode!=='practice')return;
+  requestAnimationFrame(()=>{
+    if(!card.isConnected || card.getBoundingClientRect().width===0)return;
+    const rect=host.getBoundingClientRect();
+    const content=document.getElementById('content');
+    const bottom=Math.min(window.innerHeight,content?.getBoundingClientRect().bottom ?? window.innerHeight);
+    const available=Math.max(200,Math.floor(bottom-rect.top-8));
+    host.style.setProperty('--vector-workspace-height',available+'px');
+  });
+}
+window.addEventListener('resize',()=>syncVectorWorksheetSpace());
 function setGlobalViewMode(mode) {
   mode = (mode === 'practice') ? 'practice' : 'list';
   IIT_PRACTICE.mode = mode;
@@ -2005,6 +2023,7 @@ function jumpToIITQuestion(idx) {
   if(!Array.isArray(data) || !data.length) return;
 
   idx=Math.max(0,Math.min(idx,data.length-1));
+  if(idx!==IIT_PRACTICE.index && IIT_PRACTICE.vectorManualOpen){IIT_PRACTICE.solutionOn=false;IIT_PRACTICE.vectorManualOpen=false;}
   IIT_PRACTICE.index=idx;
 
   const activePanel=activeQuestionCardsRoot();
@@ -2543,7 +2562,7 @@ async function renderIITOthersView() {
     await new Promise(resolve => {
       const script = document.createElement('script');
       script.dataset.iitoth = '1';
-      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.3';
+      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.4';
       script.onload = resolve;
       script.onerror = () => { script.remove(); resolve(); };
       document.head.appendChild(script);
@@ -2682,6 +2701,7 @@ function renderWorksheetDrawer(){
 }
 
 function renderIITOthLevel() {
+  if(IIT_PRACTICE.vectorManualOpen){IIT_PRACTICE.solutionOn=false;IIT_PRACTICE.vectorManualOpen=false;}
   const bodyWrap = document.getElementById('iitOthBody');
   const worksheet = IITOTH.worksheets[IITOTH.worksheetIdx] || {};
   const available = availableWorksheetLevels(worksheet);

@@ -18,9 +18,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}2PQ\\cos\\theta&amp;=-2PQ\\cos\\theta\\\\[5pt]4PQ\\cos\\theta&amp;=0\\\\[5pt]\\cos\\theta&amp;=\\frac{0}{4PQ}\\\\[5pt]&amp;=0\\\\[5pt]\\theta&amp;=90^\\circ\\end{aligned}\\)",
         "The vectors are perpendicular."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B1.8369701987210297e-16%2C3%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Equal magnitudes of vector sum and difference — find the angle."
     },
     {
       "no": 2,
@@ -39,9 +40,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}R_{\\max}&amp;=\\sqrt{P^2+Q^2+2PQ(1)}\\\\[5pt]&amp;=\\sqrt{(P+Q)^2}\\\\[5pt]&amp;=P+Q\\end{aligned}\\)",
         "Thus a resultant cannot exceed the sum of the two magnitudes."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Upper limit of the resultant of two forces."
     },
     {
       "no": 3,
@@ -59,9 +61,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(P&gt;Q\\implies\\theta_2&gt;\\theta_1\\)",
         "The resultant is closer to the larger vector."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B1.5000000000000004%2C2.598076211353316%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B1.5000000000000004%2C2.598076211353316%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22resultAngles%22%3Atrue%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angles made by the resultant with its two component vectors."
     },
     {
       "no": 4,
@@ -80,9 +83,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}\\cos\\theta&amp;=1\\\\[5pt]\\theta&amp;=0^\\circ\\\\[5pt]R_{\\max}&amp;=\\sqrt{P^2+Q^2+2PQ}\\\\[5pt]&amp;=\\sqrt{(P+Q)^2}\\\\[5pt]&amp;=P+Q\\end{aligned}\\)",
         "The two vectors must be parallel and point in the same direction."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Condition for maximum vector sum."
     },
     {
       "no": 5,
@@ -103,9 +107,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}(\\vec A-\\vec B)-\\vec C&amp;=\\vec A-\\vec B-\\vec C\\\\[5pt]\\vec A-(\\vec B-\\vec C)&amp;=\\vec A-\\vec B+\\vec C\\end{aligned}\\)",
         "Thus subtraction is not generally associative either. Distributivity requires a separate multiplication operation."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B1.5000000000000004%2C2.598076211353316%2C0%5D%5D%2C%22mode%22%3A%22difference%22%2C%22angle%22%3A60%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B1.5000000000000004%2C2.598076211353316%2C0%5D%5D%2C%22mode%22%3A%22difference%22%2C%22angle%22%3A60%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Laws of vector subtraction."
     },
     {
       "no": 6,
@@ -122,9 +127,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}(\\vec A+\\vec B)+\\vec C&amp;=\\vec A+\\vec B+\\vec C\\\\[5pt]\\vec A+(\\vec B+\\vec C)&amp;=\\vec A+\\vec B+\\vec C\\end{aligned}\\)",
         "The resultant is the same in both groupings, even when the vectors are not coplanar."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22mode%22%3A%22polygon%22%2C%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%2C%5B-2%2C1%2C0%5D%5D%2C%22spatialExample%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%2C%5B-2%2C1%2C2%5D%5D%2C%22allow3d%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22mode%22%3A%22polygon%22%2C%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%2C%5B-2%2C1%2C0%5D%5D%2C%22spatialExample%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%2C%5B-2%2C1%2C2%5D%5D%2C%22allow3d%22%3Atrue%2C%22labels%22%3A%5B%22A%22%2C%22B%22%2C%22C%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": true
+      "spatialSimulation": true,
+      "solutionSummary": "Associative law of vector addition."
     },
     {
       "no": 7,
@@ -141,9 +147,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}\\vec P+\\vec Q&amp;=\\vec P-\\vec Q\\\\[5pt]\\cancel{\\vec P}+\\vec Q&amp;=\\cancel{\\vec P}-\\vec Q\\\\[5pt]\\vec Q&amp;=-\\vec Q\\\\[5pt]\\vec Q+\\vec Q&amp;=\\vec0\\\\[5pt]2\\vec Q&amp;=\\vec0\\\\[5pt]\\vec Q&amp;=\\frac{\\vec0}{2}\\\\[5pt]&amp;=\\vec0\\end{aligned}\\)",
         "So Q is a null vector. The second statement alone does not specify an angle without specifying P."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C0%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A0%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C0%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A0%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Test the statements about vector sum and difference."
     },
     {
       "no": 8,
@@ -161,9 +168,10 @@ window.p4fVectorWS1LayoutData = {
         "For the largest magnitude, take θ = 180° so cos θ = −1.",
         "\\(\\displaystyle\\begin{aligned}|\\vec P-\\vec Q|_{\\max}&amp;=\\sqrt{P^2+Q^2-2PQ(-1)}\\\\[5pt]&amp;=\\sqrt{P^2+Q^2+2PQ}\\\\[5pt]&amp;=\\sqrt{(P+Q)^2}\\\\[5pt]&amp;=P+Q\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3%2C3.6739403974420594e-16%2C0%5D%5D%2C%22mode%22%3A%22difference%22%2C%22angle%22%3A180%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3%2C0%2C0%5D%5D%2C%22mode%22%3A%22difference%22%2C%22angle%22%3A180%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Maximum magnitude of a vector difference."
     },
     {
       "no": 9,
@@ -184,9 +192,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}|\\vec A-\\vec B|^2-C^2&amp;=AB+AB\\\\[5pt]&amp;=2AB&gt;0\\end{aligned}\\)",
         "\\(C&lt;|\\vec A-\\vec B|\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-1.4999999999999993%2C2.598076211353316%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A120%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-1.4999999999999993%2C2.598076211353316%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22A%22%2C%22B%22%5D%2C%22resultLabel%22%3A%22C%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Compare vector sum and difference for an included angle of 120°."
     },
     {
       "no": 10,
@@ -205,9 +214,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}R&amp;=|4-3|\\\\[5pt]&amp;=1\\end{aligned}\\)",
         "The resultant can be smaller than either original magnitude."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3%2C3.6739403974420594e-16%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Bounds on the magnitude of a vector resultant."
     },
     {
       "no": 11,
@@ -225,9 +235,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(4\\,\\mathrm N\\le R\\le16\\,\\mathrm N\\)",
         "2 N is below the minimum, so it is impossible."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B10%2C0%2C0%5D%2C%5B-6%2C7.347880794884119e-16%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B10%2C0%2C0%5D%2C%5B-6%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Possible resultants of forces 10 N and 6 N."
     },
     {
       "no": 12,
@@ -244,9 +255,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}\\vec P+\\vec Q&amp;=(4\\hat i+2\\hat j+6\\hat k)\\\\[5pt]&amp;\\quad+(\\hat i+3\\hat j-3\\hat k)\\\\[5pt]&amp;=(4+1)\\hat i+(2+3)\\hat j\\\\[5pt]&amp;\\quad+(6-3)\\hat k\\\\[5pt]&amp;=5\\hat i+5\\hat j+3\\hat k\\end{aligned}\\)",
         "The x-components, y-components and z-components are 5, 5 and 3 respectively."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22mode%22%3A%22sum%22%2C%22v%22%3A%5B%5B4%2C2%2C6%5D%2C%5B1%2C3%2C-3%5D%5D%2C%22allow3d%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22mode%22%3A%22sum%22%2C%22v%22%3A%5B%5B4%2C2%2C6%5D%2C%5B1%2C3%2C-3%5D%5D%2C%22allow3d%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": true
+      "spatialSimulation": true,
+      "solutionSummary": "Add P and Q using their x, y and z components."
     },
     {
       "no": 13,
@@ -264,9 +276,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute the given ratio and cross-multiply.",
         "\\(\\displaystyle\\begin{aligned}\\frac{P+Q}{P-Q}&amp;=\\frac{4}{3}\\\\[5pt]3(P+Q)&amp;=4(P-Q)\\\\[5pt]3P+3Q&amp;=4P-4Q\\\\[5pt]3Q+4Q&amp;=4P-3P\\\\[5pt]7Q&amp;=1P\\\\[5pt]\\frac{P}{Q}&amp;=\\frac{7}{1}\\\\[5pt]P:Q&amp;=7:1\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B1%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B1%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Force ratio when maximum : minimum resultant is 4 : 3."
     },
     {
       "no": 14,
@@ -283,9 +296,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(R^2=P^2+Q^2+2PQ\\cos\\theta\\)",
         "\\(\\displaystyle\\begin{aligned}(\\sqrt{10}P)^2&amp;=(2P)^2+(\\sqrt2P)^2\\\\[5pt]&amp;\\quad+2(2P)(\\sqrt2P)\\cos\\theta\\\\[5pt]10P^2&amp;=4P^2+2P^2+4\\sqrt2P^2\\cos\\theta\\\\[5pt]&amp;=6P^2+4\\sqrt2P^2\\cos\\theta\\\\[5pt]4\\sqrt2P^2\\cos\\theta&amp;=10P^2-6P^2\\\\[5pt]&amp;=4P^2\\\\[5pt]\\cos\\theta&amp;=\\frac{\\cancel{4P^2}}{\\sqrt2\\cancel{4P^2}}\\\\[5pt]&amp;=\\frac1{\\sqrt2}\\\\[5pt]\\theta&amp;=45^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B2%2C0%2C0%5D%2C%5B1.0000000000000002%2C1%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A45%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B2%2C0%2C0%5D%2C%5B1.0000000000000002%2C1%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A45%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22P%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle needed for resultant √10 P from forces 2P and √2 P."
     },
     {
       "no": 15,
@@ -302,9 +316,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}R&amp;=2P\\cos\\frac{\\theta}{2}\\\\[5pt]&amp;=2P\\cos\\frac{120^\\circ}{2}\\\\[5pt]&amp;=2P\\cos60^\\circ\\\\[5pt]&amp;=\\cancel2P\\times\\frac1{\\cancel2}\\\\[5pt]&amp;=P\\end{aligned}\\)",
         "Since P = Q and R = P, all three magnitudes are equal."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-1.9999999999999991%2C3.464101615137755%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-1.9999999999999991%2C3.464101615137755%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Equal vectors at an included angle of 120°."
     },
     {
       "no": 16,
@@ -320,9 +335,10 @@ window.p4fVectorWS1LayoutData = {
         "The angle between perpendicular vectors is 90°. Use the parallelogram law.",
         "\\(\\displaystyle\\begin{aligned}R^2&amp;=P^2+Q^2+2PQ\\cos90^\\circ\\\\[5pt]&amp;=P^2+Q^2+2PQ(0)\\\\[5pt]&amp;=P^2+Q^2\\\\[5pt]R&amp;=\\sqrt{P^2+Q^2}\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B1.8369701987210297e-16%2C3%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Resultant of perpendicular vectors."
     },
     {
       "no": 17,
@@ -341,9 +357,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(1+\\cos\\theta=2\\cos^2\\frac\\theta2\\)",
         "\\(\\displaystyle\\begin{aligned}R^2&amp;=2P^2\\left(2\\cos^2\\frac\\theta2\\right)\\\\[5pt]&amp;=4P^2\\cos^2\\frac\\theta2\\\\[5pt]R&amp;=2P\\cos\\frac\\theta2\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B2.0000000000000004%2C3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B2.0000000000000004%2C3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%E2%82%81%22%2C%22P%E2%82%82%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22resultAngles%22%3Atrue%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Resultant of two equal vectors at angle θ."
     },
     {
       "no": 18,
@@ -361,9 +378,10 @@ window.p4fVectorWS1LayoutData = {
         "Divide the maximum by the minimum.",
         "\\(\\displaystyle\\begin{aligned}\\frac{R_{\\max}}{R_{\\min}}&amp;=\\frac{21}{3}\\\\[5pt]&amp;=\\frac{3\\times7}{3}\\\\[5pt]&amp;=7\\\\[5pt]R_{\\max}:R_{\\min}&amp;=7:1\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B9%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B9%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Maximum-to-minimum resultant ratio for 12 N and 9 N."
     },
     {
       "no": 19,
@@ -381,9 +399,10 @@ window.p4fVectorWS1LayoutData = {
         "Use the resultant magnitude formula.",
         "\\(\\displaystyle\\begin{aligned}R^2&amp;=60^2+80^2+2(60)(80)\\cos120^\\circ\\\\[5pt]&amp;=3600+6400+\\cancel2(60)(80)\\left(-\\frac1{\\cancel2}\\right)\\\\[5pt]&amp;=3600+6400-4800\\\\[5pt]&amp;=10000-4800\\\\[5pt]&amp;=5200\\\\[5pt]R&amp;=\\sqrt{5200}\\\\[5pt]&amp;\\approx72.11\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22mode%22%3A%22sum%22%2C%22v%22%3A%5B%5B51.96152422706632%2C29.999999999999996%2C0%5D%2C%5B-69.2820323027551%2C39.99999999999999%2C0%5D%5D%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%2260+N%22%2C%2280+N%22%5D%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22mode%22%3A%22sum%22%2C%22v%22%3A%5B%5B51.96152422706632%2C29.999999999999996%2C0%5D%2C%5B-69.2820323027551%2C39.99999999999999%2C0%5D%5D%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22F%E2%82%81%22%2C%22F%E2%82%82%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%2C%22showBearings%22%3Atrue%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Resultant of 60 N and 80 N at 30° and 150° to +x."
     },
     {
       "no": 20,
@@ -401,9 +420,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute the given resultant and divide by the square root of 2.",
         "\\(\\displaystyle\\begin{aligned}14.14&amp;=F\\sqrt2\\\\[5pt]F&amp;=\\frac{14.14}{\\sqrt2}\\\\[5pt]&amp;\\approx\\frac{14.14}{1.414}\\\\[5pt]&amp;\\approx10\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B10%2C0%2C0%5D%2C%5B6.123233995736766e-16%2C10%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B10%2C0%2C0%5D%2C%5B0%2C10%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22F%E2%82%81%22%2C%22F%E2%82%82%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Find each of two equal perpendicular forces; resultant 14.14 N."
     },
     {
       "no": 21,
@@ -421,9 +441,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute the three magnitudes and simplify.",
         "\\(\\displaystyle\\begin{aligned}25^2&amp;=7^2+24^2+2(7)(24)\\cos\\theta\\\\[5pt]625&amp;=49+576+336\\cos\\theta\\\\[5pt]336\\cos\\theta&amp;=625-625\\\\[5pt]&amp;=0\\\\[5pt]\\cos\\theta&amp;=\\frac0{336}\\\\[5pt]&amp;=0\\\\[5pt]\\theta&amp;=90^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B1.4695761589768238e-15%2C24%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B0%2C24%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Find the angle for magnitudes 7, 24 and resultant 25."
     },
     {
       "no": 22,
@@ -442,9 +463,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}v\\sin\\theta&amp;=\\frac v2\\\\[5pt]\\sin\\theta&amp;=\\frac{\\cancel v}{2\\cancel v}\\\\[5pt]&amp;=\\frac12\\end{aligned}\\)",
         "The possible angles are 30° and 150°. Cosine must be negative, so the angle is 150°."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B0.8660254037844386%2C0%2C0%5D%2C%5B-0.8660254037844387%2C0.49999999999999994%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A150%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22u%22%2C%22v%22%5D%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B0.8660254037844386%2C0%2C0%5D%2C%5B-0.8660254037844387%2C0.49999999999999994%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A150%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22u%22%2C%22v%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle when the resultant is perpendicular to u and has magnitude v/2."
     },
     {
       "no": 23,
@@ -462,9 +484,10 @@ window.p4fVectorWS1LayoutData = {
         "Cancel the common squared terms.",
         "\\(\\displaystyle\\begin{aligned}2AB\\cos\\theta&amp;=-2AB\\\\[5pt]\\cos\\theta&amp;=\\frac{-\\cancel{2AB}}{\\cancel{2AB}}\\\\[5pt]&amp;=-1\\\\[5pt]\\theta&amp;=180^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3%2C3.6739403974420594e-16%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Condition for the resultant to equal the difference of magnitudes."
     },
     {
       "no": 24,
@@ -486,9 +509,10 @@ window.p4fVectorWS1LayoutData = {
         "Add the sum and difference equations.",
         "\\(\\displaystyle\\begin{aligned}2P&amp;=23+7\\\\[5pt]&amp;=30\\\\[5pt]P&amp;=\\frac{30}2\\\\[5pt]&amp;=15\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B15%2C0%2C0%5D%2C%5B4.898587196589413e-16%2C8%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B15%2C0%2C0%5D%2C%5B0%2C8%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Greater force from perpendicular resultant 17 N and maximum 23 N."
     },
     {
       "no": 25,
@@ -508,9 +532,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute P into the first equation.",
         "\\(\\displaystyle\\begin{aligned}7+Q&amp;=10\\\\[5pt]Q&amp;=10-7\\\\[5pt]&amp;=3\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Larger force from maximum 10 N and minimum 4 N."
     },
     {
       "no": 26,
@@ -529,9 +554,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}A^2-\\cancel{\\vec A\\cdot\\vec B}+\\cancel{\\vec B\\cdot\\vec A}-B^2&amp;=0\\\\[5pt]A^2-B^2&amp;=0\\\\[5pt]A^2&amp;=B^2\\\\[5pt]A&amp;=B\\end{aligned}\\)",
         "Magnitudes are equal; the directions need not be the same."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B2.0000000000000004%2C3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A60%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B2.0000000000000004%2C3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A60%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Condition for vector sum and difference to be perpendicular."
     },
     {
       "no": 27,
@@ -548,9 +574,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(|\\vec A+\\vec B|^2+|\\vec A-\\vec B|^2=2(A^2+B^2)\\)",
         "\\(\\displaystyle\\begin{aligned}1^2+|\\vec A-\\vec B|^2&amp;=2(1^2+1^2)\\\\[5pt]1+|\\vec A-\\vec B|^2&amp;=2(2)\\\\[5pt]&amp;=4\\\\[5pt]|\\vec A-\\vec B|^2&amp;=4-1\\\\[5pt]&amp;=3\\\\[5pt]|\\vec A-\\vec B|&amp;=\\sqrt3\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B1%2C0%2C0%5D%2C%5B-0.4999999999999998%2C0.8660254037844387%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A120%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B1%2C0%2C0%5D%2C%5B-0.4999999999999998%2C0.8660254037844387%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Difference of two unit vectors whose sum is a unit vector."
     },
     {
       "no": 28,
@@ -568,9 +595,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}R&amp;=2F\\cos\\frac{\\theta}{2}\\\\[5pt]&amp;=2F\\cos\\frac{120^\\circ}{2}\\\\[5pt]&amp;=2F\\cos60^\\circ\\\\[5pt]&amp;=\\cancel2F\\times\\frac1{\\cancel2}\\\\[5pt]&amp;=F\\end{aligned}\\)",
         "The resultant has the same magnitude as either force."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-2%2C-3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-2%2C-3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22F%E2%82%81%22%2C%22F%E2%82%82%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22compass%22%3Atrue%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Resultant of two equal forces in the given directions."
     },
     {
       "no": 29,
@@ -588,9 +616,10 @@ window.p4fVectorWS1LayoutData = {
         "Only the northward component remains.",
         "\\(\\displaystyle\\begin{aligned}R&amp;=P\\cos30^\\circ\\\\[5pt]&amp;=20\\times\\frac{\\sqrt3}{2}\\\\[5pt]&amp;=\\frac{\\cancel{20}^{10}\\sqrt3}{\\cancel2}\\\\[5pt]&amp;=10\\sqrt3\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22mode%22%3A%22sum%22%2C%22v%22%3A%5B%5B-10%2C0%2C0%5D%2C%5B10.000000000000002%2C17.32050807568877%2C0%5D%5D%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%2210+N+west%22%2C%2220+N%22%5D%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22mode%22%3A%22sum%22%2C%22v%22%3A%5B%5B-10%2C0%2C0%5D%2C%5B10.000000000000002%2C17.32050807568877%2C0%5D%5D%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22F%E2%82%81%22%2C%22P%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22compass%22%3Atrue%2C%22unit%22%3A%22N%22%2C%22showBearings%22%3Atrue%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Northward resultant of a westward 10 N force and an oblique force."
     },
     {
       "no": 30,
@@ -609,9 +638,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}2AB\\cos\\theta&amp;=-2AB\\cos\\theta\\\\[5pt]4AB\\cos\\theta&amp;=0\\\\[5pt]\\cos\\theta&amp;=\\frac{0}{4AB}\\\\[5pt]&amp;=0\\\\[5pt]\\theta&amp;=90^\\circ\\\\[5pt]&amp;=\\frac\\pi2\\end{aligned}\\)",
         "The vectors are perpendicular."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B1.8369701987210297e-16%2C3%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22A%22%2C%22B%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle when the vector sum and difference have equal magnitudes."
     },
     {
       "no": 31,
@@ -629,9 +659,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(5\\le R\\le25\\)",
         "28 exceeds the maximum possible resultant."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B10%2C0%2C0%5D%2C%5B15%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B10%2C0%2C0%5D%2C%5B15%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Possible resultant range for vectors of magnitudes 10 and 15."
     },
     {
       "no": 32,
@@ -649,9 +680,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute the three magnitudes and simplify.",
         "\\(\\displaystyle\\begin{aligned}10^2&amp;=8^2+6^2+2(8)(6)\\cos\\theta\\\\[5pt]100&amp;=64+36+96\\cos\\theta\\\\[5pt]96\\cos\\theta&amp;=100-100\\\\[5pt]&amp;=0\\\\[5pt]\\cos\\theta&amp;=\\frac0{96}\\\\[5pt]&amp;=0\\\\[5pt]\\theta&amp;=90^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B8%2C0%2C0%5D%2C%5B3.6739403974420594e-16%2C6%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B8%2C0%2C0%5D%2C%5B0%2C6%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle for vectors 8 and 6 with resultant 10."
     },
     {
       "no": 33,
@@ -669,9 +701,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(2\\,\\mathrm N\\le3\\,\\mathrm N\\le12\\,\\mathrm N\\)",
         "3 N lies inside the permitted range. The assertion is true, and the reason explains it."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B-4.642857142857143%2C1.8557687223952255%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A158.2132107017382%2C%22sweep%22%3Afalse%2C%22note%22%3A%22Resultant+3+N+is+within+the+range+2%E2%80%9312+N.%22%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B-4.642857142857143%2C1.8557687223952255%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A158.2132107017382%2C%22sweep%22%3Afalse%2C%22note%22%3A%22Resultant%2B3%2BN%2Bis%2Bwithin%2Bthe%2Brange%2B2%E2%80%9312%2BN.%22%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Can forces of 7 N and 5 N produce a resultant of 3 N?"
     },
     {
       "no": 34,
@@ -689,9 +722,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute the three magnitudes and simplify.",
         "\\(\\displaystyle\\begin{aligned}13^2&amp;=12^2+5^2+2(12)(5)\\cos\\theta\\\\[5pt]169&amp;=144+25+120\\cos\\theta\\\\[5pt]120\\cos\\theta&amp;=169-169\\\\[5pt]&amp;=0\\\\[5pt]\\cos\\theta&amp;=\\frac0{120}\\\\[5pt]&amp;=0\\\\[5pt]\\theta&amp;=90^\\circ\\\\[5pt]&amp;=\\frac{\\pi}{2}\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B3.061616997868383e-16%2C5%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B0%2C5%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22A%22%2C%22B%22%5D%2C%22resultLabel%22%3A%22C%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle between A and B with magnitudes 12, 5 and sum 13."
     },
     {
       "no": 35,
@@ -709,9 +743,10 @@ window.p4fVectorWS1LayoutData = {
         "Divide every term by the nonzero magnitude squared.",
         "\\(\\displaystyle\\begin{aligned}1&amp;=2+2\\cos\\theta\\\\[5pt]2\\cos\\theta&amp;=1-2\\\\[5pt]&amp;=-1\\\\[5pt]\\cos\\theta&amp;=-\\frac12\\\\[5pt]\\theta&amp;=120^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-1.9999999999999991%2C3.464101615137755%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-1.9999999999999991%2C3.464101615137755%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22A%22%2C%22B%22%5D%2C%22resultLabel%22%3A%22C%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle between two equal vectors whose resultant has the same magnitude."
     }
   ],
   "optimal": [
@@ -732,9 +767,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}\\cos180^\\circ&amp;=-1\\\\[5pt]\\cos120^\\circ&amp;=-\\frac12\\\\[5pt]\\cos60^\\circ&amp;=\\frac12\\\\[5pt]\\cos0^\\circ&amp;=1\\end{aligned}\\)",
         "Increasing resultant: antiparallel, 120°, 60°, parallel."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Order the resultants for included angles 0°, 60°, 120° and 180°."
     },
     {
       "no": 2,
@@ -751,9 +787,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle\\begin{aligned}R&amp;=|P-Q|\\end{aligned}\\)",
         "For example, 5 units east and 2 units west give 3 units east. The resultant follows the larger vector, not the smaller one."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B-2%2C2.4492935982947064e-16%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B-2%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Test statements about vector resultants."
     },
     {
       "no": 3,
@@ -771,9 +808,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute the given ratio and cross-multiply.",
         "\\(\\displaystyle\\begin{aligned}\\frac{P+Q}{P-Q}&amp;=\\frac{7}{4}\\\\[5pt]4(P+Q)&amp;=7(P-Q)\\\\[5pt]4P+4Q&amp;=7P-7Q\\\\[5pt]4Q+7Q&amp;=7P-4P\\\\[5pt]11Q&amp;=3P\\\\[5pt]\\frac{P}{Q}&amp;=\\frac{11}{3}\\\\[5pt]P:Q&amp;=11:3\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B11%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B11%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Force ratio from maximum-to-minimum resultant ratio 7 : 4."
     },
     {
       "no": 4,
@@ -795,9 +833,10 @@ window.p4fVectorWS1LayoutData = {
         "For perpendicular forces, apply Pythagoras.",
         "\\(\\displaystyle\\begin{aligned}R&amp;=\\sqrt{P^2+Q^2}\\\\[5pt]&amp;=\\sqrt{15^2+8^2}\\\\[5pt]&amp;=\\sqrt{225+64}\\\\[5pt]&amp;=\\sqrt{289}\\\\[5pt]&amp;=17\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B15%2C0%2C0%5D%2C%5B4.898587196589413e-16%2C8%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B15%2C0%2C0%5D%2C%5B0%2C8%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Perpendicular resultant from maximum 23 and minimum 7 units."
     },
     {
       "no": 5,
@@ -813,9 +852,10 @@ window.p4fVectorWS1LayoutData = {
         "Use the resultant magnitude formula and substitute P = 20 N, Q = 25 N, R = 39 N.",
         "\\(\\displaystyle\\begin{aligned}39^2&amp;=20^2+25^2+2(20)(25)\\cos\\theta\\\\[5pt]1521&amp;=400+625+1000\\cos\\theta\\\\[5pt]&amp;=1025+1000\\cos\\theta\\\\[5pt]1000\\cos\\theta&amp;=1521-1025\\\\[5pt]&amp;=496\\\\[5pt]\\cos\\theta&amp;=\\frac{496}{1000}\\\\[5pt]&amp;=0.496\\\\[5pt]\\theta&amp;=\\cos^{-1}(0.496)\\\\[5pt]&amp;\\approx60^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B20%2C0%2C0%5D%2C%5B12.399999999999999%2C21.708063018150654%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60.26428689244719%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B20%2C0%2C0%5D%2C%5B12.399999999999999%2C21.708063018150654%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60.26428689244719%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle for forces 20 N and 25 N with resultant 39 N."
     },
     {
       "no": 6,
@@ -831,9 +871,10 @@ window.p4fVectorWS1LayoutData = {
         "Both vectors and the resultant have unit magnitude.",
         "\\(\\displaystyle\\begin{aligned}1^2&amp;=1^2+1^2+2(1)(1)\\cos\\theta\\\\[5pt]1&amp;=2+2\\cos\\theta\\\\[5pt]2\\cos\\theta&amp;=1-2\\\\[5pt]&amp;=-1\\\\[5pt]\\cos\\theta&amp;=-\\frac12\\\\[5pt]\\theta&amp;=120^\\circ\\\\[5pt]&amp;=\\frac{2\\pi}3\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B1%2C0%2C0%5D%2C%5B-0.4999999999999998%2C0.8660254037844387%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B1%2C0%2C0%5D%2C%5B-0.4999999999999998%2C0.8660254037844387%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle between unit vectors whose resultant is a unit vector."
     },
     {
       "no": 7,
@@ -851,9 +892,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute the given resultant and divide by the square root of 2.",
         "\\(\\displaystyle\\begin{aligned}1414&amp;=F\\sqrt2\\\\[5pt]F&amp;=\\frac{1414}{\\sqrt2}\\\\[5pt]&amp;\\approx\\frac{1414}{1.414}\\\\[5pt]&amp;\\approx1000\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B1000%2C0%2C0%5D%2C%5B6.123233995736766e-14%2C1000%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B1000%2C0%2C0%5D%2C%5B0%2C1000%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Equal perpendicular forces with resultant 1414 N."
     },
     {
       "no": 8,
@@ -869,9 +911,10 @@ window.p4fVectorWS1LayoutData = {
         "The vectors are perpendicular, so their resultant is given by Pythagoras.",
         "\\(\\displaystyle\\begin{aligned}R^2&amp;=(P+Q)^2+(P-Q)^2\\\\[5pt]&amp;=P^2+2PQ+Q^2\\\\[5pt]&amp;\\quad+P^2-2PQ+Q^2\\\\[5pt]&amp;=2P^2+\\cancel{2PQ}-\\cancel{2PQ}+2Q^2\\\\[5pt]&amp;=2P^2+2Q^2\\\\[5pt]&amp;=2(P^2+Q^2)\\\\[5pt]R&amp;=\\sqrt{2(P^2+Q^2)}\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B6.123233995736766e-17%2C1%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B0%2C1%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%20%2B%20Q%22%2C%22P%20%E2%88%92%20Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Resultant of perpendicular vectors of magnitudes P + Q and P − Q."
     },
     {
       "no": 9,
@@ -895,9 +938,10 @@ window.p4fVectorWS1LayoutData = {
         "For perpendicular forces, apply Pythagoras.",
         "\\(\\displaystyle\\begin{aligned}R&amp;=\\sqrt{P^2+Q^2}\\\\[5pt]&amp;=\\sqrt{20^2+15^2}\\\\[5pt]&amp;=\\sqrt{400+225}\\\\[5pt]&amp;=\\sqrt{625}\\\\[5pt]&amp;=25\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B20%2C0%2C0%5D%2C%5B9.18485099360515e-16%2C15%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B20%2C0%2C0%5D%2C%5B0%2C15%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "New perpendicular resultant after increasing both forces by 3 N."
     },
     {
       "no": 10,
@@ -915,9 +959,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute the three magnitudes and simplify.",
         "\\(\\displaystyle\\begin{aligned}13^2&amp;=12^2+5^2+2(12)(5)\\cos\\theta\\\\[5pt]169&amp;=144+25+120\\cos\\theta\\\\[5pt]120\\cos\\theta&amp;=169-169\\\\[5pt]&amp;=0\\\\[5pt]\\cos\\theta&amp;=\\frac0{120}\\\\[5pt]&amp;=0\\\\[5pt]\\theta&amp;=90^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B3.061616997868383e-16%2C5%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B0%2C5%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22A%22%2C%22B%22%5D%2C%22resultLabel%22%3A%22C%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Included angle for A = 12, B = 5 and resultant C = 13."
     },
     {
       "no": 11,
@@ -933,9 +978,10 @@ window.p4fVectorWS1LayoutData = {
         "The resultant is perpendicular to the 4 N force, so the components along that direction cancel.",
         "\\(\\displaystyle\\begin{aligned}4+F\\cos120^\\circ&amp;=0\\\\[5pt]4+F\\left(-\\frac12\\right)&amp;=0\\\\[5pt]4-\\frac F2&amp;=0\\\\[5pt]\\frac F2&amp;=4\\\\[5pt]F&amp;=4\\times2\\\\[5pt]&amp;=8\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3.9999999999999982%2C6.92820323027551%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3.9999999999999982%2C6.92820323027551%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Unknown force at 120° to 4 N; resultant perpendicular to 4 N."
     },
     {
       "no": 12,
@@ -957,9 +1003,10 @@ window.p4fVectorWS1LayoutData = {
         "Take P as the larger force. Add the two equations.",
         "\\(\\displaystyle\\begin{aligned}2P&amp;=4+2\\\\[5pt]&amp;=6\\\\[5pt]P&amp;=3\\,\\mathrm N\\\\[5pt]Q&amp;=4-3\\\\[5pt]&amp;=1\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B3%2C0%2C0%5D%2C%5B0.5000000000000001%2C0.8660254037844386%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60%2C%22sweep%22%3Atrue%2C%22startAngle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B3%2C0%2C0%5D%2C%5B0.5000000000000001%2C0.8660254037844386%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60%2C%22sweep%22%3Atrue%2C%22startAngle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Find two forces using resultants at 60° and 90°."
     },
     {
       "no": 13,
@@ -975,9 +1022,10 @@ window.p4fVectorWS1LayoutData = {
         "Let the smaller force be P and the larger force be 2P. The component along P must cancel.",
         "\\(\\displaystyle\\begin{aligned}P+2P\\cos\\theta&amp;=0\\\\[5pt]2P\\cos\\theta&amp;=-P\\\\[5pt]\\cos\\theta&amp;=\\frac{-\\cancel P}{2\\cancel P}\\\\[5pt]&amp;=-\\frac12\\\\[5pt]\\theta&amp;=120^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3.9999999999999982%2C6.92820323027551%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3.9999999999999982%2C6.92820323027551%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle when one force is twice the other and the resultant is perpendicular to the smaller."
     },
     {
       "no": 14,
@@ -994,9 +1042,10 @@ window.p4fVectorWS1LayoutData = {
         "\\(|\\vec F_1+\\vec F_2|^2+|\\vec F_1-\\vec F_2|^2=2(F_1^2+F_2^2)\\)",
         "\\(\\displaystyle\\begin{aligned}(\\sqrt3 F)^2+|\\vec F_1-\\vec F_2|^2&amp;=2(F^2+F^2)\\\\[5pt]3F^2+|\\vec F_1-\\vec F_2|^2&amp;=4F^2\\\\[5pt]|\\vec F_1-\\vec F_2|^2&amp;=4F^2-3F^2\\\\[5pt]&amp;=F^2\\\\[5pt]|\\vec F_1-\\vec F_2|&amp;=F\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B2.0000000000000004%2C3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A60%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B2.0000000000000004%2C3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A60%2C%22labels%22%3A%5B%22F%E2%82%81%22%2C%22F%E2%82%82%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Difference of two equal forces with sum magnitude √3 F."
     },
     {
       "no": 15,
@@ -1018,9 +1067,10 @@ window.p4fVectorWS1LayoutData = {
         "Now substitute P into the sum.",
         "\\(\\displaystyle\\begin{aligned}Q&amp;=18-P\\\\[5pt]&amp;=18-5\\\\[5pt]&amp;=13\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B-5%2C12%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A112.61986494804043%2C%22showComponents%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B-5%2C12%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A112.61986494804043%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Magnitudes with sum 18 and perpendicular resultant 12."
     },
     {
       "no": 16,
@@ -1040,9 +1090,10 @@ window.p4fVectorWS1LayoutData = {
         "Subtract the difference from the sum.",
         "\\(\\displaystyle\\begin{aligned}2P&amp;=16-4\\\\[5pt]&amp;=12\\\\[5pt]P&amp;=\\frac{12}{2}\\\\[5pt]&amp;=6\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B6%2C0%2C0%5D%2C%5B-5.999999999999998%2C8.000000000000002%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A126.86989764584402%2C%22showComponents%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B6%2C0%2C0%5D%2C%5B-5.999999999999998%2C8.000000000000002%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A126.86989764584402%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Smaller force with sum 16 N and perpendicular resultant 8 N."
     },
     {
       "no": 17,
@@ -1060,9 +1111,10 @@ window.p4fVectorWS1LayoutData = {
         "Substitute the three magnitudes and simplify.",
         "\\(\\displaystyle\\begin{aligned}17^2&amp;=8^2+15^2+2(8)(15)\\cos\\theta\\\\[5pt]289&amp;=64+225+240\\cos\\theta\\\\[5pt]240\\cos\\theta&amp;=289-289\\\\[5pt]&amp;=0\\\\[5pt]\\cos\\theta&amp;=\\frac0{240}\\\\[5pt]&amp;=0\\\\[5pt]\\theta&amp;=90^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B8%2C0%2C0%5D%2C%5B9.18485099360515e-16%2C15%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B8%2C0%2C0%5D%2C%5B0%2C15%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle between 8 N and 15 N giving resultant 17 N."
     },
     {
       "no": 18,
@@ -1084,9 +1136,10 @@ window.p4fVectorWS1LayoutData = {
         "Now substitute P into the sum.",
         "\\(\\displaystyle\\begin{aligned}Q&amp;=16-P\\\\[5pt]&amp;=16-6\\\\[5pt]&amp;=10\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B6%2C0%2C0%5D%2C%5B-5.999999999999998%2C8.000000000000002%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A126.86989764584402%2C%22showComponents%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B6%2C0%2C0%5D%2C%5B-5.999999999999998%2C8.000000000000002%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A126.86989764584402%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Two forces with sum 16 N and perpendicular resultant 8 N."
     },
     {
       "no": 19,
@@ -1106,9 +1159,10 @@ window.p4fVectorWS1LayoutData = {
         "Only 11 forces are present. Rearrange the equation for their sum.",
         "\\(\\displaystyle\\begin{aligned}\\vec R+\\vec F_{12}&amp;=\\vec0\\\\[5pt]\\vec R&amp;=-\\vec F_{12}\\\\[5pt]|\\vec R|&amp;=|\\vec F_{12}|\\\\[5pt]&amp;=5\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22mode%22%3A%22polygon%22%2C%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B4.330127018922194%2C2.4999999999999996%2C0%5D%2C%5B2.5000000000000004%2C4.330127018922193%2C0%5D%2C%5B3.061616997868383e-16%2C5%2C0%5D%2C%5B-2.499999999999999%2C4.330127018922194%2C0%5D%2C%5B-4.330127018922194%2C2.4999999999999996%2C0%5D%2C%5B-5%2C6.123233995736766e-16%2C0%5D%2C%5B-4.330127018922193%2C-2.5000000000000004%2C0%5D%2C%5B-2.500000000000002%2C-4.330127018922192%2C0%5D%2C%5B-9.184850993605148e-16%2C-5%2C0%5D%2C%5B2.5000000000000004%2C-4.330127018922193%2C0%5D%5D%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22mode%22%3A%22polygon%22%2C%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B4.330127018922194%2C2.4999999999999996%2C0%5D%2C%5B2.5000000000000004%2C4.330127018922193%2C0%5D%2C%5B0%2C5%2C0%5D%2C%5B-2.499999999999999%2C4.330127018922194%2C0%5D%2C%5B-4.330127018922194%2C2.4999999999999996%2C0%5D%2C%5B-5%2C0%2C0%5D%2C%5B-4.330127018922193%2C-2.5000000000000004%2C0%5D%2C%5B-2.500000000000002%2C-4.330127018922192%2C0%5D%2C%5B0%2C-5%2C0%5D%2C%5B2.5000000000000004%2C-4.330127018922193%2C0%5D%5D%2C%22labels%22%3A%5B%22F%E2%82%81%22%2C%22F%E2%82%82%22%2C%22F%E2%82%83%22%2C%22F%E2%82%84%22%2C%22F%E2%82%85%22%2C%22F%E2%82%86%22%2C%22F%E2%82%87%22%2C%22F%E2%82%88%22%2C%22F%E2%82%89%22%2C%22F%E2%82%81%E2%82%80%22%2C%22F%E2%82%81%E2%82%81%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Resultant of eleven 5 N forces at successive 30° intervals."
     },
     {
       "no": 20,
@@ -1124,9 +1178,10 @@ window.p4fVectorWS1LayoutData = {
         "Let the force magnitudes be x and 2x. The angle is 120°.",
         "\\(\\displaystyle\\begin{aligned}30^2&amp;=x^2+(2x)^2+2(x)(2x)\\cos120^\\circ\\\\[5pt]900&amp;=x^2+4x^2+4x^2\\left(-\\frac12\\right)\\\\[5pt]&amp;=x^2+4x^2-2x^2\\\\[5pt]&amp;=3x^2\\\\[5pt]x^2&amp;=\\frac{900}3\\\\[5pt]&amp;=300\\\\[5pt]x&amp;=\\sqrt{300}\\\\[5pt]&amp;=\\sqrt{100\\times3}\\\\[5pt]&amp;=10\\sqrt3\\\\[5pt]2x&amp;=2(10\\sqrt3)\\\\[5pt]&amp;=20\\sqrt3\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B17.32050807568877%2C0%2C0%5D%2C%5B-17.320508075688764%2C30%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B17.32050807568877%2C0%2C0%5D%2C%5B-17.320508075688764%2C30%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Two vectors in ratio 1 : 2 giving resultant 30 at 120°."
     },
     {
       "no": 21,
@@ -1142,9 +1197,10 @@ window.p4fVectorWS1LayoutData = {
         "The resultant cannot be perpendicular to the 500 gram-weight force: the smaller force cannot cancel its component. It is perpendicular to the 250 gram-weight force.",
         "\\(\\displaystyle\\begin{aligned}250+500\\cos\\theta&amp;=0\\\\[5pt]500\\cos\\theta&amp;=-250\\\\[5pt]\\cos\\theta&amp;=-\\frac{250}{500}\\\\[5pt]&amp;=-\\frac{\\cancel{250}}{2\\times\\cancel{250}}\\\\[5pt]&amp;=-\\frac12\\\\[5pt]\\theta&amp;=120^\\circ\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B250%2C0%2C0%5D%2C%5B-249.9999999999999%2C433.01270189221935%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B250%2C0%2C0%5D%2C%5B-249.9999999999999%2C433.01270189221935%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22gf%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Angle between 500 and 250 gram-weight forces for perpendicular resultant."
     },
     {
       "no": 22,
@@ -1168,9 +1224,10 @@ window.p4fVectorWS1LayoutData = {
         "For perpendicular forces, apply Pythagoras.",
         "\\(\\displaystyle\\begin{aligned}R&amp;=\\sqrt{P^2+Q^2}\\\\[5pt]&amp;=\\sqrt{11^2+5^2}\\\\[5pt]&amp;=\\sqrt{121+25}\\\\[5pt]&amp;=\\sqrt{146}\\\\[5pt]&amp;=\\sqrt{146}\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B11%2C0%2C0%5D%2C%5B3.061616997868383e-16%2C5%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B11%2C0%2C0%5D%2C%5B0%2C5%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "New perpendicular resultant after adding 3 N to each force."
     },
     {
       "no": 23,
@@ -1186,9 +1243,10 @@ window.p4fVectorWS1LayoutData = {
         "The maximum resultant occurs for forces in the same direction.",
         "\\(\\displaystyle\\begin{aligned}R_{\\max}&amp;=P+Q\\\\[5pt]&amp;=12+8\\\\[5pt]&amp;=20\\,\\mathrm N\\end{aligned}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.3&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B8%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%7D",
+      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.4&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B8%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
       "vectorWorksheetLayout": true,
-      "spatialSimulation": false
+      "spatialSimulation": false,
+      "solutionSummary": "Maximum resultant of 12 N and 8 N."
     }
   ]
 };
