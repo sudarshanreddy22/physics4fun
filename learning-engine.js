@@ -1653,42 +1653,23 @@ function vectorWorksheetSolutionHTML(q, idx) {
   return `<div class="explanation vector-ws1-solution" style="display:none" aria-hidden="true" onclick="event.stopPropagation()">
     <div class="vector-ws1-toolbar" role="group" aria-label="Question ${number} solution controls">
       <span class="vector-ws1-number" aria-label="Question ${number}">${number}</span>
-      <button type="button" class="vector-view-switch" aria-pressed="false" title="Show simulation" onclick="switchVectorWorksheetView(this)">Simulation</button>
-      <span class="vector-ws1-sim-controls" hidden>
-        <button type="button" aria-label="Play simulation" title="Play simulation" onclick="vectorWorksheetControl(this,'play')">▶</button>
-        <button type="button" aria-label="Reset simulation" title="Reset simulation" onclick="vectorWorksheetControl(this,'reset')">↻</button>
-        ${q.spatialSimulation?`<button type="button" class="vector-3d" aria-label="Toggle 3D view" title="Toggle 3D view" aria-pressed="false" onclick="vectorWorksheetControl(this,'3d')">3D</button>`:''}
-        <button type="button" class="vector-expand" aria-label="Full screen simulation" title="Full screen simulation" onclick="vectorWorksheetFullscreen(this)">⛶</button>
-      </span>
+      <strong>Written Solution</strong>
       <button type="button" class="vector-close" aria-label="Return to question" title="Return to question" onclick="vectorWorksheetClose(this)">×</button>
     </div>
     <div class="vector-ws1-written">
       <div class="vector-ws1-context"><strong>${mathify(q.solutionSummary || q.question)}</strong></div>
-      <div class="vector-figure"><iframe title="Vector diagram for question ${number}" data-src="${q.solutionSimulation}&amp;diagram=1" sandbox="allow-scripts"></iframe></div>
+      <div class="vector-figure vector-ws1-sim">
+        <iframe title="Vector construction for question ${number}" data-src="${q.solutionSimulation}" sandbox="allow-scripts" allowfullscreen></iframe>
+      <span class="vector-ws1-sim-controls">
+        <button type="button" aria-label="Play simulation" title="Play simulation" onclick="vectorWorksheetControl(this,'play')">▶ Play</button>
+        <button type="button" aria-label="Reset simulation" title="Reset simulation" onclick="vectorWorksheetControl(this,'reset')">↻ Reset</button>
+        ${q.spatialSimulation?`<button type="button" class="vector-3d" aria-label="Toggle 3D view" title="Toggle 3D view" aria-pressed="false" onclick="vectorWorksheetControl(this,'3d')">3D</button>`:''}
+        <button type="button" class="vector-expand" aria-label="Full screen simulation" title="Full screen simulation" onclick="vectorWorksheetFullscreen(this)">⛶ Full screen</button>
+      </span>
+      </div>
       <div class="vector-ws1-steps">${steps.map(step=>`<div class="vector-step-copy">${mathify(step)}</div>`).join('')}</div>
     </div>
-    <div class="vector-ws1-sim" hidden>
-      <iframe title="Vector simulation for question ${number}" data-src="${q.solutionSimulation}" sandbox="allow-scripts" allowfullscreen></iframe>
-    </div>
   </div>`;
-}
-function switchVectorWorksheetView(button, showSimulation) {
-  const box = button.closest('.vector-ws1-solution');
-  const simulation = typeof showSimulation === 'boolean' ? showSimulation : button.getAttribute('aria-pressed')!=='true';
-  button.setAttribute('aria-pressed',String(simulation));
-  button.textContent=simulation?'Written Solution':'Simulation';
-  button.title=simulation?'Show written solution':'Show simulation';
-  const written=box.querySelector('.vector-ws1-written'), pane=box.querySelector('.vector-ws1-sim');
-  written.hidden=simulation;
-  pane.hidden=!simulation;
-  box.querySelector('.vector-ws1-sim-controls').hidden=!simulation;
-  const frame=pane.querySelector('iframe');
-  if(simulation && !frame.hasAttribute('src'))frame.src=frame.dataset.src;
-  else if(!simulation && frame.hasAttribute('src'))frame.contentWindow?.postMessage({type:'p4f-vector-control',control:'reset'},'*');
-  if(!simulation){
-    vectorWorksheetExitFullscreen(box);
-    typesetMathSafe(written);
-  }
 }
 function vectorWorksheetSolutionView(card,on) {
   const box=card.querySelector('.vector-ws1-solution');
@@ -1698,8 +1679,11 @@ function vectorWorksheetSolutionView(card,on) {
   card.classList.toggle('vector-ws1-open',!!on);
   const diagram=box.querySelector('.vector-figure iframe');
   if(on && diagram && !diagram.hasAttribute('src'))diagram.src=diagram.dataset.src;
-  const button=box.querySelector('.vector-view-switch');
-  if(button)switchVectorWorksheetView(button,false);
+  if(on)typesetMathSafe(box.querySelector('.vector-ws1-written'));
+  else {
+    vectorWorksheetExitFullscreen(box);
+    diagram.contentWindow?.postMessage({type:'p4f-vector-control',control:'reset'},'*');
+  }
 }
 function vectorWorksheetControl(button,control) {
   button.closest('.vector-ws1-solution').querySelector('.vector-ws1-sim iframe').contentWindow?.postMessage({type:'p4f-vector-control',control},'*');
@@ -1708,7 +1692,7 @@ function vectorWorksheetExitFullscreen(box) {
   if(document.fullscreenElement===box)document.exitFullscreen?.().catch(()=>{});
   box.classList.remove('vector-ws1-fullscreen');
   const button=box.querySelector('.vector-expand');
-  if(button){button.textContent='⛶';button.setAttribute('aria-label','Full screen simulation');}
+  if(button){button.textContent='⛶ Full screen';button.setAttribute('aria-label','Full screen simulation');}
 }
 function vectorWorksheetClose(button) {
   const box=button.closest('.vector-ws1-solution');
@@ -1720,11 +1704,12 @@ async function vectorWorksheetFullscreen(button) {
   if(document.fullscreenElement===box || box.classList.contains('vector-ws1-fullscreen')){vectorWorksheetExitFullscreen(box);return;}
   try {if(box.requestFullscreen){await box.requestFullscreen();return;}}catch(e){}
   box.classList.add('vector-ws1-fullscreen');
-  button.textContent='⛶';button.setAttribute('aria-label','Exit full screen');
+  button.textContent='⛶ Exit';button.setAttribute('aria-label','Exit full screen');
 }
 document.addEventListener('fullscreenchange',()=>{
   document.querySelectorAll('.vector-ws1-solution .vector-expand').forEach(button=>{
     const full=document.fullscreenElement===button.closest('.vector-ws1-solution');
+    button.textContent=full?'⛶ Exit':'⛶ Full screen';
     button.setAttribute('aria-label',full?'Exit full screen':'Full screen simulation');
     button.title=full?'Exit full screen':'Full screen simulation';
   });
@@ -2565,7 +2550,7 @@ async function renderIITOthersView() {
     await new Promise(resolve => {
       const script = document.createElement('script');
       script.dataset.iitoth = '1';
-      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.5';
+      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.6';
       script.onload = resolve;
       script.onerror = () => { script.remove(); resolve(); };
       document.head.appendChild(script);

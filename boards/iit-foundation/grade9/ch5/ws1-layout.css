@@ -45,7 +45,7 @@
 #iitOthBody .vector-ws1-toolbar {
   display:flex; align-items:center; gap:6px; margin:0 0 10px; min-width:0;
 }
-#iitOthBody .vector-ws1-toolbar button {
+#iitOthBody .vector-ws1-solution button {
   font:650 13px/1.15 system-ui,sans-serif;
   border:0; border-radius:6px; min-height:0!important; height:auto;
   padding:5px 9px; cursor:pointer; color:#fff;
@@ -55,19 +55,12 @@
   border-radius:50%; background:var(--vector-accent); color:#fff; display:grid; place-items:center;
   flex:0 0 29px; width:29px; height:29px; font:700 13px/1 system-ui;
 }
-#iitOthBody .vector-ws1-toolbar .vector-view-switch {
-  flex:0 0 auto; white-space:nowrap;
-}
-#iitOthBody .vector-ws1-sim-controls {
-  margin-left:auto; display:flex; align-items:center; gap:5px; flex:0 0 auto;
-}
-#iitOthBody .vector-ws1-sim-controls button,
 #iitOthBody .vector-ws1-toolbar .vector-close {
   padding:0; width:29px; height:29px!important; flex:0 0 29px;
   display:grid; place-items:center; font-size:16px;
 }
-#iitOthBody .vector-ws1-toolbar .vector-3d {font-size:11px;}
-#iitOthBody .vector-ws1-toolbar .vector-3d[aria-pressed=true] {
+#iitOthBody .vector-ws1-solution .vector-3d {font-size:11px;}
+#iitOthBody .vector-ws1-solution .vector-3d[aria-pressed=true] {
   background:#47248c; box-shadow:inset 0 0 0 2px #c4b5fd;
 }
 #iitOthBody .vector-ws1-toolbar .vector-close {font-size:21px;margin-left:auto;}
@@ -82,16 +75,6 @@
   padding:2px 0; color:var(--text); border:0; background:transparent;
 }
 #iitOthBody .vector-step-copy mjx-container {line-height:1.5; margin:5px 0!important;}
-#iitOthBody .vector-ws1-sim {min-width:0; display:flex; flex-direction:column;}
-#iitOthBody .vector-ws1-sim iframe {
-  display:block; width:100%; height:clamp(300px,62dvh,720px);
-  border:0; background:#fff; box-sizing:border-box;
-}
-@media(min-width:901px) {
-  #iitOthBody .iit-single-viewport .vector-ws1-sim iframe {
-    height:max(300px,calc(var(--vector-workspace-height,500px) - 76px));
-  }
-}
 #iitOthBody .vector-ws1-card .vector-ws1-solution:fullscreen,
 #iitOthBody .vector-ws1-card .vector-ws1-solution.vector-ws1-fullscreen {
   background:var(--bg3,#fff)!important; padding:10px!important;
@@ -109,18 +92,15 @@
   #iitOthBody .vector-ws1-card .options .option {padding:4px 6px!important;}
   #iitOthBody .vector-ws1-toolbar {gap:4px; margin-bottom:9px;}
   #iitOthBody .vector-ws1-number {flex-basis:26px; width:26px; height:26px;font-size:12px;}
-  #iitOthBody .vector-ws1-toolbar .vector-view-switch {font-size:12px; padding:5px 7px;}
-  #iitOthBody .vector-ws1-sim-controls {gap:3px;}
-  #iitOthBody .vector-ws1-sim-controls button,
-  #iitOthBody .vector-ws1-toolbar .vector-close {flex-basis:27px;width:27px;height:27px!important;font-size:15px;}
-  #iitOthBody .vector-ws1-toolbar .vector-close {font-size:19px;}
-  #iitOthBody .vector-ws1-toolbar .vector-3d {font-size:11px;}
+  #iitOthBody .vector-ws1-toolbar .vector-close {flex-basis:28px;height:28px!important;font-size:19px;}
 }
-@media(max-width:350px) {
-  #iitOthBody .vector-ws1-toolbar {gap:3px;flex-wrap:wrap;}
-  #iitOthBody .vector-ws1-toolbar .vector-view-switch {font-size:11px;padding-inline:5px;}
-}
-
+#iitOthBody .vector-figure {min-width:0;display:flex;flex-direction:column;}
+#iitOthBody .vector-figure iframe {border:0;box-sizing:border-box;}
+#iitOthBody .vector-ws1-sim-controls {display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:6px 0 12px;}
+#iitOthBody .vector-ws1-sim-controls button {width:auto;flex:none;font-size:12px;padding:6px 8px;}
+#iitOthBody .vector-ws1-solution:is(:fullscreen,.vector-ws1-fullscreen) .vector-ws1-written {display:flex!important;flex-direction:column;flex:1;min-height:0;}
+#iitOthBody .vector-ws1-solution:is(:fullscreen,.vector-ws1-fullscreen) :is(.vector-ws1-steps,.vector-ws1-context) {display:none;}
+#iitOthBody .vector-ws1-solution:is(:fullscreen,.vector-ws1-fullscreen) .vector-figure {max-width:none;width:100%;margin:0;}
 #iitOthBody .vector-figure iframe {display:block;width:100%;height:215px;border:0;}
 #iitOthBody .vector-figure {max-width:480px;margin:0 auto 6px;}
 @media(min-width:850px){
