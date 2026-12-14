@@ -1671,7 +1671,7 @@ function vectorWorksheetSolutionHTML(q, idx) {
       <button type="button" class="vector-close" aria-label="Return to question" title="Return to question" onclick="vectorWorksheetClose(this)">×</button>
     </div>
     <div class="vector-ws1-written">
-      <div class="vector-figure vector-ws1-sim">
+      <div class="vector-figure vector-ws1-sim${q.flatDiagram?' vector-flat':''}">
         <iframe title="Vector construction for question ${number}" data-src="${q.solutionSimulation}" sandbox="allow-scripts" allowfullscreen></iframe>
       <span class="vector-ws1-sim-controls">
         <button type="button" aria-label="Play simulation" title="Play simulation" onclick="vectorWorksheetControl(this,'play')">▶ Play</button>
@@ -1728,6 +1728,12 @@ document.addEventListener('fullscreenchange',()=>{
   });
 });
 window.addEventListener('message',e=>{
+  if(e.data?.type==='p4f-vector-sweep'){
+    for(const frame of document.querySelectorAll('.vector-flat iframe')){
+      if(frame.contentWindow===e.source)frame.parentElement.classList.toggle('sweeping',!!e.data.active);
+    }
+    return;
+  }
   if(e.data?.type!=='p4f-vector-view')return;
   for(const box of document.querySelectorAll('.vector-ws1-solution')){
     if(box.querySelector('.vector-ws1-sim iframe')?.contentWindow!==e.source)continue;
@@ -2563,7 +2569,7 @@ async function renderIITOthersView() {
     await new Promise(resolve => {
       const script = document.createElement('script');
       script.dataset.iitoth = '1';
-      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.7';
+      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.8';
       script.onload = resolve;
       script.onerror = () => { script.remove(); resolve(); };
       document.head.appendChild(script);

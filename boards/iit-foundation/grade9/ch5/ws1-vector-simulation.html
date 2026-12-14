@@ -12,9 +12,10 @@
   .stage{flex:1;min-height:0;overflow:hidden;position:relative}
   svg{display:block;width:100%;height:100%}svg.spatial{cursor:grab;touch-action:none}svg.spatial:active{cursor:grabbing}
   #live{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:4px;color:#6d28d9;font-weight:500;font-variant-numeric:tabular-nums;text-align:center;min-height:38px}
-  #live:empty{display:none}
+  #live:empty,#caption:empty{display:none}
   #caption{font-size:12px;color:#625777;text-align:center;margin:0}
   @media(max-width:420px){main{padding:6px;gap:6px}#live{font-size:12px;padding:6px}#caption{font-size:11px}}
+  @media(max-height:125px){main{padding:2px;gap:1px}#live{padding:1px;min-height:0;font-size:12px;gap:2px 10px}}
 </style>
 </head>
 <body>
@@ -64,7 +65,7 @@
     // a wide desktop coordinate system and shrinking every label.
     const mobile=svg.clientWidth>0 && svg.clientWidth<480;
     const W=mobile?Math.max(280,svg.clientWidth):500;
-    const H=mobile?Math.max(220,Math.min(350,svg.clientHeight)):260;
+    const H=svg.clientHeight<125?Math.max(64,svg.clientHeight):mobile?Math.max(220,Math.min(350,svg.clientHeight)):260;
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     const mode=cfg.mode;
     const base=spatial&&c3?cfg.spatialExample:cfg.v;
@@ -115,7 +116,7 @@
     const projected=endpointList.map(project);
     const xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
     const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
-    const scale=Math.min((W-90)/Math.max(maxx-minx,.01),(H-70)/Math.max(maxy-miny,.01));
+    const scale=Math.min((W-90)/Math.max(maxx-minx,.01),(H-(H<125?36:70))/Math.max(maxy-miny,.01));
     const map=v=>{const [x,y]=project(v);return[W/2+(x-(minx+maxx)/2)*scale,H/2-(y-(miny+maxy)/2)*scale]};
     svg.replaceChildren();
     function line(a,b,color,width,dash='none') {
@@ -169,11 +170,13 @@
     if(cfg.unit)for(let i=0;i<output.length;i++)if(!output[i].includes("°"))output[i]+=" "+cfg.unit;
     live.replaceChildren(...output.map(text=>{const s=document.createElement('span');s.textContent=text;return s}));
   }
-  function reset(){cancelAnimationFrame(raf);spatial=inherent3d;yaw=-.65;pitch=.45;updateView();draw(1)}
+  function sweep(active){if(cfg.sweep)parent.postMessage({type:'p4f-vector-sweep',active},'*')}
+  function reset(){sweep(false);cancelAnimationFrame(raf);spatial=inherent3d;yaw=-.65;pitch=.45;updateView();draw(1)}
   function play(){
+    sweep(true);
     cancelAnimationFrame(raf);
     const start=performance.now();
-    function tick(now){const t=Math.min(1,(now-start)/3200);draw(t);if(t<1)raf=requestAnimationFrame(tick)}
+    function tick(now){const t=Math.min(1,(now-start)/3200);draw(t);if(t<1)raf=requestAnimationFrame(tick);else sweep(false)}
     raf=requestAnimationFrame(tick);
   }
   window.addEventListener('message',e=>{
