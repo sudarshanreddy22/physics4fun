@@ -1664,6 +1664,7 @@ function vectorWorksheetSolutionHTML(q, idx) {
     </div>
     <div class="vector-ws1-written">
       <div class="vector-ws1-context"><strong>${mathify(q.solutionSummary || q.question)}</strong></div>
+      <div class="vector-figure"><iframe title="Vector diagram for question ${number}" data-src="${q.solutionSimulation}&amp;diagram=1" sandbox="allow-scripts"></iframe></div>
       <div class="vector-ws1-steps">${steps.map(step=>`<div class="vector-step-copy">${mathify(step)}</div>`).join('')}</div>
     </div>
     <div class="vector-ws1-sim" hidden>
@@ -1695,11 +1696,13 @@ function vectorWorksheetSolutionView(card,on) {
   p4fPlaceQuestionTools(card);
   Array.from(card.children).filter(el=>el!==box).forEach(el=>p4fSetHidden(el,on));
   card.classList.toggle('vector-ws1-open',!!on);
+  const diagram=box.querySelector('.vector-figure iframe');
+  if(on && diagram && !diagram.hasAttribute('src'))diagram.src=diagram.dataset.src;
   const button=box.querySelector('.vector-view-switch');
   if(button)switchVectorWorksheetView(button,false);
 }
 function vectorWorksheetControl(button,control) {
-  button.closest('.vector-ws1-solution').querySelector('iframe').contentWindow?.postMessage({type:'p4f-vector-control',control},'*');
+  button.closest('.vector-ws1-solution').querySelector('.vector-ws1-sim iframe').contentWindow?.postMessage({type:'p4f-vector-control',control},'*');
 }
 function vectorWorksheetExitFullscreen(box) {
   if(document.fullscreenElement===box)document.exitFullscreen?.().catch(()=>{});
@@ -1729,7 +1732,7 @@ document.addEventListener('fullscreenchange',()=>{
 window.addEventListener('message',e=>{
   if(e.data?.type!=='p4f-vector-view')return;
   for(const box of document.querySelectorAll('.vector-ws1-solution')){
-    if(box.querySelector('iframe')?.contentWindow!==e.source)continue;
+    if(box.querySelector('.vector-ws1-sim iframe')?.contentWindow!==e.source)continue;
     const button=box.querySelector('.vector-3d');
     if(button)button.setAttribute('aria-pressed',String(!!e.data.spatial));
     break;
@@ -2562,7 +2565,7 @@ async function renderIITOthersView() {
     await new Promise(resolve => {
       const script = document.createElement('script');
       script.dataset.iitoth = '1';
-      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.4';
+      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.5';
       script.onload = resolve;
       script.onerror = () => { script.remove(); resolve(); };
       document.head.appendChild(script);
@@ -2640,7 +2643,8 @@ function singleLevelWorksheetQuestions(w) {
 }
 function availableWorksheetLevels(w) {
   if (!w || isSingleLevelWorksheetChapter()) return [];
-  return IIT_OTH_LEVELS.filter(l => Array.isArray(w[l.id]));
+  return IIT_OTH_LEVELS.filter(l => Array.isArray(w[l.id])).map(l =>
+    w[l.id][0]?.vectorWorksheetLayout ? {...l,dot:'#6d28d9'} : l);
 }
 
 function worksheetHasLevels(w) {
@@ -2664,20 +2668,20 @@ function renderIITOthTabs() {
     if(grouped && w.group!==active.group) return '';
     const selected=i===IITOTH.worksheetIdx;
     const label=w.name || 'Worksheet '+(i+1);
-    const color=iitColor(i);
+    const color=w.core?.[0]?.vectorWorksheetLayout?'#6d28d9':iitColor(i);
     const levels=selected?availableWorksheetLevels(w):[];
     return tab(label,color,selected,'selectIITOthWorksheet('+i+')',String(label).match(/\d+/)?.[0]||String(label).charAt(0))+
       levels.map(l=>{const label=CUR.slug==='kinematics' ? ({core:'Level-I',optimal:'Level-II',achiever:'Level-III'}[l.id]||l.label) : l.label;return tab(label,l.dot,l.id===IITOTH.level,"selectIITOthLevel('"+l.id+"')",label.split('-').pop());}).join('');
   }).join('');
   const groupRows = grouped ? groups.map((g,i)=>{
     const selected=active.group===g;
-    const heading=tab(g,iitColor(i),selected,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1);
+    const heading=tab(g,selected&&active.core?.[0]?.vectorWorksheetLayout?'#6d28d9':iitColor(i),selected,'selectIITOthWorksheet('+IITOTH.worksheets.findIndex(w=>w.group===g)+')',i+1);
     if(!selected)return '<div class="p4f-ws-group">'+heading+'</div>';
     const conceptRows=[], regularRows=[];
     IITOTH.worksheets.forEach((w,j)=>{
       if(w.group!==g)return;
       const label=w.name||'Worksheet '+(j+1), chosen=j===IITOTH.worksheetIdx;
-      const item=tab(label,iitColor(j),chosen,'selectIITOthWorksheet('+j+')',String(label).match(/\d+/)?.[0]||String(label).charAt(0));
+      const item=tab(label,w.core?.[0]?.vectorWorksheetLayout?'#6d28d9':iitColor(j),chosen,'selectIITOthWorksheet('+j+')',String(label).match(/\d+/)?.[0]||String(label).charAt(0));
       const levels=chosen?availableWorksheetLevels(w).map(l=>tab(l.label,l.dot,l.id===IITOTH.level,"selectIITOthLevel('"+l.id+"')",l.label.split('-').pop())).join(''):'';
       (/concept/i.test(label)?conceptRows:regularRows).push(item+levels);
     });
@@ -2717,7 +2721,7 @@ function renderIITOthLevel() {
   IIT_PRACTICE.index = 0;
 
   const selectedLevel = IIT_OTH_LEVELS.find(l => l.id === IITOTH.level);
-  const accent = hasLevels && selectedLevel
+  const accent = qArray[0]?.vectorWorksheetLayout ? '#6d28d9' : hasLevels && selectedLevel
     ? selectedLevel.dot
     : iitColor(IITOTH.worksheetIdx);
 

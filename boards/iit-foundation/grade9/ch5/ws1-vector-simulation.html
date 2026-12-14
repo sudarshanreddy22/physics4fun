@@ -5,316 +5,193 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vector construction</title>
 <style>
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{font:14px/1.35 system-ui,sans-serif;color:#30244c;background:#fff}
-main{height:100%;min-height:0;display:flex;flex-direction:column;gap:6px;padding:7px 10px}
-.stage{flex:1;min-height:150px;overflow:hidden;position:relative;background:#faf9ff;border:1px solid #e6e0f5;border-radius:8px}
-svg{display:block;width:100%;height:100%;touch-action:none;user-select:none}
-svg.spatial{cursor:grab}svg.dragging{cursor:grabbing}
-.vector-tip{cursor:grab;outline:none}.vector-tip:focus-visible{stroke:#111827;stroke-width:3}
-#live{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 18px;font-size:14px;font-weight:650;padding:3px;color:#166534;font-variant-numeric:tabular-nums;text-align:center}
-#caption{font-size:12px;color:#514667;text-align:center;margin:0;line-height:1.35}
-@media(max-width:420px){main{padding:5px;gap:5px}#live{font-size:12px;gap:3px 9px}#caption{font-size:11px}}
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font:14px/1.4 system-ui,sans-serif;color:#30244c;background:#fff}
+  main{height:100%;display:flex;flex-direction:column;gap:8px;padding:10px;max-width:1000px;margin:auto}
+  .stage{flex:1;min-height:0;overflow:hidden;position:relative}
+  svg{display:block;width:100%;height:100%}svg.spatial{cursor:grab;touch-action:none}svg.spatial:active{cursor:grabbing}
+  #live{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:4px;color:#6d28d9;font-weight:500;font-variant-numeric:tabular-nums;text-align:center;min-height:38px}
+  #live:empty{display:none}
+  #caption{font-size:12px;color:#625777;text-align:center;margin:0}
+  @media(max-width:420px){main{padding:6px;gap:6px}#live{font-size:12px;padding:6px}#caption{font-size:11px}}
 </style>
 </head>
 <body>
 <main>
-  <div class="stage"><svg id="diagram" viewBox="0 0 500 260" role="group" aria-label="Interactive vector construction diagram"></svg></div>
-  <div id="live" aria-live="off"></div>
+  <div class="stage"><svg id="diagram" viewBox="0 0 500 260" role="img" aria-label="Vector construction diagram"></svg></div>
+  <div id="live"></div>
   <p id="caption"></p>
 </main>
 <script>
 (() => {
-  'use strict';
-  const svg=document.getElementById('diagram'),live=document.getElementById('live'),caption=document.getElementById('caption');
-  const ns='http://www.w3.org/2000/svg';
+  const svg = document.getElementById('diagram');
+  const live = document.getElementById('live');
+  const ns = 'http://www.w3.org/2000/svg';
   let cfg;
-  try{
-    cfg=JSON.parse(new URLSearchParams(location.search).get('model'));
-    if(!cfg||!Array.isArray(cfg.v)||!cfg.v.length||cfg.v.length>20||
-      !cfg.v.every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite))||
-      !['sum','both','difference','polygon'].includes(cfg.mode)||
-      (['both','difference'].includes(cfg.mode)&&cfg.v.length!==2))throw Error('Invalid model');
-  }catch(error){live.textContent='The vector model could not be loaded.';return;}
-  const O=[0,0,0],palette=['#6941c6','#b45309','#2563eb','#be185d','#0e7490','#7e22ce'];
-  const green='#15803d',magenta='#be185d',axisColor='#64748b';
-  const plus=(a,b)=>a.map((n,i)=>n+b[i]),minus=(a,b)=>a.map((n,i)=>n-b[i]),times=(a,k)=>a.map(n=>n*k);
-  const magnitude=a=>Math.hypot(...a),dot=(a,b)=>a.reduce((s,n,i)=>s+n*b[i],0);
-  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v)),copy=v=>v.map(a=>a.slice());
-  const fmt=x=>Math.abs(x)<1e-8?'0':Number(x.toFixed(2)).toLocaleString('en-US',{maximumFractionDigits:2});
-  const unit=cfg.unit?' '+cfg.unit:'';
-  const name=i=>cfg.labels?.[i]||String.fromCharCode(65+i);
-  const resultName=cfg.resultLabel||'R';
+  try {
+    cfg = JSON.parse(new URLSearchParams(location.search).get('model'));
+    if (!Array.isArray(cfg.v) || !cfg.v.length || cfg.v.length>20 ||
+        !cfg.v.every(v=>v.length===3 && v.every(Number.isFinite)) ||
+        !['sum','both','difference','polygon'].includes(cfg.mode)) throw Error('Invalid model');
+  } catch(error) { live.textContent='The vector model could not be loaded.'; return; }
+  const O=[0,0,0], palette=['#2563eb','#b45309','#0e7490','#be185d'];
+  const plus=(a,b)=>a.map((n,i)=>n+b[i]), minus=(a,b)=>a.map((n,i)=>n-b[i]);
+  const times=(a,k)=>a.map(n=>n*k), magnitude=a=>Math.hypot(...a);
+  const fmt=x=>String(+x.toFixed(2));
   const inherent3d=cfg.v.some(v=>Math.abs(v[2])>1e-8);
-  const c3=Array.isArray(cfg.spatialExample)&&cfg.spatialExample.length===cfg.v.length&&cfg.spatialExample.every(v=>Array.isArray(v)&&v.length===3&&v.every(Number.isFinite));
+  const c3=Array.isArray(cfg.spatialExample)&&cfg.spatialExample.length===cfg.v.length&&cfg.spatialExample.every(v=>v.length===3&&v.every(Number.isFinite));
   const can3d=!!cfg.allow3d&&(inherent3d||c3);
-  let planar=copy(cfg.v),spatialVectors=c3?copy(cfg.spatialExample):planar;
-  let spatial=inherent3d,yaw=-.65,pitch=.45,progress=1,raf=0,drag=null,scene=null;
-  const active=()=>spatial&&c3?spatialVectors:planar;
-  const theta=(a,b)=>{const prod=magnitude(a)*magnitude(b);return prod>1e-10?Math.acos(clamp(dot(a,b)/prod,-1,1))*180/Math.PI:null;};
-  const heading=v=>{const a=((Math.atan2(v[1],v[0])*180/Math.PI)%360+360)%360;return a>359.995?0:a;};
-  const bearing=v=>magnitude(v)<1e-8?'—':fmt(heading(v))+'°';
-  function basis(){
-    if(!spatial)return [[1,0,0],[0,1,0]];
-    return [[Math.cos(yaw),-Math.sin(yaw),0],[Math.sin(yaw)*Math.sin(pitch),Math.cos(yaw)*Math.sin(pitch),Math.cos(pitch)]];
-  }
+  const diagram=new URLSearchParams(location.search).has('diagram');
+  const diffLabel=(cfg.labels?.[0]||'A')+' − '+(cfg.labels?.[1]||'B');
+  if(diagram)live.style.display='none';
+  let spatial=inherent3d||(diagram&&c3), yaw=-.65, pitch=.45, progress=1, raf;
+  const caption=document.getElementById('caption');
   function updateView(){
     svg.classList.toggle('spatial',spatial);
-    const instructions=spatial?'Drag arrow tips to change directions; drag empty space to rotate the 3D view.':
-      inherent3d?'XY projection. Drag arrow tips to rotate the XY components.':
-      'Drag the coloured arrow tips to change direction. Vector lengths stay fixed.';
-    caption.textContent=instructions+(cfg.compass?' Angles are measured counterclockwise from east.':' Angles are measured counterclockwise from +x.');
-    if(c3&&spatial)caption.textContent+=' Illustrative 3D example.';
-    if(can3d)parent.postMessage({type:'p4f-vector-view',spatial},'*');
+    caption.textContent=spatial?'Drag to rotate the 3D view.':inherent3d?'XY projection of the 3D vectors.':c3?'Illustrative vectors.':'';
+    if(can3d&&!diagram)parent.postMessage({type:'p4f-vector-view',spatial},'*');
   }
-  function element(tag,attrs,text){
-    const n=document.createElementNS(ns,tag);
-    Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,String(v)));
-    if(text!==undefined)n.textContent=text;
-    svg.append(n);return n;
+  function element(tag,attrs,text) {
+    const node=document.createElementNS(ns,tag);
+    Object.entries(attrs).forEach(([k,v])=>node.setAttribute(k,v));
+    if(text!==undefined)node.textContent=text;
+    svg.append(node); return node;
   }
-  function angleText(a,b,tag){const angle=theta(a,b);return angle===null?tag+' undefined':tag+' = '+fmt(angle)+'°';}
-  function displayVectors(t){
-    const v=copy(active());
-    if(cfg.sweep&&v.length===2&&t<1&&!spatial){
-      const a=Math.atan2(v[0][1],v[0][0]),end=Math.atan2(v[1][1],v[1][0]);
-      const start=a+(cfg.startAngle==null?180:cfg.startAngle)*Math.PI/180;
-      // Sweep from the specified relative angle to the current (possibly dragged) target direction.
-      let delta=end-start;while(delta>Math.PI)delta-=2*Math.PI;while(delta< -Math.PI)delta+=2*Math.PI;
-      const angle=start+delta*t,len=Math.hypot(v[1][0],v[1][1]);
-      v[1]=[len*Math.cos(angle),len*Math.sin(angle),v[1][2]];
-      return v;
-    }
-    return v.map(a=>times(a,t));
-  }
-  function draw(t){
-    progress=clamp(t,0,1);
-    const W=Math.max(280,svg.clientWidth||500),H=Math.max(180,svg.clientHeight||260),small=W<450;
+  function draw(t) {
+    progress=t;
+    // A near-square view on phones uses the whole stage instead of letterboxing
+    // a wide desktop coordinate system and shrinking every label.
+    const mobile=svg.clientWidth>0 && svg.clientWidth<480;
+    const W=mobile?Math.max(280,svg.clientWidth):500;
+    const H=mobile?Math.max(220,Math.min(350,svg.clientHeight)):260;
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-    const [ux,uy]=basis(),project=v=>[dot(v,ux),dot(v,uy)];
-    const vectors=displayVectors(progress),base=active(),mode=cfg.mode,sum=vectors.reduce(plus,O);
-    const arrows=[],guides=[],origins=[];
-    const arrow=(a,b,label,color,width=3.2,index=null)=>arrows.push({a,b,label,color,width,index});
+    const mode=cfg.mode;
+    const base=spatial&&c3?cfg.spatialExample:cfg.v;
+    let vectors=base.map(v=>v.slice());
+    if(cfg.sweep && vectors.length===2) {
+      const length=magnitude(vectors[1]);
+      const end=Math.atan2(vectors[1][1],vectors[1][0]);
+      const start=(cfg.startAngle==null?180:cfg.startAngle)*Math.PI/180;
+      const a=start+(end-start)*t;
+      vectors[1]=[length*Math.cos(a),length*Math.sin(a),0];
+    } else vectors=vectors.map(v=>times(v,t));
+    const project=v=>{
+      if(!spatial)return v.slice(0,2);
+      const x=v[0]*Math.cos(yaw)-v[1]*Math.sin(yaw);
+      const depth=v[0]*Math.sin(yaw)+v[1]*Math.cos(yaw);
+      return [x,v[2]*Math.cos(pitch)+depth*Math.sin(pitch)];
+    };
+    const arrows=[],guides=[];
+    function arrow(a,b,label,color,width=3.3){arrows.push({a,b,label,color,width})}
+    const sum=vectors.reduce(plus,O),finalSum=base.reduce(plus,O);
     let start=O;
     vectors.forEach((v,i)=>{
-      const tail=mode==='polygon'?start:O,tip=plus(tail,v);
-      origins.push(tail);
-      const label=mode==='polygon'&&vectors.length>5?name(i):name(i)+' · '+fmt(magnitude(v))+unit;
-      arrow(tail,tip,label,palette[i%palette.length],3.4,i);
+      const label=cfg.labels?.[i]||String.fromCharCode(65+i);
+      arrow(mode==='polygon'?start:O,mode==='polygon'?plus(start,v):v,label,palette[i%palette.length]);
       if(mode!=='polygon'&&i>0)guides.push([start,plus(start,v)]);
       if(mode!=='polygon'&&i===1&&vectors.length===2)guides.push([v,plus(start,v)]);
       start=plus(start,v);
     });
-    if(mode!=='difference')arrow(O,sum,resultName+' · '+fmt(magnitude(sum))+unit,green,4.1);
-    if(mode==='difference'||mode==='both')arrow(vectors[1],vectors[0],name(0)+' − '+name(1),magenta,3.8);
-    if(cfg.showComponents&&!spatial){
+    if(mode!=='difference')arrow(O,sum,cfg.resultLabel||'R','#6d28d9',4);
+    if(mode==='difference'||mode==='both')arrow(vectors[1],vectors[0],diffLabel,'#be185d',3.7);
+    if(cfg.showComponents) {
       vectors.forEach((v,i)=>{
-        const x=[v[0],0,0],y=[0,v[1],0];
-        if(magnitude(x)>1e-6){arrow(O,x,name(i)+'ₓ','#64748b',1.8);guides.push([x,v]);}
-        if(magnitude(y)>1e-6){arrow(O,y,name(i)+'ᵧ','#087f8c',1.8);guides.push([y,v]);}
+        const x=[v[0],0,0],y=[0,v[1],0],label=cfg.labels?.[i]||String.fromCharCode(65+i);
+        if(magnitude(x)>1e-6){arrow(O,x,label+'ₓ','#64748b',2);guides.push([x,v])}
+        if(magnitude(y)>1e-6){arrow(O,y,label+'ᵧ','#087f8c',2);guides.push([y,v])}
       });
     }
-    const points=[O,...base,base.reduce(plus,O),...arrows.flatMap(a=>[a.a,a.b]),...guides.flat()];
-    if(mode==='polygon'){let p=O;base.forEach(v=>{p=plus(p,v);points.push(p);});}
-    const projected=points.map(project);
-    let minx=Math.min(...projected.map(p=>p[0])),maxx=Math.max(...projected.map(p=>p[0]));
-    let miny=Math.min(...projected.map(p=>p[1])),maxy=Math.max(...projected.map(p=>p[1]));
-    // Two-vector constructions have a stable origin and scale: every possible
-    // orientation and resultant remains in view while a tip is dragged.
-    if(mode!=='polygon'){
-      const radius=Math.max(1e-6,...base.map(magnitude),base.reduce((s,v)=>s+magnitude(v),0));
-      minx=miny=-radius;maxx=maxy=radius;
-    }else{
-      const pad=Math.max(1,...base.map(magnitude))*.35;
-      minx-=pad;maxx+=pad;miny-=pad;maxy+=pad;
+    const axes=[];
+    if(spatial||inherent3d||cfg.showComponents) {
+      const length=Math.max(1,...base.map(magnitude))*.8;
+      for(let i=0;i<(spatial?3:2);i++){
+        const axis=O.slice();axis[i]=length;axes.push([O,axis,'XYZ'[i]]);
+      }
     }
-    const margin=small?35:48;
-    let scale=Math.min((W-2*margin)/Math.max(maxx-minx,.01),(H-2*margin)/Math.max(maxy-miny,.01));
-    let centerX=(minx+maxx)/2,centerY=(miny+maxy)/2;
-    if(drag?.mode==='vector'&&drag.frame&&drag.frame.W===W&&drag.frame.H===H){
-      ({scale,centerX,centerY}=drag.frame);
-    }
-    const map=v=>{const [x,y]=project(v);return[W/2+(x-centerX)*scale,H/2-(y-centerY)*scale];};
-    scene={W,H,scale,centerX,centerY,ux,uy,origins,vectors,map};
+    // Fit the entire construction, including the final polygon and all guide lines.
+    const endpointList=[O,finalSum,...base,...arrows.flatMap(a=>[a.a,a.b]),...guides.flat(),...axes.map(a=>a[1])];
+    if(mode==='polygon'){let p=O;base.forEach(v=>{p=plus(p,v);endpointList.push(p)})}
+    const projected=endpointList.map(project);
+    const xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);
+    const minx=Math.min(...xs),maxx=Math.max(...xs),miny=Math.min(...ys),maxy=Math.max(...ys);
+    const scale=Math.min((W-90)/Math.max(maxx-minx,.01),(H-70)/Math.max(maxy-miny,.01));
+    const map=v=>{const [x,y]=project(v);return[W/2+(x-(minx+maxx)/2)*scale,H/2-(y-(miny+maxy)/2)*scale]};
     svg.replaceChildren();
-    function line2(A,B,color,width,dash='none'){
+    function line(a,b,color,width,dash='none') {
+      const A=map(a),B=map(b);
       element('line',{x1:A[0],y1:A[1],x2:B[0],y2:B[1],stroke:color,'stroke-width':width,'stroke-linecap':'round','stroke-dasharray':dash});
-    }
-    const line=(a,b,color,width,dash)=>{const A=map(a),B=map(b);line2(A,B,color,width,dash);return[A,B];};
-    function head(A,B,color,length=10){
-      const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);
-      if(len<1)return;
-      const x=dx/len,y=dy/len,l=Math.min(length,len*.55),s=Math.min(5,l*.6);
-      element('polygon',{points:[B,[B[0]-l*x+s*y,B[1]-l*y-s*x],[B[0]-l*x-s*y,B[1]-l*y+s*x]].map(p=>p.join(',')).join(' '),fill:color});
+      return[A,B];
     }
     const occupied=[];
-    const fs=small?12:14;
-    function label(value,x,y,color,dx=0,dy=-1,size=fs){
-      const width=Math.max(14,value.length*size*.58),height=size+4;
-      const offsets=[[dx*12,dy*14],[-dx*12,-dy*14],[0,-25],[0,25],[26,-18],[-26,-18],[26,18],[-26,18],[0,-39],[0,39]];
+    function label(text,x,y,color,dx=0,dy=-1) {
+      const width=Math.max(12,text.length*8.3),height=17;
+      // Fan nearby labels away from a shared arrow, keeping text inside the scene.
+      const offsets=[[dx*12,dy*14],[-dx*12,-dy*14],[0,-28],[0,28],[26,-18],[-26,-18],[26,18],[-26,18],[0,-43],[0,43]];
       let p;
-      for(const [ox,oy] of offsets){
-        const left=clamp(x+ox-width/2,5,Math.max(5,W-5-width)),top=clamp(y+oy-height/2,3,H-3-height);
-        const r={left,top,right:left+width,bottom:top+height};p=r;
+      for(const [ox,oy] of offsets) {
+        const left=Math.max(6,Math.min(W-6-width,x+ox-width/2)),top=Math.max(4,Math.min(H-4-height,y+oy-height/2));
+        const r={left,top,right:left+width,bottom:top+height};
+        p=r;
         if(!occupied.some(o=>r.left<o.right+3&&r.right+3>o.left&&r.top<o.bottom+3&&r.bottom+3>o.top))break;
       }
       occupied.push(p);
-      element('text',{x:p.left+width/2,y:p.top+height-3,'text-anchor':'middle',fill:color,'font-size':size,'font-weight':650,stroke:'#faf9ff','stroke-width':4,'stroke-linejoin':'round','paint-order':'stroke','pointer-events':'none'},value);
+      element('text',{x:p.left+width/2,y:p.top+height-3,'text-anchor':'middle',fill:color,'font-size':16,'font-weight':650,stroke:'#fff','stroke-width':4,'stroke-linejoin':'round','paint-order':'stroke'},text);
     }
-    const origin=map(O);
-    // Cartesian or compass direction axes make the arrow bearings unambiguous.
-    if(!spatial){
-      const [ox,oy]=origin;
-      line2([14,oy],[W-14,oy],'#b7becd',1.1,'4 5');head([W-30,oy],[W-14,oy],axisColor,7);
-      line2([ox,H-13],[ox,13],'#b7becd',1.1,'4 5');head([ox,29],[ox,13],axisColor,7);
-      label(cfg.compass?'E / +x':'+x',W-23,oy,axisColor,0,-1,11);
-      label(cfg.compass?'W / −x':'−x',23,oy,axisColor,0,-1,11);
-      label(cfg.compass?'N / +y':'+y',ox+18,17,axisColor,0,0,11);
-      label(cfg.compass?'S / −y':'−y',ox+18,H-13,axisColor,0,0,11);
-    }else{
-      const length=Math.max(...base.map(magnitude),1)*.85;
-      ['x','y','z'].forEach((n,i)=>{const axis=O.slice();axis[i]=length;const [A,B]=line(O,axis,axisColor,1.3,'4 4');head(A,B,axisColor,8);label('+'+n,B[0],B[1],axisColor,0,-1,12);});
-    }
-    guides.forEach(([a,b])=>line(a,b,'#a1a1b5',1.4,'5 4'));
-    // An actual angle arc, not just a number below a diagram. Angles are true
-    // 2D included angles; projected 3D angles are never drawn as true angles.
-    function arc(a,b,tag,r,color){
-      const deg=theta(a,b);
-      if(deg===null||spatial||Math.hypot(a[0],a[1])<1e-8||Math.hypot(b[0],b[1])<1e-8)return;
-      const a0=-Math.atan2(a[1],a[0]),b0=-Math.atan2(b[1],b[0]);
-      let sweep=b0-a0;while(sweep>Math.PI)sweep-=2*Math.PI;while(sweep< -Math.PI)sweep+=2*Math.PI;
-      const [cx,cy]=origin,x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0);
-      const x1=cx+r*Math.cos(a0+sweep),y1=cy+r*Math.sin(a0+sweep);
-      if(Math.abs(sweep)>0.01)element('path',{d:`M ${x0} ${y0} A ${r} ${r} 0 0 ${sweep>0?1:0} ${x1} ${y1}`,fill:'none',stroke:color,'stroke-width':1.7,'stroke-linecap':'round'});
-      const mid=a0+sweep/2,rr=r+13;
-      label(tag+' '+fmt(deg)+'°',cx+rr*Math.cos(mid),cy+rr*Math.sin(mid),color,0,Math.abs(sweep)<.01?-1:0,small?11:12);
-    }
-    if(vectors.length===2&&!spatial&&!inherent3d){
-      const short=Math.min(magnitude(vectors[0]),magnitude(vectors[1]))*scale;
-      const radius=clamp(short*.5,15,small?28:39);
-      arc(vectors[0],vectors[1],'θ',radius,'#475569');
-      if(cfg.resultAngles&&magnitude(sum)>1e-8){
-        arc(vectors[0],sum,'θ₁',radius+16,palette[0]);
-        arc(sum,vectors[1],'θ₂',radius+28,palette[1]);
-      }
-    }
-        const ordered=arrows.slice().sort((a,b)=>magnitude(minus(b.b,b.a))-magnitude(minus(a.b,a.a)));
-    const labels=[],handles=[];
+    axes.forEach(([a,b,name])=>{const [,B]=line(a,b,'#7c879b',1.5,'5 4');label(name,B[0],B[1],'#64748b')});
+    guides.forEach(([a,b])=>line(a,b,'#a1a1b5',1.5,'5 4'));
+    // Draw longer collinear vectors first so shorter vectors and arrowheads remain visible.
+    const ordered=arrows.slice().sort((a,b)=>magnitude(minus(b.b,b.a))-magnitude(minus(a.b,a.a)));
+    const labels=[];
     ordered.forEach((a,i)=>{
       const [A,B]=line(a.a,a.b,a.color,a.width);
-      const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy);
-      if(len>1){head(A,B,a.color);labels.push([a.label,A[0]+dx*.62,A[1]+dy*.62,a.color,-dy/len,dx/len*(i%2?-1:1)]);}
-      else if(progress>.99){element('circle',{cx:A[0],cy:A[1],r:3.5,fill:a.color});labels.push([a.label,A[0],A[1],a.color]);}
-      if(a.index!==null&&progress>.999&&magnitude(base[a.index])>1e-8)handles.push({i:a.index,B,color:a.color});
+      const dx=B[0]-A[0],dy=B[1]-A[1],length=Math.hypot(dx,dy);
+      if(length>1){
+        const ux=dx/length,uy=dy/length,head=Math.min(12,length*.5);
+        element('polygon',{points:[B,[B[0]-head*ux+5*uy,B[1]-head*uy-5*ux],[B[0]-head*ux-5*uy,B[1]-head*uy+5*ux]].map(p=>p.join(',')).join(' '),fill:a.color});
+        labels.push([a.label,A[0]+dx*.64,A[1]+dy*.64,a.color,-uy,ux*(i%2?-1:1)]);
+      } else if(t>.99) {
+        element('circle',{cx:A[0],cy:A[1],r:4,fill:a.color});labels.push([a.label,A[0],A[1],a.color]);
+      }
     });
+    const origin=map(O);
     element('circle',{cx:origin[0],cy:origin[1],r:3.3,fill:'#30244c'});
     labels.forEach(args=>label(...args));
-    // Handles are drawn above every arrow so touch targets remain usable.
-    // If arrow tips coincide, fan the handles slightly apart and tether them.
-    const placed=[];
-    handles.forEach(({i,B,color})=>{
-      let p=B.slice();const offsets=[[0,0],[0,-17],[17,0],[0,17],[-17,0],[13,-13]];
-      for(const [dx,dy] of offsets){
-        p=[clamp(B[0]+dx,13,W-13),clamp(B[1]+dy,13,H-13)];
-        if(!placed.some(a=>Math.hypot(a[0]-p[0],a[1]-p[1])<15))break;
-      }
-      placed.push(p);
-      if(Math.hypot(p[0]-B[0],p[1]-B[1])>1)line2(B,p,color,1.1,'2 3');
-      element('circle',{cx:p[0],cy:p[1],r:8,fill:'#fff',stroke:color,'stroke-width':2.5,'pointer-events':'none'});
-      const handle=element('circle',{cx:p[0],cy:p[1],r:14,fill:'transparent',stroke:'transparent',class:'vector-tip','data-vector-index':i,tabindex:0,role:'button','aria-label':'Rotate vector '+name(i)+' by dragging or using arrow keys'});
-      handle.setAttribute('data-tip-x',B[0]);handle.setAttribute('data-tip-y',B[1]);
-    });
     const output=[];
-    if(vectors.length===2){
-      output.push(angleText(vectors[0],vectors[1],inherent3d&&!spatial?'3D θ':'θ'));
-      if(cfg.resultAngles&&magnitude(sum)>1e-8)output.push(angleText(vectors[0],sum,'θ₁'),angleText(sum,vectors[1],'θ₂'));
-      if(cfg.showBearings&&!inherent3d)output.push(name(0)+' direction '+bearing(vectors[0]),name(1)+' direction '+bearing(vectors[1]));
+    if(vectors.length===2 && !inherent3d && !spatial) {
+      const [a,b]=vectors;
+      const dot=a.reduce((s,x,i)=>s+x*b[i],0),product=magnitude(a)*magnitude(b);
+      if(product>1e-8)output.push('θ = '+fmt(Math.acos(Math.max(-1,Math.min(1,dot/product)))*180/Math.PI)+'°');
     }
-    if(mode!=='difference'){
-      output.push('|'+resultName+'| = '+fmt(magnitude(sum))+unit);
-      if(!inherent3d&&!spatial&&magnitude(sum)>1e-8)output.push(resultName+' direction '+bearing(sum)+' from '+(cfg.compass?'E':'+x'));
-    }
-    if(mode==='difference'||mode==='both')output.push('|'+name(0)+' − '+name(1)+'| = '+fmt(magnitude(minus(vectors[0],vectors[1])))+unit);
-    if(inherent3d||spatial)output.push(resultName+' = ('+sum.map(fmt).join(', ')+')'+unit);
-    if(mode==='polygon'&&vectors.length>2){
-      const adjacent=vectors.slice(1).map((v,i)=>theta(vectors[i],v)).filter(a=>a!==null);
-      if(adjacent.length){const min=Math.min(...adjacent),max=Math.max(...adjacent);output.push(Math.abs(max-min)<.01?'Successive angle: '+fmt(min)+'°':'Adjacent angles: '+fmt(min)+'°–'+fmt(max)+'°');}
-      if(vectors.length>5)output.push(vectors.length+' vectors · '+fmt(magnitude(vectors[0]))+unit+' each');
-    }
-    live.replaceChildren(...output.map(value=>{const s=document.createElement('span');s.textContent=value;return s;}));
+    if(diagram&&!spatial&&!inherent3d&&!c3)caption.textContent=output[0]||'';
+    if(mode!=='difference')output.push('Resultant magnitude = '+fmt(magnitude(sum)));
+    if(mode==='difference'||mode==='both')output.push('|'+diffLabel+'| = '+fmt(magnitude(minus(vectors[0],vectors[1]))));
+    if(cfg.unit)for(let i=0;i<output.length;i++)if(!output[i].includes("°"))output[i]+=" "+cfg.unit;
+    live.replaceChildren(...output.map(text=>{const s=document.createElement('span');s.textContent=text;return s}));
   }
-  function stop(){cancelAnimationFrame(raf);raf=0;}
-  function reset(){
-    stop();drag=null;svg.classList.remove('dragging');planar=copy(cfg.v);spatialVectors=c3?copy(cfg.spatialExample):planar;
-    spatial=inherent3d;yaw=-.65;pitch=.45;updateView();draw(1);
-  }
+  function reset(){cancelAnimationFrame(raf);spatial=inherent3d;yaw=-.65;pitch=.45;updateView();draw(1)}
   function play(){
-    stop();drag=null;svg.classList.remove('dragging');
+    cancelAnimationFrame(raf);
     const start=performance.now();
-    function tick(now){const t=Math.min(1,(now-start)/3200);draw(t);if(t<1)raf=requestAnimationFrame(tick);else raf=0;}
-    draw(0);raf=requestAnimationFrame(tick);
+    function tick(now){const t=Math.min(1,(now-start)/3200);draw(t);if(t<1)raf=requestAnimationFrame(tick)}
+    raf=requestAnimationFrame(tick);
   }
-  function point(e){
-    const r=svg.getBoundingClientRect();
-    return[(e.clientX-r.left)*scene.W/Math.max(r.width,1),(e.clientY-r.top)*scene.H/Math.max(r.height,1)];
-  }
-  function rotateFromDelta(v,dx,dy,frame){
-    // For a planar or XY projection, retain the initial vector length (and z).
-    if(!spatial){
-      const len=Math.hypot(v[0],v[1]),x=v[0]+dx/frame.scale,y=v[1]-dy/frame.scale,n=Math.hypot(x,y);
-      return len>1e-8&&n>1e-8?[x*len/n,y*len/n,v[2]]:v.slice();
-    }
-    const moved=plus(v,plus(times(frame.ux,dx/frame.scale),times(frame.uy,-dy/frame.scale))),n=magnitude(moved);
-    return n>1e-8?times(moved,magnitude(v)/n):v.slice();
-  }
-  svg.addEventListener('pointerdown',e=>{
-    if(!scene||e.button!==0&&e.pointerType==='mouse')return;
-    const hit=e.target.closest?.('[data-vector-index]');
-    if(hit){
-      e.preventDefault();stop();const i=Number(hit.getAttribute('data-vector-index'));
-      if(!Number.isInteger(i)||!active()[i])return;
-      drag={mode:'vector',id:e.pointerId,i,at:point(e),v:active()[i].slice(),frame:scene};
-    } else if(spatial){
-      e.preventDefault();stop();drag={mode:'camera',id:e.pointerId,x:e.clientX,y:e.clientY};
-    } else return;
-    svg.classList.add('dragging');svg.setPointerCapture?.(e.pointerId);
-  });
-  svg.addEventListener('pointermove',e=>{
-    if(!drag||drag.id!==e.pointerId)return;
-    e.preventDefault();
-    if(drag.mode==='camera'){yaw+=(e.clientX-drag.x)*.012;pitch=clamp(pitch+(e.clientY-drag.y)*.012,-1.45,1.45);drag.x=e.clientX;drag.y=e.clientY;}
-    else{
-      const [x,y]=point(e);active()[drag.i]=rotateFromDelta(drag.v,x-drag.at[0],y-drag.at[1],drag.frame);
-    }
-    draw(1);
-  });
-  function finishDrag(e){
-    if(!drag||drag.id!==e.pointerId)return;
-    drag=null;svg.classList.remove('dragging');draw(1);
-  }
-  for(const ev of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(ev,finishDrag);
-  svg.addEventListener('keydown',e=>{
-    const hit=e.target.closest?.('[data-vector-index]');
-    if(!hit||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
-    e.preventDefault();stop();
-    const i=Number(hit.getAttribute('data-vector-index')),v=active()[i];
-    if(!v)return;
-    if(!spatial){
-      const a=Math.atan2(v[1],v[0])+(['ArrowLeft','ArrowUp'].includes(e.key)?1:-1)*Math.PI/36,len=Math.hypot(v[0],v[1]);
-      active()[i]=[len*Math.cos(a),len*Math.sin(a),v[2]];
-    }else{
-      const step=Math.max(8,magnitude(v)*scene.scale*.09);
-      active()[i]=rotateFromDelta(v,e.key==='ArrowRight'?step:e.key==='ArrowLeft'?-step:0,e.key==='ArrowDown'?step:e.key==='ArrowUp'?-step:0,scene);
-    }
-    draw(1);svg.querySelector('[data-vector-index="'+i+'"]')?.focus();
-  });
   window.addEventListener('message',e=>{
-    if(e.source!==parent||e.data?.type!=='p4f-vector-control')return;
+    if(e.source!==parent || e.data?.type!=='p4f-vector-control')return;
     if(e.data.control==='play')play();
     if(e.data.control==='reset')reset();
-    if(e.data.control==='3d'&&can3d){stop();drag=null;svg.classList.remove('dragging');spatial=!spatial;updateView();draw(1);}
+    if(e.data.control==='3d'&&can3d){spatial=!spatial;updateView();draw(progress)}
   });
-  reset();
+  let drag=null;
+  svg.addEventListener('pointerdown',e=>{if(!spatial)return;drag={x:e.clientX,y:e.clientY};svg.setPointerCapture(e.pointerId);});
+  svg.addEventListener('pointermove',e=>{
+    if(!drag||!spatial)return;
+    yaw+=(e.clientX-drag.x)*.012;
+    pitch=Math.max(-1.45,Math.min(1.45,pitch+(e.clientY-drag.y)*.012));
+    drag={x:e.clientX,y:e.clientY};draw(progress);
+  });
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])svg.addEventListener(name,()=>drag=null);
+  updateView();draw(1);
   if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>draw(progress)).observe(svg);
 })();
 </script>
