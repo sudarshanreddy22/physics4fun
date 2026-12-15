@@ -1645,8 +1645,7 @@ function formatIITSolution(explanation) {
   return '<div class="iit-solution-split"><div class="iit-solution-calculation">' +
     mathify(calculation) + '</div><div class="iit-solution-diagram">' + diagram + '</div></div>';
 }
-/* Vectors-2 WS-1: keep the written calculation and the simulation as two
-   distinct views. The shared card and answer-state APIs still own navigation. */
+// Vectors-2 WS-1 uses a shared view preference across questions.
 // Share one relation column across all calculations, even across prose breaks.
 function vectorCalculationRow(step) {
   const prefix = '\\(\\displaystyle ';
@@ -1664,22 +1663,22 @@ function vectorCalculationRow(step) {
 function vectorWorksheetSolutionHTML(q, idx) {
   const number = q.no || idx + 1;
   const steps = q.solutionSteps || [q.explanation];
-  return `<div class="explanation vector-ws1-solution" style="display:none" aria-hidden="true" onclick="event.stopPropagation()">
+  return `<div class="explanation vector-ws1-solution" style="display:none" aria-hidden="true">
     <div class="vector-ws1-toolbar" role="group" aria-label="Question ${number} solution controls">
       <span class="vector-ws1-number" aria-label="Question ${number}">${number}</span>
-      <strong class="vector-ws1-context">${mathify(q.solutionSummary || q.question)}</strong>
-      <button type="button" class="vector-close" aria-label="Return to question" title="Return to question" onclick="vectorWorksheetClose(this)">×</button>
-    </div>
-    <div class="vector-ws1-written">
-      <div class="vector-figure vector-ws1-sim${q.flatDiagram?' vector-flat':''}">
-        <iframe title="Vector construction for question ${number}" data-src="${q.solutionSimulation}" sandbox="allow-scripts" allowfullscreen></iframe>
-      <span class="vector-ws1-sim-controls">
+      ${q.solutionSimulation?`<span class="vector-ws1-sim-controls">
         <button type="button" aria-label="Play simulation" title="Play simulation" onclick="vectorWorksheetControl(this,'play')">▶ Play</button>
         <button type="button" aria-label="Reset simulation" title="Reset simulation" onclick="vectorWorksheetControl(this,'reset')">↻ Reset</button>
         ${q.spatialSimulation?`<button type="button" class="vector-3d" aria-label="Toggle 3D view" title="Toggle 3D view" aria-pressed="false" onclick="vectorWorksheetControl(this,'3d')">3D</button>`:''}
         <button type="button" class="vector-expand" aria-label="Full screen simulation" title="Full screen simulation" onclick="vectorWorksheetFullscreen(this)">⛶ Full screen</button>
-      </span>
-      </div>
+      </span>`:''}
+      <button type="button" class="vector-close" aria-label="Return to question" title="Return to question" onclick="vectorWorksheetClose(this)">×</button>
+    </div>
+      <strong class="vector-ws1-context">${mathify(q.solutionSummary || q.question)}</strong>
+    <div class="vector-ws1-written">
+      ${q.solutionSimulation?`<div class="vector-figure vector-ws1-sim${q.flatDiagram?' vector-flat':''}">
+        <iframe title="Vector construction for question ${number}" data-src="${q.solutionSimulation}" sandbox="allow-scripts" allowfullscreen></iframe>
+      </div>`:''}
       <div class="vector-ws1-steps">${steps.map(vectorCalculationRow).join('')}</div>
     </div>
   </div>`;
@@ -1695,7 +1694,7 @@ function vectorWorksheetSolutionView(card,on) {
   if(on)typesetMathSafe(box);
   else {
     vectorWorksheetExitFullscreen(box);
-    diagram.contentWindow?.postMessage({type:'p4f-vector-control',control:'reset'},'*');
+    diagram?.contentWindow?.postMessage({type:'p4f-vector-control',control:'reset'},'*');
   }
 }
 function vectorWorksheetControl(button,control) {
@@ -1898,12 +1897,24 @@ function revealActiveQuestionCard(root, index, mode) {
    visibility rules and asynchronous question rendering. */
 function iitSolutionSwitchHTML(){
   if(!['iitoth','iitexamples'].includes(CUR.section)) return '';
-  const on=IIT_PRACTICE.solutionOn===true;
+  const on=solutionViewOn();
   return '<button type="button" class="cbse-solution-switch iit-solution-switch" role="switch" aria-checked="'+on+'" onclick="toggleIITSolutionSwitch(this)" title="Show or hide solutions"><span>Solution</span><span class="cbse-switch-track"><span></span></span><span class="cbse-switch-label">'+(on?'ON':'OFF')+'</span></button>';
+}
+// Preserve the regular worksheet preference outside Vectors-2.
+let vectorSolutionOn = true;
+function viewingVectorWorksheet(){
+  return CUR.section==='iitoth' && !!ACTIVE_QARRAY?.[0]?.vectorWorksheetLayout;
+}
+function solutionViewOn(){
+  return viewingVectorWorksheet() ? vectorSolutionOn : IIT_PRACTICE.solutionOn===true;
+}
+function setSolutionView(on){
+  if(viewingVectorWorksheet())vectorSolutionOn=on;
+  else IIT_PRACTICE.solutionOn=on;
 }
 function applyIITSolutionState(root,card){
   if(!root || !['iitoth','iitexamples'].includes(CUR.section) || IIT_PRACTICE.mode!=='practice') return;
-  const on=IIT_PRACTICE.solutionOn===true;
+  const on=solutionViewOn();
   const button=document.getElementById('p4fToolbarSolution');
   if(button){button.setAttribute('aria-checked',String(on));button.querySelector('.cbse-switch-label').textContent=on?'ON':'OFF';}
   if(!card)return;
@@ -1918,16 +1929,15 @@ function applyIITSolutionState(root,card){
   if(indicator)indicator.textContent=on?'▼':'▶';
 }
 function toggleIITSolutionSwitch(button){
-  IIT_PRACTICE.vectorManualOpen=false;
-  IIT_PRACTICE.solutionOn=!(IIT_PRACTICE.solutionOn===true);
+  setSolutionView(!solutionViewOn());
   const root=button.closest('#iitOthBody,#iitExamplesBody')||activeQuestionCardsRoot();
   const card=root && (root.querySelector('.iit-single-viewport .iit-q-card')||root.querySelector('.iit-questions .iit-q-card[data-qidx="'+IIT_PRACTICE.index+'"]'));
   applyIITSolutionState(root,card);
 }
 function syncIITManualSolution(card,open){
   if(!card.closest('.iit-single-viewport') || !['iitoth','iitexamples'].includes(CUR.section))return;
-  IIT_PRACTICE.vectorManualOpen=card.classList.contains('vector-ws1-card')&&open;
-  IIT_PRACTICE.solutionOn=open;
+
+  setSolutionView(open);
   applyIITSolutionState(activeQuestionCardsRoot(),card);
 }
 function syncIITSingleViewport(root) {
@@ -2030,7 +2040,6 @@ function jumpToIITQuestion(idx) {
   if(!Array.isArray(data) || !data.length) return;
 
   idx=Math.max(0,Math.min(idx,data.length-1));
-  if(idx!==IIT_PRACTICE.index && IIT_PRACTICE.vectorManualOpen){IIT_PRACTICE.solutionOn=false;IIT_PRACTICE.vectorManualOpen=false;}
   IIT_PRACTICE.index=idx;
 
   const activePanel=activeQuestionCardsRoot();
@@ -2569,7 +2578,7 @@ async function renderIITOthersView() {
     await new Promise(resolve => {
       const script = document.createElement('script');
       script.dataset.iitoth = '1';
-      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261214.8';
+      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261215.1';
       script.onload = resolve;
       script.onerror = () => { script.remove(); resolve(); };
       document.head.appendChild(script);
@@ -2709,7 +2718,6 @@ function renderWorksheetDrawer(){
 }
 
 function renderIITOthLevel() {
-  if(IIT_PRACTICE.vectorManualOpen){IIT_PRACTICE.solutionOn=false;IIT_PRACTICE.vectorManualOpen=false;}
   const bodyWrap = document.getElementById('iitOthBody');
   const worksheet = IITOTH.worksheets[IITOTH.worksheetIdx] || {};
   const available = availableWorksheetLevels(worksheet);

@@ -10,26 +10,17 @@ window.p4fVectorWS1LayoutData = {
         "C": "Perpendicular",
         "D": "At \\(60^{\\circ}\\)"
       },
-      "explanation": "<div>\\(\\displaystyle S=|\\vec P+\\vec Q|\\)</div><div>\\(\\displaystyle D=|\\vec P-\\vec Q|\\)</div><div>\\(\\displaystyle S=D\\)</div><div>\\(\\displaystyle S^2=D^2\\)</div><div>\\(\\displaystyle S^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle D^2=P^2+Q^2-2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle S^2-D^2=0\\)</div><div>\\(\\displaystyle X=P^2+Q^2\\)</div><div>\\(\\displaystyle Y=2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle X+Y=X-Y\\)</div><div>\\(\\displaystyle \\cancel X+Y=\\cancel X-Y\\)</div><div>\\(\\displaystyle Y=-Y\\)</div><div>\\(\\displaystyle Y+Y=-Y+Y\\)</div><div>\\(\\displaystyle 2Y=0\\)</div><div>\\(\\displaystyle 2(2PQ\\cos\\theta)=0\\)</div><div>\\(\\displaystyle 4PQ\\cos\\theta=0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac{0}{4PQ}\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div><div>The vectors are perpendicular.</div>",
+      "explanation": "<div>Let θ be the angle between the two vectors. Square the equal magnitudes.</div><div>\\(\\displaystyle |\\vec P+\\vec Q|^2=|\\vec P-\\vec Q|^2\\)</div><div>\\(\\displaystyle |\\vec P+\\vec Q|^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle |\\vec P-\\vec Q|^2=P^2+Q^2-2PQ\\cos\\theta\\)</div><div>Subtract \\(P^2+Q^2\\) from both sides.</div><div>\\(\\displaystyle 2PQ\\cos\\theta=-2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 4PQ\\cos\\theta=0\\)</div><div>Both magnitudes are nonzero, so divide by \\(4PQ\\).</div><div>\\(\\displaystyle \\cos\\theta=0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div><div>The vectors are perpendicular.</div>",
       "solutionSteps": [
-        "\\(\\displaystyle S=|\\vec P+\\vec Q|\\)",
-        "\\(\\displaystyle D=|\\vec P-\\vec Q|\\)",
-        "\\(\\displaystyle S=D\\)",
-        "\\(\\displaystyle S^2=D^2\\)",
-        "\\(\\displaystyle S^2=P^2+Q^2+2PQ\\cos\\theta\\)",
-        "\\(\\displaystyle D^2=P^2+Q^2-2PQ\\cos\\theta\\)",
-        "\\(\\displaystyle S^2-D^2=0\\)",
-        "\\(\\displaystyle X=P^2+Q^2\\)",
-        "\\(\\displaystyle Y=2PQ\\cos\\theta\\)",
-        "\\(\\displaystyle X+Y=X-Y\\)",
-        "\\(\\displaystyle \\cancel X+Y=\\cancel X-Y\\)",
-        "\\(\\displaystyle Y=-Y\\)",
-        "\\(\\displaystyle Y+Y=-Y+Y\\)",
-        "\\(\\displaystyle 2Y=0\\)",
-        "\\(\\displaystyle 2(2PQ\\cos\\theta)=0\\)",
+        "Let θ be the angle between the two vectors. Square the equal magnitudes.",
+        "\\(\\displaystyle |\\vec P+\\vec Q|^2=|\\vec P-\\vec Q|^2\\)",
+        "\\(\\displaystyle |\\vec P+\\vec Q|^2=P^2+Q^2+2PQ\\cos\\theta\\)",
+        "\\(\\displaystyle |\\vec P-\\vec Q|^2=P^2+Q^2-2PQ\\cos\\theta\\)",
+        "Subtract \\(P^2+Q^2\\) from both sides.",
+        "\\(\\displaystyle 2PQ\\cos\\theta=-2PQ\\cos\\theta\\)",
         "\\(\\displaystyle 4PQ\\cos\\theta=0\\)",
-        "\\(\\displaystyle \\cos\\theta=\\frac{0}{4PQ}\\)",
-        "\\(\\displaystyle =0\\)",
+        "Both magnitudes are nonzero, so divide by \\(4PQ\\).",
+        "\\(\\displaystyle \\cos\\theta=0\\)",
         "\\(\\displaystyle \\theta=90^\\circ\\)",
         "The vectors are perpendicular."
       ],
@@ -57,7 +48,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =P+Q\\)",
         "Thus a resultant cannot exceed the sum of the two magnitudes."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Upper limit of the resultant of two forces.",
@@ -109,7 +100,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =P+Q\\)",
         "The two vectors must be parallel and point in the same direction."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Condition for maximum vector sum.",
@@ -135,7 +126,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle \\vec A-(\\vec B-\\vec C)=\\vec A-\\vec B+\\vec C\\)",
         "Thus subtraction is not generally associative either. Distributivity requires a separate multiplication operation."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B1.5000000000000004%2C2.598076211353316%2C0%5D%5D%2C%22mode%22%3A%22difference%22%2C%22angle%22%3A60%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Laws of vector subtraction."
@@ -156,7 +147,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle \\vec A+(\\vec B+\\vec C)=\\vec A+\\vec B+\\vec C\\)",
         "The resultant is the same in both groupings, even when the vectors are not coplanar."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22mode%22%3A%22polygon%22%2C%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%2C%5B-2%2C1%2C0%5D%5D%2C%22spatialExample%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%2C%5B-2%2C1%2C2%5D%5D%2C%22allow3d%22%3Atrue%2C%22labels%22%3A%5B%22A%22%2C%22B%22%2C%22C%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": true,
       "solutionSummary": "Associative law of vector addition."
@@ -181,7 +172,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =\\vec0\\)",
         "So Q is a null vector. The second statement alone does not specify an angle without specifying P."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C0%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A0%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Test the statements about vector sum and difference.",
@@ -207,7 +198,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =\\sqrt{(P+Q)^2}\\)",
         "\\(\\displaystyle =P+Q\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3%2C0%2C0%5D%5D%2C%22mode%22%3A%22difference%22%2C%22angle%22%3A180%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Maximum magnitude of a vector difference.",
@@ -261,7 +252,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =1\\)",
         "The resultant can be smaller than either original magnitude."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Bounds on the magnitude of a vector resultant.",
@@ -291,7 +282,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle 4\\,\\mathrm N\\le R\\le16\\,\\mathrm N\\)",
         "2 N is below the minimum, so it is impossible."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B10%2C0%2C0%5D%2C%5B-6%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Possible resultants of forces 10 N and 6 N.",
@@ -343,7 +334,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle \\frac{P}{Q}=\\frac{7}{1}\\)",
         "\\(\\displaystyle P:Q=7:1\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B1%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Force ratio when maximum : minimum resultant is 4 : 3.",
@@ -375,7 +366,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =\\frac1{\\sqrt2}\\)",
         "\\(\\displaystyle \\theta=45^\\circ\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B2%2C0%2C0%5D%2C%5B1.0000000000000002%2C1%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A45%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22P%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Angle needed for resultant √10 P from forces 2P and √2 P."
@@ -423,7 +414,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =P^2+Q^2\\)",
         "\\(\\displaystyle R=\\sqrt{P^2+Q^2}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Resultant of perpendicular vectors."
@@ -448,7 +439,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =4P^2\\cos^2\\frac\\theta2\\)",
         "\\(\\displaystyle R=2P\\cos\\frac\\theta2\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B2.0000000000000004%2C3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%E2%82%81%22%2C%22P%E2%82%82%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22resultAngles%22%3Atrue%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Resultant of two equal vectors at angle θ."
@@ -479,7 +470,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =7\\)",
         "\\(\\displaystyle R_{\\max}:R_{\\min}=7:1\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B9%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Maximum-to-minimum resultant ratio for 12 N and 9 N.",
@@ -537,7 +528,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle \\approx\\frac{14.14}{1.414}\\)",
         "\\(\\displaystyle \\approx10\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B10%2C0%2C0%5D%2C%5B0%2C10%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22F%E2%82%81%22%2C%22F%E2%82%82%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Find each of two equal perpendicular forces; resultant 14.14 N."
@@ -551,28 +542,18 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(90^{\\circ}\\)",
         "D": "\\(120^{\\circ}\\)"
       },
-      "explanation": "<div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 7^2=7\\times 7\\)</div><div>\\(\\displaystyle =49\\)</div><div>\\(\\displaystyle 24^2=24\\times 24\\)</div><div>\\(\\displaystyle =576\\)</div><div>\\(\\displaystyle 25^2=25\\times 25\\)</div><div>\\(\\displaystyle =625\\)</div><div>\\(\\displaystyle 2PQ=2\\times 7\\times 24\\)</div><div>\\(\\displaystyle =14\\times 24\\)</div><div>\\(\\displaystyle =336\\)</div><div>\\(\\displaystyle 25^2=7^2+24^2+2(7)(24)\\cos\\theta\\)</div><div>\\(\\displaystyle 625=49+576+336\\cos\\theta\\)</div><div>\\(\\displaystyle 625=625+336\\cos\\theta\\)</div><div>\\(\\displaystyle 336\\cos\\theta=625-625\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac0{336}\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div>",
+      "explanation": "<div>Use the resultant formula with θ as the angle between the vectors.</div><div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 25^2=7^2+24^2+2(7)(24)\\cos\\theta\\)</div><div>\\(\\displaystyle 625=49+576+336\\cos\\theta\\)</div><div>\\(\\displaystyle 336\\cos\\theta=625-625\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac{0}{336}=0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div>",
       "solutionSteps": [
+        "Use the resultant formula with θ as the angle between the vectors.",
         "\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)",
-        "\\(\\displaystyle 7^2=7\\times 7\\)",
-        "\\(\\displaystyle =49\\)",
-        "\\(\\displaystyle 24^2=24\\times 24\\)",
-        "\\(\\displaystyle =576\\)",
-        "\\(\\displaystyle 25^2=25\\times 25\\)",
-        "\\(\\displaystyle =625\\)",
-        "\\(\\displaystyle 2PQ=2\\times 7\\times 24\\)",
-        "\\(\\displaystyle =14\\times 24\\)",
-        "\\(\\displaystyle =336\\)",
         "\\(\\displaystyle 25^2=7^2+24^2+2(7)(24)\\cos\\theta\\)",
         "\\(\\displaystyle 625=49+576+336\\cos\\theta\\)",
-        "\\(\\displaystyle 625=625+336\\cos\\theta\\)",
         "\\(\\displaystyle 336\\cos\\theta=625-625\\)",
         "\\(\\displaystyle =0\\)",
-        "\\(\\displaystyle \\cos\\theta=\\frac0{336}\\)",
-        "\\(\\displaystyle =0\\)",
+        "\\(\\displaystyle \\cos\\theta=\\frac{0}{336}=0\\)",
         "\\(\\displaystyle \\theta=90^\\circ\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B0%2C24%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Find the angle for magnitudes 7, 24 and resultant 25."
@@ -626,7 +607,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =-1\\)",
         "\\(\\displaystyle \\theta=180^\\circ\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Condition for the resultant to equal the difference of magnitudes.",
@@ -665,7 +646,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle P=\\frac{30}2\\)",
         "\\(\\displaystyle =15\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B15%2C0%2C0%5D%2C%5B0%2C8%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Greater force from perpendicular resultant 17 N and maximum 23 N."
@@ -693,7 +674,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle Q=10-7\\)",
         "\\(\\displaystyle =3\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Larger force from maximum 10 N and minimum 4 N.",
@@ -744,7 +725,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =3\\)",
         "\\(\\displaystyle |\\vec A-\\vec B|=\\sqrt3\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B1%2C0%2C0%5D%2C%5B-0.4999999999999998%2C0.8660254037844387%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Difference of two unit vectors whose sum is a unit vector."
@@ -816,32 +797,21 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(\\frac{\\pi}{2}\\)",
         "D": "\\(\\frac{\\pi}{4}\\)"
       },
-      "explanation": "<div>\\(\\displaystyle S=|\\vec A+\\vec B|\\)</div><div>\\(\\displaystyle D=|\\vec A-\\vec B|\\)</div><div>\\(\\displaystyle S=D\\)</div><div>\\(\\displaystyle S^2=D^2\\)</div><div>\\(\\displaystyle S^2=A^2+B^2+2AB\\cos\\theta\\)</div><div>\\(\\displaystyle D^2=A^2+B^2-2AB\\cos\\theta\\)</div><div>\\(\\displaystyle S^2-D^2=0\\)</div><div>\\(\\displaystyle X=A^2+B^2\\)</div><div>\\(\\displaystyle Y=2AB\\cos\\theta\\)</div><div>\\(\\displaystyle X+Y=X-Y\\)</div><div>\\(\\displaystyle \\cancel X+Y=\\cancel X-Y\\)</div><div>\\(\\displaystyle Y=-Y\\)</div><div>\\(\\displaystyle Y+Y=-Y+Y\\)</div><div>\\(\\displaystyle 2Y=0\\)</div><div>\\(\\displaystyle 2(2AB\\cos\\theta)=0\\)</div><div>\\(\\displaystyle 4AB\\cos\\theta=0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac{0}{4AB}\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div><div>\\(\\displaystyle =90\\times\\frac{\\pi}{180}\\)</div><div>\\(\\displaystyle =\\frac{\\pi}{2}\\)</div><div>The vectors are perpendicular.</div>",
+      "explanation": "<div>Let θ be the angle between the two vectors. Square the equal magnitudes.</div><div>\\(\\displaystyle |\\vec A+\\vec B|^2=|\\vec A-\\vec B|^2\\)</div><div>\\(\\displaystyle |\\vec A+\\vec B|^2=A^2+B^2+2AB\\cos\\theta\\)</div><div>\\(\\displaystyle |\\vec A-\\vec B|^2=A^2+B^2-2AB\\cos\\theta\\)</div><div>Subtract \\(A^2+B^2\\) from both sides.</div><div>\\(\\displaystyle 2AB\\cos\\theta=-2AB\\cos\\theta\\)</div><div>\\(\\displaystyle 4AB\\cos\\theta=0\\)</div><div>Both magnitudes are nonzero, so divide by \\(4AB\\).</div><div>\\(\\displaystyle \\cos\\theta=0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ=\\frac{\\pi}{2}\\)</div><div>The vectors are perpendicular.</div>",
       "solutionSteps": [
-        "\\(\\displaystyle S=|\\vec A+\\vec B|\\)",
-        "\\(\\displaystyle D=|\\vec A-\\vec B|\\)",
-        "\\(\\displaystyle S=D\\)",
-        "\\(\\displaystyle S^2=D^2\\)",
-        "\\(\\displaystyle S^2=A^2+B^2+2AB\\cos\\theta\\)",
-        "\\(\\displaystyle D^2=A^2+B^2-2AB\\cos\\theta\\)",
-        "\\(\\displaystyle S^2-D^2=0\\)",
-        "\\(\\displaystyle X=A^2+B^2\\)",
-        "\\(\\displaystyle Y=2AB\\cos\\theta\\)",
-        "\\(\\displaystyle X+Y=X-Y\\)",
-        "\\(\\displaystyle \\cancel X+Y=\\cancel X-Y\\)",
-        "\\(\\displaystyle Y=-Y\\)",
-        "\\(\\displaystyle Y+Y=-Y+Y\\)",
-        "\\(\\displaystyle 2Y=0\\)",
-        "\\(\\displaystyle 2(2AB\\cos\\theta)=0\\)",
+        "Let θ be the angle between the two vectors. Square the equal magnitudes.",
+        "\\(\\displaystyle |\\vec A+\\vec B|^2=|\\vec A-\\vec B|^2\\)",
+        "\\(\\displaystyle |\\vec A+\\vec B|^2=A^2+B^2+2AB\\cos\\theta\\)",
+        "\\(\\displaystyle |\\vec A-\\vec B|^2=A^2+B^2-2AB\\cos\\theta\\)",
+        "Subtract \\(A^2+B^2\\) from both sides.",
+        "\\(\\displaystyle 2AB\\cos\\theta=-2AB\\cos\\theta\\)",
         "\\(\\displaystyle 4AB\\cos\\theta=0\\)",
-        "\\(\\displaystyle \\cos\\theta=\\frac{0}{4AB}\\)",
-        "\\(\\displaystyle =0\\)",
-        "\\(\\displaystyle \\theta=90^\\circ\\)",
-        "\\(\\displaystyle =90\\times\\frac{\\pi}{180}\\)",
-        "\\(\\displaystyle =\\frac{\\pi}{2}\\)",
+        "Both magnitudes are nonzero, so divide by \\(4AB\\).",
+        "\\(\\displaystyle \\cos\\theta=0\\)",
+        "\\(\\displaystyle \\theta=90^\\circ=\\frac{\\pi}{2}\\)",
         "The vectors are perpendicular."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B0%2C3%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22A%22%2C%22B%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Angle when the vector sum and difference have equal magnitudes."
@@ -870,7 +840,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle 5\\le R\\le25\\)",
         "28 exceeds the maximum possible resultant."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B10%2C0%2C0%5D%2C%5B15%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Possible resultant range for vectors of magnitudes 10 and 15.",
@@ -885,28 +855,18 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(\\cos ^{-1}(\\frac{7}{5})\\)",
         "D": "\\(90^{\\circ}\\)"
       },
-      "explanation": "<div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 8^2=8\\times 8\\)</div><div>\\(\\displaystyle =64\\)</div><div>\\(\\displaystyle 6^2=6\\times 6\\)</div><div>\\(\\displaystyle =36\\)</div><div>\\(\\displaystyle 10^2=10\\times 10\\)</div><div>\\(\\displaystyle =100\\)</div><div>\\(\\displaystyle 2PQ=2\\times 8\\times 6\\)</div><div>\\(\\displaystyle =16\\times 6\\)</div><div>\\(\\displaystyle =96\\)</div><div>\\(\\displaystyle 10^2=8^2+6^2+2(8)(6)\\cos\\theta\\)</div><div>\\(\\displaystyle 100=64+36+96\\cos\\theta\\)</div><div>\\(\\displaystyle 100=100+96\\cos\\theta\\)</div><div>\\(\\displaystyle 96\\cos\\theta=100-100\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac0{96}\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div>",
+      "explanation": "<div>Use the resultant formula with θ as the angle between the vectors.</div><div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 10^2=8^2+6^2+2(8)(6)\\cos\\theta\\)</div><div>\\(\\displaystyle 100=64+36+96\\cos\\theta\\)</div><div>\\(\\displaystyle 96\\cos\\theta=100-100\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac{0}{96}=0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div>",
       "solutionSteps": [
+        "Use the resultant formula with θ as the angle between the vectors.",
         "\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)",
-        "\\(\\displaystyle 8^2=8\\times 8\\)",
-        "\\(\\displaystyle =64\\)",
-        "\\(\\displaystyle 6^2=6\\times 6\\)",
-        "\\(\\displaystyle =36\\)",
-        "\\(\\displaystyle 10^2=10\\times 10\\)",
-        "\\(\\displaystyle =100\\)",
-        "\\(\\displaystyle 2PQ=2\\times 8\\times 6\\)",
-        "\\(\\displaystyle =16\\times 6\\)",
-        "\\(\\displaystyle =96\\)",
         "\\(\\displaystyle 10^2=8^2+6^2+2(8)(6)\\cos\\theta\\)",
         "\\(\\displaystyle 100=64+36+96\\cos\\theta\\)",
-        "\\(\\displaystyle 100=100+96\\cos\\theta\\)",
         "\\(\\displaystyle 96\\cos\\theta=100-100\\)",
         "\\(\\displaystyle =0\\)",
-        "\\(\\displaystyle \\cos\\theta=\\frac0{96}\\)",
-        "\\(\\displaystyle =0\\)",
+        "\\(\\displaystyle \\cos\\theta=\\frac{0}{96}=0\\)",
         "\\(\\displaystyle \\theta=90^\\circ\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B8%2C0%2C0%5D%2C%5B0%2C6%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Angle for vectors 8 and 6 with resultant 10."
@@ -935,7 +895,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle 2\\,\\mathrm N\\le3\\,\\mathrm N\\le12\\,\\mathrm N\\)",
         "3 N lies inside the permitted range. The assertion is true, and the reason explains it."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B7%2C0%2C0%5D%2C%5B-4.642857142857143%2C1.8557687223952255%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A158.2132107017382%2C%22sweep%22%3Afalse%2C%22note%22%3A%22Resultant%2B3%2BN%2Bis%2Bwithin%2Bthe%2Brange%2B2%E2%80%9312%2BN.%22%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Can forces of 7 N and 5 N produce a resultant of 3 N?"
@@ -949,29 +909,18 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(\\frac{\\pi}{2}\\)",
         "D": "\\(\\frac{\\pi}{4}\\)"
       },
-      "explanation": "<div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 12^2=12\\times 12\\)</div><div>\\(\\displaystyle =144\\)</div><div>\\(\\displaystyle 5^2=5\\times 5\\)</div><div>\\(\\displaystyle =25\\)</div><div>\\(\\displaystyle 13^2=13\\times 13\\)</div><div>\\(\\displaystyle =169\\)</div><div>\\(\\displaystyle 2PQ=2\\times 12\\times 5\\)</div><div>\\(\\displaystyle =24\\times 5\\)</div><div>\\(\\displaystyle =120\\)</div><div>\\(\\displaystyle 13^2=12^2+5^2+2(12)(5)\\cos\\theta\\)</div><div>\\(\\displaystyle 169=144+25+120\\cos\\theta\\)</div><div>\\(\\displaystyle 169=169+120\\cos\\theta\\)</div><div>\\(\\displaystyle 120\\cos\\theta=169-169\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac0{120}\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div><div>\\(\\displaystyle =\\frac{\\pi}{2}\\)</div>",
+      "explanation": "<div>Use the resultant formula with θ as the angle between the vectors.</div><div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 13^2=12^2+5^2+2(12)(5)\\cos\\theta\\)</div><div>\\(\\displaystyle 169=144+25+120\\cos\\theta\\)</div><div>\\(\\displaystyle 120\\cos\\theta=169-169\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac{0}{120}=0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ=\\frac{\\pi}{2}\\)</div>",
       "solutionSteps": [
+        "Use the resultant formula with θ as the angle between the vectors.",
         "\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)",
-        "\\(\\displaystyle 12^2=12\\times 12\\)",
-        "\\(\\displaystyle =144\\)",
-        "\\(\\displaystyle 5^2=5\\times 5\\)",
-        "\\(\\displaystyle =25\\)",
-        "\\(\\displaystyle 13^2=13\\times 13\\)",
-        "\\(\\displaystyle =169\\)",
-        "\\(\\displaystyle 2PQ=2\\times 12\\times 5\\)",
-        "\\(\\displaystyle =24\\times 5\\)",
-        "\\(\\displaystyle =120\\)",
         "\\(\\displaystyle 13^2=12^2+5^2+2(12)(5)\\cos\\theta\\)",
         "\\(\\displaystyle 169=144+25+120\\cos\\theta\\)",
-        "\\(\\displaystyle 169=169+120\\cos\\theta\\)",
         "\\(\\displaystyle 120\\cos\\theta=169-169\\)",
         "\\(\\displaystyle =0\\)",
-        "\\(\\displaystyle \\cos\\theta=\\frac0{120}\\)",
-        "\\(\\displaystyle =0\\)",
-        "\\(\\displaystyle \\theta=90^\\circ\\)",
-        "\\(\\displaystyle =\\frac{\\pi}{2}\\)"
+        "\\(\\displaystyle \\cos\\theta=\\frac{0}{120}=0\\)",
+        "\\(\\displaystyle \\theta=90^\\circ=\\frac{\\pi}{2}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B0%2C5%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22A%22%2C%22B%22%5D%2C%22resultLabel%22%3A%22C%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Angle between A and B with magnitudes 12, 5 and sum 13."
@@ -997,7 +946,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle \\cos\\theta=-\\frac12\\)",
         "\\(\\displaystyle \\theta=120^\\circ\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B-1.9999999999999991%2C3.464101615137755%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22A%22%2C%22B%22%5D%2C%22resultLabel%22%3A%22C%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Angle between two equal vectors whose resultant has the same magnitude."
@@ -1047,7 +996,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =3\\)",
         "For example, 5 units east and 2 units west give 3 units east. The resultant follows the larger vector, not the smaller one."
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B-2%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A180%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Test statements about vector resultants.",
@@ -1077,7 +1026,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle \\frac{P}{Q}=\\frac{11}{3}\\)",
         "\\(\\displaystyle P:Q=11:3\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B11%2C0%2C0%5D%2C%5B3%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Force ratio from maximum-to-minimum resultant ratio 7 : 4.",
@@ -1111,7 +1060,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =\\sqrt{289}\\)",
         "\\(\\displaystyle =17\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B15%2C0%2C0%5D%2C%5B0%2C8%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Perpendicular resultant from maximum 23 and minimum 7 units."
@@ -1125,29 +1074,19 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(90^{\\circ}\\)",
         "D": "\\(30^{\\circ}\\)"
       },
-      "explanation": "<div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 20^2=20\\times 20\\)</div><div>\\(\\displaystyle =400\\)</div><div>\\(\\displaystyle 25^2=25\\times 25\\)</div><div>\\(\\displaystyle =625\\)</div><div>\\(\\displaystyle 39^2=39\\times 39\\)</div><div>\\(\\displaystyle =1521\\)</div><div>\\(\\displaystyle 2PQ=2\\times 20\\times 25\\)</div><div>\\(\\displaystyle =40\\times 25\\)</div><div>\\(\\displaystyle =1000\\)</div><div>\\(\\displaystyle 39^2=20^2+25^2+2(20)(25)\\cos\\theta\\)</div><div>\\(\\displaystyle 1521=400+625+1000\\cos\\theta\\)</div><div>\\(\\displaystyle =1025+1000\\cos\\theta\\)</div><div>\\(\\displaystyle 1000\\cos\\theta=1521-1025\\)</div><div>\\(\\displaystyle =496\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac{496}{1000}\\)</div><div>\\(\\displaystyle =0.496\\)</div><div>\\(\\displaystyle \\theta=\\cos^{-1}(0.496)\\)</div><div>\\(\\displaystyle \\approx60^\\circ\\)</div>",
+      "explanation": "<div>Use the resultant formula with θ as the angle between the vectors.</div><div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 39^2=20^2+25^2+2(20)(25)\\cos\\theta\\)</div><div>\\(\\displaystyle 1521=400+625+1000\\cos\\theta\\)</div><div>\\(\\displaystyle 1000\\cos\\theta=1521-1025\\)</div><div>\\(\\displaystyle =496\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac{496}{1000}=0.496\\)</div><div>\\(\\displaystyle \\theta=\\cos^{-1}(0.496)\\)</div><div>\\(\\displaystyle \\approx60^\\circ\\)</div>",
       "solutionSteps": [
+        "Use the resultant formula with θ as the angle between the vectors.",
         "\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)",
-        "\\(\\displaystyle 20^2=20\\times 20\\)",
-        "\\(\\displaystyle =400\\)",
-        "\\(\\displaystyle 25^2=25\\times 25\\)",
-        "\\(\\displaystyle =625\\)",
-        "\\(\\displaystyle 39^2=39\\times 39\\)",
-        "\\(\\displaystyle =1521\\)",
-        "\\(\\displaystyle 2PQ=2\\times 20\\times 25\\)",
-        "\\(\\displaystyle =40\\times 25\\)",
-        "\\(\\displaystyle =1000\\)",
         "\\(\\displaystyle 39^2=20^2+25^2+2(20)(25)\\cos\\theta\\)",
         "\\(\\displaystyle 1521=400+625+1000\\cos\\theta\\)",
-        "\\(\\displaystyle =1025+1000\\cos\\theta\\)",
         "\\(\\displaystyle 1000\\cos\\theta=1521-1025\\)",
         "\\(\\displaystyle =496\\)",
-        "\\(\\displaystyle \\cos\\theta=\\frac{496}{1000}\\)",
-        "\\(\\displaystyle =0.496\\)",
+        "\\(\\displaystyle \\cos\\theta=\\frac{496}{1000}=0.496\\)",
         "\\(\\displaystyle \\theta=\\cos^{-1}(0.496)\\)",
         "\\(\\displaystyle \\approx60^\\circ\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B20%2C0%2C0%5D%2C%5B12.399999999999999%2C21.708063018150654%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60.26428689244719%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Angle for forces 20 N and 25 N with resultant 39 N."
@@ -1172,7 +1111,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle \\theta=120^\\circ\\)",
         "\\(\\displaystyle =\\frac{2\\pi}3\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B1%2C0%2C0%5D%2C%5B-0.4999999999999998%2C0.8660254037844387%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Angle between unit vectors whose resultant is a unit vector."
@@ -1198,7 +1137,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle \\approx\\frac{1414}{1.414}\\)",
         "\\(\\displaystyle \\approx1000\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B1000%2C0%2C0%5D%2C%5B0%2C1000%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Equal perpendicular forces with resultant 1414 N."
@@ -1223,7 +1162,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =2(P^2+Q^2)\\)",
         "\\(\\displaystyle R=\\sqrt{2(P^2+Q^2)}\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B0%2C1%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%20%2B%20Q%22%2C%22P%20%E2%88%92%20Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Resultant of perpendicular vectors of magnitudes P + Q and P − Q."
@@ -1261,7 +1200,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =\\sqrt{625}\\)",
         "\\(\\displaystyle =25\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B20%2C0%2C0%5D%2C%5B0%2C15%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "New perpendicular resultant after increasing both forces by 3 N."
@@ -1275,28 +1214,18 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(120^{\\circ}\\)",
         "D": "None"
       },
-      "explanation": "<div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 12^2=12\\times 12\\)</div><div>\\(\\displaystyle =144\\)</div><div>\\(\\displaystyle 5^2=5\\times 5\\)</div><div>\\(\\displaystyle =25\\)</div><div>\\(\\displaystyle 13^2=13\\times 13\\)</div><div>\\(\\displaystyle =169\\)</div><div>\\(\\displaystyle 2PQ=2\\times 12\\times 5\\)</div><div>\\(\\displaystyle =24\\times 5\\)</div><div>\\(\\displaystyle =120\\)</div><div>\\(\\displaystyle 13^2=12^2+5^2+2(12)(5)\\cos\\theta\\)</div><div>\\(\\displaystyle 169=144+25+120\\cos\\theta\\)</div><div>\\(\\displaystyle 169=169+120\\cos\\theta\\)</div><div>\\(\\displaystyle 120\\cos\\theta=169-169\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac0{120}\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div>",
+      "explanation": "<div>Use the resultant formula with θ as the angle between the vectors.</div><div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 13^2=12^2+5^2+2(12)(5)\\cos\\theta\\)</div><div>\\(\\displaystyle 169=144+25+120\\cos\\theta\\)</div><div>\\(\\displaystyle 120\\cos\\theta=169-169\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac{0}{120}=0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div>",
       "solutionSteps": [
+        "Use the resultant formula with θ as the angle between the vectors.",
         "\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)",
-        "\\(\\displaystyle 12^2=12\\times 12\\)",
-        "\\(\\displaystyle =144\\)",
-        "\\(\\displaystyle 5^2=5\\times 5\\)",
-        "\\(\\displaystyle =25\\)",
-        "\\(\\displaystyle 13^2=13\\times 13\\)",
-        "\\(\\displaystyle =169\\)",
-        "\\(\\displaystyle 2PQ=2\\times 12\\times 5\\)",
-        "\\(\\displaystyle =24\\times 5\\)",
-        "\\(\\displaystyle =120\\)",
         "\\(\\displaystyle 13^2=12^2+5^2+2(12)(5)\\cos\\theta\\)",
         "\\(\\displaystyle 169=144+25+120\\cos\\theta\\)",
-        "\\(\\displaystyle 169=169+120\\cos\\theta\\)",
         "\\(\\displaystyle 120\\cos\\theta=169-169\\)",
         "\\(\\displaystyle =0\\)",
-        "\\(\\displaystyle \\cos\\theta=\\frac0{120}\\)",
-        "\\(\\displaystyle =0\\)",
+        "\\(\\displaystyle \\cos\\theta=\\frac{0}{120}=0\\)",
         "\\(\\displaystyle \\theta=90^\\circ\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B0%2C5%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22A%22%2C%22B%22%5D%2C%22resultLabel%22%3A%22C%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Included angle for magnitudes 12 and 5 with resultant 13."
@@ -1362,7 +1291,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle Q=4-3\\)",
         "\\(\\displaystyle =1\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B3%2C0%2C0%5D%2C%5B0.5000000000000001%2C0.8660254037844386%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A60%2C%22sweep%22%3Atrue%2C%22startAngle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Find two forces using resultants at 60° and 90°."
@@ -1408,7 +1337,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =F^2\\)",
         "\\(\\displaystyle |\\vec F_1-\\vec F_2|=F\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B4%2C0%2C0%5D%2C%5B2.0000000000000004%2C3.4641016151377544%2C0%5D%5D%2C%22mode%22%3A%22both%22%2C%22angle%22%3A60%2C%22labels%22%3A%5B%22F%E2%82%81%22%2C%22F%E2%82%82%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Difference of two equal forces with sum magnitude √3 F."
@@ -1422,27 +1351,18 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(7,11\\)",
         "D": "\\(8,10\\)"
       },
-      "explanation": "<div>Let P and Q be the smaller and larger magnitudes respectively.</div><div>\\(\\displaystyle P+Q=18\\)</div><div>\\(\\displaystyle R=12\\)</div><div>The resultant is perpendicular to P, so P and R form the two perpendicular sides of a right triangle. Q is its hypotenuse.</div><div>\\(\\displaystyle Q^2=P^2+R^2\\)</div><div>\\(\\displaystyle Q^2-P^2=R^2\\)</div><div>\\(\\displaystyle (Q-P)(Q+P)=12^2\\)</div><div>\\(\\displaystyle (Q-P)\\times18=144\\)</div><div>\\(\\displaystyle Q-P=\\frac{144}{18}\\)</div><div>\\(\\displaystyle =8\\)</div><div>\\(\\displaystyle (P+Q)-(Q-P)=18-8\\)</div><div>\\(\\displaystyle P+\\cancel Q-\\cancel Q+P=18-8\\)</div><div>\\(\\displaystyle 2P=18-8\\)</div><div>\\(\\displaystyle =10\\)</div><div>\\(\\displaystyle P=\\frac{10}{2}\\)</div><div>\\(\\displaystyle =5\\)</div><div>\\(\\displaystyle Q=18-P\\)</div><div>\\(\\displaystyle =18-5\\)</div><div>\\(\\displaystyle =13\\)</div>",
+      "explanation": "<div>Let P be the magnitude of the vector perpendicular to the resultant R. The other vector has magnitude Q.</div><div>\\(\\displaystyle P+Q=18\\)</div><div>In the right triangle, Q is the hypotenuse.</div><div>\\(\\displaystyle Q^2=P^2+R^2\\)</div><div>\\(\\displaystyle (Q-P)(Q+P)=12^2\\)</div><div>\\(\\displaystyle Q-P=\\frac{144}{18}=8\\)</div><div>Subtract the difference from the sum to eliminate Q.</div><div>\\(\\displaystyle 2P=18-8=10\\)</div><div>\\(\\displaystyle P=5\\)</div><div>\\(\\displaystyle Q=18-5=13\\)</div>",
       "solutionSteps": [
-        "Let P and Q be the smaller and larger magnitudes respectively.",
+        "Let P be the magnitude of the vector perpendicular to the resultant R. The other vector has magnitude Q.",
         "\\(\\displaystyle P+Q=18\\)",
-        "\\(\\displaystyle R=12\\)",
-        "The resultant is perpendicular to P, so P and R form the two perpendicular sides of a right triangle. Q is its hypotenuse.",
+        "In the right triangle, Q is the hypotenuse.",
         "\\(\\displaystyle Q^2=P^2+R^2\\)",
-        "\\(\\displaystyle Q^2-P^2=R^2\\)",
         "\\(\\displaystyle (Q-P)(Q+P)=12^2\\)",
-        "\\(\\displaystyle (Q-P)\\times18=144\\)",
-        "\\(\\displaystyle Q-P=\\frac{144}{18}\\)",
-        "\\(\\displaystyle =8\\)",
-        "\\(\\displaystyle (P+Q)-(Q-P)=18-8\\)",
-        "\\(\\displaystyle P+\\cancel Q-\\cancel Q+P=18-8\\)",
-        "\\(\\displaystyle 2P=18-8\\)",
-        "\\(\\displaystyle =10\\)",
-        "\\(\\displaystyle P=\\frac{10}{2}\\)",
-        "\\(\\displaystyle =5\\)",
-        "\\(\\displaystyle Q=18-P\\)",
-        "\\(\\displaystyle =18-5\\)",
-        "\\(\\displaystyle =13\\)"
+        "\\(\\displaystyle Q-P=\\frac{144}{18}=8\\)",
+        "Subtract the difference from the sum to eliminate Q.",
+        "\\(\\displaystyle 2P=18-8=10\\)",
+        "\\(\\displaystyle P=5\\)",
+        "\\(\\displaystyle Q=18-5=13\\)"
       ],
       "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B5%2C0%2C0%5D%2C%5B-5%2C12%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A112.61986494804043%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
       "vectorWorksheetLayout": true,
@@ -1458,26 +1378,19 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(6\\,\\mathrm{N}\\)",
         "D": "\\(7\\,\\mathrm{N}\\)"
       },
-      "explanation": "<div>Let P and Q be the smaller and larger magnitudes respectively.</div><div>\\(\\displaystyle P+Q=16\\)</div><div>\\(\\displaystyle R=8\\)</div><div>The resultant is perpendicular to P, so P and R form the two perpendicular sides of a right triangle. Q is its hypotenuse.</div><div>\\(\\displaystyle Q^2=P^2+R^2\\)</div><div>\\(\\displaystyle Q^2-P^2=R^2\\)</div><div>\\(\\displaystyle (Q-P)(Q+P)=8^2\\)</div><div>\\(\\displaystyle (Q-P)\\times16=64\\)</div><div>\\(\\displaystyle Q-P=\\frac{64}{16}\\)</div><div>\\(\\displaystyle =4\\)</div><div>\\(\\displaystyle (P+Q)-(Q-P)=16-4\\)</div><div>\\(\\displaystyle P+\\cancel Q-\\cancel Q+P=16-4\\)</div><div>\\(\\displaystyle 2P=16-4\\)</div><div>\\(\\displaystyle =12\\)</div><div>\\(\\displaystyle P=\\frac{12}{2}\\)</div><div>\\(\\displaystyle =6\\,\\mathrm N\\)</div>",
+      "explanation": "<div>Let P be the magnitude of the vector perpendicular to the resultant R. The other vector has magnitude Q.</div><div>\\(\\displaystyle P+Q=16\\)</div><div>In the right triangle, Q is the hypotenuse.</div><div>\\(\\displaystyle Q^2=P^2+R^2\\)</div><div>\\(\\displaystyle (Q-P)(Q+P)=8^2\\)</div><div>\\(\\displaystyle Q-P=\\frac{64}{16}=4\\)</div><div>Subtract the difference from the sum to eliminate Q.</div><div>\\(\\displaystyle 2P=16-4=12\\)</div><div>\\(\\displaystyle P=6\\,\\mathrm N\\)</div>",
       "solutionSteps": [
-        "Let P and Q be the smaller and larger magnitudes respectively.",
+        "Let P be the magnitude of the vector perpendicular to the resultant R. The other vector has magnitude Q.",
         "\\(\\displaystyle P+Q=16\\)",
-        "\\(\\displaystyle R=8\\)",
-        "The resultant is perpendicular to P, so P and R form the two perpendicular sides of a right triangle. Q is its hypotenuse.",
+        "In the right triangle, Q is the hypotenuse.",
         "\\(\\displaystyle Q^2=P^2+R^2\\)",
-        "\\(\\displaystyle Q^2-P^2=R^2\\)",
         "\\(\\displaystyle (Q-P)(Q+P)=8^2\\)",
-        "\\(\\displaystyle (Q-P)\\times16=64\\)",
-        "\\(\\displaystyle Q-P=\\frac{64}{16}\\)",
-        "\\(\\displaystyle =4\\)",
-        "\\(\\displaystyle (P+Q)-(Q-P)=16-4\\)",
-        "\\(\\displaystyle P+\\cancel Q-\\cancel Q+P=16-4\\)",
-        "\\(\\displaystyle 2P=16-4\\)",
-        "\\(\\displaystyle =12\\)",
-        "\\(\\displaystyle P=\\frac{12}{2}\\)",
-        "\\(\\displaystyle =6\\,\\mathrm N\\)"
+        "\\(\\displaystyle Q-P=\\frac{64}{16}=4\\)",
+        "Subtract the difference from the sum to eliminate Q.",
+        "\\(\\displaystyle 2P=16-4=12\\)",
+        "\\(\\displaystyle P=6\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B6%2C0%2C0%5D%2C%5B-5.999999999999998%2C8.000000000000002%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A126.86989764584402%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Smaller force with sum 16 N and perpendicular resultant 8 N."
@@ -1491,28 +1404,18 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(90^{\\circ}\\)",
         "D": "\\(30^{\\circ}\\)"
       },
-      "explanation": "<div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 8^2=8\\times 8\\)</div><div>\\(\\displaystyle =64\\)</div><div>\\(\\displaystyle 15^2=15\\times 15\\)</div><div>\\(\\displaystyle =225\\)</div><div>\\(\\displaystyle 17^2=17\\times 17\\)</div><div>\\(\\displaystyle =289\\)</div><div>\\(\\displaystyle 2PQ=2\\times 8\\times 15\\)</div><div>\\(\\displaystyle =16\\times 15\\)</div><div>\\(\\displaystyle =240\\)</div><div>\\(\\displaystyle 17^2=8^2+15^2+2(8)(15)\\cos\\theta\\)</div><div>\\(\\displaystyle 289=64+225+240\\cos\\theta\\)</div><div>\\(\\displaystyle 289=289+240\\cos\\theta\\)</div><div>\\(\\displaystyle 240\\cos\\theta=289-289\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac0{240}\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div>",
+      "explanation": "<div>Use the resultant formula with θ as the angle between the vectors.</div><div>\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)</div><div>\\(\\displaystyle 17^2=8^2+15^2+2(8)(15)\\cos\\theta\\)</div><div>\\(\\displaystyle 289=64+225+240\\cos\\theta\\)</div><div>\\(\\displaystyle 240\\cos\\theta=289-289\\)</div><div>\\(\\displaystyle =0\\)</div><div>\\(\\displaystyle \\cos\\theta=\\frac{0}{240}=0\\)</div><div>\\(\\displaystyle \\theta=90^\\circ\\)</div>",
       "solutionSteps": [
+        "Use the resultant formula with θ as the angle between the vectors.",
         "\\(\\displaystyle R^2=P^2+Q^2+2PQ\\cos\\theta\\)",
-        "\\(\\displaystyle 8^2=8\\times 8\\)",
-        "\\(\\displaystyle =64\\)",
-        "\\(\\displaystyle 15^2=15\\times 15\\)",
-        "\\(\\displaystyle =225\\)",
-        "\\(\\displaystyle 17^2=17\\times 17\\)",
-        "\\(\\displaystyle =289\\)",
-        "\\(\\displaystyle 2PQ=2\\times 8\\times 15\\)",
-        "\\(\\displaystyle =16\\times 15\\)",
-        "\\(\\displaystyle =240\\)",
         "\\(\\displaystyle 17^2=8^2+15^2+2(8)(15)\\cos\\theta\\)",
         "\\(\\displaystyle 289=64+225+240\\cos\\theta\\)",
-        "\\(\\displaystyle 289=289+240\\cos\\theta\\)",
         "\\(\\displaystyle 240\\cos\\theta=289-289\\)",
         "\\(\\displaystyle =0\\)",
-        "\\(\\displaystyle \\cos\\theta=\\frac0{240}\\)",
-        "\\(\\displaystyle =0\\)",
+        "\\(\\displaystyle \\cos\\theta=\\frac{0}{240}=0\\)",
         "\\(\\displaystyle \\theta=90^\\circ\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B8%2C0%2C0%5D%2C%5B0%2C15%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Angle between 8 N and 15 N giving resultant 17 N."
@@ -1526,29 +1429,20 @@ window.p4fVectorWS1LayoutData = {
         "C": "\\(4\\,\\mathrm{N}\\) and \\(12\\,\\mathrm{N}\\)",
         "D": "\\(2\\,\\mathrm{N}\\) and \\(4\\,\\mathrm{N}\\)"
       },
-      "explanation": "<div>Let P and Q be the smaller and larger magnitudes respectively.</div><div>\\(\\displaystyle P+Q=16\\)</div><div>\\(\\displaystyle R=8\\)</div><div>The resultant is perpendicular to P, so P and R form the two perpendicular sides of a right triangle. Q is its hypotenuse.</div><div>\\(\\displaystyle Q^2=P^2+R^2\\)</div><div>\\(\\displaystyle Q^2-P^2=R^2\\)</div><div>\\(\\displaystyle (Q-P)(Q+P)=8^2\\)</div><div>\\(\\displaystyle (Q-P)\\times16=64\\)</div><div>\\(\\displaystyle Q-P=\\frac{64}{16}\\)</div><div>\\(\\displaystyle =4\\)</div><div>\\(\\displaystyle (P+Q)-(Q-P)=16-4\\)</div><div>\\(\\displaystyle P+\\cancel Q-\\cancel Q+P=16-4\\)</div><div>\\(\\displaystyle 2P=16-4\\)</div><div>\\(\\displaystyle =12\\)</div><div>\\(\\displaystyle P=\\frac{12}{2}\\)</div><div>\\(\\displaystyle =6\\,\\mathrm N\\)</div><div>\\(\\displaystyle Q=16-P\\)</div><div>\\(\\displaystyle =16-6\\)</div><div>\\(\\displaystyle =10\\,\\mathrm N\\)</div>",
+      "explanation": "<div>Let P be the magnitude of the vector perpendicular to the resultant R. The other vector has magnitude Q.</div><div>\\(\\displaystyle P+Q=16\\)</div><div>In the right triangle, Q is the hypotenuse.</div><div>\\(\\displaystyle Q^2=P^2+R^2\\)</div><div>\\(\\displaystyle (Q-P)(Q+P)=8^2\\)</div><div>\\(\\displaystyle Q-P=\\frac{64}{16}=4\\)</div><div>Subtract the difference from the sum to eliminate Q.</div><div>\\(\\displaystyle 2P=16-4=12\\)</div><div>\\(\\displaystyle P=6\\,\\mathrm N\\)</div><div>\\(\\displaystyle Q=16-6=10\\,\\mathrm N\\)</div>",
       "solutionSteps": [
-        "Let P and Q be the smaller and larger magnitudes respectively.",
+        "Let P be the magnitude of the vector perpendicular to the resultant R. The other vector has magnitude Q.",
         "\\(\\displaystyle P+Q=16\\)",
-        "\\(\\displaystyle R=8\\)",
-        "The resultant is perpendicular to P, so P and R form the two perpendicular sides of a right triangle. Q is its hypotenuse.",
+        "In the right triangle, Q is the hypotenuse.",
         "\\(\\displaystyle Q^2=P^2+R^2\\)",
-        "\\(\\displaystyle Q^2-P^2=R^2\\)",
         "\\(\\displaystyle (Q-P)(Q+P)=8^2\\)",
-        "\\(\\displaystyle (Q-P)\\times16=64\\)",
-        "\\(\\displaystyle Q-P=\\frac{64}{16}\\)",
-        "\\(\\displaystyle =4\\)",
-        "\\(\\displaystyle (P+Q)-(Q-P)=16-4\\)",
-        "\\(\\displaystyle P+\\cancel Q-\\cancel Q+P=16-4\\)",
-        "\\(\\displaystyle 2P=16-4\\)",
-        "\\(\\displaystyle =12\\)",
-        "\\(\\displaystyle P=\\frac{12}{2}\\)",
-        "\\(\\displaystyle =6\\,\\mathrm N\\)",
-        "\\(\\displaystyle Q=16-P\\)",
-        "\\(\\displaystyle =16-6\\)",
-        "\\(\\displaystyle =10\\,\\mathrm N\\)"
+        "\\(\\displaystyle Q-P=\\frac{64}{16}=4\\)",
+        "Subtract the difference from the sum to eliminate Q.",
+        "\\(\\displaystyle 2P=16-4=12\\)",
+        "\\(\\displaystyle P=6\\,\\mathrm N\\)",
+        "\\(\\displaystyle Q=16-6=10\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B6%2C0%2C0%5D%2C%5B-5.999999999999998%2C8.000000000000002%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A126.86989764584402%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Two forces with sum 16 N and perpendicular resultant 8 N."
@@ -1606,7 +1500,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle 2x=2(10\\sqrt3)\\)",
         "\\(\\displaystyle =20\\sqrt3\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B17.32050807568877%2C0%2C0%5D%2C%5B-17.320508075688764%2C30%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Two vectors in ratio 1 : 2 giving resultant 30 at 120°."
@@ -1630,7 +1524,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =-\\frac12\\)",
         "\\(\\displaystyle \\theta=120^\\circ\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B250%2C0%2C0%5D%2C%5B-249.9999999999999%2C433.01270189221935%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A120%2C%22showComponents%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22gf%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Angle between 500 and 250 gram-weight forces for perpendicular resultant."
@@ -1668,7 +1562,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =\\sqrt{146}\\)",
         "\\(\\displaystyle =\\sqrt{146}\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B11%2C0%2C0%5D%2C%5B0%2C5%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A90%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "New perpendicular resultant after adding 3 N to each force."
@@ -1692,7 +1586,7 @@ window.p4fVectorWS1LayoutData = {
         "\\(\\displaystyle =12+8\\)",
         "\\(\\displaystyle =20\\,\\mathrm N\\)"
       ],
-      "solutionSimulation": "boards/iit-foundation/grade9/ch5/ws1-vector-simulation.html?v=20261214.8&model=%7B%22v%22%3A%5B%5B12%2C0%2C0%5D%2C%5B8%2C0%2C0%5D%5D%2C%22mode%22%3A%22sum%22%2C%22angle%22%3A0%2C%22sweep%22%3Atrue%2C%22labels%22%3A%5B%22P%22%2C%22Q%22%5D%2C%22resultLabel%22%3A%22R%22%2C%22unit%22%3A%22N%22%7D",
+      "solutionSimulation": null,
       "vectorWorksheetLayout": true,
       "spatialSimulation": false,
       "solutionSummary": "Maximum resultant of 12 N and 8 N.",

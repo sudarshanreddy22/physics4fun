@@ -120,3 +120,9 @@
   #iitOthBody .vector-ws1-toolbar {margin-bottom:4px;}
   #iitOthBody .vector-figure.vector-flat:not(.sweeping) iframe {height:104px;}
 }
+
+#iitOthBody .vector-ws1-toolbar .vector-ws1-sim-controls {margin:0 0 0 auto;gap:4px;}
+#iitOthBody .vector-ws1-toolbar .vector-ws1-sim-controls button {padding:6px;}
+#iitOthBody .vector-ws1-context {display:block;text-align:center;margin-bottom:6px;}
+#iitOthBody .vector-ws1-written:not([hidden]):has(.vector-ws1-steps:only-child) {display:block;}
+#iitOthBody .vector-ws1-solution:is(:fullscreen,.vector-ws1-fullscreen) .vector-ws1-written {display:block;}

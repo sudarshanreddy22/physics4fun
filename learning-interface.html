@@ -3030,8 +3030,8 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 
 <div id="toast"></div>
 
-<link rel="stylesheet" href="/boards/iit-foundation/grade9/ch5/ws1-layout.css?v=20261214.8">
-<script src="/learning-engine.js?v=20261214.8"></script>
+<link rel="stylesheet" href="/boards/iit-foundation/grade9/ch5/ws1-layout.css?v=20261215.1">
+<script src="/learning-engine.js?v=20261215.1"></script>
 
 
 
@@ -3443,7 +3443,7 @@ html body #sectionBar .sec-icon-3d svg{filter:drop-shadow(0 1px 1px #2e1065)!imp
 .p4f-report-v2 textarea{font-size:16px!important;border-color:#8b5cf6!important;box-sizing:border-box}
 .p4f-report-v2 button{touch-action:manipulation;min-height:44px}
 </style><script>
-(()=>{const b=document.getElementById('p4fToolbarSolution');if(!b)return;let queued=false;function sync(){queued=false;const visible=isIITFoundation()&&['iitoth','iitexamples'].includes(CUR.section)&&IIT_PRACTICE.mode==='practice';b.hidden=!visible;const on=IIT_PRACTICE.solutionOn===true;b.setAttribute('aria-checked',String(on));const label=b.querySelector('.cbse-switch-label');if(label.textContent!==(on?'ON':'OFF'))label.textContent=on?'ON':'OFF'}function queue(){if(!queued){queued=true;requestAnimationFrame(sync)}}new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});document.addEventListener('click',queue);queue()})();
+(()=>{const b=document.getElementById('p4fToolbarSolution');if(!b)return;let queued=false;function sync(){queued=false;const visible=isIITFoundation()&&['iitoth','iitexamples'].includes(CUR.section)&&IIT_PRACTICE.mode==='practice';b.hidden=!visible;const on=solutionViewOn();b.setAttribute('aria-checked',String(on));const label=b.querySelector('.cbse-switch-label');if(label.textContent!==(on?'ON':'OFF'))label.textContent=on?'ON':'OFF'}function queue(){if(!queued){queued=true;requestAnimationFrame(sync)}}new MutationObserver(queue).observe(document.body,{childList:true,subtree:true});document.addEventListener('click',queue);queue()})();
 </script><style id="p4f-unclutter-main-header">
 .p4f-topbar #bc-grade,.p4f-topbar #breadcrumb .bc-sep{display:none!important}
 .p4f-topbar .header-center{min-width:0!important;flex:1 1 auto!important}
