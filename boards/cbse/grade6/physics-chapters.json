@@ -10,6 +10,12 @@
     "pdf": "https://ncert.nic.in/textbook/pdf/fecu105.pdf"
   },
   {
+    "chapter": 6,
+    "title": "Perimeter and Area",
+    "pdf": "https://ncert.nic.in/textbook/pdf/fegp106.pdf",
+    "ppts": "ch6/ppts.js"
+  },
+  {
     "chapter": 7,
     "title": "Temperature and its Measurement",
     "pdf": "https://ncert.nic.in/textbook/pdf/fecu107.pdf",
