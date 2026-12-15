@@ -1316,3 +1316,88 @@ window.iitOthersData = {
     }
   ]
 };
+
+// Each model uses the numbers in its own question.
+(()=>{
+  const models=[
+    {1:['product','a',6,8],2:['cancel','x',5,3],10:['cancel','x',12,7],17:['cancel','p',11,11],19:['groups','a',3,2],25:['root',6,2,1],26:['root',3,3,2],27:['root',2,4,-3],28:['root',4,3,-1],29:['root',3,4,-1],30:['root',2,5,-4]},
+    {1:['power',-4,3],4:['power',7,3],5:['power',10,3,2],10:['product',2,2,3],11:['cancel',3,7,4],16:['zero',2,3,4]},
+    {1:['product',2,4,6],2:['cancel',5,2,2],7:['root',23,1,-3],13:['parity',-1,2010],23:['halve',2,6],24:['root',3,5,1],37:['power',4,5]}
+  ];
+  function explore([kind,b,m,n]){
+    const el=id=>document.getElementById(id),slider=el('step');
+    let timer;
+    const power=(x,p)=>(x<0?'('+x+')':x)+'<sup>'+p+'</sup>';
+    const factors=count=>Array(count).fill(b<0?'('+b+')':b).join(' × ')||'1';
+    const result=p=>p===0?'1':power(b,p)+(typeof b==='number'?' = '+b**p:'');
+    slider.max=({groups:n,product:n,cancel:n,root:3,zero:2,halve:3,parity:6,power:m})[kind];
+    function draw(i){
+      slider.value=i;
+      let title,visual,value;
+      if(kind==='product'||kind==='groups'){
+        const count=kind==='groups'?i*m:m+i;
+        title=kind==='groups'?i+' of '+n+' groups of '+m:'Start with '+m+' factors and add '+n;
+        visual=kind==='groups'?Array(i).fill('('+factors(m)+')').join(' × ')||'1':factors(m)+(i?' × <b>'+factors(i)+'</b>':'');
+        value=result(count);
+      }else if(kind==='cancel'){
+        title='Cancel equal factors · '+i+' of '+n+' pairs';
+        const row=count=>(i?'<s>'+factors(i)+'</s> ':'')+(count>i?(i?'× ':'')+factors(count-i):' → 1');
+        visual='<div class="top">'+row(m)+'</div>'+row(n);
+        value=i===n?result(m-n):power(b,m-i)+' ÷ '+power(b,n-i);
+      }else if(kind==='root'){
+        const x=b**m,p=Math.abs(n);
+        title=[m===1?'Start with the base':'Find the root first',m===1?'Keep the base':m+' equal factors give '+x,'Raise '+b+' to power '+p,n<0?'A negative power gives the reciprocal':'The power is positive'][i];
+        visual=[power(x,m===1?n:n+'/'+m),power(b,m)+' = '+x,power(b,p)+' = '+factors(p),n<0?'1 ÷ '+power(b,p):power(b,p)][i];
+        value=[m===1?String(b):factors(m),'Base = '+b,String(b**p),(n<0?'1 / ':'')+b**p][i];
+      }else if(kind==='zero'){
+        title='Divide each term by its own base';
+        visual=[b,m,n].map(x=>power(x,2-i)).join(' + ');
+        value=[b,m,n].map(x=>x**(2-i)).join(' + ')+' = '+[b,m,n].reduce((s,x)=>s+x**(2-i),0);
+      }else if(kind==='halve'){
+        title='Each step down divides by 2';
+        visual=Array.from({length:i+1},(_,j)=>2**(m-j)).join(' → ');
+        value=result(m-i);
+      }else{
+        const p=kind==='parity'?m-6+i:i;
+        title=kind==='parity'?'For −1, even powers give +1 and odd powers give −1':'Multiply by '+b+' at each step';
+        visual=kind==='parity'?power(b,p):((n?n+' × ':'')+factors(i));
+        value=kind==='parity'?String((-1)**p):(n?n+' × ':'')+power(b,p)+' = '+(n||1)*b**p;
+      }
+      el('title').textContent=title;el('visual').innerHTML=visual;el('value').innerHTML=value;
+    }
+    slider.oninput=()=>{clearInterval(timer);draw(+slider.value)};
+    onmessage=e=>{
+      if(e.source!==parent||e.data?.type!=='p4f-vector-control')return;
+      clearInterval(timer);draw(0);
+      if(e.data.control==='play')timer=setInterval(()=>{
+        draw(+slider.value+1);
+        if(+slider.value>=+slider.max)clearInterval(timer);
+      },950);
+    };
+    draw(0);
+  }
+  const panel='<style>*{box-sizing:border-box}body{margin:0;padding:8px;background:#f6f3ff;color:#382369;font:14px system-ui;text-align:center;display:grid;align-content:space-evenly;min-height:100vh;gap:4px}#visual{font:clamp(14px,4vw,21px) Georgia;overflow-wrap:anywhere}.top{border-bottom:1px solid #8569be;padding-bottom:3px;margin-bottom:3px}b{color:#087984}s{color:#9675bb;text-decoration-thickness:2px}#value{font-size:19px;color:#6024bb;font-weight:650}input{width:90%;margin:auto;accent-color:#6d28d9}</style><div id="title"></div><div id="visual"></div><div id="value" aria-live="polite"></div><input type="range" min="0" id="step" aria-label="Calculation step">';
+  window.iitOthersData.worksheets.forEach((w,i)=>w.questions.forEach((q,j)=>{
+    q.vectorWorksheetLayout=true;
+    q.solutionSummary=q.question.replace(/^Simplify \/ evaluate: /,'').replace(/ — Simplify \/ evaluate\.$/,'');
+    const parts=q.explanation.split('<div class="p4f-correct-key"');
+    const rows=Array.from(parts[0].matchAll(/<tr><td[^>]*>(.*?)<\/td>/g),m=>m[1]);
+    q.solutionSteps=rows.length?rows:parts[0].replace(/<\/div>$/,'').split(/<\/div>/).map(s=>s.replace(/^<div[^>]*>/,''));
+    if(rows.length){
+      // The heading already gives the expression. Keep the first guiding rule.
+      const rule=parts[0].match(/border-left[^>]*>(.*?)<\/td>/)?.[1];
+      if(rows[0].replace('\\displaystyle ','')===q.solutionSummary)rows.shift();
+      if(rule && !rows.includes(rule))rows.unshift('Use '+rule);
+    }
+    q.solutionSteps=q.solutionSteps.flatMap(step=>{
+      const prefix='\\(\\displaystyle ';
+      if(!step.startsWith(prefix)||!step.endsWith('\\)'))return [step];
+      const body=step.slice(prefix.length,-2);
+      if(body.includes('\\)')||body.includes('\\begin')||body.includes('\\underbrace'))return [' '+step];
+      return body.split(/\\Rightarrow\s*/).map(line=>prefix+line+'\\)');
+    });
+    q.solutionSteps.push(parts[1].replace(/^[^>]*>/,'').replace(/<\/div>$/,''));
+    const model=models[i][j+1];
+    if(model)q.solutionSimulation='data:text/html;charset=utf-8,'+encodeURIComponent(panel+'<script>('+explore.toString()+')('+JSON.stringify(model)+')</script>');
+  }));
+})();
