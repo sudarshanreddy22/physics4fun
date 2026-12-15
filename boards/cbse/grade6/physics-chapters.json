@@ -17,6 +17,13 @@
   },
   {
     "chapter": 7,
+    "title": "Fractions",
+    "subject": "Mathematics",
+    "pdf": "https://ncert.nic.in/textbook/pdf/fegp107.pdf",
+    "ppts": "ch7-math/ppts.js"
+  },
+  {
+    "chapter": 7,
     "title": "Temperature and its Measurement",
     "pdf": "https://ncert.nic.in/textbook/pdf/fecu107.pdf",
     "ppts": "ch7/ppts.js"
