@@ -51,14 +51,14 @@ html body #workspaceNav #p4fLibraryMenu>[hidden]{display:none!important}
 #workspaceNav #p4fLibraryMenu{grid-template-columns:minmax(0,1fr);color:white}
 #workspaceNav #p4fLibraryMenu label{color:#ddd6fe;font:600 12px system-ui;margin:6px 0 2px}
 #workspaceNav #p4fLibraryMenu select{width:100%;min-width:0;text-overflow:ellipsis}
-#roleHome .homeList{grid-column:1/-1;padding:10px;background:var(--wash);border-radius:15px;min-width:0}
-#roleHome .homeList section{display:block;padding:10px;border:1px solid var(--rim);background:var(--paper);border-radius:12px;margin:0;box-shadow:none}
+#roleHome .homeList{grid-column:1/-1;padding:6px;background:var(--wash);border-radius:15px;min-width:0}
+#roleHome .homeList section{display:block;padding:7px;border:1px solid var(--rim);background:var(--paper);border-radius:12px;margin:0;box-shadow:none}
 #roleHome .homeList section+section{margin-top:10px}
 #roleHome .homeList strong{font-size:14px;margin-bottom:8px}
-#roleHome .sheetMatrix{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:7px}
-#roleHome .sheetMatrix button{justify-content:center;min-height:46px;padding:6px 3px;margin:0;border-radius:10px;text-align:center;font-size:14px;color:var(--violet);background:var(--paper);border:1px solid var(--rim)}
+#roleHome .sheetMatrix{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:5px}
+#roleHome .sheetMatrix button{justify-content:center;min-height:36px;padding:4px 2px;margin:0;border-radius:8px;text-align:center;font-size:13px;color:var(--violet);background:var(--paper);border:1px solid var(--rim)}
 #roleHome .sheetMatrix button.namedSheet{grid-column:span 2}
 #roleHome .sheetMatrix button:is(.active,[aria-expanded=true],:hover){background:#6924ca;color:white}
 #roleHome .sheetLevels:not(:empty){border-left:3px solid #a78bfa;margin-top:10px;padding:4px 0 4px 9px}
-#roleHome .sheetLevels .sheetMatrix{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
+#roleHome .sheetLevels .sheetMatrix{grid-template-columns:repeat(auto-fill,minmax(72px,1fr))}
 #roleHome .sheetLevels .sheetMatrix button.namedSheet{grid-column:auto}
