@@ -35,14 +35,14 @@ function button(label, icon, action) {
   return el;
 }
 function go(hash) {
+  window.scrollTo(0,0);
   panel.hidden = true;
   dash.style.display = '';
   if (location.hash !== '#'+hash) location.hash = hash;
   else render();
 }
 const tabs = [
-  [admin?'Overview':'Progress',9,admin||teacher?'overview':'practiceResults'],
-  ['Learn',0,'learn'], ['Profile','👤',admin?'adminProfile':'profileSummary']
+  ['Learn',0,'learn'], ['Assessments',6,'assessments'], ['Progress',9,'overview']
 ];
 for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
 function group(title) {
@@ -74,7 +74,30 @@ function overview() {
     ['Question Reports','reportsPanel',5],['User Requests','requestsPanel',7]
   ]) manage.append(button(label,icon,()=>go(id)));
 }
-function learn() {
+function progress() {
+  if (admin) return overview();
+  if (teacher) {
+    const grid = group('Teaching progress');
+    for (const [label,metric,icon] of [
+      ['My resources','totalMetric',2],['Chapters represented','chapterMetric',0],
+      ['Draft resources','extraMetric',5]
+    ]) {
+      const card = button(label,icon,()=>go('resourcePanel'));
+      const value = document.createElement('strong');
+      value.textContent = byId(metric).textContent;
+      card.lastChild.append(value);
+      grid.append(card);
+    }
+    const tools = group('Teaching tools');
+    tools.append(button('Manage questions',8,()=>go('questionManagement')),
+      button('Add resource',5,()=>go('editor')));
+  } else {
+    const summary = byId('practiceHistory').querySelector('.exam-overview');
+    if (summary) home.append(summary.cloneNode(true));
+    group('Practice history').append(button('View results',9,()=>go('practiceResults')));
+  }
+}
+function learn(assessing) {
   const filters = document.createElement('div');
   filters.className = 'homeFilters';
   home.append(filters);
@@ -86,7 +109,7 @@ function learn() {
       src.dispatchEvent(new Event('change'));
     };
     sel.onchange = ()=>change(sel.value);
-    if (src.dataset.control === 'p4fBoardSelect') {
+    if (!admin && !teacher && src.dataset.control === 'p4fBoardSelect') {
       const boards = document.createElement('div');
       boards.className = 'homeBoards';
       const options = [...src.options].filter(o=>o.value && !o.hidden && !o.disabled);
@@ -109,10 +132,12 @@ function learn() {
     }
     filters.append(sel);
   }
-  const grid = group(teacher?'Teaching Resources':'Learning Resources');
+  const grid = group(assessing?'Assessments':teacher?'Teaching Resources':'Learning Resources');
   for (const src of menu.querySelectorAll(':scope > button[data-section]')) {
     const key = src.dataset.section.replace(/^btn-(iit-)?/,'');
-    const tile = button(key==='worksheets'?'Worksheets':src.textContent.trim(),sections[key]??2,()=>src.click());
+    const mock = ['mock','practice'].includes(key) || /mock test/i.test(src.textContent);
+    if (mock !== assessing) continue;
+    const tile = button(mock?'Mock Tests':key==='worksheets'?'Worksheets':src.textContent.trim(),sections[key]??2,()=>src.click());
     tile.disabled = src.disabled;
     if (key==='worksheets') {
       tile.className = 'homeSheets';
@@ -132,6 +157,7 @@ function learn() {
         list.classList.add('homeList');
         const originals = tree.querySelectorAll('button');
         list.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>originals[i].click());
+        if (!originals.length) list.textContent = 'No worksheets available for this chapter.';
         grid.append(list);
       }
     } else grid.append(tile);
@@ -139,24 +165,24 @@ function learn() {
   if (!grid.children.length) {
     const status = document.createElement('p');
     status.setAttribute('role','status');
-    status.textContent = filters.children.length ? 'Select a chapter to see its resources.' : menu.textContent.replace('Retry loading','').trim() || 'Loading curriculum…';
+    status.textContent = filters.children.length ? (assessing ? 'No mock tests listed for this selection. Try another chapter.' : 'Select a chapter to see its resources.') : menu.textContent.replace('Retry loading','').trim() || 'Loading curriculum…';
     home.append(status);
-    const retry = menu.querySelector('button');
+    const retry = menu.querySelector('button:not([data-section])');
     if (retry) home.append(button('Retry loading','↻',()=>retry.click()));
   }
 }
 function route() {
-  return location.hash.slice(1) || (admin?'overview':'learn');
+  return location.hash.slice(1) || 'overview';
 }
 function render() {
   const id = route();
   const viewing = !panel.hidden;
   bar.hidden = dash.hidden;
-  home.hidden = dash.hidden || viewing || !(id==='learn'||(admin&&['overview','adminProfile'].includes(id)));
+  home.hidden = dash.hidden || viewing || !(['overview','learn','assessments'].includes(id)||(admin && id==='adminProfile'));
   dash.classList.toggle('homeReplaced',!home.hidden);
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
-    const active = viewing ? i===1 : id===tabs[i][2];
+    const active = viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (id==='practiceResults'?'overview':id)===tabs[i][2];
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
@@ -164,8 +190,14 @@ function render() {
   const title = document.createElement('h1');
   title.textContent = role+' Dashboard';
   home.replaceChildren(title);
-  if (id==='learn') learn();
-  else if (id==='overview') overview();
+  const profileLink = document.createElement('button');
+  profileLink.type = 'button';
+  profileLink.className = 'homeProfile';
+  profileLink.textContent = 'Profile';
+  profileLink.onclick = ()=>go(admin?'adminProfile':'profileSummary');
+  title.append(profileLink);
+  if (id==='learn'||id==='assessments') learn(id==='assessments');
+  else if (id==='overview') progress();
   else {
     const profile = group('Admin Profile');
     const name = document.createElement('p');
@@ -173,17 +205,15 @@ function render() {
     profile.append(name,button('Sign Out','↪',()=>byId('accountMenu').querySelector('button').click()));
   }
 }
-bar.children[1].onclick = ()=>{
-  go('learn');
-  window.scrollTo(0,0);
-};
 window.addEventListener('hashchange',render);
 for (const target of [dash,panel]) new MutationObserver(render).observe(target,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{
-  if (route()==='learn' && !home.hidden) render();
+  if (!panel.hidden || (['learn','assessments'].includes(route()) && !home.hidden)) render();
 }).observe(menu,{childList:true});
-if (admin) new MutationObserver(()=>{
-  if (!home.hidden && route()!=='learn') render();
-}).observe(byId('overviewPanel'),{childList:true,subtree:true,characterData:true});
+const metrics = admin ? ['overviewPanel'] : teacher ? ['totalMetric','chapterMetric','extraMetric'] : ['practiceHistory'];
+const refresh = new MutationObserver(()=>{
+  if (!home.hidden && route()==='overview') render();
+});
+for (const id of metrics) refresh.observe(byId(id),{childList:true,subtree:true,characterData:true});
 render();
 })();
