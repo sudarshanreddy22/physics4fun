@@ -57,6 +57,59 @@ window.createPaperStudio = account => {
 #paperStudio fieldset{border:0;min-width:0;padding:0;margin:0}
 #paperStudio fieldset:disabled{opacity:.65}
 @media(max-width:480px){#paperStudio{padding:11px;border-radius:13px}#paperStudio .ps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#paperStudio .ps-row{grid-template-columns:minmax(0,1fr) 64px 64px 52px;gap:5px}#paperStudio .ps-row>strong{font-size:12px}#paperStudio .ps-row input{padding:7px 5px}#paperStudio .ps-panel{padding:9px}#paperStudio .ps-board button{font-size:12px;padding:7px 9px}#paperStudio .ps-stat{padding:9px}#paperStudio .ps-stat strong{font-size:21px}}
+/* Dashboard themes apply wide button rules; explicitly scope the compact controls. */
+html body #paperStudio#paperStudio button{box-sizing:border-box!important;display:inline-flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:auto!important;min-width:0!important;max-width:100%!important;min-height:32px!important;height:auto!important;padding:6px 10px!important;margin:0!important;border:1px solid #e2d8f4!important;border-radius:9px!important;background:#f3eeff!important;color:#5826ab!important;font:650 12px/1.15 system-ui!important;letter-spacing:normal!important;text-align:center!important;white-space:normal!important;box-shadow:none!important;letter-spacing:0!important}
+html body #paperStudio#paperStudio button.primary,html body #paperStudio#paperStudio .ps-board button[aria-pressed="true"]{background:linear-gradient(140deg,#8a55e5,#612abb)!important;color:white!important;border-color:#713bcc!important}
+html body #paperStudio#paperStudio button:disabled{opacity:.45!important;cursor:not-allowed!important}
+html body #paperStudio#paperStudio .ps-board button{flex:1 1 auto!important;min-width:max-content!important;white-space:nowrap!important;padding:6px 9px!important}
+html body #paperStudio#paperStudio .ps-actions button{flex:1 1 auto!important;min-height:34px!important}
+html body #paperStudio#paperStudio .ps-draft-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:5px!important;margin:14px 0 4px!important;flex-wrap:wrap!important}
+html body #paperStudio#paperStudio .ps-draft-header h3{font:750 16px/1.2 system-ui!important;margin:0!important;color:#4b1d95!important}
+html body #paperStudio#paperStudio .ps-draft-count{color:#6130b7!important;font:750 12px/1.2 system-ui!important;background:#f1e9ff;padding:5px 8px;border-radius:8px;white-space:nowrap}
+html body #paperStudio#paperStudio .ps-export-bar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr) 34px;gap:5px!important;margin:7px 0!important;align-items:center!important}
+html body #paperStudio#paperStudio .ps-export-bar button{display:inline-flex!important;width:100%!important;min-height:34px!important;height:34px!important;padding:4px 6px!important;white-space:nowrap!important;font-size:11px!important}
+html body #paperStudio#paperStudio button.ps-file-pdf{background:#fcecf2!important;color:#a22654!important;border-color:#f3d6e0!important}
+html body #paperStudio#paperStudio button.ps-file-docx{background:#eee9ff!important;color:#5533a6!important;border-color:#dcd0fa!important}
+html body #paperStudio#paperStudio button.ps-share{background:#e8f9ef!important;color:#11653c!important;border-color:#c5ecd4!important}
+html body #paperStudio#paperStudio button.ps-save{background:#f2eafe!important;color:#6334b5!important}
+html body #paperStudio#paperStudio .ps-file-controls{display:flex!important;gap:6px!important;align-items:center!important;justify-content:space-between!important;margin:6px 0}
+html body #paperStudio#paperStudio .ps-file-controls select{width:auto!important;min-width:0!important;max-width:100%!important;flex:1!important;min-height:32px!important;height:32px!important;padding:4px 7px!important;font:600 12px/1.2 system-ui!important;border-radius:8px!important}
+html body #paperStudio#paperStudio .ps-file-controls>span{color:#6c5e80;font-size:11px;font-weight:650;white-space:nowrap}
+html body #paperStudio#paperStudio .ps-share-menu{display:flex!important;align-items:center!important;gap:5px!important;flex-wrap:wrap!important;padding:7px 8px!important;background:#f5f9f7!important;border:1px solid #d0e9da!important;border-radius:9px!important;margin-bottom:7px!important}
+html body #paperStudio#paperStudio .ps-share-menu[hidden]{display:none!important}
+html body #paperStudio#paperStudio .ps-share-menu button{min-height:32px!important}
+html body #paperStudio#paperStudio .ps-group{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;margin:12px 0 4px!important;padding:7px 9px!important;background:#eee6ff!important;border:0!important;border-radius:8px!important;color:#5426a0!important;font:750 13px/1.25 system-ui!important}
+html body #paperStudio#paperStudio .ps-section-count{font:650 11px/1.1 system-ui!important;white-space:nowrap;color:#6e47b1}
+html body #paperStudio#paperStudio #ps-draft article.ps-question-card{display:block!important;box-sizing:border-box!important;padding:9px!important;margin:5px 0!important;border:1px solid #e5ddef!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;overflow:visible!important}
+html body #paperStudio#paperStudio .ps-question-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:6px!important;margin-bottom:6px!important;min-width:0!important}
+html body #paperStudio#paperStudio .ps-question-id{display:flex!important;align-items:center!important;gap:6px!important;min-width:0!important;flex:1 1 auto!important}
+html body #paperStudio#paperStudio .ps-q-number{display:inline-grid!important;place-items:center!important;width:25px!important;height:25px!important;flex:0 0 25px!important;border-radius:50%!important;background:#864fe0!important;color:white!important;font:750 12px/1 system-ui!important}
+html body #paperStudio#paperStudio .ps-q-type{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font:650 11px/1.2 system-ui!important;color:#625178!important}
+html body #paperStudio#paperStudio .ps-q-marks{white-space:nowrap!important;color:#6334b5!important;background:#f2eafe!important;padding:3px 6px!important;border-radius:5px!important;font:700 11px/1.1 system-ui!important}
+html body #paperStudio#paperStudio .ps-q-actions{display:inline-flex!important;align-items:center!important;justify-content:flex-end!important;gap:4px!important;flex:0 0 auto!important}
+html body #paperStudio#paperStudio button.ps-icon-btn{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:30px!important;min-width:30px!important;max-width:30px!important;height:30px!important;min-height:30px!important;padding:0!important;margin:0!important;border-radius:8px!important;border:0!important;flex:0 0 30px!important;background:#f1e9ff!important;color:#6934bd!important;box-shadow:none!important}
+html body #paperStudio#paperStudio button.ps-remove{color:#a23d69!important;background:#faedf4!important}
+html body #paperStudio#paperStudio button.ps-icon-btn:hover{filter:brightness(.94)}
+html body #paperStudio#paperStudio .ps-control-icon{width:16px!important;height:16px!important;min-width:16px!important;flex-shrink:0!important;display:block!important;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html body #paperStudio#paperStudio .ps-readable{font:500 14px/1.52 system-ui!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;color:#241c34!important;margin:2px 0 7px!important;display:block!important;max-height:none!important;height:auto!important}
+html body #paperStudio#paperStudio .ps-solution{border-top:1px solid #eee8f5!important;margin:6px 0 0!important;padding:5px 0 0!important}
+html body #paperStudio#paperStudio .ps-solution summary{font:650 12px/1.2 system-ui!important;color:#6734b5!important;cursor:pointer!important;padding:4px 0!important;list-style:none!important;display:flex!important;align-items:center!important;gap:7px!important}
+html body #paperStudio#paperStudio .ps-solution summary::-webkit-details-marker{display:none!important}
+html body #paperStudio#paperStudio .ps-solution summary::after{content:'⌄';margin-left:auto}
+html body #paperStudio#paperStudio .ps-solution[open] summary::after{content:'⌃'}
+html body #paperStudio#paperStudio .ps-answer-line{font:650 12px/1.45 system-ui!important;color:#5e2eab!important;background:#f6f1ff!important;padding:6px 8px!important;border-radius:7px!important;margin:5px 0!important;overflow-wrap:anywhere!important;white-space:pre-wrap!important}
+html body #paperStudio#paperStudio .ps-editors{border-top:1px solid #e9ddf5!important;padding-top:5px!important;margin-top:6px!important}
+html body #paperStudio#paperStudio .ps-editors label{font:650 11px/1.2 system-ui!important;color:#6c5885!important;margin:6px 0 3px!important}
+html body #paperStudio#paperStudio .ps-editors textarea{display:block!important;width:100%!important;min-height:36px!important;max-height:none!important;resize:none!important;overflow:hidden!important;font:500 14px/1.45 system-ui!important;padding:7px 8px!important;border:1px solid #d9c9ee!important;border-radius:7px!important}
+html body #paperStudio#paperStudio #ps-draft{scroll-margin-top:75px}
+html body #paperStudio#paperStudio .ps-export-notice{font:600 11px/1.3 system-ui!important;color:#5b3499!important;margin:4px 0!important}
+html body #paperStudio#paperStudio .ps-draft-meta{font:500 11px/1.4 system-ui!important;margin:3px 0!important;color:#796e8d!important}
+html body #paperStudio#paperStudio button:focus-visible{outline:2px solid #ac8bef!important;outline-offset:2px!important}
+@media(max-width:380px){html body #paperStudio#paperStudio button.ps-icon-btn{width:28px!important;min-width:28px!important;max-width:28px!important;height:28px!important;min-height:28px!important;flex-basis:28px!important}html body #paperStudio#paperStudio .ps-q-actions{gap:3px!important}html body #paperStudio#paperStudio .ps-q-type{font-size:10px!important}html body #paperStudio#paperStudio .ps-export-bar{gap:4px!important;grid-template-columns:1fr 1fr 1.35fr 30px}html body #paperStudio#paperStudio .ps-export-bar button{font-size:10px!important;padding:4px!important}}
+html body #paperStudio#paperStudio [hidden]{display:none!important}
+html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon{animation:ps-spin .85s linear infinite}
+@keyframes ps-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon{animation:none}}
 </style>
 <details><summary class="ps-top"><span class="ps-brand"><span class="ps-spark" aria-hidden="true">✦</span>AI Studio</span><span class="ps-live" id="ps-top-total"></span></summary>
 <fieldset>
@@ -93,7 +146,7 @@ window.createPaperStudio = account => {
   const descTypes=['Short answer','Numerical','Case study','Long answer'];
   const objectiveTypes=['MCQ','Assertion–reason'];
   const LIMIT=25, MAX_SECTIONS=6;
-  const labels={chapter:'Chapter',question:'Question',answer:'Answer key',solution:'Worked solution'};
+  const labels={question:'Question',answer:'Answer key',solution:'Worked solution'};
   const key='p4f-papers:'+account.uid;
   let board='CBSE', rows=[], draftFields=null, saved=[], descControls=[];
   let iitObjective={count:20,marks:1}, mixedObjective={count:8,marks:1};
@@ -215,7 +268,7 @@ window.createPaperStudio = account => {
   }
   function validate(list,f){
     if(!list.length||list.length>LIMIT||list.some(q=>Object.keys(labels).some(k=>typeof q?.[k]!=='string'||!q[k].trim())||!integer(q.marks,1,10)||![...objectiveTypes,...descTypes].includes(q.type)))
-      throw Error('Provide 1–25 complete questions with chapters, answers, marks and solutions.');
+      throw Error('Provide 1–25 complete questions with answers, marks and solutions.');
     if(f.board==='IIT Foundation'&&list.some(q=>q.type!=='MCQ'))throw Error('IIT Foundation permits MCQs only.');
     if(f.board==='CBSE'&&f.kind==='Question paper'&&(!list.some(q=>objectiveTypes.includes(q.type))||!list.some(q=>descTypes.includes(q.type))))throw Error('CBSE question papers require objective and descriptive questions.');
     if(new Set(list.map(q=>q.question.trim().toLowerCase())).size!==list.length)throw Error('Duplicate question. Please revise.');
@@ -301,54 +354,130 @@ window.createPaperStudio = account => {
   }
   function accept(plan,items,index,f){
     if(!Array.isArray(items)||items.length!==plan.length)throw Error('Question count differs from blueprint.');
-    const result=items.map((q,i)=>({...Object.fromEntries(Object.keys(labels).map(k=>[k,q?.[k]])),...plan[i]}));
+    const result=items.map((q,i)=>({chapter:typeof q?.chapter==='string'?q.chapter:f.topics,...Object.fromEntries(Object.keys(labels).map(k=>[k,q?.[k]])),...plan[i]}));
     const next=index==null?result:rows.map((q,i)=>i===index?result[0]:q);
     // A single regeneration may replace one blank question in a manual draft.
     if(index==null)validate(next,f);else{
       if(Object.keys(labels).some(k=>typeof result[0][k]!=='string'||!result[0][k].trim()))throw Error('Incomplete AI response.');
       if(next.some((q,i)=>i!==index&&q.question.trim().toLowerCase()===result[0].question.trim().toLowerCase()))throw Error('Duplicate question. Please regenerate.');
     }
-    rows=next;draftFields=f;render();
+    rows=next;draftFields=f;render();if(index==null)draft.scrollIntoView({block:'start',behavior:'smooth'});
   }
-  function printPaper(answers){
+  function printPaper(mode){
     const f=draftFields??fields();validate(rows,f);
     const w=window.open('','_blank');if(!w)throw Error('Allow pop-ups to print.');
     const body=w.document.body;
-    body.style.cssText='font:12pt/1.5 Georgia;white-space:pre-wrap;overflow-wrap:anywhere';
-    node(body,'h2',answers?'Answer key & worked solutions':f.kind);
-    node(body,'p',heading(f));node(body,'p',summary(rows));
-    let n=0;
-    grouped(rows).forEach(g=>{
-      const h=node(body,'h3',groupedHeading(g,f));h.style.breakAfter='avoid';
-      g.items.forEach(({q})=>{
-        const a=node(body,'section');a.style.breakInside='avoid';
-        node(a,'strong',(++n)+'. '+q.type+' ('+q.marks+' '+(q.marks===1?'mark':'marks')+')');
-        node(a,'p',answers?q.answer+'\n'+q.solution:q.question);
-      });
+    body.style.cssText='font:11.5pt/1.45 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere';
+    const exporter=window.P4FPaperExport;
+    if(!exporter){w.close();throw Error('Export tools did not load. Refresh the page.')}
+    exporter.blocks(f,rows,mode).forEach(b=>{
+      if(b.kind==='pagebreak'){const page=node(body,'div');page.style.breakAfter='page';return}
+      const tag=b.kind==='title'?'h2':b.kind==='section'?'h3':b.kind==='question'?'h4':'p';
+      const el=node(body,tag,b.text);
+      if(['section','question'].includes(b.kind))el.style.breakAfter='avoid';
+      if(b.kind==='title'||b.kind==='meta')el.style.textAlign='center';
     });
     w.document.close();w.print();
   }
+  // Inline vector icons, with accessible labels and fixed compact hit areas.
+  const iconPaths={
+    refresh:'<path d="M20 11a8 8 0 1 0-2.4 5.7L21 13"/><path d="M21 5v8h-8"/>',
+    trash:'<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
+    edit:'<path d="m5 16-1 4 4-1L20 7l-4-4L5 16Zm9-11 4 4"/>',
+    check:'<path d="m5 12 4 4L19 6"/>',
+    eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+    save:'<path d="M5 3h12l4 4v14H3V3h2Zm2 0v7h10V3M7 21v-7h10v7"/>',
+    file:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
+    share:'<path d="M20 11.5a8.5 8.5 0 0 1-12.8 7.4L3 20l1.1-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M9 8c.5 3 2 4.5 5 5l1-1 2 1c0 2-1 3-3 2-4-1-7-4-7-7 0-1 1-2 2-2l1 2-1 1"/>',
+    print:'<path d="M7 8V3h10v5M6 17H3V9h18v8h-3M7 14h10v7H7z"/>'
+  };
+  function icon(parent,name){
+    const span=node(parent,'span');span.setAttribute('aria-hidden','true');
+    span.innerHTML='<svg class="ps-control-icon" viewBox="0 0 24 24" aria-hidden="true">'+iconPaths[name]+'</svg>';return span;
+  }
+  function tool(parent,name,label,fn,theme='',visible=''){
+    const b=button(parent,'',fn);b.className=visible?'ps-tool '+theme:'ps-icon-btn '+theme;
+    b.title=label;b.setAttribute('aria-label',label);icon(b,name);if(visible)node(b,'span',visible);return b;
+  }
+  function grow(el){
+    el.style.height='auto';el.style.height=Math.max(36,el.scrollHeight+2)+'px';
+  }
+  function exportFile(f,mode,format,share){
+    const report=message=>{status.textContent=message;const el=draft.querySelector('.ps-export-notice');if(el)el.textContent=message};
+    validate(rows,f);
+    const exporter=window.P4FPaperExport;
+    if(!exporter)throw Error('Export tools did not load. Refresh the page and try again.');
+    const file=exporter.file(f,rows,mode,format);
+    if(!share){exporter.download(file);report(format.toUpperCase()+' file downloaded.');return}
+    // Invoke Web Share directly from the click. Only the OS can attach files in WhatsApp.
+    let canShare=false;try{canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))}catch{}
+    if(canShare){
+      return navigator.share({files:[file],title:file.name}).then(()=>{report('File share completed.')}).catch(e=>{
+        if(e.name==='AbortError'){report('Sharing cancelled.');return}
+        exporter.download(file);report('File downloaded. Attach it manually in WhatsApp.');
+      });
+    }
+    exporter.download(file);report('File downloaded. Open WhatsApp and attach it as a document.');
+  }
+  let exportMode='paper';
   function render(){
     draft.replaceChildren();status.textContent='';
     if(!rows.length){draftFields=null;return}
     const f=draftFields??fields();
     const top=node(draft,'div');top.className='ps-draft-header';
-    node(top,'h3','Your draft');node(top,'strong',summary(rows));
-    const meta=node(draft,'p',heading(f));meta.className='ps-muted';
-    const actions=node(draft,'div');actions.className='ps-actions';
-    button(actions,'Save copy',()=>run(()=>{validate(rows,f);if(persist([{fields:f,blueprint:fromRows(rows),rows:structuredClone(rows)},...saved]))status.textContent='Saved in this browser.'}));
-    button(actions,'Print paper / PDF',()=>run(()=>printPaper(false)));
-    button(actions,'Print solutions / PDF',()=>run(()=>printPaper(true)));
+    node(top,'h3','Your paper');node(top,'strong',rows.length+' Q · '+rows.reduce((n,q)=>n+Number(q.marks),0)+' M').className='ps-draft-count';
+    node(draft,'p',heading(f)).className='ps-draft-meta';
+    const format=node(draft,'div');format.className='ps-file-controls';node(format,'span','Export');
+    const scope=node(format,'select');scope.setAttribute('aria-label','Export content');
+    [['paper','Question paper'],['solutions','Answer key & solutions'],['both','Paper + solutions']].forEach(([v,t])=>node(scope,'option',t).value=v);
+    scope.value=exportMode;scope.onchange=()=>{exportMode=scope.value};
+    tool(format,'print','Print selected content',()=>run(()=>printPaper(scope.value)));
+    const bar=node(draft,'div');bar.className='ps-export-bar';
+    tool(bar,'file','Download PDF',()=>run(()=>exportFile(f,scope.value,'pdf',false)),'ps-file-pdf','PDF');
+    tool(bar,'file','Download Word DOCX',()=>run(()=>exportFile(f,scope.value,'docx',false)),'ps-file-docx','DOCX');
+    const shareButton=tool(bar,'share','Share file to WhatsApp',()=>{const opening=menu.hidden;menu.hidden=!opening;shareButton.setAttribute('aria-expanded',String(opening))},'ps-share','WhatsApp');
+    shareButton.setAttribute('aria-expanded','false');
+    const save=tool(bar,'save','Save copy in this browser',()=>run(()=>{validate(rows,f);if(persist([{fields:f,blueprint:fromRows(rows),rows:structuredClone(rows)},...saved]))status.textContent='Saved in this browser.'}),'ps-save','');
+    const menu=node(draft,'div');menu.className='ps-share-menu';menu.hidden=true;
+    tool(menu,'share','Share PDF file',()=>run(()=>exportFile(f,scope.value,'pdf',true)),'ps-share','PDF');
+    tool(menu,'share','Share DOCX file',()=>run(()=>exportFile(f,scope.value,'docx',true)),'ps-share','DOCX');
+    const hint=node(menu,'span','Choose WhatsApp in the share sheet.');hint.className='ps-muted';
+    const notice=node(draft,'output');notice.className='ps-export-notice';notice.setAttribute('role','status');
     let n=0;
     grouped(rows).forEach(g=>{
-      const h=node(draft,'h4',groupedHeading(g,f));h.className='ps-group';
+      const head=node(draft,'h4');head.className='ps-group';node(head,'span',(f.board==='IIT Foundation'?'':'Section '+g.section+' · ')+g.name);
+      node(head,'span',g.items.length+' Q · '+g.items.reduce((sum,x)=>sum+Number(x.q.marks),0)+' M').className='ps-section-count';
       g.items.forEach(({q,i})=>{
-        const a=node(draft,'article');node(a,'strong',(++n)+'. '+q.type+' · '+q.marks+' marks');node(a,'br');
-        button(a,'Regenerate',()=>run(()=>generate([{type:q.type,marks:q.marks,section:q.section,sectionName:q.sectionName}],i,f)));
-        button(a,'Remove',()=>{rows.splice(i,1);render()});
+        const a=node(draft,'article');a.className='ps-question-card';
+        const head=node(a,'div');head.className='ps-question-head';
+        const ident=node(head,'div');ident.className='ps-question-id';
+        node(ident,'span',String(++n)).className='ps-q-number';
+        node(ident,'span',q.type).className='ps-q-type';
+        node(ident,'span',q.marks+' '+(q.marks===1?'mark':'marks')).className='ps-q-marks';
+        const actions=node(head,'div');actions.className='ps-q-actions';
+        tool(actions,'refresh','Regenerate question '+n,()=>{
+          a.classList.add('ps-regenerating');a.setAttribute('aria-busy','true');
+          return run(async()=>{try{await generate([{type:q.type,marks:q.marks,section:q.section,sectionName:q.sectionName}],i,f)}finally{a.classList.remove('ps-regenerating');a.setAttribute('aria-busy','false')}});
+        },'ps-refresh');
+        const edit=tool(actions,'edit','Edit question '+n,()=>setEditing(editors.hidden));
+        tool(actions,'trash','Remove question '+n,()=>{rows.splice(i,1);render()},'ps-remove');
+        const read=node(a,'div');read.className='ps-readable';read.textContent=q.question||'Tap edit to enter the question.';
+        const solution=node(a,'details');solution.className='ps-solution';const toggle=node(solution,'summary');icon(toggle,'eye');node(toggle,'span','Answer & solution');
+        const answer=node(solution,'div','Answer: '+(q.answer||'—'));answer.className='ps-answer-line';
+        const explanation=node(solution,'div',q.solution||'—');explanation.className='ps-readable';
+        const editors=node(a,'div');editors.className='ps-editors';editors.hidden=true;
+        const entries=[];
         for(const [k,label] of Object.entries(labels)){
-          const input=labeled(a,label,k==='chapter'?'input':'textarea');input.value=q[k];input.oninput=()=>q[k]=input.value;
+          const input=labeled(editors,label,'textarea');input.rows=1;input.value=q[k]||'';input.oninput=()=>{q[k]=input.value;grow(input)};entries.push(input);
         }
+        function setEditing(editing,focus=true){
+          editors.hidden=!editing;read.hidden=editing;solution.hidden=editing;
+          edit.replaceChildren();icon(edit,editing?'check':'edit');edit.title=editing?'Done editing':'Edit question';edit.setAttribute('aria-label',editing?'Done editing':'Edit question');
+          edit.setAttribute('aria-pressed',String(editing));
+          if(editing){entries.forEach(grow);if(focus)entries[0].focus()}
+          else{read.textContent=q.question||'Tap edit to enter the question.';answer.textContent='Answer: '+(q.answer||'—');explanation.textContent=q.solution||'—'}
+        }
+        if(!q.question?.trim())setEditing(true,false);
       });
     });
   }
@@ -379,3 +508,4 @@ window.createPaperStudio = account => {
   renderSections();refreshBoard();library();
   return root;
 };
+
