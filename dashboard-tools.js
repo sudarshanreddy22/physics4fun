@@ -261,7 +261,8 @@ function decorate(){
     pending.push(probe(url).then(r=>{
       if(!tile.isConnected)return;
       if(r.status==='Missing'){
-        if(current.grade==='iit-f-g8'&&tile.dataset.resource==='worksheets'||current.grade==='iit-f-g9'&&current.slug==='ch4'&&['examples','formulas'].includes(tile.dataset.resource))return;
+        // One missing chapter file cannot determine availability of an IIT section.
+        if(current.grade.startsWith('iit-f-'))return;
         tile.hidden=true;
         if(tile.nextElementSibling?.classList.contains('homeList'))tile.nextElementSibling.hidden=true;
       }
