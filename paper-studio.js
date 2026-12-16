@@ -125,7 +125,7 @@ window.createPaperStudio = account => {
     const token=await account.getIdToken();
     let res;
     try {
-      res=await fetch('https://us-central1-physics4fun-eea28.cloudfunctions.net/generatePaper',{
+      res=await fetch('https://physics4fun-paper-api.vercel.app/api/generate',{
         method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
         body:JSON.stringify({details:heading(fields()),slots:plan,source:$('[name=source]').value})
       });
