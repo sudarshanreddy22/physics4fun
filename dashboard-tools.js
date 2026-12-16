@@ -21,7 +21,14 @@ function read(key){
   if(!user)return [];
   try{const value=JSON.parse(localStorage.getItem('p4f-'+key+':'+user.uid)||'[]');return Array.isArray(value)?value:[]}catch{return []}
 }
+let activity, syncStatus='Saved on this device', lastView='';
 function write(key,items){
+  const old=read(key);
+  if(!saveLocal(key,items))return false;
+  activity?.changed(key,old,items);
+  return true;
+}
+function saveLocal(key,items){
   if(!user)return false;
   try{localStorage.setItem('p4f-'+key+':'+user.uid,JSON.stringify(items));return true}
   catch{notice('Browser storage is full or unavailable. Changes could not be saved.');return false}
@@ -40,8 +47,10 @@ function capture(){
   if(document.visibilityState==='hidden'||!user||ui.panel.hidden||frame()?.p4fAccountKey!==user.uid)return;
   const x=api()?.current();if(!x)return;
   const recent=read('recent'), today=day();
-  if(key(recent[0]||{})===key(x)&&recent[0].question===x.question&&recent[0].day===today)return;
-  write('recent',[{...x,day:today},...recent.filter(v=>key(v)!==key(x))].slice(0,15));
+  const view=JSON.stringify([key(x),x.question,today]);
+  if(lastView===view)return;
+  lastView=view;
+  write('recent',[{...x,day:today,at:Date.now()},...recent.filter(v=>key(v)!==key(x))].slice(0,15));
   const days=read('days');if(!days.includes(today))write('days',[today,...days].slice(0,730));
 }
 function resume(x){
@@ -65,7 +74,7 @@ function history(parent,kind='recent'){
     const saved=read('stars').some(y=>key(y)===key(x));
     const star=action(saved?'★':'☆',()=>{
       const rest=read('stars').filter(y=>key(y)!==key(x));
-      if(write('stars',saved?rest:[x,...rest])){parent.replaceChildren();history(parent,kind)}
+      if(write('stars',saved?rest:[{...x,at:Date.now()},...rest])){parent.replaceChildren();history(parent,kind)}
     });
     star.setAttribute('aria-label',saved?'Remove favourite':'Save favourite');
     line.append(action(caption(x),()=>resume(x)),star);parent.append(line);
@@ -73,7 +82,7 @@ function history(parent,kind='recent'){
 }
 function mistakes(parent){
   const items=read('practice').flatMap(r=>(r.items||[]).filter(q=>!q.correct).map(q=>({...q,test:r.title})));
-  if(!items.length){parent.append(el('p','No incorrect or unanswered questions saved on this browser.'));return}
+  if(!items.length){parent.append(el('p','No incorrect or unanswered questions saved yet.'));return}
   let i=0;
   function draw(){
     const q=items[i];parent.replaceChildren(el('small',q.test+' · '+(i+1)+' of '+items.length),el('p',q.question));
@@ -104,7 +113,7 @@ function diary(parent){
   const save=el('button','Save lesson');save.type='submit';form.append(save);
   form.onsubmit=e=>{
     e.preventDefault();
-    const item=Object.fromEntries(new FormData(form));
+    const item={...Object.fromEntries(new FormData(form)),at:Date.now(),id:crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')};
     if(write('diary',[item,...read('diary')])){parent.replaceChildren();diary(parent)}
   };
   parent.append(form);
@@ -366,7 +375,12 @@ function page(id){
   tool('Favourites','bookmark',p=>history(p,'stars'));
   grid.append(ui.button('What’s new','bell',()=>ui.go('news')));
   if(!ui.admin)grid.append(ui.button('Bookmarks',2,()=>ui.go('bookmarksPanel')));
-  target.append(el('p','Recent activity, favourites, diary entries and practice history are saved on this browser.'));
+  const state=el('small',syncStatus);
+  state.id='hubSyncState';
+  ui.home.append(state);
+  ui.home.append(action('Refresh sync',()=>{
+    if(user)start(user.db,user.uid,user.profile);
+  }));
 }
 let stage;
 function enterClass(){
@@ -417,12 +431,17 @@ function bind(context){
   window.addEventListener('pagehide',capture);
   window.addEventListener('hashchange',()=>{if(ui.route()!=='learn' && ui.panel.hidden)stage?.close()});
   window.addEventListener('storage',e=>{
-    if(user && e.key==='p4f-practice:'+user.uid && !ui.home.hidden && ui.route()==='overview')ui.render();
+    if(!user||!e.key?.endsWith(':'+user.uid))return;
+    if(e.key==='p4f-practice:'+user.uid){
+      activity?.changed('practice',[],read('practice'));
+      window.dispatchEvent(new Event('p4f-results'));
+    }
+    if(!ui.home.hidden && ui.route()==='overview')ui.render();
   });
 }
 function stop(){
   unsub.forEach(fn=>fn());unsub=[];clearInterval(clock);clearInterval(captureTimer);
-  stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
+  activity?.stop();activity=null;lastView='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
 }
 async function start(db,uid,profile){
   stop();const session=user={db,uid,profile};
@@ -430,6 +449,20 @@ async function start(db,uid,profile){
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
     if(user!==session)return;
+    if(window.p4fActivity)activity=window.p4fActivity.connect({
+      fs,db,uid,role:role(),read,save:saveLocal,
+      status:text=>{
+        if(user!==session)return;
+        syncStatus=text;
+        const n=document.getElementById('hubSyncState');if(n)n.textContent=text;
+      },
+      refresh:kind=>{
+        if(user!==session)return;
+        if(kind==='practice')window.dispatchEvent(new Event('p4f-results'));
+        if(kind==='seen')updateOnly();
+        if(ui.route()==='overview'&&!ui.home.hidden)ui.render();
+      }
+    });
     const ref=fs.collection(db,'announcements');
     const q=ui.admin?ref:fs.query(ref,fs.where('audience','in',['all',role()]),fs.where('grade','in',ui.teacher?['all']:['all',String(profile.grade)]));
     unsub.push(fs.onSnapshot(q,s=>{

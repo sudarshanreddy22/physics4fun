@@ -113,5 +113,25 @@ match /announcementHistory/{id} {
     && request.resource.data.time == request.time
     && request.resource.data.action in ['Created','Edited','Deleted'];
 }
+
+function ownsDashboard(uid) {
+  return request.auth != null && request.auth.uid == uid && (active() || admin());
+}
+match /users/{uid}/dashboardActivity/{kind} {
+  allow read: if ownsDashboard(uid);
+  allow create, update: if ownsDashboard(uid)
+    && (kind in ['recent','stars','days','seen'] || (kind == 'diary' && teacher()))
+    && request.resource.data.keys().hasOnly(['data','updatedAt'])
+    && request.resource.data.data is string && request.resource.data.data.size() <= 850000
+    && request.resource.data.updatedAt == request.time;
+}
+match /users/{uid}/dashboardAttempts/{attempt} {
+  allow read: if ownsDashboard(uid);
+  allow create, update: if ownsDashboard(uid) && member().role == 'student'
+    && attempt.matches('^[0-9a-f]{64}$')
+    && request.resource.data.keys().hasOnly(['data','date'])
+    && request.resource.data.date is int
+    && request.resource.data.data is string && request.resource.data.data.size() <= 850000;
+}
 }
 }
