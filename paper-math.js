@@ -67,7 +67,7 @@
   }
   // Inline and display TeX, including \(...\) and \[...\], while preserving
   // any ordinary dollar amounts and the original line breaks.
-  function plainSegments(s,out){
+  function plainSegments(s,out,offset=0){
     const allowed=new Set([...Object.keys(symbols),...Object.keys(accent),...functions,'frac','dfrac','tfrac','cfrac','sqrt','mathrm','textrm','text','mathbf','boldsymbol','bm','mathit','operatorname','binom']);
     const starter=/\\[A-Za-z]+|(?<![\p{L}\d.])[\p{L}\d.]+(?=[_^](?:\{|\\[A-Za-z]|[\p{L}\d+\-]))/gu;
     let last=0;
@@ -99,7 +99,7 @@
       if(j<=i)continue;
       while(s[j]==='^'||s[j]==='_'){const next=arg(j+1);if(next<=j+1)break;j=next}
       if(i>last)out.push({text:s.slice(last,i)});
-      const tex=s.slice(i,j);out.push({math:parse(tex),tex,display:false});last=j;
+      const tex=s.slice(i,j);out.push({math:parse(tex),tex,display:false,start:offset+i,end:offset+j});last=j;
     }
     if(last<s.length)out.push({text:s.slice(last)});
   }
@@ -108,13 +108,27 @@
     const re=/\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([^]*?)\\\)|(?<!\\)\$(?!\$)([^\n$]+?)(?<!\\)\$/g;
     let last=0;
     for(const m of s.matchAll(re)){
-      if(m.index>last)plainSegments(s.slice(last,m.index),out);
+      if(m.index>last)plainSegments(s.slice(last,m.index),out,last);
       const tex=m[1]??m[2]??m[3]??m[4];
-      out.push({math:parse(tex),tex,display:m[1]!=null||m[2]!=null});
+      out.push({math:parse(tex),tex,display:m[1]!=null||m[2]!=null,start:m.index,end:m.index+m[0].length});
       last=m.index+m[0].length;
     }
-    if(last<s.length)plainSegments(s.slice(last),out);
+    if(last<s.length)plainSegments(s.slice(last),out,last);
     return out;
+  }
+  // Paper text must start with the question, not duplicated AI metadata.
+  // Split four inline options only when the complete A–D sequence is outside math.
+  function questionText(value,type){
+    let s=String(value??'').replace(/\r\n?/g,'\n').trim().replace(/^(?:MCQ|Multiple[- ]choice(?: question)?)\s*(?:[·|–-]\s*)?(?:\[?\d+\s*marks?\]?)?\s*[:\n]\s*/i,'')
+      .replace(/^(?:Q(?:uestion)?\s*\.?\s*)?\d+[.)]\s+/i,'');
+    if(!['MCQ','Assertion–reason'].includes(type))return s;
+    const ranges=segments(s).filter(p=>p.math);
+    const found=[...s.matchAll(/(?:^|\s)(\([A-Da-d]\)|[A-Da-d][.)])(?=\s|\$|\\|\S)/g)].map(m=>({start:m.index+m[0].length-m[1].length,end:m.index+m[0].length,letter:m[1].match(/[A-Da-d]/)[0].toUpperCase()}))
+      .filter(m=>!ranges.some(r=>m.start>=r.start&&m.start<r.end));
+    let set;
+    for(let i=0;i<=found.length-4;i++){const four=found.slice(i,i+4);if(four.map(x=>x.letter).join('')==='ABCD')set=four}
+    if(!set)return s;
+    return [s.slice(0,set[0].start).trim(),...set.map((m,i)=>'('+m.letter+') '+s.slice(m.end,set[i+1]?.start??s.length).trim())].join('\n').trim();
   }
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   function rowGroups(n){const rows=[[]];for(const x of n.items||[]){if(x.k==='break')rows.push([]);else rows.at(-1).push(x)}return rows}
@@ -131,7 +145,7 @@
       default:return '<mrow/>';
     }
   }
-  function render(el,value){
+  function render(el,value,onEdit){
     const doc=el.ownerDocument||document;
     el.replaceChildren();
     for(const part of segments(value)){
@@ -139,6 +153,11 @@
       const wrap=doc.createElement('span');wrap.className=part.display?'p4f-math p4f-math-display':'p4f-math';
       // Only generated tags with escaped text are inserted; model HTML is never interpreted.
       wrap.innerHTML='<math xmlns="http://www.w3.org/1998/Math/MathML"'+(part.display?' display="block"':'')+' aria-label="'+esc(part.tex)+'">'+mathml(part.math)+'</math>';
+      if(typeof onEdit==='function'){
+        wrap.classList.add('p4f-math-editable');wrap.tabIndex=0;wrap.setAttribute('role','button');wrap.title='Edit equation';
+        wrap.setAttribute('aria-label','Edit equation: '+part.tex);
+        wrap.onclick=()=>onEdit(part);wrap.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onEdit(part)}};
+      }
       el.append(wrap);
     }
     return el;
@@ -193,5 +212,6 @@
     }
     return box(0,0,0,()=>{});
   }
-  global.P4FPaperMath={parse,segments,mathml,omml,render,measure};
+  global.P4FPaperMath={parse,segments,mathml,omml,render,measure,questionText};
 })(globalThis);
+

@@ -6,7 +6,7 @@
   const clean=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'');
   const xml=s=>clean(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const marks=n=>n+' '+(Number(n)===1?'mark':'marks');
-  const count=list=>list.length+' questions  •  '+marks(list.reduce((n,q)=>n+Number(q.marks||0),0));
+  const count=list=>list.length+' question'+(list.length===1?'':'s')+'  •  '+marks(list.reduce((n,q)=>n+Number(q.marks||0),0));
 
   function blocks(fields,rows,mode='paper'){
     const result=[],groups=new Map();
@@ -27,10 +27,10 @@
       let i=0;
       ordered.forEach(g=>{
         const prefix=fields.board==='IIT Foundation'?'':'Section '+g.section+' — ';
-        add('section',prefix+g.name+'  ('+count(g.rows)+')');
+        const uniform=g.rows.every(q=>q.marks===g.rows[0].marks);
+        add('section',prefix+g.name+'  ('+count(g.rows)+(uniform?'  •  '+marks(g.rows[0].marks)+' each':'')+')');
         g.rows.forEach(q=>{
-          add('question',(++i)+'.  '+q.type+'  ['+marks(q.marks)+']');
-          add('body',q.question);
+          add('question',(++i)+'.  '+(global.P4FPaperMath?.questionText(q.question,q.type)??q.question));
           if(answers){add('answer','Answer: '+q.answer);add('body',q.solution);}
         });
       });
@@ -66,7 +66,7 @@
     subtitle:{size:26,bold:true,align:'center',color:'33205C',before:0,after:120},
     meta:{size:22,align:'center',color:'474151',before:0,after:70},
     section:{size:25,bold:true,color:'33205C',before:220,after:90,keep:true},
-    question:{size:23,bold:true,color:'202020',before:150,after:50,keep:true},
+    question:{size:23,color:'202020',before:150,after:90,keep:true},
     body:{size:23,color:'202020',before:0,after:90},
     answer:{size:23,bold:true,color:'33205C',before:65,after:65,keep:true}
   };
@@ -212,4 +212,5 @@
   }
   global.P4FPaperExport={blocks,docx,pdf,pdfFromJpegs,file,download,filename};
 })(globalThis);
+
 

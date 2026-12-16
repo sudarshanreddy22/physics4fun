@@ -114,6 +114,23 @@ html body #paperStudio#paperStudio [hidden]{display:none!important}
 html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon{animation:ps-spin .85s linear infinite}
 @keyframes ps-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon{animation:none}}
+html body #paperStudio#paperStudio .ps-question-line{display:grid!important;grid-template-columns:25px minmax(0,1fr);align-items:start;gap:8px;min-width:0}
+html body #paperStudio#paperStudio .ps-question-content{min-width:0!important}
+html body #paperStudio#paperStudio .ps-question-line>.ps-q-number{margin-top:2px}
+html body #paperStudio#paperStudio .ps-question-content>.ps-readable{margin:0!important}
+html body #paperStudio#paperStudio .ps-q-actions{display:flex!important;justify-content:flex-end!important;margin-top:5px}
+html body #paperStudio#paperStudio .ps-section-count{white-space:normal;text-align:right}
+html body #paperStudio#paperStudio .ps-editors{border-top:0!important;margin:0!important;padding:0!important}
+html body #paperStudio#paperStudio .ps-math-field{border-bottom:1px solid #e9ddf5;padding:7px 0}
+html body #paperStudio#paperStudio .ps-field-title{font:750 12px system-ui;color:#5b2ca4;display:block;margin-bottom:4px}
+html body #paperStudio#paperStudio .ps-edit-preview{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;background:#faf7ff;border:1px solid #e4d9f7;border-radius:8px;padding:8px;font:500 14px/1.5 system-ui;color:#241c34}
+html body #paperStudio#paperStudio .p4f-math-editable{cursor:pointer;border-radius:3px}
+html body #paperStudio#paperStudio .p4f-math-editable:focus-visible,html body #paperStudio#paperStudio .p4f-math-editable:hover{outline:1px dashed #8a55e5;background:#f2eafe}
+html body #paperStudio#paperStudio .ps-equation-panel{border:1px solid #cbb7f0;border-radius:9px;background:#f7f3ff;padding:8px;margin-top:6px}
+html body #paperStudio#paperStudio .ps-math-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin:5px 0}
+html body #paperStudio#paperStudio .ps-math-tools button{min-width:30px!important}
+html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!important}
+#paperStudio #ps-progress{font-size:12px;line-height:1.4}
 </style>
 <details><summary class="ps-top"><span class="ps-brand"><span class="ps-spark" aria-hidden="true">✦</span>AI Studio</span><span class="ps-live" id="ps-top-total"></span></summary>
 <fieldset>
@@ -139,7 +156,9 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
 <p id="ps-limit" class="ps-muted">Maximum 25 questions per draft.</p>
 <details class="ps-extra"><summary>Source material (optional)</summary><label>Notes or syllabus<textarea name="source" maxlength="16000" placeholder="Paste notes, syllabus or excerpts. Exclude personal information."></textarea></label></details>
 <div class="ps-actions"><button type="button" class="primary" data-do="generate">✦ Generate with AI</button><button type="button" data-do="manual">Create blank draft</button></div>
-<p class="ps-muted">Gemini free-tier · 20 requests per account per day, subject to shared quota. Review answers before printing. Do not send confidential or personal information.</p>
+<div class="ps-actions" id="ps-resume-controls" hidden><button type="button" id="ps-resume" class="primary">Resume generation</button><button type="button" id="ps-keep-draft">Keep current draft</button></div>
+<output id="ps-progress" role="status" aria-live="polite"></output>
+<p class="ps-muted">Gemini free-tier · Up to 5 objective or 3 descriptive questions per request; 20 requests per account per day, subject to shared quota. Review answers before printing. Do not send confidential or personal information.</p>
 <details class="ps-extra"><summary>Saved papers &amp; question bank</summary><p class="ps-muted">Saved only in this browser for your account. Source notes are excluded.</p><div id="ps-saved"></div></details>
 <details class="ps-extra"><summary>Use an external AI chat</summary><button type="button" data-do="prompt">Prepare prompt</button><textarea id="ps-json" aria-label="Prompt or AI response" placeholder="Copy the prompt to your AI chat, then replace it here with the JSON reply."></textarea><button type="button" data-do="import">Import reply</button></details>
 <div id="ps-draft"></div>
@@ -152,7 +171,7 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
   const LIMIT=25, MAX_SECTIONS=6;
   const labels={question:'Question',answer:'Answer key',solution:'Worked solution'};
   const key='p4f-papers:'+account.uid;
-  let board='CBSE', rows=[], draftFields=null, saved=[], descControls=[];
+  let board='CBSE', rows=[], draftFields=null, saved=[], descControls=[], pending=null;
   let iitObjective={count:20,marks:1}, mixedObjective={count:8,marks:1};
   const defaultSections=[
     {name:'Short Answer',type:'Short answer',count:4,marks:2},
@@ -245,13 +264,15 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
   }
   const fields=()=>({board,...Object.fromEntries(inputs.filter(x=>x.name!=='source').map(x=>[x.name,x.value]))});
   const heading=f=>[f.kind,f.exam,f.board,'Grade '+f.grade,f.subject,f.topics,f.subtopic?'Subtopic: '+f.subtopic:'',f.level].filter(Boolean).join(' · ');
-  const showMath=(el,value)=>window.P4FPaperMath?window.P4FPaperMath.render(el,value):(el.textContent=value,el);
+  const showMath=(el,value,onEdit)=>window.P4FPaperMath?window.P4FPaperMath.render(el,value,onEdit):(el.textContent=value,el);
+  const questionText=(value,type)=>window.P4FPaperMath?.questionText(value,type)??value;
   function blueprint(){
     return {mcq:{count:$('#ps-mcq-count').value,marks:$('#ps-mcq-marks').value},ar:{count:$('#ps-ar-count').value,marks:$('#ps-ar-marks').value},sections:isIIT()?[]:sectionSettings()};
   }
   function normalize(list,f){
     let legacySection=0;const groups=new Map();
-    return list.map(q=>{
+    return list.map(old=>{
+      const q={...old,question:questionText(old.question,old.type),answer:String(old.answer??'').replace(/\r\n?/g,'\n'),solution:String(old.solution??'').replace(/\r\n?/g,'\n')};
       if(f.board==='IIT Foundation')return {...q,section:'A',sectionName:'Multiple-choice questions'};
       if(q.section&&q.sectionName)return {...q};
       if(objectiveTypes.includes(q.type))return {...q,section:'A',sectionName:'Objective questions'};
@@ -312,7 +333,7 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
       $('#ps-section-count').value=sectionData.length;renderSections();
     }
     refreshBoard();
-    rows=structuredClone(list);draftFields=f;render();
+    clearPending();rows=structuredClone(list);draftFields=f;render();
   }
   function reuse(q){
     if(rows.length>=LIMIT){status.textContent='Maximum 25 questions.';return}
@@ -326,7 +347,7 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
     }
     const section=objectiveTypes.includes(q.type)?'A':(target?.section||String.fromCharCode(66+grouped(rows.filter(r=>descTypes.includes(r.type))).length));
     const sectionName=f.board==='IIT Foundation'?'Multiple-choice questions':objectiveTypes.includes(q.type)?'Objective questions':target?.sectionName||q.type;
-    rows.push({...q,section,sectionName});draftFields=f;render();
+    clearPending();rows.push({...q,question:questionText(q.question,q.type),section,sectionName});draftFields=f;render();
   }
   function library(){
     const box=$('#ps-saved');box.replaceChildren();
@@ -345,27 +366,54 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
     const groups=grouped(plan).map(g=>g.section+': '+g.name+' ('+g.items.length+' Q)').join('; ');
     return (base+' · '+groups).slice(0,1200);
   }
-  async function generate(plan,index,f){
+  async function requestBatch(plan,f,source,excludeQuestions=[]){
     const token=await account.getIdToken();let res;
     try{
       res=await fetch('https://physics4fun-paper-api.vercel.app/api/generate',{
-        method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({details:generationDetails(f,plan),slots:plan.map(({type,marks})=>({type,marks})),source:$('[name=source]').value})
+        method:'POST',signal:AbortSignal.timeout(160000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+        body:JSON.stringify({details:generationDetails(f,plan),slots:plan.map(({type,marks})=>({type,marks})),source,excludeQuestions})
       });
-    }catch{throw Error('Gemini service unreachable. Try again later.')}
+    }catch(e){throw Error(e.name==='TimeoutError'||e.name==='AbortError'?'The request timed out. Resume to try the unfinished questions.':'Gemini service unreachable. Resume when your connection returns.')}
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw Error(data.error||'Gemini service unavailable. No paid fallback is used.');
-    accept(plan,data.questions,index,f);
+    return data.questions;
+  }
+  function clearPending(message=''){
+    pending=null;$('#ps-resume-controls').hidden=true;$('#ps-progress').textContent=message;
+  }
+  async function continuePending(){
+    const job=pending;if(!job)return;
+    const helper=window.P4FPaperDraft;if(!helper)throw Error('Refresh the dashboard to load the generation tools.');
+    $('#ps-resume-controls').hidden=true;
+    try{
+      await helper.continueJob(job,rows,(batch,exclude)=>requestBatch(batch,job.f,job.source,exclude),(list,done,total)=>{
+        rows=list;draftFields=job.f;render();$('#ps-progress').textContent=done+' / '+total+' questions ready';
+      },(done,total,count)=>{$('#ps-progress').textContent=done+' / '+total+' questions ready · Generating next '+count+'…'});
+      validate(rows,job.f);
+      clearPending(rows.length+' questions generated.');
+      status.textContent='Paper ready.';draft.scrollIntoView({block:'start',behavior:'smooth'});
+    }catch(e){
+      $('#ps-progress').textContent=job.offset+' / '+job.plan.length+' questions ready. '+e.message;
+      $('#ps-resume-controls').hidden=false;
+      throw Error((job.offset?job.offset+' questions retained. ':'')+e.message);
+    }
+  }
+  $('#ps-resume').onclick=()=>run(continuePending);
+  $('#ps-keep-draft').onclick=()=>clearPending('Generation stopped. Current questions retained.');
+  function startGeneration(plan,f){
+    pending={plan:structuredClone(plan),f,source:$('[name=source]').value,offset:0};
+    return continuePending();
+  }
+  async function generateOne(plan,index,f){
+    const previous=rows.filter((_,i)=>i!==index);
+    const items=await requestBatch(plan,f,$('[name=source]').value,previous.map(q=>q.question.slice(0,400)));
+    accept(plan,items,index,f);
   }
   function accept(plan,items,index,f){
-    if(!Array.isArray(items)||items.length!==plan.length)throw Error('Question count differs from blueprint.');
-    const result=items.map((q,i)=>({chapter:typeof q?.chapter==='string'?q.chapter:f.topics,...Object.fromEntries(Object.keys(labels).map(k=>[k,q?.[k]])),...plan[i]}));
+    const helper=window.P4FPaperDraft;if(!helper)throw Error('Refresh the dashboard to load the generation tools.');
+    const result=helper.prepare(plan,items,f,index==null?[]:rows.filter((_,i)=>i!==index));
     const next=index==null?result:rows.map((q,i)=>i===index?result[0]:q);
-    // A single regeneration may replace one blank question in a manual draft.
-    if(index==null)validate(next,f);else{
-      if(Object.keys(labels).some(k=>typeof result[0][k]!=='string'||!result[0][k].trim()))throw Error('Incomplete AI response.');
-      if(next.some((q,i)=>i!==index&&q.question.trim().toLowerCase()===result[0].question.trim().toLowerCase()))throw Error('Duplicate question. Please regenerate.');
-    }
+    if(index==null){validate(next,f);clearPending()}
     rows=next;draftFields=f;render();if(index==null)draft.scrollIntoView({block:'start',behavior:'smooth'});
   }
   function printPaper(mode){
@@ -407,6 +455,59 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
   }
   function grow(el){
     el.style.height='auto';el.style.height=Math.max(36,el.scrollHeight+2)+'px';
+  }
+  // A source editor is paired with an editable mathematical preview. Tapping
+  // an equation edits just that formula; the rest of the question is unchanged.
+  function mathEditor(parent,label,q,k){
+    const box=node(parent,'div');box.className='ps-math-field';
+    const caption=node(box,'strong',label);caption.className='ps-field-title';
+    const preview=node(box,'div');preview.className='ps-edit-preview';
+    const source=labeled(box,'Edit text & notation','textarea');source.rows=1;source.value=q[k]||'';
+    const insert=button(box,'＋ Equation',()=>openEquation());insert.className='ps-insert-equation';
+    const panel=node(box,'div');panel.className='ps-equation-panel';panel.hidden=true;
+    const formula=labeled(panel,'Equation','textarea');formula.rows=1;
+    const symbols=node(panel,'div');symbols.className='ps-math-tools';
+    const templates=[
+      ['a⁄b','Fraction',String.raw`\frac{a}{b}`,6,1],
+      ['√x','Square root',String.raw`\sqrt{x}`,6,1],
+      ['xⁿ','Power','x^{2}',0,1],
+      ['x₁','Subscript','x_{1}',0,1],
+      ['v⃗','Vector',String.raw`\vec{v}`,5,1],
+      ['î','Unit vector',String.raw`\hat{i}`,5,1],
+      ['θ','Theta',String.raw`\theta`,6,0],
+      ['°','Degrees',String.raw`60^\circ`,0,2],
+      ['±','Plus or minus',String.raw`\pm`,3,0],
+      ['×','Multiply',String.raw`\times`,6,0]
+    ];
+    const formulaPreview=node(panel,'div');formulaPreview.className='ps-edit-preview';
+    let selected=null;
+    function renderFormula(){showMath(formulaPreview,formula.value.trim()?'$'+formula.value+'$':'Enter an equation.');grow(formula)}
+    for(const [symbol,name,tex,offset,length] of templates){
+      const b=button(symbols,symbol,()=>{
+        const start=formula.selectionStart??formula.value.length,end=formula.selectionEnd??start;
+        formula.setRangeText(tex,start,end,'end');formula.focus();formula.setSelectionRange(start+offset,start+offset+length);renderFormula();
+      });b.title=name;b.setAttribute('aria-label',name);
+    }
+    function openEquation(part){
+      const start=part?.start??source.selectionStart??source.value.length,end=part?.end??source.selectionEnd??start;
+      selected={start,end,display:!!part?.display};
+      formula.value=part?.tex??source.value.slice(start,end).replace(/^\$\$?|\$\$?$/g,'');
+      panel.hidden=false;renderFormula();formula.focus();formula.select();
+    }
+    formula.oninput=renderFormula;
+    const controls=node(panel,'div');controls.className='ps-math-tools';
+    button(controls,'Apply equation',()=>{
+      if(!selected)return;
+      const tex=formula.value.trim().replace(/^\$\$?|\$\$?$/g,''),delimiter=selected.display?'$$':'$';
+      source.setRangeText(tex?delimiter+tex+delimiter:'',selected.start,selected.end,'end');
+      panel.hidden=true;selected=null;change();source.focus();
+    }).className='primary';
+    button(controls,'Cancel',()=>{panel.hidden=true;selected=null});
+    function refresh(){showMath(preview,source.value||'Enter '+label.toLowerCase()+'.',openEquation);grow(source)}
+    function change(){q[k]=source.value;refresh()}
+    source.oninput=()=>{panel.hidden=true;selected=null;change()};
+    refresh();
+    return {source,refresh,openEquation,close(){panel.hidden=true;selected=null}};
   }
   function exportFile(f,mode,format,share){
     const report=message=>{status.textContent=message;const el=draft.querySelector('.ps-export-notice');if(el)el.textContent=message};
@@ -452,38 +553,40 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
     let n=0;
     grouped(rows).forEach(g=>{
       const head=node(draft,'h4');head.className='ps-group';node(head,'span',(f.board==='IIT Foundation'?'':'Section '+g.section+' · ')+g.name);
-      node(head,'span',g.items.length+' Q · '+g.items.reduce((sum,x)=>sum+Number(x.q.marks),0)+' M').className='ps-section-count';
+      node(head,'span',g.items.length+' Q · '+g.items.reduce((sum,x)=>sum+Number(x.q.marks),0)+' M'+(g.items.every(x=>x.q.marks===g.items[0].q.marks)?' · '+g.items[0].q.marks+' each':'')).className='ps-section-count';
       g.items.forEach(({q,i})=>{
         const a=node(draft,'article');a.className='ps-question-card';
-        const head=node(a,'div');head.className='ps-question-head';
-        const ident=node(head,'div');ident.className='ps-question-id';
-        node(ident,'span',String(++n)).className='ps-q-number';
-        node(ident,'span',q.type).className='ps-q-type';
-        node(ident,'span',q.marks+' '+(q.marks===1?'mark':'marks')).className='ps-q-marks';
-        const actions=node(head,'div');actions.className='ps-q-actions';
-        tool(actions,'refresh','Regenerate question '+n,()=>{
-          a.classList.add('ps-regenerating');a.setAttribute('aria-busy','true');
-          return run(async()=>{try{await generate([{type:q.type,marks:q.marks,section:q.section,sectionName:q.sectionName}],i,f)}finally{a.classList.remove('ps-regenerating');a.setAttribute('aria-busy','false')}});
-        },'ps-refresh');
-        const edit=tool(actions,'edit','Edit question '+n,()=>setEditing(editors.hidden));
-        tool(actions,'trash','Remove question '+n,()=>{rows.splice(i,1);render()},'ps-remove');
-        const read=node(a,'div');read.className='ps-readable';showMath(read,q.question||'Tap edit to enter the question.');
+        const number=++n,line=node(a,'div');line.className='ps-question-line';
+        node(line,'span',String(number)).className='ps-q-number';
+        const content=node(line,'div');content.className='ps-question-content';
+        const read=node(content,'div');read.className='ps-readable';
+        const editors=node(content,'div');editors.className='ps-editors';editors.hidden=true;
+        let entries=[];
         const solution=node(a,'details');solution.className='ps-solution';const toggle=node(solution,'summary');icon(toggle,'eye');node(toggle,'span','Answer & solution');
-        const answer=showMath(node(solution,'div'),'Answer: '+(q.answer||'—'));answer.className='ps-answer-line';
-        const explanation=showMath(node(solution,'div'),q.solution||'—');explanation.className='ps-readable';
-        const editors=node(a,'div');editors.className='ps-editors';editors.hidden=true;
-        const entries=[];
-        for(const [k,label] of Object.entries(labels)){
-          const input=labeled(editors,label,'textarea');input.rows=1;input.value=q[k]||'';input.oninput=()=>{q[k]=input.value;grow(input)};entries.push(input);
+        const answer=node(solution,'div');answer.className='ps-answer-line';
+        const explanation=node(solution,'div');explanation.className='ps-readable';
+        const actions=node(a,'div');actions.className='ps-q-actions';
+        tool(actions,'refresh','Regenerate question '+number,()=>{
+          a.classList.add('ps-regenerating');a.setAttribute('aria-busy','true');
+          return run(async()=>{try{await generateOne([{type:q.type,marks:q.marks,section:q.section,sectionName:q.sectionName}],i,f)}finally{a.classList.remove('ps-regenerating');a.setAttribute('aria-busy','false')}});
+        },'ps-refresh');
+        const edit=tool(actions,'edit','Edit question '+number,()=>setEditing(editors.hidden));
+        tool(actions,'trash','Remove question '+number,()=>{clearPending();rows.splice(i,1);render()},'ps-remove');
+        function editEquation(index,part){setEditing(true,false);entries[index].openEquation(part)}
+        function refreshRead(){
+          showMath(read,q.question||'Tap edit to enter the question.',part=>editEquation(0,part));
+          // Answer label is a separate text node so formula offsets refer to the answer itself.
+          answer.replaceChildren();node(answer,'span','Answer: ');showMath(node(answer,'span'),q.answer||'—',part=>editEquation(1,part));
+          showMath(explanation,q.solution||'—',part=>editEquation(2,part));
         }
         function setEditing(editing,focus=true){
           editors.hidden=!editing;read.hidden=editing;solution.hidden=editing;
           edit.replaceChildren();icon(edit,editing?'check':'edit');edit.title=editing?'Done editing':'Edit question';edit.setAttribute('aria-label',editing?'Done editing':'Edit question');
           edit.setAttribute('aria-pressed',String(editing));
-          if(editing){entries.forEach(grow);if(focus)entries[0].focus()}
-          else{showMath(read,q.question||'Tap edit to enter the question.');showMath(answer,'Answer: '+(q.answer||'—'));showMath(explanation,q.solution||'—')}
+          if(editing){if(!entries.length)entries=Object.entries(labels).map(([k,label])=>mathEditor(editors,label,q,k));entries.forEach(e=>e.refresh());if(focus)entries[0].source.focus()}
+          else{entries.forEach(e=>e.close());q.question=questionText(q.question,q.type);entries[0].source.value=q.question;refreshRead()}
         }
-        if(!q.question?.trim())setEditing(true,false);
+        refreshRead();if(!q.question?.trim())setEditing(true,false);
       });
     });
   }
@@ -497,22 +600,23 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
     const plan=validPlan();if(!plan)return;
     const action=b.dataset.do,box=$('#ps-json'),f=fields();
     if(action==='prompt'){
-      box.value='Create a school assessment for '+generationDetails(f,plan)+'. Return only JSON {"questions":[{"chapter":"...","question":"...","answer":"...","solution":"..."}]} with one item per slot in order. Include four options in MCQs and assertion-reason questions, full case passages, stepwise solutions and units. Enclose every mathematical expression (including in options, answers and solutions) in $...$ for inline math or $$...$$ for display math. Use standard LaTeX for fractions, radicals, powers, subscripts, vectors, Greek letters and SI notation; escape backslashes correctly for JSON. Slots: '+JSON.stringify(plan)+'\nSource notes: '+$('[name=source]').value;
+      box.value='Create a school assessment for '+generationDetails(f,plan)+'. Return only JSON {"questions":[{"chapter":"...","question":"...","answer":"...","solution":"..."}]} with one item per slot in order. Include four options in MCQs and assertion-reason questions, each on its own line (A), (B), (C), (D). Do not include question numbers, MCQ tags or marks in question text. Include full case passages, stepwise solutions and units. Enclose every mathematical expression (including in options, answers and solutions) in $...$ for inline math or $$...$$ for display math. Use standard LaTeX for fractions, radicals, powers, subscripts, vectors, Greek letters and SI notation; escape backslashes correctly for JSON. Slots: '+JSON.stringify(plan)+'\nSource notes: '+$('[name=source]').value;
       box.focus();box.select();return;
     }
     if(rows.length&&!confirm('Replace the current draft?'))return;
     run(()=>{
-      if(action==='generate')return generate(plan,null,f);
+      if(action==='generate')return startGeneration(plan,f);
       if(action==='import'){
         let data;try{data=JSON.parse(box.value.trim().replace(/^\x60{3}(json)?|\x60{3}$/gi,''))}catch{throw Error('Paste a valid JSON reply from your AI chat.')}
         return accept(plan,data.questions,null,f);
       }
-      rows=plan.map(s=>({...s,chapter:f.topics,question:'',answer:'',solution:''}));
+      clearPending();rows=plan.map(s=>({...s,chapter:f.topics,question:'',answer:'',solution:''}));
       draftFields=f;render();
     });
   });
   renderSections();refreshBoard();library();
   return root;
 };
+
 
 

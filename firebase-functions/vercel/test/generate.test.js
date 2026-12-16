@@ -7,12 +7,13 @@ const paper={slots:[{type:'MCQ',marks:1}],details:'Grade 9 physics',source:''};
 const enhance={mode:'enhance',source:'Vector A',instructions:'Explain',context:{grade:'9'}};
 const keys={GEMINI_API_KEY:'mock-key',GEMINI_FREE_TIER_CONFIRMED:'true',BLOB_READ_WRITE_TOKEN:'mock-blob'};
 const question={question:'Q',answer:'A',solution:'S',chapter:'Vectors'};
-function fixture({role='teacher',admin=false,status='active',providerStatus=200,bodyText,env=keys,allow=true,token=jwt(admin),origin='https://physics4fun.in',method='POST',body=paper,disabled=false}={}){
+function fixture({role='teacher',admin=false,status='active',providerStatus=200,bodyText,provider,env=keys,allow=true,token=jwt(admin),origin='https://physics4fun.in',method='POST',body=paper,disabled=false}={}){
   const calls=[];let reserved=0;
   const fetchImpl=async(url,options)=>{
     calls.push({url,options});
     if(url.includes('accounts:lookup'))return Response.json({users:[{localId:'u1',disabled,validSince:'0',customAttributes:JSON.stringify({admin})}]});
     if(url.includes('firestore.googleapis.com'))return Response.json({fields:{role:{stringValue:role},status:{stringValue:status}}});
+    if(url.includes('generativelanguage.googleapis.com')&&provider)return provider(JSON.parse(options.body));
     if(url.includes('generativelanguage.googleapis.com'))return providerStatus!==200?new Response('',{status:providerStatus}):Response.json({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'hidden'},{text:bodyText??(body.mode==='enhance'?'worked explanation':JSON.stringify({questions:[question]}))}]}}]});
     throw Error('Unexpected provider '+url);
   };
@@ -49,4 +50,33 @@ test('paper generation requires math notation and includes requested subtopic',a
   assert.match(prompt,/\$\.\.\.\$/);
   assert.match(prompt,/subtopic closely/);
   assert.match(JSON.stringify(request.contents),/Subtopic: Vectors/);
+});
+
+
+test('legacy twenty-question request is batched and each Gemini call consumes one allowance',async()=>{
+  let counter=0;const body={...paper,slots:Array.from({length:20},()=>({type:'MCQ',marks:1}))};
+  const provider=req=>{
+    const input=JSON.parse(req.contents[0].parts[0].text),count=input.slots.length;
+    assert.equal(count,5);assert.equal(input.excludeQuestions.length,counter);
+    const schema=req.generationConfig.responseJsonSchema.properties.questions;
+    assert.equal(schema.minItems,count);assert.equal(schema.maxItems,count);
+    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({questions:Array.from({length:count},()=>({...question,question:'Q'+(++counter)}))})}]}}]});
+  };
+  const {res,reserved,calls}=await fixture({body,provider})();
+  assert.equal(res.code,200);assert.equal(reserved,4);assert.equal(res.data.questions.length,20);
+  assert.equal(calls.filter(x=>x.url.includes('generativelanguage.googleapis.com')).length,4);
+});
+test('legacy batching stops immediately on provider quota exhaustion',async()=>{
+  const body={...paper,slots:Array.from({length:20},()=>({type:'MCQ',marks:1}))};
+  const {res,reserved,calls}=await fixture({body,providerStatus:429})();
+  assert.equal(res.code,429);assert.equal(res.data.code,'QUOTA');assert.equal(reserved,1);
+  assert.equal(calls.filter(x=>x.url.includes('generativelanguage.googleapis.com')).length,1);
+});
+test('timeout and invalid JSON have actionable distinct messages',async()=>{
+  const a=await fixture({provider:()=>{throw new DOMException('timeout','TimeoutError')}})();
+  assert.equal(a.res.code,504);assert.equal(a.res.data.code,'TIMEOUT');assert.match(a.res.data.error,/Resume/);
+  const b=await fixture({bodyText:'broken JSON'})();
+  assert.equal(b.res.code,502);assert.equal(b.res.data.code,'INVALID_JSON');
+  const c=await fixture({provider:()=>Response.json({candidates:[{finishReason:'MAX_TOKENS'}]})})();
+  assert.equal(c.res.data.code,'INCOMPLETE');assert.match(c.res.data.error,/output limit/);
 });
