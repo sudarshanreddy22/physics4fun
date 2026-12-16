@@ -1,1 +1,10 @@
-{"private":true,"type":"module","dependencies":{"@vercel/oidc":"^3.0.0","@vercel/blob":"^2.0.0"}}
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  }
+}

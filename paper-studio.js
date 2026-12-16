@@ -32,7 +32,7 @@ window.createPaperStudio = account => {
 <div class="ps-grid" id="ps-types"></div><output id="ps-total"></output></article>
 <button type="button" class="primary" data-do="generate">Generate with AI</button>
 <button type="button" data-do="manual">Create blank draft</button>
-<p>Generation sends the specification and pasted text to the AI provider. Review all answers before printing. Up to 20 requests per day.</p>
+<p>Gemini free-tier generation sends the specification and pasted text to Google. Do not include student details or confidential information. Review all answers before printing. Up to 20 AI requests per account per day, subject to the shared free quota.</p>
 <details><summary>Saved papers & question bank</summary>
 <p>Saved for this account in this browser only. Source notes are excluded.</p>
 <div id="ps-saved"></div></details>
@@ -129,9 +129,9 @@ window.createPaperStudio = account => {
         method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
         body:JSON.stringify({details:heading(fields()),slots:plan,source:$('[name=source]').value})
       });
-    } catch {throw Error('AI service unreachable. Check deployment or use external AI chat.')}
+    } catch {throw Error('Gemini service unreachable. Try again later.')}
     const data=await res.json().catch(()=>({}));
-    if(!res.ok)throw Error(data.error||'AI service unavailable. Use external AI chat.');
+    if(!res.ok)throw Error(data.error||'Gemini service unavailable. No paid fallback is used.');
     accept(plan,data.questions,index);
   }
   function accept(plan,items,index){
