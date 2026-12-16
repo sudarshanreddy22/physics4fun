@@ -66,7 +66,12 @@ onAuthStateChanged(auth,async user=>{
  if(!user){closeWorkspace();nav.hidden=true;if(window.parent!==window){document.getElementById('p4fAuthLoadingMessage').textContent='Session unavailable. Please sign in again.';return}location.replace('/');return}
  try{
   const token=await user.getIdTokenResult();
-  if(token.claims.admin===true){username.textContent=user.displayName||user.email?.split('@')[0]||'Super Admin';userButton.hidden=false;link.hidden=true;let adminProfile;try{adminProfile=(await getDoc(doc(db,'users',user.uid))).data()}catch{}activateRole(user,adminProfile||{},'admin',await restoreLearning(user));document.documentElement.classList.add('p4f-access-allowed');return}
+  const preferences=restoreLearning(user);
+  const allow=()=>{
+    document.documentElement.classList.add('p4f-access-allowed');
+    if(window.parent!==window) window.parent.postMessage('p4f-curriculum-ready',location.origin);
+  };
+  if(token.claims.admin===true){username.textContent=user.displayName||user.email?.split('@')[0]||'Super Admin';userButton.hidden=false;link.hidden=true;let adminProfile;try{adminProfile=(await getDoc(doc(db,'users',user.uid))).data()}catch{}activateRole(user,adminProfile||{},'admin',await preferences);allow();return}
   const snapshot=await getDoc(doc(db,'users',user.uid));
   if(!snapshot.exists()){home('profile-missing');return}
   const profile=snapshot.data();
@@ -75,8 +80,8 @@ onAuthStateChanged(auth,async user=>{
   if(profile.status!=='active'||!['student','teacher'].includes(profile.role)){home('access-denied');return}
   username.textContent=profile.name||user.displayName||user.email?.split('@')[0]||'My account';
   userButton.hidden=false;link.hidden=true;
-  activateRole(user,profile,profile.role,await restoreLearning(user));
-  document.documentElement.classList.add('p4f-access-allowed');
+  activateRole(user,profile,profile.role,await preferences);
+  allow();
  }catch(err){console.error('Physics4Fun profile access check failed:',err);home('access-error')}
 },err=>{console.error('Physics4Fun auth state:',err);home('auth-error')});
 logout.addEventListener('click',async()=>{logout.disabled=true;try{await signOut(auth);closeMenu();location.replace('/')}catch(err){alert('Sign out failed: '+err.message)}finally{logout.disabled=false}});

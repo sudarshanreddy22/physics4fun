@@ -481,18 +481,30 @@ function parseGradeId(gradeId) {
   return GRADE_ID_MAP[gradeId] || ['cbse', '6'];
 }
 
+let lastNotes, notesRequest=0;
 async function loadNotes() {
+  const request=++notesRequest;
   const wrap = document.getElementById('notes-content-wrap');
   const [board, gradeNum] = parseGradeId(CUR.grade);
   if (!CUR.slug) { renderComingSoon(wrap,'📖','Notes','Notes for this chapter are being prepared. Check back soon!'); return; }
   wrap.innerHTML = spinnerHTML('📖','Loading notes…');
-  window.chapterNotes = undefined;
-  document.querySelectorAll('[data-note]').forEach(s=>s.remove());
-  await new Promise(res => {
-    const s = document.createElement('script');
-    s.dataset.note = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/notes.js`;
-    s.onload = () => res(true); s.onerror = () => { console.warn('Unable to load chapter resource:', s.src); s.remove(); res(false); }; document.head.appendChild(s);
-  });
+  const url='boards/'+board+'/grade'+gradeNum+'/'+CUR.slug+'/notes.js';
+  if(lastNotes?.url!==url){
+    window.chapterNotes=undefined;
+    const pending=new Promise(resolve=>{
+      const script=document.createElement('script');
+      script.dataset.note='1';
+      script.src=url;
+      script.onload=()=>{const data=window.chapterNotes;script.remove();resolve(data)};
+      script.onerror=()=>{script.remove();resolve(null)};
+      document.head.appendChild(script);
+    });
+    lastNotes={url,pending};
+  }
+  const data=await lastNotes.pending;
+  if(request!==notesRequest)return;
+  if(!data)lastNotes=null;
+  window.chapterNotes=data;
   window.chapterNotes ? renderNotes(window.chapterNotes, wrap)
     : renderComingSoon(wrap,'📖','Notes',`Notes could not be loaded for this chapter. Check that <code>boards/${board}/grade${gradeNum}/${CUR.slug}/notes.js</code> exists and defines <code>window.chapterNotes</code>.`);
 }
@@ -530,7 +542,7 @@ function renderExactHtmlNotes(d, wrap){
   setTimeout(pinNotesHeader,80);
   setTimeout(pinNotesHeader,250);
   setupExactNotesObserver();
-  if(window.MathJax) MathJax.typesetPromise([wrap]).catch(()=>{});
+  if(window.MathJax?.typesetPromise) MathJax.typesetPromise([wrap]).catch(()=>{});
 }
 function jumpExactNote(target,btn){
   const el=document.getElementById(target);
@@ -682,7 +694,7 @@ function adjustNotesFont(delta){
   size=Math.max(11.0,Math.min(16.2,size+delta));
   wrap.dataset.notesFontSize=size.toFixed(1);
   applyNotesFontSize();
-  if(window.MathJax) MathJax.typesetPromise([wrap]).catch(()=>{});
+  if(window.MathJax?.typesetPromise) MathJax.typesetPromise([wrap]).catch(()=>{});
 }
 function setActiveNotesTab(i){
   document.querySelectorAll('.notes-quicknav-btn').forEach((b,n)=>b.classList.toggle('active',n===i));
@@ -933,7 +945,7 @@ function renderDesc(data, wrap) {
     const initial = sections.find(sec=>sec.items.length) || sections[0];
     const initialTab = bar && Array.from(bar.querySelectorAll('.pyq-tab'))[sections.indexOf(initial)];
     if(initial) showDescSec(initial.id, initialTab);
-    if (window.MathJax) MathJax.typesetPromise([wrap]).catch(err=>console.log('MathJax error:',err));
+    if (window.MathJax?.typesetPromise) MathJax.typesetPromise([wrap]).catch(err=>console.log('MathJax error:',err));
     return;
   }
 
@@ -993,7 +1005,7 @@ function renderDesc(data, wrap) {
     html += data.map((q,i)=>cardHTML(q,i)).join('');
     wrap.innerHTML = html;
   }
-  if (window.MathJax) MathJax.typesetPromise([wrap]).catch(err=>console.log('MathJax error:',err));
+  if (window.MathJax?.typesetPromise) MathJax.typesetPromise([wrap]).catch(err=>console.log('MathJax error:',err));
 }
 
 function showDescSec(type, el) {
@@ -1132,7 +1144,7 @@ function renderCbseDescSingle(id) {
   const current = single.querySelector('.iit-palette-num.current');
   if (current) current.scrollIntoView({block:'nearest',inline:'center'});
 
-  if (window.MathJax) MathJax.typesetPromise([single]).catch(()=>{});
+  if (window.MathJax?.typesetPromise) MathJax.typesetPromise([single]).catch(()=>{});
 }
 
 function moveCbseDescSingle(id, delta) {
@@ -1309,7 +1321,7 @@ function renderObjective(data, wrap) {
     applyOptionsLayout(wrap);
     filterObjective('mcq');
   }
-  if (window.MathJax) MathJax.typesetPromise([wrap]).catch(err=>console.log('MathJax error:',err));
+  if (window.MathJax?.typesetPromise) MathJax.typesetPromise([wrap]).catch(err=>console.log('MathJax error:',err));
 }
 
 function filterObjSection(level, el) {
@@ -1390,7 +1402,7 @@ async function loadPlayLearn(){
   if(quiz) quiz.innerHTML='<div class="coming-soon"><div class="cs-icon">🧠</div><h3>Quiz</h3><p>Quiz questions for this chapter are being added.</p></div>';
 
   showPlayLearnSec(PLAYLEARN_ACTIVE,document.querySelector('#playlearn-tabbar .pl-'+PLAYLEARN_ACTIVE));
-  if(window.MathJax) MathJax.typesetPromise([document.getElementById('panel-playlearn')]).catch(()=>{});
+  if(window.MathJax?.typesetPromise) MathJax.typesetPromise([document.getElementById('panel-playlearn')]).catch(()=>{});
 }
 function showPlayLearnSec(type,el){
   PLAYLEARN_ACTIVE=type;
@@ -1556,7 +1568,7 @@ function renderRunThrough(data){
     });
   });
   showRunThroughSec('mcq',document.querySelector('#runthrough-tabbar .rt-mcq'));
-  if(window.MathJax) MathJax.typesetPromise([wrap]).catch(()=>{});
+  if(window.MathJax?.typesetPromise) MathJax.typesetPromise([wrap]).catch(()=>{});
 }
 function showRunThroughSec(type,el){
   document.querySelectorAll('#runthrough-tabbar .pyq-tab').forEach(t=>t.classList.remove('active'));
@@ -2539,6 +2551,33 @@ const IIT_OTH_LEVELS = [
 const IITOTH = { worksheetIdx:0, level:'core', worksheets:[] };
 
 let iitWorksheetLoadToken = 0;
+// Keep two recent chapters in this signed-in frame. Failed requests remain retryable.
+const worksheetCache = new Map();
+function worksheetFile(url, key) {
+  return new Promise(resolve=>{
+    const script=document.createElement('script');
+    script.dataset.iitoth='1';
+    script.src=url;
+    script.onload=()=>{const value=window[key];script.remove();resolve(value)};
+    script.onerror=()=>{script.remove();resolve(null)};
+    document.head.appendChild(script);
+  });
+}
+function fetchWorksheets(url, vectors) {
+  if(worksheetCache.has(url)) return worksheetCache.get(url);
+  window.iitOthersData=undefined;
+  if(vectors) window.p4fVectorWS1LayoutData=undefined;
+  const pending=Promise.all([
+    worksheetFile(url,'iitOthersData'),
+    vectors ? worksheetFile('boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261215.1','p4fVectorWS1LayoutData') : null
+  ]).then(([data,layout])=>{
+    if ((!data?.worksheets?.length || (vectors && !layout)) && worksheetCache.get(url)===pending) worksheetCache.delete(url);
+    return [data,layout];
+  });
+  if(worksheetCache.size>=2) worksheetCache.delete(worksheetCache.keys().next().value);
+  worksheetCache.set(url,pending);
+  return pending;
+}
 async function renderIITOthersView() {
   const loadToken = ++iitWorksheetLoadToken;
   const requestedSlug = CUR.slug;
@@ -2556,39 +2595,25 @@ async function renderIITOthersView() {
   bodyWrap.innerHTML = spinnerHTML('📚','Loading worksheets…');
   const [board, gradeNum] = parseGradeId(CUR.grade);
 
-  window.iitOthersData = undefined;
-  document.querySelectorAll('[data-iitoth]').forEach(sc=>sc.remove());
-
-  await new Promise(res => {
-    const sc = document.createElement('script');
-    sc.dataset.iitoth = '1';
+  const tree=document.getElementById('p4fWorksheetTree');
+  if(tree){tree.replaceChildren();tree.dataset.loading='true';tree.hidden=false;}
     const worksheetSlug = board === 'iit-foundation' && gradeNum === '8' && requestedSlug === 'motion-in-a-starlight-line' ? 'ch3' : CUR.slug;
-    sc.src = `boards/${board}/grade${gradeNum}/${worksheetSlug}/others.js` + (board === 'iit-foundation' && gradeNum === '9' && worksheetSlug === 'ch5' ? '?v=20261212-vectors2-solution-ui' : '') + (worksheetSlug === 'ch3' && board === 'iit-foundation' && gradeNum === '8' ? '?v=20261127-split-1' : (board === 'iit-foundation' && gradeNum === '10' && worksheetSlug === 'ch1' ? '?v=20261128-diagrams-2' : ''));
-    sc.onload = res;
-    sc.onerror = () => { console.warn('Worksheet data failed to load:', sc.src); sc.remove(); res(); };
-    document.head.appendChild(sc);
-  });
-
-  if (loadToken !== iitWorksheetLoadToken || requestedSlug !== CUR.slug || CUR.section !== 'iitoth') return;
-
-  // Vectors-2 WS-1 has a display-only data override. Load it only for Grade 9
-  // Motion in a Plane and merge it after the original worksheet data arrives.
-  if (board === 'iit-foundation' && gradeNum === '9' && requestedSlug === 'ch5') {
-    window.p4fVectorWS1LayoutData = undefined;
-    await new Promise(resolve => {
-      const script = document.createElement('script');
-      script.dataset.iitoth = '1';
-      script.src = 'boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261215.1';
-      script.onload = resolve;
-      script.onerror = () => { script.remove(); resolve(); };
-      document.head.appendChild(script);
-    });
-    if (loadToken !== iitWorksheetLoadToken || requestedSlug !== CUR.slug || CUR.section !== 'iitoth') return;
+    const url = `boards/${board}/grade${gradeNum}/${worksheetSlug}/others.js` + (board === 'iit-foundation' && gradeNum === '9' && worksheetSlug === 'ch5' ? '?v=20261212-vectors2-solution-ui' : '') + (worksheetSlug === 'ch3' && board === 'iit-foundation' && gradeNum === '8' ? '?v=20261127-split-1' : (board === 'iit-foundation' && gradeNum === '10' && worksheetSlug === 'ch1' ? '?v=20261128-diagrams-2' : ''));
+  const vectors=board==='iit-foundation' && gradeNum==='9' && requestedSlug==='ch5';
+  const [data,layout]=await fetchWorksheets(url,vectors);
+  const fallbackGrade8Motion=board==='iit-foundation' && gradeNum==='8' && requestedSlug==='motion-in-a-starlight-line';
+  if(fallbackGrade8Motion && !Array.isArray(data?.worksheets) && !window.P4F_GRADE8_MOTION_WORKSHEETS){
+    await worksheetFile('/learning-worksheet-data.js?v=20261210.8','P4F_GRADE8_MOTION_WORKSHEETS');
+  }
+  if(loadToken!==iitWorksheetLoadToken || requestedSlug!==CUR.slug || CUR.section!=='iitoth' || parseGradeId(CUR.grade).join('/')!==[board,gradeNum].join('/'))return;
+  if(tree)delete tree.dataset.loading;
+  window.iitOthersData=data;
+  if(vectors){
     const target = window.iitOthersData?.worksheets?.find(w=>w.name==='WS-1' && w.group==='Vectors-2');
-    const layout = window.p4fVectorWS1LayoutData;
+
     if (target && layout) {
       for (const level of ['core','optimal']) {
-        if (target[level]?.length === layout[level]?.length &&
+        if (Array.isArray(target[level]) && Array.isArray(layout[level]) && target[level].length === layout[level].length &&
             target[level].every((q,i)=>q.no===layout[level][i].no)) {
           target[level] = target[level].map((q,i)=>({...q,...layout[level][i]}));
         }
@@ -2598,7 +2623,7 @@ async function renderIITOthersView() {
 
   /* IMPORTANT: do not invent worksheet counts or placeholder worksheets.
      Display exactly the worksheets supplied by the chapter's others.js. */
-  const fallbackGrade8Motion = board==='iit-foundation' && gradeNum==='8' && requestedSlug==='motion-in-a-starlight-line';
+
   const loaded = (window.iitOthersData && Array.isArray(window.iitOthersData.worksheets))
     ? window.iitOthersData.worksheets
     : (fallbackGrade8Motion ? (window.P4F_GRADE8_MOTION_WORKSHEETS||[]) : []);
@@ -2625,12 +2650,12 @@ async function renderIITOthersView() {
   renderIITOthLevel();
 }
 
-function selectIITOthWorksheet(idx) {
+function selectIITOthWorksheet(idx,preferredLevel) {
   if (!Number.isInteger(idx) || idx < 0 || idx >= IITOTH.worksheets.length) return;
   IITOTH.worksheetIdx = idx;
   const worksheet = IITOTH.worksheets[idx];
   const available = availableWorksheetLevels(worksheet);
-  IITOTH.level = available.length ? available[0].id : 'core';
+  IITOTH.level = available.some(l=>l.id===preferredLevel) ? preferredLevel : (available[0]?.id || 'core');
   renderIITOthTabs();
   renderIITOthLevel();
 }
@@ -2713,7 +2738,7 @@ function renderWorksheetDrawer(){
  const close=()=>{if(matchMedia("(max-width:850px)").matches)document.getElementById("p4fNavClose")?.click()};
  for(const [group,items] of groups){let parent=host;if(group){const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=group;d.open=items.some(([,i])=>i===IITOTH.worksheetIdx);d.append(summary);host.append(exclusive(d));parent=d}
  for(const [w,i] of items){const levels=availableWorksheetLevels(w),selected=i===IITOTH.worksheetIdx,label=w.name||'Worksheet '+(i+1);if(!levels.length){parent.append(btn(label,selected,()=>{selectIITOthWorksheet(i);close()}));continue}
- const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=label;d.open=selected;d.append(summary);for(const l of levels){const name=CUR.slug==='kinematics'?({core:'Level-I',optimal:'Level-II',achiever:'Level-III'}[l.id]||l.label):l.label;d.append(btn(name,selected&&IITOTH.level===l.id,()=>{if(i!==IITOTH.worksheetIdx)selectIITOthWorksheet(i);selectIITOthLevel(l.id);close()}))}parent.append(exclusive(d))}
+ const d=document.createElement('details'),summary=document.createElement('summary');summary.textContent=label;d.open=selected;d.append(summary);for(const l of levels){const name=CUR.slug==='kinematics'?({core:'Level-I',optimal:'Level-II',achiever:'Level-III'}[l.id]||l.label):l.label;d.append(btn(name,selected&&IITOTH.level===l.id,()=>{selectIITOthWorksheet(i,l.id);close()}))}parent.append(exclusive(d))}
  }
 }
 
@@ -3289,7 +3314,7 @@ function renderObjectiveSection(data, el) {
   });
   applyOptionsLayout(el);
   applyPyqViewMode(el);
-  if (window.MathJax) MathJax.typesetPromise([el]).catch(err => console.log('MathJax error:', err));
+  if (window.MathJax?.typesetPromise) MathJax.typesetPromise([el]).catch(err => console.log('MathJax error:', err));
 }
 
 function renderARSection(data, el) {
@@ -3317,7 +3342,7 @@ function renderARSection(data, el) {
   });
   applyOptionsLayout(el);
   applyPyqViewMode(el);
-  if (window.MathJax) MathJax.typesetPromise([el]).catch(err => console.log('MathJax error:', err));
+  if (window.MathJax?.typesetPromise) MathJax.typesetPromise([el]).catch(err => console.log('MathJax error:', err));
 }
 
 function renderWrittenSection(data, el, type) {
@@ -3348,7 +3373,7 @@ function renderWrittenSection(data, el, type) {
   }).join('');
   el.innerHTML = html;
   applyPyqViewMode(el);
-  if (window.MathJax) MathJax.typesetPromise([el]).catch(err => console.log('MathJax error:', err));
+  if (window.MathJax?.typesetPromise) MathJax.typesetPromise([el]).catch(err => console.log('MathJax error:', err));
 }
 function togglePYQAnswer(typeId, idx) {
   const answer = document.getElementById(`pyq-ans-${typeId}-${idx}`);

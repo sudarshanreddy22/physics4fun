@@ -12,10 +12,28 @@ bar.setAttribute('role','navigation');
 bar.setAttribute('aria-label','Workspace');
 dash.before(home);
 document.body.append(bar);
+// Fixed vector artwork keeps labels aligned even on panels without color emoji fonts.
+const drawings = {
+  cap:'<path d="M26 51v25q24 19 48 0V51Z"/><path d="M5 42 50 20 95 42 50 64Z" fill="url(#p4fLight)"/><path d="M50 42 84 55V77" fill="none" stroke="#eaa52f" stroke-width="5"/><circle cx="84" cy="79" r="5" fill="#fca311"/>',
+  teacher:'<rect x="26" y="14" width="66" height="56" rx="8"/><rect x="31" y="19" width="56" height="46" rx="5" fill="#eee9ff"/><path d="M44 34h30M53 45h20" stroke="#8b5cf6" stroke-width="5"/><path d="M33 76 66 49" stroke="#f59e0b" stroke-width="5"/><circle cx="24" cy="45" r="13" fill="url(#p4fLight)"/><path d="M4 88V76a20 16 0 0 1 40 0v12Z"/>',
+  active:'<circle cx="50" cy="52" r="39"/><circle cx="50" cy="47" r="37" fill="url(#p4fLight)"/><path d="m30 47 14 14 26-29" stroke="white" stroke-width="9" fill="none"/>',
+  pending:'<path d="M23 18Q23 40 46 50 23 62 23 83H77Q77 61 54 50 77 38 77 18Z" fill="#ede9fe" stroke="#9063ed" stroke-width="4"/><path d="M33 31h34L50 49ZM30 78l20-19 20 19Z" fill="#ffb52d"/><rect x="15" y="10" width="70" height="11" rx="5"/><rect x="15" y="79" width="70" height="11" rx="5"/>',
+  users:'<g fill="url(#p4fLight)"><circle cx="24" cy="33" r="13"/><circle cx="76" cy="33" r="13"/><rect x="3" y="49" width="94" height="29" rx="14"/></g><circle cx="50" cy="34" r="18" stroke="#fff" stroke-width="3"/><rect x="22" y="55" width="56" height="34" rx="17" stroke="white" stroke-width="3"/>',
+  bookmark:'<rect x="14" y="13" width="70" height="77" rx="10"/><rect x="20" y="19" width="59" height="65" rx="5" fill="#f1edff"/><path d="M43 12v51l13-11 13 11V12Z" fill="url(#p4fLight)"/>',
+  bell:'<circle cx="50" cy="80" r="11" fill="#ed9d24"/><circle cx="50" cy="18" r="7"/><path d="M14 75Q25 61 25 47a25 25 0 1 1 50 0q0 14 11 28Z"/><path d="M36 46q0-12 10-15" fill="none" stroke="#ddd6fe" stroke-width="5"/>',
+  games:'<path d="M22 26Q9 30 5 70Q7 96 32 69H68Q93 96 95 70Q91 30 78 26Z"/><path d="M20 47h20M30 37v20" stroke="white" stroke-width="6"/><circle cx="67" cy="51" r="6" fill="#72efff"/><circle cx="79" cy="40" r="6" fill="#ffc34b"/>',
+  mind:'<path d="M21 23 50 50 82 24M18 78 50 50 81 79" stroke="#8050cf" stroke-width="6"/><circle cx="50" cy="50" r="18"/><g fill="url(#p4fLight)"><circle cx="21" cy="23" r="12"/><circle cx="82" cy="24" r="12"/><circle cx="18" cy="78" r="12"/><circle cx="81" cy="79" r="12"/></g>',
+  formula:'<rect x="12" y="11" width="76" height="78" rx="17"/><path d="M68 29H33l20 21-20 21h35" fill="none" stroke="white" stroke-width="8"/>',
+  cup:'<path d="M32 27H10Q11 55 37 55M68 27h22Q89 55 63 55" fill="none" stroke="#dd9420" stroke-width="6"/><path d="M25 17H75Q75 63 55 64V76H45V64Q25 63 25 17Z" fill="#ffb534"/><rect x="27" y="74" width="46" height="14" rx="5"/><path d="M36 26q1 20 7 23" stroke="#fff0bb" stroke-width="6" fill="none"/>'
+};
+for(const [key,shape] of Object.entries(drawings)){
+  art[key]='<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="p4fBase" x2=".7" y2="1"><stop stop-color="#ae90ff"/><stop offset="1" stop-color="#4b14a8"/></linearGradient><linearGradient id="p4fLight" x2=".5" y2="1"><stop stop-color="#e0d3ff"/><stop offset="1" stop-color="#7942e4"/></linearGradient></defs><g stroke-linecap="round" stroke-linejoin="round" fill="url(#p4fBase)">'+shape+'</g></svg>';
+}
+
 const sections = {
   notes:2, ppt:3, sim:4, desc:5, worksheets:5, objective:8, mock:6,
   practice:6, flash:7, pyq:10, examples:1, runthrough:3,
-  playlearn:'🎮', games:'🎮', mind:'⚛️', gloss:'📚', formulas:'🧮', compexams:'🏆'
+  playlearn:'games', games:'games', mind:'mind', gloss:2, formulas:'formula', compexams:'cup'
 };
 let serial = 0;
 function button(label, icon, action) {
@@ -23,7 +41,7 @@ function button(label, icon, action) {
   el.type = 'button';
   const image = document.createElement('span');
   image.setAttribute('aria-hidden','true');
-  if (typeof icon === 'number') {
+  if (typeof art[icon] === 'string') {
     const prefix = 'homeIcon'+(++serial)+'_';
     image.innerHTML = art[icon].replaceAll('p4f',prefix);
   } else image.textContent = icon;
@@ -55,9 +73,9 @@ function group(title) {
 function overview() {
   const grid = group('Overview');
   for (const [label,key,icon] of [
-    ['Students','studentMetric','🎓'],['Teachers','teacherMetric','🧑‍🏫'],
-    ['Active Accounts','activeMetric','✅'],['Pending Teachers','pendingCount','⏳'],
-    ['Registered Users','userCount','👥'],['Saved Resources','resourceCount','📚']
+    ['Students','studentMetric','cap'],['Teachers','teacherMetric','teacher'],
+    ['Active Accounts','activeMetric','active'],['Pending Teachers','pendingCount','pending'],
+    ['Registered Users','userCount','users'],['Saved Resources','resourceCount',2]
   ]) {
     const metric = byId(key);
     const tile = button(label,icon,()=>key==='resourceCount'?go('resourcePanel'):metric.closest('.stat').click());
@@ -68,8 +86,8 @@ function overview() {
   }
   const manage = group('Manage');
   for (const [label,id,icon] of [
-    ['User Management','userPanel','👥'],['Content Hub','resourcePanel',2],
-    ['Bookmarks','bookmarksPanel','🔖'],['Notifications','notificationsPanel','🔔'],
+    ['User Management','userPanel','users'],['Content Hub','resourcePanel',2],
+    ['Bookmarks','bookmarksPanel','bookmark'],['Notifications','notificationsPanel','bell'],
     ['Question Reports','reportsPanel',5],['User Requests','requestsPanel',7]
   ]) manage.append(button(label,icon,()=>go(id)));
 }
@@ -154,10 +172,23 @@ function worksheetMatrix(tree) {
     const remaining=[...tree.children].filter(el=>!groups.includes(el));
     if (remaining.length) choices(list,{children:remaining});
   }
-  if (!tree.querySelector('button')) list.textContent='No worksheets available for this chapter.';
+  if (!tree.querySelector('button')) {
+    list.setAttribute('role','status');
+    list.textContent=tree.dataset.loading ? 'Loading worksheets…' : 'No worksheets available for this chapter.';
+  }
   return list;
 }
 function learn(assessing) {
+  const context=[...menu.querySelectorAll(':scope > select')].map(s=>s.selectedOptions?.[0]?.textContent.trim()).filter(Boolean);
+  if (context.length) {
+    const picker=document.createElement('button');
+    picker.className='chapterPicker';
+    picker.textContent=context.join('  ·  ');
+    picker.type='button';
+    picker.title='Change board, class or chapter';
+    picker.onclick=()=>byId('p4fDashboardToggle')?.click();
+    home.append(picker);
+  }
   const grid = group(assessing?'Assessments':teacher?'Teaching Resources':'Learning Resources');
   for (const src of menu.querySelectorAll(':scope > button[data-section]')) {
     const key = src.dataset.section.replace(/^btn-(iit-)?/,'');
@@ -179,7 +210,9 @@ function learn(assessing) {
       };
       grid.append(tile);
       if (open) {
-        grid.append(worksheetMatrix(tree));
+        const matrix=worksheetMatrix(tree);
+        if (!tree.dataset.loading && !tree.querySelector('button')) matrix.append(button('Retry', '↻',()=>src.click()));
+        grid.append(matrix);
       }
     } else grid.append(tile);
   }
