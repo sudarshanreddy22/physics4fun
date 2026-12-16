@@ -20,6 +20,10 @@ window.createPaperStudio = account => {
 #paperStudio .ps-mode{display:block;color:#66459a;font-size:12px;margin:0 0 12px;line-height:1.35}
 #paperStudio .ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));gap:9px;margin:10px 0}
 #paperStudio .ps-wide{grid-column:1/-1}
+#paperStudio .ps-topic-pair{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+#paperStudio .p4f-math{display:inline-block;max-width:100%;overflow-x:auto;vertical-align:middle;overflow-y:hidden;white-space:normal}
+#paperStudio .p4f-math math{font-size:1.06em;line-height:normal}
+#paperStudio .p4f-math-display{display:block;text-align:left;margin:5px 0;max-width:100%;overflow:auto}
 #paperStudio label{display:flex;flex-direction:column;gap:4px;color:#51446b;font-size:12px;font-weight:650;min-width:0}
 #paperStudio :is(select,input,textarea){display:block;box-sizing:border-box;width:100%;min-width:0;border:1px solid #dcd4eb;border-radius:9px;padding:8px 9px;background:#fff;color:#251d35;font:500 14px/1.3 system-ui}
 #paperStudio :is(select,input,textarea):focus{outline:2px solid #bda3f2;outline-offset:1px}
@@ -122,7 +126,7 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
 <label>Grade<input name="grade" type="number" min="1" max="12" value="9" required></label>
 <label>Subject<input name="subject" value="Physics" required maxlength="60"></label>
 <label>Difficulty<select name="level"><option>Moderate</option><option>Easy</option><option>Difficult</option><option>Mixed</option></select></label>
-<label class="ps-wide">Chapters / topics<input name="topics" placeholder="Motion, Gravitation" required maxlength="300"></label>
+<div class="ps-topic-pair"><label>Chapter<input name="topics" placeholder="Motion in a Plane" required maxlength="300"></label><label>Subtopic <input name="subtopic" placeholder="Vectors, projectile motion" maxlength="200"></label></div>
 <label class="ps-wide">Title / set<input name="exam" value="Practice • Set A" maxlength="80"></label>
 </div>
 <div class="ps-totals" aria-live="polite"><div class="ps-stat" id="ps-question-stat"><span>No. of questions</span><strong id="ps-question-total">0</strong></div><div class="ps-stat"><span>Total marks</span><strong id="ps-mark-total">0</strong></div></div>
@@ -240,7 +244,8 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
     $('#ps-limit').textContent=plan.length>LIMIT?'Reduce the total to 25 questions or fewer.':'Maximum 25 questions per draft.';
   }
   const fields=()=>({board,...Object.fromEntries(inputs.filter(x=>x.name!=='source').map(x=>[x.name,x.value]))});
-  const heading=f=>[f.kind,f.exam,f.board,'Grade '+f.grade,f.subject,f.topics,f.level].filter(Boolean).join(' · ');
+  const heading=f=>[f.kind,f.exam,f.board,'Grade '+f.grade,f.subject,f.topics,f.subtopic?'Subtopic: '+f.subtopic:'',f.level].filter(Boolean).join(' · ');
+  const showMath=(el,value)=>window.P4FPaperMath?window.P4FPaperMath.render(el,value):(el.textContent=value,el);
   function blueprint(){
     return {mcq:{count:$('#ps-mcq-count').value,marks:$('#ps-mcq-marks').value},ar:{count:$('#ps-ar-count').value,marks:$('#ps-ar-marks').value},sections:isIIT()?[]:sectionSettings()};
   }
@@ -297,7 +302,7 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
     const f={...p.fields};if(!boardButtons.some(b=>b.dataset.board===f.board))f.board='CBSE';
     const list=normalize(p.rows,f);
     if(f.board==='IIT Foundation'&&list.some(q=>q.type!=='MCQ')){status.textContent='This older IIT draft contains non-MCQs. Reuse its MCQs from the question bank instead.';return}
-    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(f[x.name]!=null)x.value=f[x.name]});
+    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(x.name==='subtopic')x.value=f.subtopic||'';else if(f[x.name]!=null)x.value=f[x.name]});
     optionsForBoard(f.board);
     const bp=p.blueprint??fromRows(list);
     $('#ps-mcq-count').value=bp.mcq.count;$('#ps-mcq-marks').value=bp.mcq.marks;
@@ -332,7 +337,7 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
       button(a,'Open',()=>{if(rows.length&&!confirm('Replace the current draft?'))return;restore(p)});
       button(a,'Delete',()=>{if(confirm('Delete this saved copy?'))persist(saved.filter((_,j)=>j!==i))});
       const bank=node(a,'details');node(bank,'summary','Reuse questions');
-      p.rows.forEach(q=>{node(bank,'p',q.question);button(bank,'Add to draft',()=>reuse(q));});
+      p.rows.forEach(q=>{showMath(node(bank,'p'),q.question);button(bank,'Add to draft',()=>reuse(q));});
     });
   }
   function generationDetails(f,plan){
@@ -368,12 +373,13 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
     const w=window.open('','_blank');if(!w)throw Error('Allow pop-ups to print.');
     const body=w.document.body;
     body.style.cssText='font:11.5pt/1.45 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere';
+    const style=w.document.createElement('style');style.textContent='.p4f-math{display:inline-block;vertical-align:middle;max-width:100%;white-space:normal}.p4f-math-display{display:block;margin:5px 0}';body.append(style);
     const exporter=window.P4FPaperExport;
     if(!exporter){w.close();throw Error('Export tools did not load. Refresh the page.')}
     exporter.blocks(f,rows,mode).forEach(b=>{
       if(b.kind==='pagebreak'){const page=node(body,'div');page.style.breakAfter='page';return}
       const tag=b.kind==='title'?'h2':b.kind==='section'?'h3':b.kind==='question'?'h4':'p';
-      const el=node(body,tag,b.text);
+      const el=showMath(node(body,tag),b.text);
       if(['section','question'].includes(b.kind))el.style.breakAfter='avoid';
       if(b.kind==='title'||b.kind==='meta')el.style.textAlign='center';
     });
@@ -461,10 +467,10 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
         },'ps-refresh');
         const edit=tool(actions,'edit','Edit question '+n,()=>setEditing(editors.hidden));
         tool(actions,'trash','Remove question '+n,()=>{rows.splice(i,1);render()},'ps-remove');
-        const read=node(a,'div');read.className='ps-readable';read.textContent=q.question||'Tap edit to enter the question.';
+        const read=node(a,'div');read.className='ps-readable';showMath(read,q.question||'Tap edit to enter the question.');
         const solution=node(a,'details');solution.className='ps-solution';const toggle=node(solution,'summary');icon(toggle,'eye');node(toggle,'span','Answer & solution');
-        const answer=node(solution,'div','Answer: '+(q.answer||'—'));answer.className='ps-answer-line';
-        const explanation=node(solution,'div',q.solution||'—');explanation.className='ps-readable';
+        const answer=showMath(node(solution,'div'),'Answer: '+(q.answer||'—'));answer.className='ps-answer-line';
+        const explanation=showMath(node(solution,'div'),q.solution||'—');explanation.className='ps-readable';
         const editors=node(a,'div');editors.className='ps-editors';editors.hidden=true;
         const entries=[];
         for(const [k,label] of Object.entries(labels)){
@@ -475,7 +481,7 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
           edit.replaceChildren();icon(edit,editing?'check':'edit');edit.title=editing?'Done editing':'Edit question';edit.setAttribute('aria-label',editing?'Done editing':'Edit question');
           edit.setAttribute('aria-pressed',String(editing));
           if(editing){entries.forEach(grow);if(focus)entries[0].focus()}
-          else{read.textContent=q.question||'Tap edit to enter the question.';answer.textContent='Answer: '+(q.answer||'—');explanation.textContent=q.solution||'—'}
+          else{showMath(read,q.question||'Tap edit to enter the question.');showMath(answer,'Answer: '+(q.answer||'—'));showMath(explanation,q.solution||'—')}
         }
         if(!q.question?.trim())setEditing(true,false);
       });
@@ -491,7 +497,7 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
     const plan=validPlan();if(!plan)return;
     const action=b.dataset.do,box=$('#ps-json'),f=fields();
     if(action==='prompt'){
-      box.value='Create a school assessment for '+generationDetails(f,plan)+'. Return only JSON {"questions":[{"chapter":"...","question":"...","answer":"...","solution":"..."}]} with one item per slot in order. Include four options in MCQs and assertion-reason questions, full case passages, stepwise solutions and units. Slots: '+JSON.stringify(plan)+'\nSource notes: '+$('[name=source]').value;
+      box.value='Create a school assessment for '+generationDetails(f,plan)+'. Return only JSON {"questions":[{"chapter":"...","question":"...","answer":"...","solution":"..."}]} with one item per slot in order. Include four options in MCQs and assertion-reason questions, full case passages, stepwise solutions and units. Enclose every mathematical expression (including in options, answers and solutions) in $...$ for inline math or $$...$$ for display math. Use standard LaTeX for fractions, radicals, powers, subscripts, vectors, Greek letters and SI notation; escape backslashes correctly for JSON. Slots: '+JSON.stringify(plan)+'\nSource notes: '+$('[name=source]').value;
       box.focus();box.select();return;
     }
     if(rows.length&&!confirm('Replace the current draft?'))return;
@@ -508,4 +514,5 @@ html body #paperStudio#paperStudio .ps-regenerating .ps-refresh .ps-control-icon
   renderSections();refreshBoard();library();
   return root;
 };
+
 

@@ -22,6 +22,7 @@
       if(answers&&fields.exam)add('subtitle',fields.exam);
       add('meta',[fields.board,fields.grade?'Grade '+fields.grade:'',fields.subject,fields.level].filter(Boolean).join('  •  '));
       if(fields.topics)add('meta',fields.topics);
+      if(fields.subtopic)add('meta','Subtopic: '+fields.subtopic);
       add('meta',count(rows));
       let i=0;
       ordered.forEach(g=>{
@@ -39,7 +40,7 @@
     return result;
   }
   function filename(fields,mode,extension){
-    const name=[fields.board,fields.grade?'Grade-'+fields.grade:'',fields.subject,fields.topics||fields.exam,mode==='solutions'?'Solutions':mode==='both'?'Paper-and-Solutions':fields.kind||'Question-Paper'].filter(Boolean).join('-');
+    const name=[fields.board,fields.grade?'Grade-'+fields.grade:'',fields.subject,fields.topics||fields.exam,fields.subtopic,mode==='solutions'?'Solutions':mode==='both'?'Paper-and-Solutions':fields.kind||'Question-Paper'].filter(Boolean).join('-');
     return (name.normalize('NFKC').replace(/[^\p{L}\p{N}._-]+/gu,'-').replace(/-+/g,'-').replace(/^[.-]+|[.-]+$/g,'').slice(0,115)||'Physics4Fun')+'.'+extension;
   }
 
@@ -73,35 +74,53 @@
     const paras=blocks(fields,rows,mode).map(b=>{
       if(b.kind==='pagebreak')return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
       const s=styles[b.kind]||styles.body;
-      const text=b.text.split(/\r?\n/).map(x=>'<w:t xml:space="preserve">'+xml(x)+'</w:t>').join('<w:br/>');
-      return '<w:p><w:pPr>'+ (s.keep?'<w:keepNext/>':'')+(b.kind==='body'&&b.text.length<850?'<w:keepLines/>':'') +'<w:spacing w:before="'+s.before+'" w:after="'+s.after+'" w:line="276" w:lineRule="auto"/>'+(s.align?'<w:jc w:val="'+s.align+'"/>':'')+'</w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri"/>'+(s.bold?'<w:b/>':'')+'<w:color w:val="'+s.color+'"/><w:sz w:val="'+s.size+'"/><w:szCs w:val="'+s.size+'"/></w:rPr>'+text+'</w:r></w:p>';
+      const props='<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri"/>'+(s.bold?'<w:b/>':'')+'<w:color w:val="'+s.color+'"/><w:sz w:val="'+s.size+'"/><w:szCs w:val="'+s.size+'"/></w:rPr>';
+      const run=t=>'<w:r>'+props+t.split(/\r?\n/).map(x=>'<w:t xml:space="preserve">'+xml(x)+'</w:t>').join('<w:br/>')+'</w:r>';
+      const math=global.P4FPaperMath;
+      const content=math?math.segments(b.text).map(part=>part.math?
+        (part.display?'<w:r><w:br/></w:r>':'')+'<m:oMath>'+math.omml(part.math)+'</m:oMath>'+(part.display?'<w:r><w:br/></w:r>':''):run(part.text)).join(''):run(b.text);
+      return '<w:p><w:pPr>'+ (s.keep?'<w:keepNext/>':'')+(b.kind==='body'&&b.text.length<850?'<w:keepLines/>':'') +'<w:spacing w:before="'+s.before+'" w:after="'+s.after+'" w:line="276" w:lineRule="auto"/>'+(s.align?'<w:jc w:val="'+s.align+'"/>':'')+'</w:pPr>'+content+'</w:p>';
     }).join('');
     return zip({
       '[Content_Types].xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
       '_rels/.rels':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
-      'word/document.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+paras+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="1000" w:bottom="900" w:left="1000" w:header="450" w:footer="450" w:gutter="0"/></w:sectPr></w:body></w:document>'
+      'word/document.xml':'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><w:body>'+paras+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="1000" w:bottom="900" w:left="1000" w:header="450" w:footer="450" w:gutter="0"/></w:sectPr></w:body></w:document>'
     });
   }
 
-  // Wrap paragraph text using the browser font so Unicode physics symbols survive.
-  function wrap(ctx,text,max){
-    const lines=[];
-    for(const paragraph of clean(text).split(/\r?\n/)){
-      if(!paragraph.trim()){lines.push('');continue}
-      let line='';
-      for(const word of paragraph.trim().split(/\s+/)){
-        const next=line?line+' '+word:word;
-        if(ctx.measureText(next).width<=max){line=next;continue}
-        if(line){lines.push(line);line=''}
-        if(ctx.measureText(word).width<=max){line=word;continue}
-        let chunk='';
-        for(const c of Array.from(word)){
-          if(chunk&&ctx.measureText(chunk+c).width>max){lines.push(chunk);chunk=c}else chunk+=c;
-        }
-        line=chunk;
-      }
-      lines.push(line);
+  // Wrap runs of text and equations together. Each line's baseline and height
+  // reflect its tallest fraction, root or superscript, avoiding clipped math.
+  function layout(ctx,value,max,style,font){
+    const size=Math.round(style.size*1.04),math=global.P4FPaperMath,lines=[];
+    let line=[],width=0;
+    function flush(force=false){
+      while(line.at(-1)?.space){width-=line.pop().w}
+      if(line.length||force)lines.push({items:line,w:width,up:Math.max(size*.85,...line.map(b=>b.up)),down:Math.max(size*.27,...line.map(b=>b.down))});
+      line=[];width=0;
     }
+    function push(b){
+      if(b.space&&!line.length)return;
+      if(line.length&&width+b.w>max){flush();if(b.space)return}
+      if(b.w>max){
+        const orig=b,f=max/b.w;b={w:max,up:orig.up*f,down:orig.down*f,draw(c,x,y){c.save();c.translate(x,y);c.scale(f,f);orig.draw(c,0,0);c.restore()}};
+      }
+      line.push(b);width+=b.w;
+    }
+    function plain(t){
+      ctx.font=font;
+      const w=ctx.measureText(t).width;
+      if(w>max&&t.length>1){
+        let chunk='';
+        for(const c of t){if(chunk&&ctx.measureText(chunk+c).width>max){plain(chunk);chunk=c}else chunk+=c}
+        if(chunk)plain(chunk);return;
+      }
+      push({w,up:size*.85,down:size*.27,space:/^\s+$/.test(t),draw(c,x,y){c.font=font;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(t,x,y)}});
+    }
+    for(const part of math?math.segments(value):[{text:value}]){
+      if(part.math){if(part.display)flush();push(math.measure(ctx,part.math,size));if(part.display)flush()}
+      else for(const t of clean(part.text).split(/(\r?\n|[^\S\r\n]+|[^\s]+)/).filter(Boolean)){if(/^\r?\n$/.test(t))flush(true);else plain(t)}
+    }
+    flush(!lines.length);
     return lines;
   }
   // Raster PDF: print-ready 150 dpi A4 pages, with Unicode and long text wrapping.
@@ -127,7 +146,7 @@
     function heightOf(block){
       const style=styles[block.kind]||styles.body;
       ctx.font=fontFor(style);
-      return Math.round(style.before/8)+wrap(ctx,block.text,W-2*M).length*Math.ceil(style.size*1.4)+Math.round(style.after/8);
+      return Math.round(style.before/8)+layout(ctx,block.text,W-2*M,style,fontFor(style)).reduce((h,l)=>h+Math.ceil(l.up+l.down+style.size*.2),0)+Math.round(style.after/8);
     }
     function questionHeight(index){
       let h=0;
@@ -142,17 +161,20 @@
       if(b.kind==='pagebreak'){finish();newPage();continue}
       const s=styles[b.kind]||styles.body,lh=Math.ceil(s.size*1.4),before=Math.round(s.before/8),after=Math.round(s.after/8);
       ctx.font=fontFor(s);
-      const lines=wrap(ctx,b.text,W-2*M);
+      const lines=layout(ctx,b.text,W-2*M,s,fontFor(s));
       // Keep ordinary questions and their options together where they fit on one page.
       const full=b.kind==='question'?questionHeight(i):b.kind==='section'&&all[i+1]?.kind==='question'?heightOf(b)+questionHeight(i+1):0;
-      const reserve=full&&full<=BOTTOM-76?full-before:s.keep?Math.min(lines.length*lh+60,BOTTOM-100):lh;
+      const contentHeight=lines.reduce((h,l)=>h+Math.ceil(l.up+l.down+s.size*.2),0);
+      const reserve=full&&full<=BOTTOM-76?full-before:s.keep?Math.min(contentHeight+60,BOTTOM-100):Math.ceil(lines[0].up+lines[0].down+s.size*.2);
       if(y+before+reserve>BOTTOM){finish();newPage()}
       y+=before;
       for(const line of lines){
-        if(y+lh>BOTTOM){finish();newPage()}
-        ctx.font=fontFor(s);ctx.fillStyle='#'+s.color;ctx.textAlign=s.align==='center'?'center':'left';
-        ctx.fillText(line,s.align==='center'?W/2:M,y);
-        y+=lh;
+        const height=Math.ceil(line.up+line.down+s.size*.2);
+        if(y+height>BOTTOM){finish();newPage()}
+        ctx.fillStyle='#'+s.color;
+        let x=s.align==='center'?(W-line.w)/2:M;
+        for(const item of line.items){item.draw(ctx,x,y+line.up);x+=item.w}
+        y+=height;
       }
       y+=after;
     }
@@ -190,3 +212,4 @@
   }
   global.P4FPaperExport={blocks,docx,pdf,pdfFromJpegs,file,download,filename};
 })(globalThis);
+

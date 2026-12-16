@@ -38,3 +38,15 @@ test('provider quota exhaustion stops with 429; no retry',async()=>{const {res,c
 test('invalid provider output fails',async()=>{const {res}=await fixture({bodyText:'{"questions":[]}'})();assert.equal(res.code,502)});
 test('quota marker fixed name and overwrite disabled',async()=>{let created;const blob={list:async()=>({blobs:[]}),put:async(path,data,opts)=>{created={path,data,opts}}};assert.equal(await reserve('user',blob,new Date('2026-12-16')),true);assert.match(created.path,/^limits\/2026-12-16\/[a-f0-9]{64}\/0\.txt$/);assert.equal(created.opts.allowOverwrite,false);assert.equal(created.opts.access,'private')});
 test('20 occupied slots block request',async()=>{assert.equal(await reserve('user',{list:async()=>({blobs:Array(20).fill({})})}),false)});
+
+
+test('paper generation requires math notation and includes requested subtopic',async()=>{
+  const body={...paper,details:'Grade 9 · Chapter: Motion in a Plane · Subtopic: Vectors'};
+  const {res,calls}=await fixture({body})();assert.equal(res.code,200);
+  const request=JSON.parse(calls.at(-1).options.body);
+  const prompt=request.systemInstruction.parts[0].text;
+  assert.match(prompt,/every mathematical expression/);
+  assert.match(prompt,/\$\.\.\.\$/);
+  assert.match(prompt,/subtopic closely/);
+  assert.match(JSON.stringify(request.contents),/Subtopic: Vectors/);
+});
