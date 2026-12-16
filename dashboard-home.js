@@ -64,12 +64,11 @@ const tabs = [
   [admin?'Manage':teacher?'Classroom':'My Space',admin?'users':teacher?'teacher':'bookmark','space']
 ];
 for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
-function group(title) {
-  const heading = document.createElement('h2');
-  heading.textContent = title;
+function group(title,parent=home) {
   const grid = document.createElement('div');
   grid.className = 'homeGrid';
-  home.append(heading,grid);
+  if(title){const heading=document.createElement('h2');heading.textContent=title;parent.append(heading);}
+  parent.append(grid);
   return grid;
 }
 function overview() {
@@ -182,7 +181,7 @@ function worksheetMatrix(tree) {
   }
   return list;
 }
-function learn(assessing) {
+function learn(assessing,parent=home,subtabs=false) {
   const context=[...menu.querySelectorAll(':scope > select')].map(s=>s.selectedOptions?.[0]?.textContent.trim()).filter(Boolean);
   if (context.length) {
     const picker=document.createElement('button');
@@ -191,9 +190,9 @@ function learn(assessing) {
     picker.type='button';
     picker.title='Change board, class or chapter';
     picker.onclick=()=>byId('p4fDashboardToggle')?.click();
-    home.append(picker);
+    parent.append(picker);
   }
-  const grid = group(assessing?'Assessments':teacher?'Teaching Resources':'Learning Resources');
+  const grid = group(assessing?(subtabs?'':'Assessments'):teacher?'Teaching Resources':'Learning Resources',parent);
   for (const src of menu.querySelectorAll(':scope > button[data-section]')) {
     const key = src.dataset.section.replace(/^btn-(iit-)?/,'');
     const mock = ['mock','practice'].includes(key) || /mock test/i.test(src.textContent);
@@ -225,16 +224,76 @@ function learn(assessing) {
     const status = document.createElement('p');
     status.setAttribute('role','status');
     status.textContent = menu.querySelector('select') ? (assessing ? 'No mock tests listed for this selection. Try another chapter.' : 'Select a chapter to see its resources.') : menu.textContent.replace('Retry loading','').trim() || 'Loading curriculum…';
-    home.append(status);
+    parent.append(status);
     const retry = menu.querySelector('button:not([data-section])');
-    if (retry) home.append(button('Retry loading','↻',()=>retry.click()));
+    if (retry) parent.append(button('Retry loading','↻',()=>retry.click()));
   }
+}
+
+// The staff Assessments workspace has two mutually exclusive views. Keep the
+// studio DOM intact in p4fTools so a generated paper survives switching tabs.
+let assessmentMode='assessments';
+let lastRoute='';
+function assessmentHome(){
+  const switcher=document.createElement('div');
+  switcher.className='assessmentSubtabs';
+  switcher.setAttribute('role','tablist');
+  switcher.setAttribute('aria-label','Assessment tools');
+  const pane=document.createElement('div');
+  pane.id='p4fAssessmentPane';
+  pane.setAttribute('role','tabpanel');
+  const views=[['assessments','Assessments'],['studio','AI Studio']];
+  const controls=views.map(([id,label])=>{
+    const tab=document.createElement('button');
+    tab.type='button';
+    tab.id='p4fAssessmentTab-'+id;
+    tab.textContent=label;
+    tab.setAttribute('role','tab');
+    tab.setAttribute('aria-controls',pane.id);
+    tab.onclick=()=>show(id);
+    tab.onkeydown=e=>{
+      const index=views.findIndex(v=>v[0]===id);
+      let next;
+      if(e.key==='ArrowLeft'||e.key==='ArrowRight')next=1-index;
+      else if(e.key==='Home')next=0;
+      else if(e.key==='End')next=views.length-1;
+      else return;
+      e.preventDefault();show(views[next][0]);controls[next].focus();
+    };
+    switcher.append(tab);
+    return tab;
+  });
+  function show(mode){
+    assessmentMode=mode;
+    controls.forEach((tab,i)=>{
+      const selected=views[i][0]===mode;
+      tab.setAttribute('aria-selected',String(selected));
+      tab.tabIndex=selected?0:-1;
+    });
+    pane.setAttribute('aria-labelledby','p4fAssessmentTab-'+mode);
+    pane.classList.toggle('assessmentStudioPane',mode==='studio');
+    pane.replaceChildren();
+    if(mode==='studio'){
+      if(!window.p4fTools?.studio(pane)){
+        const message=document.createElement('p');
+        message.setAttribute('role','status');
+        message.textContent='AI Studio is loading…';
+        pane.append(message);
+      }
+    }else{
+      learn(true,pane,true);
+      window.p4fTools?.decorate();
+    }
+  }
+  home.append(switcher,pane);
+  show(assessmentMode);
 }
 function route() {
   return location.hash.slice(1) || 'overview';
 }
 function render() {
   const id = route();
+  if(id!==lastRoute){assessmentMode='assessments';lastRoute=id;}
   const viewing = !panel.hidden;
   bar.hidden = dash.hidden;
   home.hidden = dash.hidden || viewing || !(['overview','learn','assessments','space','news'].includes(id)||(admin && id==='adminProfile'));
@@ -251,6 +310,7 @@ function render() {
     if(admin&&id==='space')manageTools();
     window.p4fTools?.page(id);
   }
+  else if (id==='assessments'&&(admin||teacher)) assessmentHome();
   else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();}
   else if (id==='overview') {window.p4fTools?.summary();progress();}
   else {
@@ -264,6 +324,8 @@ window.p4fTools?.bind({home,bar,go,render,group,button,panel,menu,admin,teacher,
 window.addEventListener('hashchange',render);
 for (const target of [dash,panel]) new MutationObserver(render).observe(target,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{
+  // Filters may refresh in the background; do not disturb a teacher's AI draft or focus.
+  if(panel.hidden&&route()==='assessments'&&(admin||teacher)&&assessmentMode==='studio')return;
   if (!panel.hidden || (['learn','assessments'].includes(route()) && !home.hidden)) render();
 }).observe(menu,{childList:true});
 const metrics = admin ? ['overviewPanel'] : teacher ? ['totalMetric','chapterMetric','extraMetric'] : ['practiceHistory'];

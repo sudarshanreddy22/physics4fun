@@ -248,11 +248,17 @@ function probe(url,force=false){
   });
   checks.set(url,entry);return entry.promise;
 }
+function studio(parent){
+  if(!user?.account||!(ui.teacher||ui.admin)||!window.createPaperStudio)return false;
+  user.studio??=window.createPaperStudio(user.account);
+  if(user.studio.parentNode!==parent)parent.append(user.studio);
+  // Opening the AI Studio tab immediately exposes the form rather than
+  // requiring another tap on the original collapsible card.
+  const details=user.studio.querySelector('#paperStudio > details');
+  if(details)details.open=true;
+  return true;
+}
 function decorate(){
-  if(user?.account && (ui.teacher||ui.admin) && ui.route()==="assessments" && window.createPaperStudio){
-    user.studio ??= window.createPaperStudio(user.account);
-    if(user.studio.parentNode!==ui.home)ui.home.prepend(user.studio);
-  }
   const current=api()?.current();
   if(!current)return;
   const grid=ui.home.querySelector('.homeGrid'),files=api().files(current);
@@ -384,7 +390,7 @@ function page(id){
   state.id='hubSyncState';
   ui.home.append(state);
   ui.home.append(action('Refresh sync',()=>{
-    if(user)start(user.db,user.uid,user.profile);
+    if(user)start(user.db,user.uid,user.profile,user.account);
   }));
 }
 let stage;
@@ -449,7 +455,9 @@ function stop(){
   activity?.stop();activity=null;lastView='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
 }
 async function start(db,uid,profile,account){
-  stop();const session=user={db,uid,profile,account};
+  const previous=user?.uid===uid?user:null;
+  stop();const session=user={db,uid,profile,account:account??previous?.account,studio:previous?.studio};
+  if(ui?.route()==='assessments'&&!ui.home.hidden)ui.render();
   captureTimer=setInterval(capture,1100);clock=setInterval(updateOnly,30000);badge();
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
@@ -476,5 +484,5 @@ async function start(db,uid,profile,account){
     },e=>{if(user===session){error='Announcements unavailable · '+e.code;updateOnly()}}));
   }catch(e){if(user===session){error='Announcements unavailable. Check the connection.';updateOnly()}}
 }
-window.p4fTools={start,stop,bind,page,summary,resources,decorate,capture};
+window.p4fTools={start,stop,bind,page,summary,resources,studio,decorate,capture};
 })();

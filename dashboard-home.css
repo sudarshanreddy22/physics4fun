@@ -80,3 +80,13 @@ html body #workspaceNav #p4fLibraryMenu>[hidden]{display:none!important}
  #roleHome button.chapterPicker{min-height:48px;font-size:17px}
  #roleTabs button{font-size:14px}
 }
+
+/* Staff Assessments workspace: a compact, two-tab switch above either view. */
+#roleHome .assessmentSubtabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px;padding:4px;margin:0 0 10px;border:1px solid var(--rim);border-radius:12px;background:var(--wash)}
+html body #roleHome .assessmentSubtabs button{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;min-width:0!important;min-height:38px!important;height:auto!important;margin:0!important;padding:7px 10px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;color:var(--violet)!important;font:700 14px/1.2 Inter,system-ui,sans-serif!important;text-align:center!important;white-space:nowrap!important}
+html body #roleHome .assessmentSubtabs button[aria-selected="true"]{background:#6924ca!important;border-color:#6924ca!important;color:#fff!important;box-shadow:0 2px 5px #5720a529!important}
+#roleHome .assessmentSubtabs button:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+#p4fAssessmentPane{min-width:0}
+#p4fAssessmentPane>.chapterPicker{margin:0 0 10px}
+#p4fAssessmentPane.assessmentStudioPane #paperStudio{margin-top:0}
+#p4fAssessmentPane.assessmentStudioPane #paperStudio>details>.ps-top{display:none!important}
