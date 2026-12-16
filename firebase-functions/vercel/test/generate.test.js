@@ -13,15 +13,15 @@ function fixture({role='teacher',admin=false,status='active',providerStatus=200,
     calls.push({url,options});
     if(url.includes('accounts:lookup'))return Response.json({users:[{localId:'u1',disabled,validSince:'0',customAttributes:JSON.stringify({admin})}]});
     if(url.includes('firestore.googleapis.com'))return Response.json({fields:{role:{stringValue:role},status:{stringValue:status}}});
-    if(url.includes('generativelanguage.googleapis.com')&&provider)return provider(JSON.parse(options.body));
+    if(url.includes('generativelanguage.googleapis.com')&&provider)return provider(JSON.parse(options.body),url);
     if(url.includes('generativelanguage.googleapis.com'))return providerStatus!==200?new Response('',{status:providerStatus}):Response.json({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'hidden'},{text:bodyText??(body.mode==='enhance'?'worked explanation':JSON.stringify({questions:[question]}))}]}}]});
     throw Error('Unexpected provider '+url);
   };
-  const handler=createHandler({fetchImpl,env,reserveSlot:async()=>{reserved++;return allow}});
+  const handler=createHandler({fetchImpl,env,reserveSlot:async()=>{reserved++;return typeof allow==='function'?allow(reserved):allow},sleep:async()=>{}});
   const res={code:0,headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(v){this.data=v;return this},end(){return this}};
   return async()=>{await handler({method,headers:{origin,authorization:token?'Bearer '+token:undefined},body},res);return {res,calls,reserved}};
 }
-test('active teacher gets questions from Gemini only',async()=>{const {res,calls,reserved}=await fixture()();assert.equal(res.code,200);assert.deepEqual(res.data,{questions:[question]});assert.equal(reserved,1);const provider=calls.at(-1);assert.match(provider.url,/gemini-3\.5-flash-lite:generateContent$/);assert.equal(provider.options.headers['x-goog-api-key'],'mock-key');assert.equal(JSON.parse(provider.options.body).generationConfig.responseMimeType,'application/json');assert.equal(calls.length,3)});
+test('active teacher gets questions from Gemini only',async()=>{const {res,calls,reserved}=await fixture()();assert.equal(res.code,200);assert.deepEqual(res.data,{questions:[question]});assert.equal(reserved,1);const provider=calls.at(-1);assert.match(provider.url,/gemini-3\.1-flash-lite:generateContent$/);assert.equal(provider.options.headers['x-goog-api-key'],'mock-key');assert.equal(JSON.parse(provider.options.body).generationConfig.responseMimeType,'application/json');assert.equal(calls.length,3)});
 test('admin enhancement returns plain text, excluding thoughts',async()=>{const {res,calls}=await fixture({admin:true,body:enhance})();assert.equal(res.code,200);assert.deepEqual(res.data,{text:'worked explanation'});assert.equal(calls.length,2)});
 for(const [name,opts,code] of [
  ['student', {role:'student'},403],['pending teacher',{status:'pending'},403],
@@ -79,4 +79,50 @@ test('timeout and invalid JSON have actionable distinct messages',async()=>{
   assert.equal(b.res.code,502);assert.equal(b.res.data.code,'INVALID_JSON');
   const c=await fixture({provider:()=>Response.json({candidates:[{finishReason:'MAX_TOKENS'}]})})();
   assert.equal(c.res.data.code,'INCOMPLETE');assert.match(c.res.data.error,/output limit/);
+});
+
+
+const geminiCalls=calls=>calls.filter(c=>c.url.includes('generativelanguage.googleapis.com'));
+const goodResponse=questions=>Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({questions})}]}}]});
+test('HTTP 503 switches once to another documented free-tier model',async()=>{
+  const provider=(req,url)=>url.includes('gemini-3.1-flash-lite')?new Response('',{status:503}):goodResponse([question]);
+  const {res,calls,reserved}=await fixture({provider})();
+  assert.equal(res.code,200);assert.deepEqual(res.data,{questions:[question]});
+  assert.equal(reserved,2);const requests=geminiCalls(calls);
+  assert.match(requests[0].url,/gemini-3\.1-flash-lite:generateContent$/);
+  assert.match(requests[1].url,/gemini-3\.5-flash-lite:generateContent$/);
+  assert.deepEqual(JSON.parse(requests[0].options.body),JSON.parse(requests[1].options.body));
+});
+test('if both free-tier models return 503, stop without repeated calls or paid fallback',async()=>{
+  const {res,calls,reserved}=await fixture({providerStatus:503})();
+  assert.equal(res.code,503);assert.equal(res.data.code,'PROVIDER_OVERLOADED');assert.match(res.data.error,/Both free-tier Gemini models/);
+  assert.equal(reserved,2);assert.equal(geminiCalls(calls).length,2);
+});
+test('never bypass per-account limit to try the alternate model',async()=>{
+  const {res,calls,reserved}=await fixture({providerStatus:503,allow:n=>n===1})();
+  assert.equal(res.code,429);assert.equal(res.data.code,'DAILY_LIMIT');assert.equal(reserved,2);assert.equal(geminiCalls(calls).length,1);
+});
+for(const status of [400,401,403,404,429,500,502,504]){
+  test('no alternate on HTTP '+status,async()=>{
+    const {calls,reserved}=await fixture({providerStatus:status})();
+    assert.equal(reserved,1);assert.equal(geminiCalls(calls).length,1);
+  });
+}
+test('successful alternate is retained for subsequent batches without duplicate calls',async()=>{
+  let n=0;const body={...paper,slots:Array.from({length:10},()=>({type:'MCQ',marks:1}))};
+  const provider=(req,url)=>{
+    if(url.includes('gemini-3.1-flash-lite'))return new Response('',{status:503});
+    const slots=JSON.parse(req.contents[0].parts[0].text).slots;
+    return goodResponse(slots.map(()=>({...question,question:'Question '+(++n)})));
+  };
+  const request=fixture({body,provider});const {res,calls,reserved}=await request();
+  assert.equal(res.code,200);assert.equal(res.data.questions.length,10);
+  assert.equal(reserved,3);assert.equal(geminiCalls(calls).filter(c=>c.url.includes('gemini-3.1-flash-lite')).length,1);
+  const second=await request();assert.equal(second.res.code,200);assert.equal(second.reserved,5);
+  assert.equal(geminiCalls(second.calls).filter(c=>c.url.includes('gemini-3.1-flash-lite')).length,1);
+});
+test('health reports both allowlisted models without claiming upstream availability',async()=>{
+  const {res,calls}=await fixture({method:'GET'})();
+  assert.deepEqual(res.data,{service:'Physics4Fun Gemini API',model:'gemini-3.1-flash-lite',freeTierAlternate:'gemini-3.5-flash-lite',ready:true,paidFallback:false});
+  assert.equal(geminiCalls(calls).length,0);
 });
