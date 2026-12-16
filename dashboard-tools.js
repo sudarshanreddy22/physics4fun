@@ -249,6 +249,10 @@ function probe(url,force=false){
   checks.set(url,entry);return entry.promise;
 }
 function decorate(){
+  if(user?.account && (ui.teacher||ui.admin) && ui.route()==="assessments" && window.createPaperStudio){
+    user.studio ??= window.createPaperStudio(user.account);
+    if(user.studio.parentNode!==ui.home)ui.home.prepend(user.studio);
+  }
   const current=api()?.current();
   if(!current)return;
   const grid=ui.home.querySelector('.homeGrid'),files=api().files(current);
@@ -444,8 +448,8 @@ function stop(){
   unsub.forEach(fn=>fn());unsub=[];clearInterval(clock);clearInterval(captureTimer);
   activity?.stop();activity=null;lastView='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
 }
-async function start(db,uid,profile){
-  stop();const session=user={db,uid,profile};
+async function start(db,uid,profile,account){
+  stop();const session=user={db,uid,profile,account};
   captureTimer=setInterval(capture,1100);clock=setInterval(updateOnly,30000);badge();
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');

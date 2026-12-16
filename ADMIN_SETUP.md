@@ -20,3 +20,10 @@ admin.auth().setCustomUserClaims(uid,{admin:true}).then(()=>console.log('Admin e
 8. Visit `https://physics4fun.in/admin.html`.
 
 The dashboard supports teacher approval, user enable/disable, board/grade assignment and admin-only content metadata management for CBSE, ICSE and State Board. Content links are NOT automatically inserted into static `topics.html`. The topics page remains public. No teacher authoring or file uploads are implemented yet.
+## Teacher and admin AI Studio
+
+Open Assessments → AI Studio on physics4fun.in. The static site supports manual drafting, prompt export, JSON import and printing independently of Firebase Functions. Saved copies use account-specific local storage, accessible to anyone with browser storage access. Avoid shared browsers for confidential papers.
+
+For direct generation, use an authenticated Firebase CLI with access to physics4fun-eea28. Ensure billing is enabled and AI_GATEWAY_API_KEY is configured in Firebase Secret Manager. Reuse the academic editor secret if present. Only if missing, run `firebase functions:secrets:set AI_GATEWAY_API_KEY --project physics4fun-eea28` and enter it at the secure prompt. Never commit a key.
+
+From the repository root run `npm install --prefix firebase-functions` then `firebase deploy --only functions:generatePaper --project physics4fun-eea28`. This does not redeploy the academic editor or Firestore rules. Test a single MCQ with an active teacher and an admin. Each request, including a regeneration or failed provider attempt, consumes one of 20 requests per user per UTC day. Review content and provider spending before wider use.
