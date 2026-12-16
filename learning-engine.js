@@ -2580,6 +2580,8 @@ function fetchWorksheets(url, vectors) {
 }
 async function renderIITOthersView() {
   const loadToken = ++iitWorksheetLoadToken;
+  const resume=window.p4fRestoreSheet;
+  window.p4fRestoreSheet=null;
   const requestedSlug = CUR.slug;
   const tabsWrap = document.getElementById('iitOthWorksheetTabsWrap');
   const levelWrap = document.getElementById('iitOthLevelTabsWrap');
@@ -2640,6 +2642,10 @@ async function renderIITOthersView() {
 
   if (IITOTH.worksheetIdx >= loaded.length || IITOTH.worksheetIdx < 0) IITOTH.worksheetIdx = 0;
 
+  if(resume?.slug===requestedSlug && resume.grade===CUR.grade){
+    const idx=loaded.findIndex(w=>w.name===resume.sheet && (w.group||'')===resume.group);
+    if(idx>=0){IITOTH.worksheetIdx=idx;IITOTH.level=resume.level;}
+  }
   const current = loaded[IITOTH.worksheetIdx];
   const available = availableWorksheetLevels(current);
   if (available.length && !available.some(l => l.id === IITOTH.level)) {
@@ -2648,6 +2654,10 @@ async function renderIITOthersView() {
 
   renderIITOthTabs();
   renderIITOthLevel();
+  if(resume && current.name===resume.sheet && (current.group||'')===resume.group && Number.isInteger(resume.question)){
+    setGlobalViewMode('practice');
+    jumpToIITQuestion(resume.question);
+  }
 }
 
 function selectIITOthWorksheet(idx,preferredLevel) {
@@ -2870,6 +2880,7 @@ async function loadMock() {
 }
 
 function renderMock(d, wrap) {
+  window.p4fMockStart=Date.now();
   if(Array.isArray(d.sets))return renderPracticeSets(d,wrap);
   let html = `<div class="mock-header"><span class="mock-icon">🎯</span><div class="mock-info"><h3>${d.title}</h3><p>Test your understanding chapter-wise!</p><div class="mock-badges"><span class="mock-badge">⏱ ${d.duration} min</span><span class="mock-badge">📝 ${d.questions.length} Qs</span><span class="mock-badge">⭐ ${d.totalMarks} Marks</span></div></div></div>`;
   html += d.questions.map((q,i) =>
@@ -2894,6 +2905,17 @@ function pickMockOpt(opt) {
 }
 
 function submitMock(total, totalMarks) {
+  if(document.getElementById('mock-submit')?.hidden)return;
+  const data=window.mockTestData, uid=window.p4fPracticeUid;
+  if(uid && data?.questions){
+    const items=data.questions.map((q,i)=>{
+      const selected=document.querySelector('.mock-options[data-idx="'+i+'"] [data-selected]')?.dataset.opt;
+      return {...q,selected,correct:!!selected && selected===String(q.answer)};
+    });
+    const record={title:data.title||CUR.chapter,date:new Date().toISOString(),items,total:items.length,score:items.filter(x=>x.correct).length,stats:{},seconds:Math.round((Date.now()-window.p4fMockStart)/1000)};
+    try{const key='p4f-practice:'+uid;localStorage.setItem(key,JSON.stringify([record,...JSON.parse(localStorage.getItem(key)||'[]')].slice(0,50)))}catch(e){console.warn('Result storage unavailable',e)}
+  }
+  document.getElementById('mock-submit').hidden=true;
   let correct = 0;
   document.querySelectorAll('.mock-options').forEach(box => {
     box.classList.add('answered');

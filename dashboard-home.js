@@ -52,6 +52,7 @@ function button(label, icon, action) {
   return el;
 }
 function go(hash) {
+  window.p4fTools?.capture();
   window.scrollTo(0,0);
   panel.hidden = true;
   dash.style.display = '';
@@ -59,7 +60,8 @@ function go(hash) {
   else render();
 }
 const tabs = [
-  ['Learn',0,'learn'], ['Assessments',6,'assessments'], ['Progress',9,'overview']
+  ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin?'Overview':'Progress',9,'overview'],
+  [admin?'Manage':teacher?'Classroom':'My Space',admin?'users':teacher?'teacher':'bookmark','space']
 ];
 for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
 function group(title) {
@@ -84,6 +86,8 @@ function overview() {
     tile.lastChild.append(count);
     grid.append(tile);
   }
+}
+function manageTools() {
   const manage = group('Manage');
   for (const [label,id,icon] of [
     ['User Management','userPanel','users'],['Content Hub','resourcePanel',2],
@@ -196,6 +200,7 @@ function learn(assessing) {
     if (mock !== assessing) continue;
     const tile = button(mock?'Mock Tests':key==='worksheets'?'Worksheets':src.textContent.trim(),sections[key]??2,()=>src.click());
     tile.disabled = src.disabled;
+    tile.dataset.resource=key;
     if (key==='worksheets') {
       tile.className = 'homeSheets';
       const tree = src.nextElementSibling;
@@ -232,18 +237,22 @@ function render() {
   const id = route();
   const viewing = !panel.hidden;
   bar.hidden = dash.hidden;
-  home.hidden = dash.hidden || viewing || !(['overview','learn','assessments'].includes(id)||(admin && id==='adminProfile'));
+  home.hidden = dash.hidden || viewing || !(['overview','learn','assessments','space','news'].includes(id)||(admin && id==='adminProfile'));
   dash.classList.toggle('homeReplaced',!home.hidden);
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
-    const active = viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (id==='practiceResults'?'overview':id)===tabs[i][2];
+    const active = id==='news'&&!viewing ? i===3 : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (id==='practiceResults'?'overview':id)===tabs[i][2];
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
   if (home.hidden) return;
   home.replaceChildren();
-  if (id==='learn'||id==='assessments') learn(id==='assessments');
-  else if (id==='overview') progress();
+  if(id==='space'||id==='news'){
+    if(admin&&id==='space')manageTools();
+    window.p4fTools?.page(id);
+  }
+  else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();}
+  else if (id==='overview') {window.p4fTools?.summary();progress();}
   else {
     const profile = group('Admin Profile');
     const name = document.createElement('p');
@@ -251,6 +260,7 @@ function render() {
     profile.append(name,button('Sign Out','↪',()=>byId('accountMenu').querySelector('button').click()));
   }
 }
+window.p4fTools?.bind({home,bar,go,render,group,button,panel,menu,admin,teacher,route});
 window.addEventListener('hashchange',render);
 for (const target of [dash,panel]) new MutationObserver(render).observe(target,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{

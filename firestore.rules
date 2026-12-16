@@ -88,5 +88,30 @@ match /questionEditors/{uid}{
   allow get: if admin() || (request.auth != null && request.auth.uid == uid);
   allow list, create, update, delete: if admin();
 }
+
+match /announcements/{id} {
+  function validNotice(d) {
+    return d.keys().hasOnly(['title','body','audience','grade','start','end','version'])
+      && d.title is string && d.title.size() > 0 && d.title.size() <= 120
+      && d.body is string && d.body.size() > 0 && d.body.size() <= 3000
+      && d.audience in ['all','student','teacher']
+      && (d.grade == 'all' || (d.audience == 'student' && d.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']))
+      && d.start is int && d.end is int && (d.end == 0 || d.end > d.start)
+      && d.version is int;
+  }
+  allow read: if admin() || (active() &&
+      resource.data.audience in ['all',member().role] &&
+      (resource.data.grade == 'all' || (member().role == 'student' && resource.data.grade == member().grade)));
+  allow create, update: if admin() && validNotice(request.resource.data);
+  allow delete: if admin();
+}
+match /announcementHistory/{id} {
+  allow read: if admin();
+  allow create: if admin() && request.resource.data.keys().hasOnly(['title','author','time','action'])
+    && request.resource.data.title is string && request.resource.data.title.size() <= 120
+    && request.resource.data.author == request.auth.uid
+    && request.resource.data.time == request.time
+    && request.resource.data.action in ['Created','Edited','Deleted'];
+}
 }
 }

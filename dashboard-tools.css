@@ -1,0 +1,48 @@
+#roleHome .hubBox,#roleHome .hubStart{margin:14px 0;padding:16px;border:1px solid var(--rim);border-radius:18px;color:var(--ink);background:var(--paper);overflow-wrap:anywhere}
+#roleHome .hubBox:empty{display:none}
+#roleHome .hubBox :is(h2,h3,p){color:inherit;margin:6px 0 12px;white-space:pre-line}
+#roleHome .hubBox p{line-height:1.55;font-size:15px}
+#roleHome .hubBox button{margin:5px 0;border-radius:11px}
+#roleHome .hubStart{display:grid;gap:12px;grid-template-columns:1.3fr 1fr;align-items:center;margin-top:0;padding:10px}
+#roleHome .hubStart button{line-height:1.4;justify-content:space-between}
+#roleHome button.hubResume{flex-direction:column;align-items:start;background:linear-gradient(120deg,#501ca7,#7836d7);color:white;padding:16px;gap:4px}
+#roleHome .hubResume strong,#roleHome .hubResume small{color:white;font-size:18px}
+#roleHome .hubResume small{font-size:14px;font-weight:500}
+#roleHome .hubStreak{font-size:14px;grid-column:1/-1;padding:0 6px}
+#roleHome .hubBanner,#roleHome .hubBox a{color:var(--violet)}
+#roleHome .hubLine{display:flex;align-items:center;gap:6px}
+#roleHome .hubLine button:last-child{width:auto;min-width:44px;color:var(--violet);justify-content:center}
+#roleHome .hubBox form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#roleHome .hubBox label{display:grid;gap:6px;color:inherit;font:600 14px system-ui;min-width:0}
+#roleHome .hubBox label:has(textarea),#roleHome .hubBox label:has([type=text]),#roleHome .hubBox form p{grid-column:1/-1}
+#roleHome .hubBox :is(input,textarea,select){width:100%;max-width:100%;min-width:0;box-sizing:border-box;background:var(--paper);color:var(--ink);padding:11px;border:1px solid var(--rim);border-radius:10px;font:400 16px system-ui}
+#roleHome .hubBox textarea{min-height:110px;resize:vertical}
+#roleHome .hubBox button[type=submit]{background:var(--violet);color:var(--paper);justify-content:center}
+.hubTable{overflow:auto;max-height:55vh}
+.hubTable table{border-collapse:separate;border-spacing:3px;width:100%;font-size:14px;text-align:left}
+.hubTable :is(td,th){background:var(--wash);color:var(--ink);padding:10px;border-radius:6px}
+.hubTable tr:first-child th{position:sticky;top:0;z-index:2}
+.hubTable th:first-child{position:sticky;left:0;max-width:40vw;min-width:115px}
+.hubTable td[data-state=Available]{background:#ede5ff;color:#512291}
+.hubTable td[data-state=Missing]{background:#ffeded;color:#a72132}
+#roleHome .hubBadge{display:inline-block;margin-left:5px;border-radius:6px;font-size:10px;background:#ffe4ac;color:#6f3402;padding:3px}
+html body>header #p4fWorkspaceDisplay #hubBell{position:relative}
+#hubBell small:not(:empty){position:absolute;top:-3px;right:-4px;background:#b51950;color:white;border-radius:20px;font:700 11px system-ui;padding:1px 4px}
+html body>header #p4fWorkspaceDisplay :is(#teachButton,#hubBell)[hidden]{display:none!important}
+html body>header #p4fWorkspaceDisplay #teachButton{width:auto!important;min-width:44px!important;font:600 13px system-ui!important}
+html body:has(#p4fLibraryPanel[hidden])>header #p4fWorkspaceDisplay button:is([role=switch],[title*="question"],[title*="text size"]){display:none!important}
+#hubStatus{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:#271445;color:white;font:15px/1.4 system-ui;max-width:92vw;padding:10px 16px;border-radius:10px;z-index:2147483647}
+#classInk{position:fixed;top:56px;left:0;width:100vw;height:calc(100dvh - 56px);touch-action:none;z-index:1500;pointer-events:none}
+#classInk.white{background:white}
+.classTools{position:fixed;z-index:1501;left:50%;transform:translateX(-50%);bottom:8px;display:flex;max-width:98vw;overflow-x:auto;padding:5px;gap:4px;background:#21113d;border-radius:16px}
+.classTools button{border-radius:10px;background:#40266d;color:white;border:0;font:600 16px system-ui;padding:12px}
+.classTools [aria-pressed=true]{background:#fff;color:#5928bc}
+@media(max-width:740px){
+ #roleHome .hubStart,#roleHome .hubBox form{grid-template-columns:minmax(0,1fr)}
+ #roleHome .hubBox{padding:10px}
+ #roleTabs button{font-size:clamp(10px,2.65vw,12px)}
+}
+@media(max-width:390px){
+ html body>header #p4fWorkspaceDisplay #hubBell:not([hidden]){display:none!important}
+ html body:has(#p4fLibraryPanel[hidden])>header #p4fWorkspaceDisplay #hubBell:not([hidden]){display:flex!important}
+}
