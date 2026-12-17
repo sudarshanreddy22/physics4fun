@@ -21,7 +21,16 @@ function read(key){
   if(!user)return [];
   try{const value=JSON.parse(localStorage.getItem('p4f-'+key+':'+user.uid)||'[]');return Array.isArray(value)?value:[]}catch{return []}
 }
-let activity, syncStatus='Saved on this device', lastView='';
+let activity, syncStatus='Saved on this device', lastView='',lastHistory='';
+async function recordActivity(kind,data={},id){
+  if(!user||!fs)return false;
+  const session=user;
+  const event={kind,title:String(data.title||'').slice(0,300),board:String(data.board||'').slice(0,80),grade:String(data.grade||'').slice(0,20),format:String(data.format||'').slice(0,80),count:Math.min(25,Math.max(0,Math.floor(Number(data.count)||0))),createdAt:fs.serverTimestamp()};
+  try{
+    const ref=id?fs.doc(session.db,'users',session.uid,'activityHistory',id):fs.doc(fs.collection(session.db,'users',session.uid,'activityHistory'));
+    await fs.setDoc(ref,event);return true;
+  }catch{return false}
+}
 function write(key,items){
   const old=read(key);
   if(!saveLocal(key,items))return false;
@@ -50,6 +59,8 @@ function capture(){
   const view=JSON.stringify([key(x),x.question,today]);
   if(lastView===view)return;
   lastView=view;
+  const historyKey=key(x)+'|'+today;
+  if(lastHistory!==historyKey){lastHistory=historyKey;recordActivity('learn',{title:caption(x),board:x.board,grade:x.grade});}
   write('recent',[{...x,day:today,at:Date.now()},...recent.filter(v=>key(v)!==key(x))].slice(0,15));
   const days=read('days');if(!days.includes(today))write('days',[today,...days].slice(0,730));
 }
@@ -163,8 +174,11 @@ function showPosts(parent){
   if(error)parent.append(el('p',error));
   const posts=activePosts();
   if(!posts.length&&!error)parent.append(el('p','No current announcements.'));
+  if(posts.some(x=>!seen.has(postKey(x)))){
+    const header=el('div',undefined,'p4f-history-heading');header.append(el('strong',posts.filter(x=>!seen.has(postKey(x))).length+' unread'),action('Mark all read',()=>{write('seen',[...new Set([...posts.map(postKey),...read('seen')])].slice(0,500));updateOnly()}));parent.append(header);
+  }
   for(const x of posts){
-    const n=box('',parent);
+    const n=box('',parent);n.classList.add('p4f-notice');if(!seen.has(postKey(x)))n.classList.add('p4f-unread');
     n.append(el('small',fmt(x.start)),el('h3',x.title),el('p',x.body));
     if(!seen.has(postKey(x)))n.append(action('Mark as read',()=>{write('seen',[postKey(x),...read('seen')].slice(0,500));updateOnly()}));
   }
@@ -250,7 +264,7 @@ function probe(url,force=false){
 }
 function studio(parent){
   if(!user?.account||!(ui.teacher||ui.admin)||!window.createPaperStudio)return false;
-  user.studio??=window.createPaperStudio(user.account);
+  user.studio??=window.createPaperStudio(user.account,{record:((uid)=>(kind,data)=>user?.uid===uid?recordActivity(kind,data):false)(user.uid)});
   if(user.studio.parentNode!==parent)parent.append(user.studio);
   // Opening the AI Studio tab immediately exposes the form rather than
   // requiring another tap on the original collapsible card.
@@ -452,7 +466,7 @@ function bind(context){
 }
 function stop(){
   unsub.forEach(fn=>fn());unsub=[];clearInterval(clock);clearInterval(captureTimer);
-  activity?.stop();activity=null;lastView='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
+  activity?.stop();activity=null;lastView='';lastHistory='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
 }
 async function start(db,uid,profile,account){
   const previous=user?.uid===uid?user:null;
@@ -462,6 +476,12 @@ async function start(db,uid,profile,account){
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
     if(user!==session)return;
+    const signed=Date.parse(session.account?.metadata?.lastSignInTime||'');
+    if(Number.isFinite(signed)){
+      const event='sign-in-'+signed,marker='p4f-history:'+uid+':'+event;
+      let done=false;try{done=!!sessionStorage.getItem(marker)}catch{}
+      if(!done)recordActivity('sign-in',{title:'Signed in'},event).then(ok=>{if(ok)try{sessionStorage.setItem(marker,'1')}catch{}});
+    }
     if(window.p4fActivity)activity=window.p4fActivity.connect({
       fs,db,uid,role:role(),read,save:saveLocal,
       status:text=>{
@@ -486,3 +506,4 @@ async function start(db,uid,profile,account){
 }
 window.p4fTools={start,stop,bind,page,summary,resources,studio,decorate,capture};
 })();
+

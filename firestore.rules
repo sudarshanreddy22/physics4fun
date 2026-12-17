@@ -118,15 +118,29 @@ function ownsDashboard(uid) {
   return request.auth != null && request.auth.uid == uid && (active() || admin());
 }
 match /users/{uid}/dashboardActivity/{kind} {
-  allow read: if ownsDashboard(uid);
+  allow read: if ownsDashboard(uid) || (admin() && kind in ['recent','days']);
   allow create, update: if ownsDashboard(uid)
     && (kind in ['recent','stars','days','seen'] || (kind == 'diary' && teacher()))
     && request.resource.data.keys().hasOnly(['data','updatedAt'])
     && request.resource.data.data is string && request.resource.data.data.size() <= 850000
     && request.resource.data.updatedAt == request.time;
 }
+match /users/{uid}/activityHistory/{event} {
+  allow read: if ownsDashboard(uid) || admin();
+  allow create: if ownsDashboard(uid)
+    && request.resource.data.keys().hasOnly(['kind','title','board','grade','format','count','createdAt'])
+    && request.resource.data.keys().hasAll(['kind','title','board','grade','format','count','createdAt'])
+    && (request.resource.data.kind in ['sign-in','learn'] || ((admin() || teacher()) && request.resource.data.kind in ['generation','analysis','export','share','drive']))
+    && request.resource.data.title is string && request.resource.data.title.size() <= 300
+    && request.resource.data.board is string && request.resource.data.board.size() <= 80
+    && request.resource.data.grade is string && request.resource.data.grade.size() <= 20
+    && request.resource.data.format is string && request.resource.data.format.size() <= 80
+    && request.resource.data.count is int && request.resource.data.count >= 0 && request.resource.data.count <= 25
+    && request.resource.data.createdAt == request.time;
+  allow update, delete: if false;
+}
 match /users/{uid}/dashboardAttempts/{attempt} {
-  allow read: if ownsDashboard(uid);
+  allow read: if ownsDashboard(uid) || admin();
   allow create, update: if ownsDashboard(uid) && member().role == 'student'
     && attempt.matches('^[0-9a-f]{64}$')
     && request.resource.data.keys().hasOnly(['data','date'])

@@ -130,6 +130,28 @@
     if(!set)return s;
     return [s.slice(0,set[0].start).trim(),...set.map((m,i)=>'('+m.letter+') '+s.slice(m.end,set[i+1]?.start??s.length).trim())].join('\n').trim();
   }
+  function optionParts(value,type){
+    const s=String(value??'');
+    if(!['MCQ','Assertion–reason'].includes(type))return {stem:s,options:[],columns:1};
+    const ranges=segments(s).filter(p=>p.math);
+    const matches=[...s.matchAll(/^\(([A-D])\)\s*/gm)].filter(m=>!ranges.some(r=>m.index>=r.start&&m.index<r.end));
+    if(matches.length!==4||matches.map(m=>m[1]).join('')!=='ABCD')return {stem:s,options:[],columns:1};
+    const options=matches.map((m,i)=>({letter:m[1],start:m.index,text:s.slice(m.index,matches[i+1]?.index??s.length).trimEnd()}));
+    const max=Math.max(...options.map(o=>o.text.replace(/\\[a-zA-Z]+/g,'xx').length));
+    const columns=options.some(o=>o.text.includes('\n'))?1:max<=18?4:max<=40?2:1;
+    return {stem:s.slice(0,matches[0].index).trimEnd(),options,columns};
+  }
+  function optionLabels(value,style){
+    if(style!=='numbers')return String(value??'');
+    const s=String(value??''),ranges=segments(s).filter(p=>p.math);
+    return s.replace(/\(([A-D])\)|\b(?:option|choice)\s+([A-D])\b|^([A-D])$/gi,(m,a,b,c,index)=>ranges.some(r=>index>=r.start&&index<r.end)?m:m.replace(/[A-D]$/i,x=>String(x.toUpperCase().charCodeAt(0)-64)).replace(/\(([A-D])\)/i,(_,x)=>'('+String(x.toUpperCase().charCodeAt(0)-64)+')'));
+  }
+  function formattedQuestion(value,type,style){
+    const q=questionText(value,type),p=optionParts(q,type);
+    if(!p.options.length)return q;
+    const rows=[];for(let i=0;i<4;i+=p.columns)rows.push(p.options.slice(i,i+p.columns).map(o=>optionLabels(o.text,style)).join('    '));
+    return [p.stem,...rows].join('\n');
+  }
   const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   function rowGroups(n){const rows=[[]];for(const x of n.items||[]){if(x.k==='break')rows.push([]);else rows.at(-1).push(x)}return rows}
   function mathml(n){
@@ -212,6 +234,7 @@
     }
     return box(0,0,0,()=>{});
   }
-  global.P4FPaperMath={parse,segments,mathml,omml,render,measure,questionText};
+  global.P4FPaperMath={parse,segments,mathml,omml,render,measure,questionText,optionParts,optionLabels,formattedQuestion};
 })(globalThis);
+
 

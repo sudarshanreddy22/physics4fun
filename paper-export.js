@@ -30,8 +30,8 @@
         const uniform=g.rows.every(q=>q.marks===g.rows[0].marks);
         add('section',prefix+g.name+'  ('+count(g.rows)+(uniform?'  •  '+marks(g.rows[0].marks)+' each':'')+')');
         g.rows.forEach(q=>{
-          add('question',(++i)+'.  '+(global.P4FPaperMath?.questionText(q.question,q.type)??q.question));
-          if(answers){add('answer','Answer: '+q.answer);add('body',q.solution);}
+          add('question',(++i)+'.  '+(global.P4FPaperMath?.formattedQuestion(q.question,q.type,fields.optionStyle)??q.question));
+          if(answers){add('answer','Answer: '+(global.P4FPaperMath?.optionLabels(q.answer,['MCQ','Assertion–reason'].includes(q.type)?fields.optionStyle:'letters')??q.answer));add('body',global.P4FPaperMath?.optionLabels(q.solution,['MCQ','Assertion–reason'].includes(q.type)?fields.optionStyle:'letters')??q.solution);}
         });
       });
     }
@@ -212,5 +212,6 @@
   }
   global.P4FPaperExport={blocks,docx,pdf,pdfFromJpegs,file,download,filename};
 })(globalThis);
+
 
 

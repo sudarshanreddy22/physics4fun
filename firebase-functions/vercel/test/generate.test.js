@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHandler,reserve} from '../api/generate.js';
+import {createHandler,reserve,quota} from '../api/generate.js';
 
 const jwt=(admin=false)=>'abc.'+Buffer.from(JSON.stringify({aud:'physics4fun-eea28',iss:'https://securetoken.google.com/physics4fun-eea28',sub:'u1',exp:Date.now()/1000+600,auth_time:Date.now()/1000-10,admin})).toString('base64url')+'.abc';
 const paper={slots:[{type:'MCQ',marks:1}],details:'Grade 9 physics',source:''};
@@ -17,7 +17,7 @@ function fixture({role='teacher',admin=false,status='active',providerStatus=200,
     if(url.includes('generativelanguage.googleapis.com'))return providerStatus!==200?new Response('',{status:providerStatus}):Response.json({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'hidden'},{text:bodyText??(body.mode==='enhance'?'worked explanation':JSON.stringify({questions:[question]}))}]}}]});
     throw Error('Unexpected provider '+url);
   };
-  const handler=createHandler({fetchImpl,env,reserveSlot:async()=>{reserved++;return typeof allow==='function'?allow(reserved):allow},sleep:async()=>{}});
+  const handler=createHandler({fetchImpl,env,readQuota:async()=>({limit:20,used:7,remaining:13,resetAt:'2026-12-18T00:00:00.000Z'}),reserveSlot:async()=>{reserved++;return typeof allow==='function'?allow(reserved):allow},sleep:async()=>{}});
   const res={code:0,headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(v){this.data=v;return this},end(){return this}};
   return async()=>{await handler({method,headers:{origin,authorization:token?'Bearer '+token:undefined},body},res);return {res,calls,reserved}};
 }
@@ -125,4 +125,34 @@ test('health reports both allowlisted models without claiming upstream availabil
   const {res,calls}=await fixture({method:'GET'})();
   assert.deepEqual(res.data,{service:'Physics4Fun Gemini API',model:'gemini-3.1-flash-lite',freeTierAlternate:'gemini-3.5-flash-lite',ready:true,paidFallback:false});
   assert.equal(geminiCalls(calls).length,0);
+});
+
+
+test('quota status is authenticated, free to check, and returns real remaining slots',async()=>{
+ const {res,calls,reserved}=await fixture({body:{mode:'quota'}})();
+ assert.equal(res.code,200);assert.equal(res.data.remaining,13);assert.equal(reserved,0);assert.equal(geminiCalls(calls).length,0);
+ const denied=await fixture({body:{mode:'quota'},role:'student'})();
+ assert.equal(denied.res.code,403);
+});
+test('quota counts same UTC day as reservations and caps at 20',async()=>{
+ const result=await quota('u1',{list:async({prefix})=>{assert.match(prefix,/limits\/2026-12-17\//);return {blobs:Array(3).fill({})}}},new Date('2026-12-17T05:00Z'));
+ assert.deepEqual(result,{limit:20,used:3,remaining:17,resetAt:'2026-12-18T00:00:00.000Z'});
+});
+test('multiple inline references are passed as provider parts, not prompt text',async()=>{
+ const references=[{mimeType:'application/pdf',data:'JVBERg=='},{mimeType:'image/png',data:'aGVsbG8='}];
+ const body={...paper,references};
+ const {res,calls,reserved}=await fixture({body})();
+ assert.equal(res.code,200);assert.equal(reserved,1);
+ const parts=JSON.parse(geminiCalls(calls)[0].options.body).contents[0].parts;
+ assert.deepEqual(parts.slice(1),references.map(inlineData=>({inlineData})));assert.ok(!parts[0].text.includes(references[0].data));
+});
+test('analyzing references consumes one request and returns text',async()=>{
+ const body={mode:'analyze',details:'Grade 9',source:'Vectors',references:[]};
+ const {res,reserved}=await fixture({body,bodyText:'Question blueprint'})();
+ assert.equal(res.code,200);assert.equal(reserved,1);assert.equal(res.data.text,'Question blueprint');
+});
+test('unsupported MIME and oversized reference rejected before consuming quota',async()=>{
+ for(const references of [[{mimeType:'text/html',data:'AAAA'}],[{mimeType:'application/pdf',data:'AAAA'.repeat(875001)}]]){
+  const {res,reserved}=await fixture({body:{...paper,references}})();assert.equal(res.code,400);assert.equal(reserved,0);
+ }
 });

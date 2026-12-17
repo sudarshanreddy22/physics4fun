@@ -1,4 +1,4 @@
-window.createPaperStudio = account => {
+window.createPaperStudio = (account,services={}) => {
   const root=document.createElement('div');
   root.innerHTML=`
 <section id="paperStudio">
@@ -132,29 +132,33 @@ html body #paperStudio#paperStudio .ps-math-tools button{min-width:30px!importan
 html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!important}
 #paperStudio #ps-progress{font-size:12px;line-height:1.4}
 </style>
+<link rel="stylesheet" href="/paper-studio.css?v=1">
 <details><summary class="ps-top"><span class="ps-brand"><span class="ps-spark" aria-hidden="true">✦</span>AI Studio</span><span class="ps-live" id="ps-top-total"></span></summary>
 <fieldset>
+<div class="ps-quota"><div class="ps-quota-head"><div><span>DAILY AI REQUESTS</span><strong id="ps-quota-count">— / 20</strong><small id="ps-quota-detail">Checking available requests…</small></div><button type="button" id="ps-quota-refresh" aria-label="Refresh available requests" title="Refresh usage">↻</button></div><progress id="ps-quota-track" max="20"></progress></div>
+<div class="ps-format-options" role="group" aria-label="Document type"><label><input type="radio" name="kind" value="Question paper" checked><span><b>Question paper</b><small>Exam-ready sections</small></span></label><label><input type="radio" name="kind" value="Worksheet"><span><b>Worksheet</b><small>Practice &amp; revision</small></span></label></div>
 <div class="ps-board" aria-label="Curriculum">
 <button type="button" data-board="CBSE" aria-pressed="true">CBSE</button><button type="button" data-board="IIT Foundation" aria-pressed="false">IIT Foundation</button><button type="button" data-board="ICSE" aria-pressed="false">ICSE</button><button type="button" data-board="State Board" aria-pressed="false">State Board</button>
 </div>
 <span id="ps-mode" class="ps-mode"></span>
 <div class="ps-grid">
-<label>Format<select name="kind"><option>Question paper</option><option>Worksheet</option></select></label>
+
 <label>Grade<input name="grade" type="number" min="1" max="12" value="9" required></label>
 <label>Subject<input name="subject" value="Physics" required maxlength="60"></label>
 <label>Difficulty<select name="level"><option>Moderate</option><option>Easy</option><option>Difficult</option><option>Mixed</option></select></label>
 <div class="ps-topic-pair"><label>Chapter<input name="topics" placeholder="Motion in a Plane" required maxlength="300"></label><label>Subtopic <input name="subtopic" placeholder="Vectors, projectile motion" maxlength="200"></label></div>
 <label class="ps-wide">Title / set<input name="exam" value="Practice • Set A" maxlength="80"></label>
 </div>
-<div class="ps-totals" aria-live="polite"><div class="ps-stat" id="ps-question-stat"><span>No. of questions</span><strong id="ps-question-total">0</strong></div><div class="ps-stat"><span>Total marks</span><strong id="ps-mark-total">0</strong></div></div>
+<div class="ps-totals" aria-live="polite"><div class="ps-stat" id="ps-question-stat"><span>No. of questions</span><select id="ps-total-count" aria-label="Total number of questions"><option value="">Choose</option></select><strong id="ps-question-total" hidden>0</strong></div><div class="ps-stat"><span>Total marks</span><strong id="ps-mark-total">0</strong></div></div>
 <div class="ps-panel" id="ps-objective">
 <div class="ps-panel-title"><span class="ps-section-number" id="ps-objective-no">Section A</span><strong>Objective questions</strong></div>
+<div class="ps-choice-labels" role="group" aria-label="MCQ option labels"><span>Option labels</span><label><input type="radio" name="optionStyle" value="letters" checked> A B C D</label><label><input type="radio" name="optionStyle" value="numbers"> 1 2 3 4</label></div>
 <div class="ps-row"><strong>MCQs</strong><label>Questions<input id="ps-mcq-count" type="number" min="0" max="25" value="8" required></label><label>Marks each<input id="ps-mcq-marks" type="number" min="1" max="10" value="1" required></label><output class="ps-subtotal" id="ps-mcq-total"></output></div>
 <div class="ps-row" id="ps-ar-row"><strong>Assertion–reason</strong><label>Questions<input id="ps-ar-count" type="number" min="0" max="25" value="2" required></label><label>Marks each<input id="ps-ar-marks" type="number" min="1" max="10" value="1" required></label><output class="ps-subtotal" id="ps-ar-total"></output></div>
 </div>
 <div id="ps-descriptive"><div class="ps-descriptive-title"><strong>Descriptive sections</strong><label>No. of sections<input id="ps-section-count" type="number" min="0" max="6" value="3" required></label></div><div id="ps-sections"></div></div>
 <p id="ps-limit" class="ps-muted">Maximum 25 questions per draft.</p>
-<details class="ps-extra"><summary>Source material (optional)</summary><label>Notes or syllabus<textarea name="source" maxlength="16000" placeholder="Paste notes, syllabus or excerpts. Exclude personal information."></textarea></label></details>
+<div class="ps-reference"><div class="ps-reference-title"><strong>Reference files</strong><span>Optional</span></div><label class="ps-upload"><span class="ps-upload-icon">＋</span><span><b>Attach reference material</b><small>PDF, DOCX, PPTX, XLSX, images &amp; text</small></span><input id="ps-attachments" type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml"></label><div id="ps-attachment-list"></div><div class="ps-reference-actions"><small id="ps-attachment-count">0 / 6 files · 2.5 MB total</small><button type="button" id="ps-analyze">✦ Analyze references</button></div><output id="ps-reference-report" hidden></output><details class="ps-extra"><summary>Add notes or syllabus</summary><textarea name="source" aria-label="Source notes" maxlength="16000" placeholder="Paste notes or excerpts; exclude personal information."></textarea></details></div>
 <div class="ps-actions"><button type="button" class="primary" data-do="generate">✦ Generate with AI</button><button type="button" data-do="manual">Create blank draft</button></div>
 <div class="ps-actions" id="ps-resume-controls" hidden><button type="button" id="ps-resume" class="primary">Resume generation</button><button type="button" id="ps-keep-draft">Keep current draft</button></div>
 <output id="ps-progress" role="status" aria-live="polite"></output>
@@ -171,7 +175,45 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   const LIMIT=25, MAX_SECTIONS=6;
   const labels={question:'Question',answer:'Answer key',solution:'Worked solution'};
   const key='p4f-papers:'+account.uid;
-  let board='CBSE', rows=[], draftFields=null, saved=[], descControls=[], pending=null;
+  let board='CBSE', rows=[], draftFields=null, saved=[], descControls=[], pending=null, attachments=[], analysis='';
+  const endpoint='https://physics4fun-paper-api.vercel.app/api/generate';
+  const record=(kind,data={})=>{try{Promise.resolve(services.record?.(kind,data)).catch(()=>{})}catch{}};
+  async function api(body){
+    const token=await account.getIdToken();
+    const res=await fetch(endpoint,{method:'POST',signal:AbortSignal.timeout(body.mode==='quota'?15000:160000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data=await res.json().catch(()=>({}));
+    if(!res.ok)throw Error(data.error||'Gemini service unavailable. No paid fallback is used.');
+    return data;
+  }
+  async function refreshQuota(){
+    try{
+      const q=await api({mode:'quota'});
+      $('#ps-quota-count').textContent=q.remaining+' / '+q.limit+' available';
+      $('#ps-quota-track').value=q.used;$('#ps-quota-detail').textContent=q.used+' used · Resets '+new Date(q.resetAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'2-digit'})+' IST'+(q.ready?'':' · AI not configured');
+      window.P4FIntegrations?.configure(q.drive);
+    }catch{ $('#ps-quota-count').textContent='— / 20';$('#ps-quota-track').removeAttribute('value');$('#ps-quota-detail').textContent='Usage unavailable · tap refresh'; }
+  }
+  $('#ps-quota-refresh').onclick=refreshQuota;
+  function refs(){return window.P4FReferences.payload(attachments,$('[name=source]').value,analysis)}
+  function updateAttachments(){
+    const list=$('#ps-attachment-list');list.replaceChildren();
+    attachments.forEach((f,i)=>{const row=node(list,'div');row.className='ps-attachment';node(row,'span',f.name);node(row,'small',Math.max(1,Math.round(f.bytes/1024))+' KB');const remove=button(row,'×',()=>{attachments.splice(i,1);analysis='';$('#ps-reference-report').hidden=true;updateAttachments()});remove.setAttribute('aria-label','Remove '+f.name)});
+    $('#ps-attachment-count').textContent=attachments.length+' / 6 files · '+(attachments.reduce((n,f)=>n+f.bytes,0)/1000000).toFixed(2)+' / 2.5 MB';
+  }
+  $('#ps-attachments').onchange=async e=>{
+    const selected=[...e.target.files];e.target.value='';
+    await run(async()=>{
+      const latest=[...attachments];
+      if(latest.length+selected.length>6||latest.reduce((n,f)=>n+f.bytes,0)+selected.reduce((n,f)=>n+f.size,0)>2500000)throw Error('Attach up to 6 files, 2.5 MB combined.');
+      for(const file of selected)latest.push(await window.P4FReferences.read(file));
+      window.P4FReferences.payload(latest);attachments=latest;analysis='';$('#ps-reference-report').hidden=true;updateAttachments();
+    });
+  };
+  $('#ps-analyze').onclick=()=>run(async()=>{
+    const payload=window.P4FReferences.payload(attachments,$('[name=source]').value);
+    if(!payload.source.trim()&&!payload.references.length)throw Error('Attach a reference or add notes first.');
+    try{const data=await api({mode:'analyze',details:heading(fields()),...payload});analysis=data.text;const report=$('#ps-reference-report');report.hidden=false;showMath(report,analysis);record('analysis',{title:fields().topics||'Reference analysis',count:attachments.length});status.textContent='Reference analysis ready. Generate a paper using these references.'}finally{refreshQuota()}
+  });
   let iitObjective={count:20,marks:1}, mixedObjective={count:8,marks:1};
   const defaultSections=[
     {name:'Short Answer',type:'Short answer',count:4,marks:2},
@@ -251,9 +293,30 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     return [...objective,...add('Assertion–reason',number('#ps-ar-count'),number('#ps-ar-marks'),'A','Objective questions'),...sectionSettings().flatMap((s,i)=>add(s.type,s.count,s.marks,String.fromCharCode(66+i),s.name.trim()))];
   }
   function summary(list){return list.length+' questions · '+list.reduce((n,q)=>n+Number(q.marks||0),0)+' marks';}
+  const totalSelect=$('#ps-total-count');
+  for(let i=1;i<=LIMIT;i++)node(totalSelect,'option',String(i)).value=String(i);
+  totalSelect.onchange=()=>{
+    const target=Number(totalSelect.value);if(!target)return;
+    if(isIIT())$('#ps-mcq-count').value=target;
+    else{
+      const mcq=$('#ps-mcq-count'),ar=$('#ps-ar-count'),descs=descControls.map(c=>c.count);
+      const required=fields().board==='CBSE'&&fields().kind==='Question paper';
+      const min=descs.length+(required?1:0);
+      if(target<min||(required&&!descs.length)){status.textContent='Reduce the number of descriptive sections or choose a larger question count.';total();return}
+      const ctrls=[mcq,ar,...descs],counts=ctrls.map(c=>safeCount(c.value));
+      const base=[required?1:0,0,...descs.map(()=>1)];
+      let left=target-base.reduce((a,b)=>a+b,0);
+      const weights=counts.map((n,i)=>Math.max(0,n-base[i]));let sum=weights.reduce((a,b)=>a+b,0);
+      if(!sum){weights[0]=1;sum=1}
+      const allocation=weights.map(w=>Math.floor(left*w/sum));let rest=left-allocation.reduce((a,b)=>a+b,0);
+      const order=weights.map((w,i)=>({i,r:left*w/sum-allocation[i]})).sort((a,b)=>b.r-a.r);
+      for(let i=0;i<rest;i++)allocation[order[i%order.length].i]++;
+      ctrls.forEach((c,i)=>c.value=base[i]+allocation[i]);
+    }total();
+  };
   function total(){
     const plan=slots(), marks=plan.reduce((n,q)=>n+q.marks,0);
-    $('#ps-question-total').textContent=plan.length;
+    $('#ps-question-total').textContent=plan.length;totalSelect.value=plan.length>=1&&plan.length<=LIMIT?String(plan.length):'';
     $('#ps-mark-total').textContent=marks;
     $('#ps-top-total').textContent=plan.length+' Q · '+marks+' M';
     $('#ps-question-stat').classList.toggle('ps-over',plan.length>LIMIT||plan.length===0);
@@ -262,7 +325,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     descControls.forEach(c=>{c.subtotal.textContent=safeCount(c.count.value)*safeMarks(c.marks.value)+' marks';c.sub.textContent=safeCount(c.count.value)+' Q · '+safeCount(c.count.value)*safeMarks(c.marks.value)+' M';});
     $('#ps-limit').textContent=plan.length>LIMIT?'Reduce the total to 25 questions or fewer.':'Maximum 25 questions per draft.';
   }
-  const fields=()=>({board,...Object.fromEntries(inputs.filter(x=>x.name!=='source').map(x=>[x.name,x.value]))});
+  const fields=()=>({board,...Object.fromEntries(inputs.filter(x=>x.name!=='source'&&(x.type!=='radio'||x.checked)).map(x=>[x.name,x.value]))});
   const heading=f=>[f.kind,f.exam,f.board,'Grade '+f.grade,f.subject,f.topics,f.subtopic?'Subtopic: '+f.subtopic:'',f.level].filter(Boolean).join(' · ');
   const showMath=(el,value,onEdit)=>window.P4FPaperMath?window.P4FPaperMath.render(el,value,onEdit):(el.textContent=value,el);
   const questionText=(value,type)=>window.P4FPaperMath?.questionText(value,type)??value;
@@ -323,7 +386,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const f={...p.fields};if(!boardButtons.some(b=>b.dataset.board===f.board))f.board='CBSE';
     const list=normalize(p.rows,f);
     if(f.board==='IIT Foundation'&&list.some(q=>q.type!=='MCQ')){status.textContent='This older IIT draft contains non-MCQs. Reuse its MCQs from the question bank instead.';return}
-    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(x.name==='subtopic')x.value=f.subtopic||'';else if(f[x.name]!=null)x.value=f[x.name]});
+    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(x.name==='subtopic')x.value=f.subtopic||'';else if(x.type==='radio')x.checked=x.value===(f[x.name]??(x.name==='optionStyle'?'letters':'Question paper'));else if(f[x.name]!=null)x.value=f[x.name]});
     optionsForBoard(f.board);
     const bp=p.blueprint??fromRows(list);
     $('#ps-mcq-count').value=bp.mcq.count;$('#ps-mcq-marks').value=bp.mcq.marks;
@@ -366,17 +429,11 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const groups=grouped(plan).map(g=>g.section+': '+g.name+' ('+g.items.length+' Q)').join('; ');
     return (base+' · '+groups).slice(0,1200);
   }
-  async function requestBatch(plan,f,source,excludeQuestions=[]){
-    const token=await account.getIdToken();let res;
+  async function requestBatch(plan,f,payload,excludeQuestions=[]){
     try{
-      res=await fetch('https://physics4fun-paper-api.vercel.app/api/generate',{
-        method:'POST',signal:AbortSignal.timeout(160000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({details:generationDetails(f,plan),slots:plan.map(({type,marks})=>({type,marks})),source,excludeQuestions})
-      });
-    }catch(e){throw Error(e.name==='TimeoutError'||e.name==='AbortError'?'The request timed out. Resume to try the unfinished questions.':'Gemini service unreachable. Resume when your connection returns.')}
-    const data=await res.json().catch(()=>({}));
-    if(!res.ok)throw Error(data.error||'Gemini service unavailable. No paid fallback is used.');
-    return data.questions;
+      const data=await api({details:generationDetails(f,plan),slots:plan.map(({type,marks})=>({type,marks})),...payload,excludeQuestions});
+      return data.questions;
+    }finally{refreshQuota()}
   }
   function clearPending(message=''){
     pending=null;$('#ps-resume-controls').hidden=true;$('#ps-progress').textContent=message;
@@ -386,12 +443,12 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const helper=window.P4FPaperDraft;if(!helper)throw Error('Refresh the dashboard to load the generation tools.');
     $('#ps-resume-controls').hidden=true;
     try{
-      await helper.continueJob(job,rows,(batch,exclude)=>requestBatch(batch,job.f,job.source,exclude),(list,done,total)=>{
+      await helper.continueJob(job,rows,(batch,exclude)=>requestBatch(batch,job.f,job.payload,exclude),(list,done,total)=>{
         rows=list;draftFields=job.f;render();$('#ps-progress').textContent=done+' / '+total+' questions ready';
       },(done,total,count)=>{$('#ps-progress').textContent=done+' / '+total+' questions ready · Generating next '+count+'…'});
       validate(rows,job.f);
       clearPending(rows.length+' questions generated.');
-      status.textContent='Paper ready.';draft.scrollIntoView({block:'start',behavior:'smooth'});
+      record('generation',{title:job.f.topics,board:job.f.board,grade:String(job.f.grade),count:rows.length,format:job.f.kind});status.textContent='Paper ready.';draft.scrollIntoView({block:'start',behavior:'smooth'});
     }catch(e){
       $('#ps-progress').textContent=job.offset+' / '+job.plan.length+' questions ready. '+e.message;
       $('#ps-resume-controls').hidden=false;
@@ -401,13 +458,13 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   $('#ps-resume').onclick=()=>run(continuePending);
   $('#ps-keep-draft').onclick=()=>clearPending('Generation stopped. Current questions retained.');
   function startGeneration(plan,f){
-    pending={plan:structuredClone(plan),f,source:$('[name=source]').value,offset:0};
+    pending={plan:structuredClone(plan),f,payload:refs(),offset:0};
     return continuePending();
   }
   async function generateOne(plan,index,f){
     const previous=rows.filter((_,i)=>i!==index);
-    const items=await requestBatch(plan,f,$('[name=source]').value,previous.map(q=>q.question.slice(0,400)));
-    accept(plan,items,index,f);
+    const items=await requestBatch(plan,f,refs(),previous.map(q=>q.question.slice(0,400)));
+    accept(plan,items,index,f);record('generation',{title:f.topics,board:f.board,grade:String(f.grade),count:1,format:'Regenerate'});
   }
   function accept(plan,items,index,f){
     const helper=window.P4FPaperDraft;if(!helper)throw Error('Refresh the dashboard to load the generation tools.');
@@ -431,7 +488,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
       if(['section','question'].includes(b.kind))el.style.breakAfter='avoid';
       if(b.kind==='title'||b.kind==='meta')el.style.textAlign='center';
     });
-    w.document.close();w.print();
+    w.document.close();w.print();record('export',{title:f.topics,format:'Print',count:rows.length});
   }
   // Inline vector icons, with accessible labels and fixed compact hit areas.
   const iconPaths={
@@ -443,6 +500,8 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     save:'<path d="M5 3h12l4 4v14H3V3h2Zm2 0v7h10V3M7 21v-7h10v7"/>',
     file:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
     share:'<path d="M20 11.5a8.5 8.5 0 0 1-12.8 7.4L3 20l1.1-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M9 8c.5 3 2 4.5 5 5l1-1 2 1c0 2-1 3-3 2-4-1-7-4-7-7 0-1 1-2 2-2l1 2-1 1"/>',
+    drive:'<path d="M9 3h6l7 12-3 6H5l-3-6L9 3Zm0 0 7 12m6 0H8M5 21l4-6"/>',
+    send:'<path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/>',
     print:'<path d="M7 8V3h10v5M6 17H3V9h18v8h-3M7 14h10v7H7z"/>'
   };
   function icon(parent,name){
@@ -509,22 +568,24 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     refresh();
     return {source,refresh,openEquation,close(){panel.hidden=true;selected=null}};
   }
-  function exportFile(f,mode,format,share){
+  function exportFile(f,mode,format,action){
     const report=message=>{status.textContent=message;const el=draft.querySelector('.ps-export-notice');if(el)el.textContent=message};
     validate(rows,f);
     const exporter=window.P4FPaperExport;
     if(!exporter)throw Error('Export tools did not load. Refresh the page and try again.');
-    const file=exporter.file(f,rows,mode,format);
-    if(!share){exporter.download(file);report(format.toUpperCase()+' file downloaded.');return}
-    // Invoke Web Share directly from the click. Only the OS can attach files in WhatsApp.
-    let canShare=false;try{canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))}catch{}
-    if(canShare){
-      return navigator.share({files:[file],title:file.name}).then(()=>{report('File share completed.')}).catch(e=>{
-        if(e.name==='AbortError'){report('Sharing cancelled.');return}
-        exporter.download(file);report('File downloaded. Attach it manually in WhatsApp.');
-      });
+    const file=exporter.file(f,rows,mode,format),meta={title:f.topics,format:format.toUpperCase(),count:rows.length};
+    if(action==='whatsapp'){
+      window.P4FIntegrations.whatsapp(file,exporter.download);record('export',meta);report('WhatsApp opened. Attach the downloaded file as a document.');return;
     }
-    exporter.download(file);report('File downloaded. Open WhatsApp and attach it as a document.');
+    if(action==='drive'&&window.P4FIntegrations?.isConfigured()){
+      return window.P4FIntegrations.save(file).then(data=>{if(data){record('drive',meta);report('Saved to your Google Drive: '+data.name)}else report('Drive saving cancelled.')});
+    }
+    if(action==='share'||action==='drive'){
+      let canShare=false;try{canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))}catch{}
+      if(canShare)return navigator.share({files:[file],title:file.name}).then(()=>{record('share',meta);report('File shared via your device.')}).catch(e=>{if(e.name==='AbortError'){report('Sharing cancelled.');return}exporter.download(file);record('export',meta);report('File downloaded. Attach or upload it manually.')});
+      exporter.download(file);record('export',meta);report(action==='drive'?'Drive folder picker is not configured. File downloaded; upload it to your Drive.':'File downloaded. Attach it in WhatsApp.');return;
+    }
+    exporter.download(file);record('export',meta);report(format.toUpperCase()+' file downloaded.');
   }
   let exportMode='paper';
   function render(){
@@ -540,15 +601,15 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     scope.value=exportMode;scope.onchange=()=>{exportMode=scope.value};
     tool(format,'print','Print selected content',()=>run(()=>printPaper(scope.value)));
     const bar=node(draft,'div');bar.className='ps-export-bar';
-    tool(bar,'file','Download PDF',()=>run(()=>exportFile(f,scope.value,'pdf',false)),'ps-file-pdf','PDF');
-    tool(bar,'file','Download Word DOCX',()=>run(()=>exportFile(f,scope.value,'docx',false)),'ps-file-docx','DOCX');
-    const shareButton=tool(bar,'share','Share file to WhatsApp',()=>{const opening=menu.hidden;menu.hidden=!opening;shareButton.setAttribute('aria-expanded',String(opening))},'ps-share','WhatsApp');
-    shareButton.setAttribute('aria-expanded','false');
-    const save=tool(bar,'save','Save copy in this browser',()=>run(()=>{validate(rows,f);if(persist([{fields:f,blueprint:fromRows(rows),rows:structuredClone(rows)},...saved]))status.textContent='Saved in this browser.'}),'ps-save','');
-    const menu=node(draft,'div');menu.className='ps-share-menu';menu.hidden=true;
-    tool(menu,'share','Share PDF file',()=>run(()=>exportFile(f,scope.value,'pdf',true)),'ps-share','PDF');
-    tool(menu,'share','Share DOCX file',()=>run(()=>exportFile(f,scope.value,'docx',true)),'ps-share','DOCX');
-    const hint=node(menu,'span','Choose WhatsApp in the share sheet.');hint.className='ps-muted';
+    tool(bar,'file','Download PDF',()=>run(()=>exportFile(f,scope.value,'pdf','download')),'ps-file-pdf','PDF');
+    tool(bar,'file','Download Word DOCX',()=>run(()=>exportFile(f,scope.value,'docx','download')),'ps-file-docx','DOCX');
+    tool(bar,'save','Save copy in this browser',()=>run(()=>{validate(rows,f);if(persist([{fields:f,blueprint:fromRows(rows),rows:structuredClone(rows)},...saved]))status.textContent='Saved in this browser.'}),'ps-save','Save');
+    const shareRow=node(draft,'div');shareRow.className='ps-share-row';
+    const fmt=node(shareRow,'select');fmt.setAttribute('aria-label','Sharing file type');['pdf','docx'].forEach(v=>node(fmt,'option',v.toUpperCase()).value=v);
+    tool(shareRow,'send','Share actual file using your device',()=>run(()=>exportFile(f,scope.value,fmt.value,'share')),'','Share file');
+    tool(shareRow,'share','Open WhatsApp',()=>run(()=>exportFile(f,scope.value,fmt.value,'whatsapp')),'ps-share','WhatsApp');
+    tool(shareRow,'drive','Save in your Google Drive',()=>run(()=>exportFile(f,scope.value,fmt.value,'drive')),'ps-drive','Drive');
+    node(draft,'small','Share file attaches the document in your device share menu. WhatsApp opens the chat app with the file downloaded.').className='ps-muted';
     const notice=node(draft,'output');notice.className='ps-export-notice';notice.setAttribute('role','status');
     let n=0;
     grouped(rows).forEach(g=>{
@@ -574,10 +635,16 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
         tool(actions,'trash','Remove question '+number,()=>{clearPending();rows.splice(i,1);render()},'ps-remove');
         function editEquation(index,part){setEditing(true,false);entries[index].openEquation(part)}
         function refreshRead(){
-          showMath(read,q.question||'Tap edit to enter the question.',part=>editEquation(0,part));
+          const math=window.P4FPaperMath,parts=math?.optionParts(q.question,q.type);
+          const numeric=objectiveTypes.includes(q.type)?f.optionStyle:'letters';
+          if(parts?.options.length){
+            read.replaceChildren();showMath(node(read,'div'),parts.stem,part=>editEquation(0,part));
+            const options=node(read,'div');options.className='ps-option-grid';options.dataset.columns=parts.columns;
+            parts.options.forEach(o=>showMath(node(options,'div'),math.optionLabels(o.text,numeric),part=>editEquation(0,{...part,start:part.start+o.start,end:part.end+o.start})));
+          }else showMath(read,q.question||'Tap edit to enter the question.',part=>editEquation(0,part));
           // Answer label is a separate text node so formula offsets refer to the answer itself.
-          answer.replaceChildren();node(answer,'span','Answer: ');showMath(node(answer,'span'),q.answer||'—',part=>editEquation(1,part));
-          showMath(explanation,q.solution||'—',part=>editEquation(2,part));
+          answer.replaceChildren();node(answer,'span','Answer: ');showMath(node(answer,'span'),math?.optionLabels(q.answer||'—',numeric)??q.answer,part=>editEquation(1,part));
+          showMath(explanation,math?.optionLabels(q.solution||'—',numeric)??q.solution,part=>editEquation(2,part));
         }
         function setEditing(editing,focus=true){
           editors.hidden=!editing;read.hidden=editing;solution.hidden=editing;
@@ -601,7 +668,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const action=b.dataset.do,box=$('#ps-json'),f=fields();
     if(action==='prompt'){
       box.value='Create a school assessment for '+generationDetails(f,plan)+'. Return only JSON {"questions":[{"chapter":"...","question":"...","answer":"...","solution":"..."}]} with one item per slot in order. Include four options in MCQs and assertion-reason questions, each on its own line (A), (B), (C), (D). Do not include question numbers, MCQ tags or marks in question text. Include full case passages, stepwise solutions and units. Enclose every mathematical expression (including in options, answers and solutions) in $...$ for inline math or $$...$$ for display math. Use standard LaTeX for fractions, radicals, powers, subscripts, vectors, Greek letters and SI notation; escape backslashes correctly for JSON. Slots: '+JSON.stringify(plan)+'\nSource notes: '+$('[name=source]').value;
-      box.focus();box.select();return;
+      if(attachments.length)status.textContent='External prompt includes pasted notes only. Attach your reference files separately in the external chat.';box.focus();box.select();return;
     }
     if(rows.length&&!confirm('Replace the current draft?'))return;
     run(()=>{
@@ -614,9 +681,11 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
       draftFields=f;render();
     });
   });
-  renderSections();refreshBoard();library();
+  root.querySelectorAll('[name=optionStyle]').forEach(x=>x.addEventListener('change',()=>{if(draftFields&&rows.length){draftFields={...draftFields,optionStyle:x.value};render()}}));
+  renderSections();refreshBoard();library();refreshQuota();
   return root;
 };
+
 
 
 
