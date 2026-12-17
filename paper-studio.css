@@ -1,16 +1,5 @@
 /* A compact responsive builder, scoped to the AI Studio only. */
 html body #paperStudio#paperStudio{--ps-violet:#6934c7;--ps-soft:#f7f3ff;background:linear-gradient(160deg,#faf7ff 0,#fff 34%);border:1px solid #e0d5f2!important;padding:12px!important;border-radius:20px!important}
-html body #paperStudio#paperStudio .ps-top{padding:4px 0 12px!important;font-size:21px!important}
-html body #paperStudio#paperStudio .ps-quota{background:linear-gradient(125deg,#4d219a,#783bd4);color:white;padding:13px;border-radius:16px;box-shadow:0 5px 14px #5c2cb322;margin:0 0 13px}
-html body #paperStudio#paperStudio .ps-quota-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-html body #paperStudio#paperStudio .ps-quota-head>div{display:grid;gap:3px}
-html body #paperStudio#paperStudio .ps-quota-head span{font:700 10px/1.4 system-ui;letter-spacing:1px;color:#e8dcff}
-html body #paperStudio#paperStudio .ps-quota-head strong{font:800 24px/1.2 system-ui;color:white}
-html body #paperStudio#paperStudio .ps-quota-head small{font:500 11px/1.4 system-ui;color:#f1eaff}
-html body #paperStudio#paperStudio #ps-quota-refresh{width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;border-radius:50%!important;padding:0!important;font-size:22px!important;background:#ffffff24!important;color:white!important;border:1px solid #ffffff44!important}
-html body #paperStudio#paperStudio .ps-quota progress{width:100%;height:6px;display:block;margin:12px 0 0;border:0;border-radius:8px;overflow:hidden;background:#ffffff36;accent-color:#d7c0ff}
-html body #paperStudio#paperStudio .ps-quota progress::-webkit-progress-bar{background:#ffffff36}
-html body #paperStudio#paperStudio .ps-quota progress::-webkit-progress-value{background:#d7c0ff}
 html body #paperStudio#paperStudio .ps-format-options{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 html body #paperStudio#paperStudio .ps-format-options label{display:flex!important;align-items:center;gap:8px;background:white;border:1px solid #dfd3f2;border-radius:12px;padding:10px!important;cursor:pointer;margin:0!important}
 html body #paperStudio#paperStudio .ps-format-options label:has(input:checked){border:1.5px solid #8850e6;background:#f0e7ff}
@@ -52,15 +41,6 @@ html body #paperStudio#paperStudio .ps-drive{color:#406aa8!important;background:
 
 /* Compact builder: defaults remain visible; section-level settings open on demand. */
 html body #paperStudio#paperStudio{background:#fff!important;border:1px solid #e4dcef!important;border-radius:12px!important;margin:6px 0!important;padding:10px!important;box-shadow:none!important}
-html body #paperStudio#paperStudio .ps-quota{background:#f7f3ff;color:#432479;border:1px solid #e3d8f7;box-shadow:none;padding:8px 10px;margin-bottom:10px;border-radius:10px}
-html body #paperStudio#paperStudio .ps-quota-head>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px}
-html body #paperStudio#paperStudio .ps-quota-head span{color:#5c4485;font:650 11px/1.25 system-ui;letter-spacing:0}
-html body #paperStudio#paperStudio .ps-quota-head strong{font:750 18px/1.2 system-ui;color:#5e2ab3}
-html body #paperStudio#paperStudio .ps-quota-head small{flex-basis:100%;font:500 11px/1.3 system-ui;color:#75638f}
-html body #paperStudio#paperStudio #ps-quota-refresh{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;font-size:18px!important;color:#6130b5!important;background:#eee5fc!important;border:0!important;border-radius:8px!important}
-html body #paperStudio#paperStudio .ps-quota progress{height:4px;margin-top:6px;background:#e6dcf9;accent-color:#7741c7}
-html body #paperStudio#paperStudio .ps-quota progress::-webkit-progress-bar{background:#e6dcf9}
-html body #paperStudio#paperStudio .ps-quota progress::-webkit-progress-value{background:#7741c7}
 html body #paperStudio#paperStudio .ps-format-options{gap:6px;margin:0 0 8px}
 html body #paperStudio#paperStudio .ps-format-options label{min-height:36px;flex-direction:row!important;justify-content:center;gap:6px;padding:7px!important;border-radius:8px}
 html body #paperStudio#paperStudio .ps-format-options b{font-size:12px}
@@ -139,8 +119,8 @@ html body #workspaceNav #ps-drive-panel :is(button,a):focus-visible{outline:2px 
 
 
 /* Desktop uses a narrow, centred editor; mobile keeps one label/control row at a time. */
+html body #paperStudio#paperStudio .ps-builder{max-width:760px;margin-inline:auto}
 html body #paperStudio#paperStudio{width:100%!important;max-width:1000px!important;margin:6px auto!important;padding:12px!important}
-html body #paperStudio#paperStudio .ps-builder,html body #paperStudio#paperStudio .ps-quota{max-width:760px;margin-inline:auto}
 html body #paperStudio#paperStudio .ps-form{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:4px 0 8px;border-top:1px solid #eee8f7}
 html body #paperStudio#paperStudio .ps-form-row{display:grid!important;grid-template-columns:minmax(92px,35%) minmax(0,1fr);align-items:center;gap:8px!important;min-width:0;padding:6px 0!important;margin:0!important;border-bottom:1px solid #eee8f7;flex-direction:unset!important}
 html body #paperStudio#paperStudio .ps-form-row .ps-row-label{font:650 12px/1.3 system-ui!important;color:#51436d;overflow-wrap:anywhere;min-width:0}
@@ -194,7 +174,6 @@ html body #paperStudio#paperStudio .ps-export-bar button{min-height:34px!importa
 #paperStudio .ps-lib-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px}
 #paperStudio .ps-lib-title h3,#paperStudio .ps-lib-title h4{font-size:15px;color:#562aa1;margin:0;overflow-wrap:anywhere}
 #paperStudio .ps-lib-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:5px;margin:7px 0}
-#paperStudio #ps-lib-search{grid-column:1/-1}
 #paperStudio .ps-lib-fav{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
 #paperStudio .ps-lib-fav input{width:16px!important;height:16px!important;flex:none}
 #paperStudio .ps-library-card{border:1px solid #e1d7f4;border-radius:12px;padding:10px;margin:6px 0;background:#fff}
@@ -208,4 +187,52 @@ html body #paperStudio#paperStudio .ps-control-icon{width:22px!important;height:
 #paperStudio .ps-generation-icon{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important}
 #paperStudio .ps-library-card details{border-top:1px solid #e9e1f5;padding-top:5px;font-size:12px}
 #paperStudio #ps-library-state{font-size:11px;color:#6d4b9f}
-@media(min-width:900px){#paperStudio #ps-saved{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#paperStudio #ps-lib-search{grid-column:span 2}}
+@media(min-width:900px){#paperStudio #ps-saved{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+
+/* Always-open studio: one subtle quota strip, no duplicate header or shell. */
+html body #roleHome.studioHome #paperStudio#paperStudio{border:0!important;border-radius:0!important;background:transparent!important;margin:0 auto!important;padding:0!important;box-shadow:none!important}
+html body #paperStudio#paperStudio .ps-quota{max-width:760px;margin:0 auto 8px;background:#f6f1ff;border:1px solid #e4daf5;border-radius:8px;padding:5px 8px;color:#4f327e}
+html body #paperStudio#paperStudio .ps-quota-main{display:flex;align-items:center;gap:6px;min-width:0}
+html body #paperStudio#paperStudio .ps-quota-main>span{font:600 11px/1.25 system-ui;flex:1;min-width:0}
+html body #paperStudio#paperStudio #ps-quota-count{color:#5f2eb2;font:750 13px/1.2 system-ui;white-space:nowrap;font-variant-numeric:tabular-nums}
+html body #paperStudio#paperStudio #ps-quota-refresh,html body #paperStudio#paperStudio #ps-library-sync{width:30px!important;min-width:30px!important;min-height:30px!important;height:30px!important;padding:0!important;font:700 18px/1 system-ui!important;border:0!important;background:#eee5fb!important;border-radius:7px!important;color:#6537b3!important}
+html body #paperStudio#paperStudio #ps-quota-detail{display:block;font:500 10px/1.25 system-ui;color:#74628d;margin-top:1px}
+html body #paperStudio#paperStudio .ps-form{background:#fff;border:1px solid #e5ddf0;border-radius:10px;padding:0 9px;margin:0 0 7px}
+html body #paperStudio#paperStudio .ps-form-row{padding-block:5px!important}
+html body #paperStudio#paperStudio .ps-form-row:nth-last-child(-n+2){border-bottom:0}
+html body #paperStudio#paperStudio .ps-radios label{border-radius:5px;background:#faf8ff;border-color:transparent}
+html body #paperStudio#paperStudio .ps-radios label:has(input:checked){border-color:#b9a0ec;background:#eee5fe;color:#5628a0}
+html body #paperStudio#paperStudio #ps-draft{scroll-margin-top:calc(var(--p4f-title-height,56px) + 52px)}
+/* The library shows essential actions first, with secondary filters and actions on demand. */
+#paperStudio #ps-library-view{min-width:0}
+#paperStudio .ps-lib-toolbar{display:flex;align-items:center;gap:6px}
+#paperStudio .ps-lib-toolbar>input{flex:1;min-width:0;background:#fff}
+#paperStudio .ps-lib-sort-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-block:5px}
+html body #paperStudio#paperStudio .ps-lib-sort-row select{width:auto!important;min-width:105px!important;max-width:55%;min-height:30px!important;padding:4px 7px!important;font-size:12px!important;background:#fff}
+#paperStudio #ps-lib-count{font-size:12px;font-weight:650;color:#695786;margin:0}
+#paperStudio .ps-lib-filter-panel{background:#fff;border:1px solid #e2d9f0;border-radius:8px;margin:0 0 5px;padding:0 8px}
+#paperStudio .ps-lib-filter-panel>summary{font-size:12px;line-height:1.25;padding:7px 0}
+#paperStudio #ps-lib-filter-count{font-size:10px;color:#6c6184;font-weight:500}
+#paperStudio .ps-lib-filters{grid-template-columns:repeat(auto-fit,minmax(102px,1fr));margin:0 0 7px}
+html body #paperStudio#paperStudio :is(.ps-lib-filters,.ps-lib-options) select{min-height:32px!important;font-size:12px!important;padding:4px 6px!important}
+html body #paperStudio#paperStudio .ps-lib-fav input{height:16px!important;min-height:16px!important;width:16px!important;padding:0!important}
+html body #paperStudio#paperStudio #ps-lib-clear{padding:4px 7px!important;min-height:30px!important;font-size:11px!important}
+#paperStudio #ps-library-state{margin:3px 0 6px;font-size:10px;line-height:1.35}
+#paperStudio #ps-library-state:empty{display:none}
+#paperStudio .ps-library-card{min-width:0;border:1px solid #e1d7f4;border-radius:9px;margin:4px 0;padding:9px}
+#paperStudio .ps-lib-title h4{font:750 14px/1.35 system-ui;color:#512690}
+#paperStudio .ps-lib-meta{color:#6b5d80;font-size:11px}
+#paperStudio .ps-lib-date{display:inline-block;font-size:11px}
+#paperStudio .ps-lib-options{grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:4px;margin-top:6px}
+#paperStudio .ps-library-card>.ps-lib-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:6px 0}
+html body #paperStudio#paperStudio .ps-library-card>.ps-lib-actions button{width:100%!important;min-width:0!important;flex-direction:column!important;gap:2px!important;font-size:10px!important;padding:4px 2px!important;min-height:40px!important;white-space:nowrap!important;background:#f7f3fe!important;border-color:#e9e0fa!important}
+html body #paperStudio#paperStudio .ps-library-card>.ps-lib-actions button:first-child{background:#ece3ff!important;color:#5626aa!important;border-color:#d8c9fa!important}
+#paperStudio .ps-lib-more{border-top:1px solid #eee8f7}
+#paperStudio .ps-lib-more>summary,#paperStudio .ps-lib-more details>summary{font:650 11px/1.3 system-ui;padding:4px 0}
+#paperStudio .ps-lib-more .ps-lib-actions{margin:4px 0}
+#paperStudio .ps-lib-more .ps-lib-actions button{min-height:30px!important}
+html body #roleHome #paperStudio#paperStudio button>span:first-child:has(.ps-control-icon){width:18px!important;min-width:18px!important;flex:0 0 18px!important;height:18px!important;filter:none}
+html body #paperStudio#paperStudio button .ps-control-icon{width:18px!important;min-width:18px!important;height:18px!important}
+#paperStudio .ps-lib-empty{grid-column:1/-1;margin:10px 0;background:#fff;border:1px dashed #d8caef;border-radius:10px;padding:15px;text-align:center;color:#6c5985;font-size:13px}
+@media(min-width:900px){#paperStudio #ps-library-view>#ps-saved>.ps-library-card{margin:0}}
+@media(max-width:350px){html body #paperStudio#paperStudio .ps-library-card>.ps-lib-actions button{font-size:9px!important}}

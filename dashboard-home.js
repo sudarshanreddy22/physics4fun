@@ -46,7 +46,7 @@ function button(label, icon, action) {
   if (typeof art[icon] === 'string') {
     const prefix = 'homeIcon'+(++serial)+'_';
     image.innerHTML = art[icon].replaceAll('p4f',prefix);
-  } else image.textContent = icon;
+  } else {image.textContent = icon;if(icon==='✦')image.className='studioSparkle'};
   const title = document.createElement('span');
   title.textContent = label;
   el.append(image,title);
@@ -62,7 +62,7 @@ function go(hash) {
   else render();
 }
 const tabs = [
-  ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin||teacher?'AI Studio':'Doubts',admin||teacher?'studio':'doubts',admin||teacher?'aiStudio':'doubts'], [admin?'Overview':'Progress',9,'overview'],
+  ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin||teacher?'AI Studio':'Doubts',admin||teacher?'✦':'doubts',admin||teacher?'aiStudio':'doubts'], [admin?'Overview':'Progress',9,'overview'],
   [admin?'Manage':teacher?'Classroom':'My Space',admin?'users':teacher?'teacher':'bookmark','space']
 ];
 for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
@@ -236,19 +236,20 @@ function learn(assessing,parent=home,subtabs=false) {
 let studioMode='create';
 let lastRoute='';
 function studioHome(){
-  const switcher=document.createElement('div');switcher.className='assessmentSubtabs';
+  const switcher=document.createElement('div');switcher.className='studioSubtabs';
   switcher.setAttribute('role','tablist');switcher.setAttribute('aria-label','AI Studio');
-  const pane=document.createElement('div');pane.className='assessmentStudioPane';pane.setAttribute('role','tabpanel');pane.id='p4fStudioPane';
+  const pane=document.createElement('div');pane.className='studioPane';pane.setAttribute('role','tabpanel');pane.id='p4fStudioPane';
   const views=[['create','Create Paper'],['library','Paper Library']];
   const controls=views.map(([id,label],index)=>{
-    const tab=button(label,id==='create'?'studio':'bookmark',()=>show(id));tab.id='p4fStudioTab-'+id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',pane.id);
+    const tab=document.createElement('button');tab.type='button';tab.textContent=label;tab.onclick=()=>show(id);tab.id='p4fStudioTab-'+id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',pane.id);
     tab.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-index;show(views[next][0]);controls[next].focus()}};
     switcher.append(tab);return tab;
   });
   function show(mode){
-    studioMode=mode;controls.forEach((tab,i)=>{const active=views[i][0]===mode;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1});
+    const changed=studioMode!==mode;studioMode=mode;controls.forEach((tab,i)=>{const active=views[i][0]===mode;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1});
     pane.setAttribute('aria-labelledby','p4fStudioTab-'+mode);
     if(!window.p4fTools?.studio(pane,mode,show)){pane.textContent='AI Studio is loading…'}
+    if(changed)window.scrollTo(0,0);
   }
   home.append(switcher,pane);show(studioMode);
 }
@@ -262,6 +263,7 @@ function render() {
   bar.hidden = dash.hidden;
   home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && id==='adminProfile'));
   dash.classList.toggle('homeReplaced',!home.hidden);
+  home.classList.toggle('studioHome',!home.hidden&&id==='aiStudio'&&(admin||teacher));
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
     const active = id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (id==='practiceResults'?'overview':id==='staffDoubts'?'space':id)===tabs[i][2];

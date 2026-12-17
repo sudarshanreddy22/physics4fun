@@ -37,9 +37,9 @@ test('Drive panel is moved to Profile; Save uses existing selected destination a
   assert.match(studio,/if\(\$\('#ps-pattern'\)\.contains\(invalid\)\)\$\('#ps-pattern'\)\.open=true/);
   for(const dashboard of ['admin.html','teacher.html']){
     const html=read(dashboard);
-    assert.match(html,/paper-studio\.css\?v=11/);
-    assert.match(html,/paper-studio\.js\?v=11/);
-    assert.match(html,/dashboard-tools\.js\?v=11/);
+    assert.match(html,/paper-studio\.css\?v=12/);
+    assert.match(html,/paper-studio\.js\?v=12/);
+    assert.match(html,/dashboard-tools\.js\?v=12/);
   }
 });
 

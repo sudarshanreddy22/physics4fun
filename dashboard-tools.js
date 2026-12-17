@@ -294,7 +294,6 @@ function studio(parent,mode='create',switchView){
   const instance=ensureStudio();if(!instance)return false;
   if(instance.parentNode!==parent){if(parent.replaceChildren)parent.replaceChildren(instance);else parent.append(instance)}
   instance.activate?.();instance.showView?.(mode,switchView);
-  const details=instance.querySelector('#paperStudio > details');if(details)details.open=true;
   return true;
 }
 const studentBoards=b=>b==='CBSE with IIT Foundation'?['CBSE','IIT Foundation','CBSE with IIT Foundation']:b==='CISCE Cambridge with IIT Foundation'?['CISCE Cambridge','ICSE','IIT Foundation',b]:b==='AP State with IIT Foundation'?['AP State','State Board','IIT Foundation',b]:['ICSE with IIT Foundation','Cambridge with IIT Foundation'].includes(b)?['ICSE','CISCE Cambridge','IIT Foundation',b]:['ICSE','CISCE Cambridge'].includes(b)?['ICSE','CISCE Cambridge']:['AP State','State Board'].includes(b)?['AP State','State Board']:[b];

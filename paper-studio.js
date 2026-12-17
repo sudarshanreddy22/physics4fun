@@ -7,13 +7,6 @@ window.createPaperStudio = (account,services={}) => {
 #paperStudio *{box-sizing:border-box}
 #paperStudio [hidden]{display:none!important}
 #paperStudio summary{cursor:pointer;font-weight:750;color:#5b2ca4}
-#paperStudio .ps-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:19px;list-style:none}
-#paperStudio .ps-top::-webkit-details-marker{display:none}
-#paperStudio .ps-top::after{content:'⌄';font-size:19px;margin-left:auto}
-#paperStudio details[open]>.ps-top::after{content:'⌃'}
-#paperStudio .ps-brand{display:flex;align-items:center;gap:9px}
-#paperStudio .ps-spark{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:11px;background:linear-gradient(145deg,#a985f4,#6834c8);color:white;font-size:21px}
-#paperStudio .ps-live{color:#6734ba;background:#f1eaff;border-radius:20px;padding:4px 9px;font:700 12px system-ui;white-space:nowrap}
 #paperStudio .ps-board{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 8px}
 #paperStudio .ps-board button{flex:1;min-width:max-content;white-space:nowrap;border:1px solid var(--ps-line);background:#faf8ff;color:#5d477b;margin:0}
 #paperStudio .ps-board button[aria-pressed="true"]{color:#fff;background:var(--ps-violet);border-color:var(--ps-violet)}
@@ -105,7 +98,7 @@ html body #paperStudio#paperStudio .ps-answer-line{font:650 12px/1.45 system-ui!
 html body #paperStudio#paperStudio .ps-editors{border-top:1px solid #e9ddf5!important;padding-top:5px!important;margin-top:6px!important}
 html body #paperStudio#paperStudio .ps-editors label{font:650 11px/1.2 system-ui!important;color:#6c5885!important;margin:6px 0 3px!important}
 html body #paperStudio#paperStudio .ps-editors textarea{display:block!important;width:100%!important;min-height:36px!important;max-height:none!important;resize:none!important;overflow:hidden!important;font:500 14px/1.45 system-ui!important;padding:7px 8px!important;border:1px solid #d9c9ee!important;border-radius:7px!important}
-html body #paperStudio#paperStudio #ps-draft{scroll-margin-top:75px}
+html body #paperStudio#paperStudio #ps-draft{scroll-margin-top:calc(var(--p4f-title-height,56px) + 52px)}
 html body #paperStudio#paperStudio .ps-export-notice{font:600 11px/1.3 system-ui!important;color:#5b3499!important;margin:4px 0!important}
 html body #paperStudio#paperStudio .ps-draft-meta{font:500 11px/1.4 system-ui!important;margin:3px 0!important;color:#796e8d!important}
 html body #paperStudio#paperStudio button:focus-visible{outline:2px solid #ac8bef!important;outline-offset:2px!important}
@@ -132,10 +125,9 @@ html body #paperStudio#paperStudio .ps-math-tools button{min-width:30px!importan
 html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!important}
 #paperStudio #ps-progress{font-size:12px;line-height:1.4}
 </style>
-<details><summary class="ps-top"><span class="ps-brand"><span class="ps-spark" aria-hidden="true">✦</span>AI Studio</span><span class="ps-live" id="ps-top-total"></span></summary>
 <fieldset>
 <div id="ps-create-view">
-<div class="ps-quota"><div class="ps-quota-head"><div><span>Daily AI requests</span><strong id="ps-quota-count">— / 20</strong><small id="ps-quota-detail">Checking available requests…</small></div><button type="button" id="ps-quota-refresh" aria-label="Refresh available requests" title="Refresh usage">↻</button></div><progress id="ps-quota-track" max="20"></progress></div>
+<div class="ps-quota"><div class="ps-quota-main"><span>Daily AI requests</span><strong id="ps-quota-count" role="status">— / 20 left</strong><button type="button" id="ps-quota-refresh" aria-label="Refresh available requests" title="Refresh usage">↻</button></div><small id="ps-quota-detail">Checking usage…</small></div>
 <section class="ps-drive-panel" id="ps-drive-panel" aria-labelledby="ps-drive-title">
 <div class="ps-drive-head"><span class="ps-drive-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#188038" d="M8 3h6l-8 14H0z"/><path fill="#fbbc04" d="m14 3 10 17h-6L8 3z"/><path fill="#4285f4" d="M6 14h15l3 6H3z"/></svg></span><div><h3 id="ps-drive-title">Google Drive</h3></div><span id="ps-drive-state" role="status" data-phase="checking">Checking…</span></div>
 <div id="ps-drive-connected" hidden><div class="ps-drive-info"><strong id="ps-drive-account"></strong></div><div class="ps-drive-info"><span>Folder</span><strong id="ps-drive-folder">Not selected</strong></div></div>
@@ -177,10 +169,12 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
 <details class="ps-extra"><summary>Use an external AI chat</summary><button type="button" data-do="prompt">Prepare prompt</button><textarea id="ps-json" aria-label="Prompt or AI response" placeholder="Copy the prompt to your AI chat, then replace it here with the JSON reply."></textarea><button type="button" data-do="import">Import reply</button></details>
 </div><!-- ps-builder -->
 <div id="ps-draft"></div></div>
-<section id="ps-library-view" hidden><div class="ps-lib-title"><h3>Paper Library</h3><button type="button" id="ps-library-sync">↻ Sync</button></div>
-<div class="ps-lib-filters"><input id="ps-lib-search" type="search" placeholder="Search papers" aria-label="Search papers"><select id="ps-lib-board" aria-label="Board"><option value="">All boards</option></select><select id="ps-lib-grade" aria-label="Class"><option value="">All classes</option></select><select id="ps-lib-kind" aria-label="Paper type"><option value="">All types</option><option>Question paper</option><option>Worksheet</option></select><select id="ps-lib-subject" aria-label="Subject"><option value="">All subjects</option></select><select id="ps-lib-date" aria-label="Date"><option value="">All dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><select id="ps-lib-sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name A–Z</option></select><label class="ps-lib-fav"><input type="checkbox" id="ps-lib-favorite">Favourites only</label></div>
+<section id="ps-library-view" hidden>
+<div class="ps-lib-toolbar"><input id="ps-lib-search" type="search" placeholder="Search papers" aria-label="Search papers"><button type="button" id="ps-library-sync" aria-label="Sync saved papers" title="Sync saved papers">↻</button></div>
+<div class="ps-lib-sort-row"><output id="ps-lib-count" aria-live="polite"></output><select id="ps-lib-sort" aria-label="Sort papers"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name A–Z</option></select></div>
+<details class="ps-lib-filter-panel"><summary>Filters <span id="ps-lib-filter-count"></span></summary><div class="ps-lib-filters"><select id="ps-lib-board" aria-label="Board"><option value="">All boards</option></select><select id="ps-lib-grade" aria-label="Class"><option value="">All classes</option></select><select id="ps-lib-kind" aria-label="Paper type"><option value="">All types</option><option>Question paper</option><option>Worksheet</option></select><select id="ps-lib-subject" aria-label="Subject"><option value="">All subjects</option></select><select id="ps-lib-date" aria-label="Date"><option value="">All dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><label class="ps-lib-fav"><input type="checkbox" id="ps-lib-favorite">Favourites only</label><button type="button" id="ps-lib-clear">Clear filters</button></div></details>
 <output id="ps-library-state" aria-live="polite"></output><div id="ps-saved"></div></section>
-</fieldset><output id="ps-status" role="status"></output></details></section>
+</fieldset><output id="ps-status" role="status"></output></section>
   `;
   const $=s=>root.querySelector(s), draft=$('#ps-draft'), status=$('#ps-status');
   const inputs=[...root.querySelectorAll('[name]')].filter(x=>x.name!=='board'), boardButtons=[...root.querySelectorAll('[data-board]')];
@@ -202,9 +196,9 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   async function refreshQuota(){
     try{
       const q=await api({mode:'quota'});
-      $('#ps-quota-count').textContent=q.remaining+' / '+q.limit+' available';
-      $('#ps-quota-track').value=q.used;$('#ps-quota-detail').textContent=q.used+' used · Resets '+new Date(q.resetAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'2-digit'})+' IST'+(q.ready?'':' · AI not configured');
-    }catch{ $('#ps-quota-count').textContent='— / 20';$('#ps-quota-track').removeAttribute('value');$('#ps-quota-detail').textContent='Usage unavailable · tap refresh'; }
+      $('#ps-quota-count').textContent=q.remaining+' / '+q.limit+' left';
+      $('#ps-quota-detail').textContent='Resets '+new Date(q.resetAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'2-digit'})+' IST'+(q.ready?'':' · AI not configured');
+    }catch{ $('#ps-quota-count').textContent='— / 20 left';$('#ps-quota-detail').textContent='Usage unavailable · tap refresh'; }
   }
   $('#ps-quota-refresh').onclick=refreshQuota;
   const drive=window.P4FIntegrations?.createDriveSession?.(account.uid);
@@ -431,7 +425,6 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const plan=slots(), marks=plan.reduce((n,q)=>n+q.marks,0);
     $('#ps-question-total').textContent=plan.length;totalSelect.value=plan.length>=1&&plan.length<=LIMIT?String(plan.length):'';
     $('#ps-mark-total').textContent=marks;
-    $('#ps-top-total').textContent=plan.length+' Q · '+marks+' M';
     $('#ps-question-stat').classList.toggle('ps-over',plan.length>LIMIT||plan.length===0);
     $('#ps-objective-no').textContent=sectionLetter(0);
     $('#ps-section-display').textContent=number('#ps-section-count');
@@ -515,6 +508,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     if(mode==='library'){if(saveTimer){clearTimeout(saveTimer);saveTimer=null;if(activePaperId&&rows.length)saveCurrent()}library();paperStore.sync()}
   };
   $('#ps-library-sync').onclick=()=>paperStore.sync();
+  $('#ps-lib-clear').onclick=()=>{for(const id of ['board','grade','kind','subject','date'])$('#ps-lib-'+id).value='';$('#ps-lib-favorite').checked=false;library()};
   for(const id of ['search','board','grade','kind','subject','date','sort','favorite'])$('#ps-lib-'+id).addEventListener(id==='search'?'input':'change',library);
   function fromRows(list){
     const get=type=>{const matching=list.filter(q=>q.type===type);return {count:matching.length,marks:matching[0]?.marks??1}};
@@ -561,7 +555,10 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const query=filter('search').trim().toLowerCase(),days=Number(filter('date'));
     const list=saved.filter(p=>(!query||[name(p),heading(p.fields)].join(' ').toLowerCase().includes(query))&&(!filter('board')||p.fields.board===filter('board'))&&(!filter('grade')||String(p.fields.grade)===filter('grade'))&&(!filter('kind')||p.fields.kind===filter('kind'))&&(!filter('subject')||p.fields.subject===filter('subject'))&&(!days||(p.createdAt&&Date.now()-p.createdAt<=days*86400000))&&(!$('#ps-lib-favorite').checked||p.favorite));
     list.sort((a,b)=>filter('sort')==='name'?name(a).localeCompare(name(b)):filter('sort')==='old'?(a.createdAt||0)-(b.createdAt||0):(b.createdAt||0)-(a.createdAt||0));
-    if(!list.length)node(box,'p',saved.length?'No matching papers.':'Your generated papers will appear here automatically.');
+    $('#ps-lib-count').textContent=list.length===saved.length?list.length+' '+(list.length===1?'paper':'papers'):list.length+' of '+saved.length+' papers';
+    const activeFilters=['board','grade','kind','subject','date'].filter(id=>filter(id)).length+Number($('#ps-lib-favorite').checked);
+    $('#ps-lib-filter-count').textContent=activeFilters?'('+activeFilters+' active)':'';
+    if(!list.length)node(box,'p',saved.length?'No matching papers.':'Your generated papers will appear here automatically.').className='ps-lib-empty';
     for(const p of list){
       const card=node(box,'article');card.className='ps-library-card';
       const row=node(card,'div');row.className='ps-lib-title';node(row,'h4',name(p));
@@ -574,19 +571,20 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
       const fmt=node(options,'select');fmt.setAttribute('aria-label','File format');['pdf','docx'].forEach(v=>node(fmt,'option',v.toUpperCase()).value=v);
       const actions=node(card,'div');actions.className='ps-lib-actions';
       tool(actions,'edit','Edit paper',()=>{if(activePaperId!==p.id&&rows.length&&!confirm('Open this saved paper?'))return;flush();restore(saved.find(x=>x.id===p.id)||p);librarySwitch?.('create')},'','Edit');
-      tool(actions,'copy','Duplicate paper',()=>{const copy=paperStore.save({...p,id:undefined,createdAt:Date.now(),published:false,favorite:false,fields:{...p.fields,fileName:name(p)+' – Copy'}});status.textContent='Copy added to your library.'},'','Copy');
+      tool(actions,'file','Download file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'download',p.rows)),'','Download');
       tool(actions,'drive','Save to Drive',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'drive',p.rows)),'','Drive');
       tool(actions,'share','Share to WhatsApp',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'whatsapp',p.rows)),'','WhatsApp');
-      tool(actions,'send','Share file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'share',p.rows)),'','Share');
-      tool(actions,'file','Download file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'download',p.rows)),'','Download');
-      tool(actions,'print','Print paper',()=>run(()=>printPaper(scope.value,p.fields,p.rows)),'','Print');
-      tool(actions,'publish',p.published?'Update published paper':'Publish to students',()=>run(async()=>{
+      const more=node(card,'details');more.className='ps-lib-more';node(more,'summary','More actions');const extra=node(more,'div');extra.className='ps-lib-actions';
+      tool(extra,'copy','Duplicate paper',()=>{paperStore.save({...p,id:undefined,createdAt:Date.now(),published:false,favorite:false,fields:{...p.fields,fileName:name(p)+' – Copy'}});status.textContent='Copy added to your library.'},'','Copy');
+      tool(extra,'send','Share file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'share',p.rows)),'','Share');
+      tool(extra,'print','Print paper',()=>run(()=>printPaper(scope.value,p.fields,p.rows)),'','Print');
+      tool(extra,'publish',p.published?'Update published paper':'Publish to students',()=>run(async()=>{
         validate(p.rows,p.fields);if(!confirm('Publish the questions (without answers) to '+p.fields.board+' Class '+p.fields.grade+' students?'))return;
         if(!services.publish)throw Error('Publishing unavailable.');await services.publish(p);paperStore.save({...p,published:true});status.textContent='Published to Assessments.';
       }),'','Publish');
-      if(p.published)tool(actions,'eye','Unpublish paper',()=>run(async()=>{if(!confirm('Remove this published paper from student Assessments?'))return;await services.unpublish(p);paperStore.save({...p,published:false});status.textContent='Unpublished.'}),'','Unpublish');
-      tool(actions,'trash','Delete paper',()=>run(async()=>{if(!confirm('Delete this saved paper?'))return;if(p.published)await services.unpublish(p);if(activePaperId===p.id){clearTimeout(saveTimer);activePaperId=null;rows=[];draftFields=null;render()}paperStore.remove(p.id)}),'ps-remove','Delete');
-      const bank=node(card,'details');node(bank,'summary','Reuse individual questions');
+      if(p.published)tool(extra,'eye','Unpublish paper',()=>run(async()=>{if(!confirm('Remove this published paper from student Assessments?'))return;await services.unpublish(p);paperStore.save({...p,published:false});status.textContent='Unpublished.'}),'','Unpublish');
+      tool(extra,'trash','Delete paper',()=>run(async()=>{if(!confirm('Delete this saved paper?'))return;if(p.published)await services.unpublish(p);if(activePaperId===p.id){clearTimeout(saveTimer);activePaperId=null;rows=[];draftFields=null;render()}paperStore.remove(p.id)}),'ps-remove','Delete');
+      const bank=node(more,'details');node(bank,'summary','Reuse individual questions');
       bank.ontoggle=()=>{if(!bank.open||bank.children.length>1)return;p.rows.forEach(q=>{const block=node(bank,'div');showMath(node(block,'p'),q.question);button(block,'Add to draft',()=>{reuse(q);librarySwitch?.('create')})})};
     }
     syncLabel(paperStore.status());
@@ -875,7 +873,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     if(x.name==='subpartStyle')rows=rows.map(q=>Number(q.subparts)>1?{...q,...Object.fromEntries(Object.keys(labels).map(k=>[k,window.P4FPaperMath?.subpartLabels(q[k],x.value)??q[k]]))}:q);
     render();scheduleSave();
   }));
-  for(const [selector,name] of [['[data-do=generate]','spark'],['[data-do=manual]','file'],['#ps-analyze','spark'],['#ps-quota-refresh','refresh']]){const b=$(selector);if(b){if(selector==='#ps-quota-refresh')b.textContent='';else b.textContent=b.textContent.replace('✦ ','');const art=icon(b,name);b.prepend(art);b.classList.add('ps-generation-icon')}}
+  for(const [selector,name] of [['[data-do=generate]','spark'],['[data-do=manual]','file'],['#ps-analyze','spark']]){const b=$(selector);if(b){b.textContent=b.textContent.replace('✦ ','');const art=icon(b,name);b.prepend(art);b.classList.add('ps-generation-icon')}}
   syncExam();renderSections();refreshBoard();library();paperStore.sync();refreshDrive();
   return root;
 };

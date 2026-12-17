@@ -81,22 +81,17 @@ html body #workspaceNav #p4fLibraryMenu>[hidden]{display:none!important}
  #roleTabs button{font-size:14px}
 }
 
-/* Staff Assessments workspace: a compact, two-tab switch above either view. */
-#roleHome .assessmentSubtabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px;padding:4px;margin:0 0 10px;border:1px solid var(--rim);border-radius:12px;background:var(--wash)}
-html body #roleHome .assessmentSubtabs button{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;min-width:0!important;min-height:38px!important;height:auto!important;margin:0!important;padding:7px 10px!important;border:1px solid transparent!important;border-radius:9px!important;background:transparent!important;box-shadow:none!important;color:var(--violet)!important;font:700 14px/1.2 Inter,system-ui,sans-serif!important;text-align:center!important;white-space:nowrap!important}
-html body #roleHome .assessmentSubtabs button[aria-selected="true"]{background:#6924ca!important;border-color:#6924ca!important;color:#fff!important;box-shadow:0 2px 5px #5720a529!important}
-#roleHome .assessmentSubtabs button:focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
-#p4fAssessmentPane{min-width:0}
-#p4fAssessmentPane>.chapterPicker{margin:0 0 10px}
-#p4fAssessmentPane.assessmentStudioPane #paperStudio{margin-top:0}
-#p4fAssessmentPane.assessmentStudioPane #paperStudio>details>.ps-top{display:none!important}
-
-
+/* AI Studio follows the fixed 56px workspace header; its tabs stay visible. */
+#roleHome.studioHome{padding-top:0;overflow:visible}
+#roleHome .studioSubtabs{position:sticky;top:var(--p4f-title-height,56px);z-index:910;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;background:var(--paper);border-bottom:1px solid var(--rim);margin:0 auto 8px;max-width:1000px}
+html body #roleHome .studioSubtabs button{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;min-width:0!important;min-height:40px!important;height:auto!important;margin:0!important;padding:8px 5px!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ink)!important;font:600 13px/1.2 Inter,system-ui,sans-serif!important;text-align:center!important;white-space:nowrap!important}
+html body #roleHome .studioSubtabs button[aria-selected="true"]{border-bottom-color:var(--violet)!important;color:var(--violet)!important;font-weight:750!important;background:var(--wash)!important}
+#roleHome .studioSubtabs button:focus-visible{outline:2px solid #a78bfa;outline-offset:-3px}
+#roleHome .studioPane{min-width:0}
+#roleTabs button>span.studioSparkle{font:900 33px/1 system-ui,sans-serif;color:#7841d5;background:linear-gradient(150deg,#c9b7ff 10%,#8a50e4 45%,#4d19ac 88%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #5322a540)}
 /* Five equally sized role destinations; compact without truncating labels. */
 #roleTabs button{min-width:0;max-width:190px;white-space:nowrap}
 @media(max-width:420px){#roleTabs{padding-inline:3px}#roleTabs button{font-size:10px;gap:0}#roleTabs button>span:first-child{width:29px;height:29px}}
-#roleHome .assessmentSubtabs button>span:first-child{width:25px;height:25px;display:block}
-#roleHome .assessmentSubtabs button{display:flex;justify-content:center;align-items:center;gap:7px}
 
 #roleHome .hub-doubts{max-width:100%;padding:12px;background:var(--paper);border:1px solid var(--rim);border-radius:14px}
 #roleHome .hub-doubt-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -112,3 +107,5 @@ html body #roleHome .assessmentSubtabs button[aria-selected="true"]{background:#
 #roleHome .hub-doubt-card p{white-space:pre-wrap;margin:6px 0}
 #roleHome .hub-doubt-answer{background:var(--wash);padding:8px;border-radius:7px}
 #roleHome .hub-doubt-status{font-size:12px;color:var(--violet)}
+
+@media(max-width:420px){#roleTabs button>span.studioSparkle{font-size:30px}#roleHome .studioSubtabs button{font-size:12px!important}}
