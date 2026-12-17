@@ -3,6 +3,1016 @@ window.mockTestData = {
   "duration": 20,
   "sets": [
     {
+      "worksheet": "Chapter Review",
+      "title": "Set 1",
+      "duration": 20,
+      "questions": [
+        {
+          "topic": "Repeated multiplication",
+          "question": "Write \\(2 \\times 2 \\times 2 \\times 2\\) as a power with base 2.",
+          "options": {
+            "A": "\\(2^{5}\\)",
+            "B": "\\(2^{3}\\)",
+            "C": "\\(2^{4}\\)",
+            "D": "\\(2^{6}\\)"
+          },
+          "answer": "C",
+          "explanation": "2 occurs as a factor 4 times, so the power is \\(2^{4}\\).",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Order of operations",
+          "question": "Evaluate \\(2^{2}+3 \\times 2\\).",
+          "options": {
+            "A": "\\(10\\)",
+            "B": "\\(14\\)",
+            "C": "\\(11\\)",
+            "D": "\\(7\\)"
+          },
+          "answer": "A",
+          "explanation": "\\(2^{2}+3 \\times 2=4+6=10\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Zero exponent",
+          "question": "Find \\(2^{0}+3^{1}+4^{0}\\).",
+          "options": {
+            "A": "\\(3\\)",
+            "B": "\\(4\\)",
+            "C": "\\(9\\)",
+            "D": "\\(5\\)"
+          },
+          "answer": "D",
+          "explanation": "Each nonzero base raised to zero gives 1. \\(1+3+1=5\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Product rule",
+          "question": "Simplify \\(p^{3} \\cdot p^{4}\\).",
+          "options": {
+            "A": "\\(p^{12}\\)",
+            "B": "\\(p^{7}\\)",
+            "C": "\\(p^{1}\\)",
+            "D": "\\(p^{8}\\)"
+          },
+          "answer": "B",
+          "explanation": "Add the exponents of the same base. \\(p^{3+4}=p^{7}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Quotient rule",
+          "question": "Which power of 3 equals \\(\\frac{3^{8}}{3^{2}}\\)?",
+          "options": {
+            "A": "\\(3^{10}\\)",
+            "B": "\\(3^{2}\\)",
+            "C": "\\(3^{6}\\)",
+            "D": "\\(3^{8}\\)"
+          },
+          "answer": "C",
+          "explanation": "Subtract the lower exponent. \\(3^{8-2}=3^{6}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Signs",
+          "question": "Evaluate \\((-2)^{4}\\).",
+          "options": {
+            "A": "\\(-16\\)",
+            "B": "\\(8\\)",
+            "C": "\\(-8\\)",
+            "D": "\\(16\\)"
+          },
+          "answer": "D",
+          "explanation": "An even number of negative factors gives a positive product. \\(2^{4}=16\\).",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Negative exponents",
+          "question": "Which fraction equals \\(2^{-3}\\)?",
+          "options": {
+            "A": "\\(\\frac{1}{8}\\)",
+            "B": "\\(\\frac{1}{4}\\)",
+            "C": "\\(-\\frac{1}{8}\\)",
+            "D": "\\(\\frac{1}{9}\\)"
+          },
+          "answer": "A",
+          "explanation": "\\(2^{-3}=\\frac{1}{2^{3}}=\\frac{1}{8}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Power of a product",
+          "question": "Expand \\((2p^{3})^2\\).",
+          "options": {
+            "A": "\\(2p^{6}\\)",
+            "B": "\\(4p^{5}\\)",
+            "C": "\\(4p^{6}\\)",
+            "D": "\\(4p^{9}\\)"
+          },
+          "answer": "C",
+          "explanation": "Square both factors. \\(2^{2}p^{3 \\times 2}=4p^{6}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Powers of ten",
+          "question": "Which number is \\(2.3 \\times 10^{4}\\)?",
+          "options": {
+            "A": "\\(2300\\)",
+            "B": "\\(23000\\)",
+            "C": "\\(230000\\)",
+            "D": "\\(230\\)"
+          },
+          "answer": "B",
+          "explanation": "Move the decimal point 4 places to the right to get 23000.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Roots",
+          "question": "Find the positive value of \\(9^{1/2}+8^{1/3}\\).",
+          "options": {
+            "A": "\\(5\\)",
+            "B": "\\(1\\)",
+            "C": "\\(11\\)",
+            "D": "\\(6\\)"
+          },
+          "answer": "A",
+          "explanation": "The square root of 9 is 3 and the cube root of 8 is 2. Their sum is 5.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Missing exponent",
+          "question": "Find \\(k\\) if \\(2^{k} \\times 2^{3}=2^{9}\\).",
+          "options": {
+            "A": "\\(5\\)",
+            "B": "\\(9\\)",
+            "C": "\\(12\\)",
+            "D": "\\(6\\)"
+          },
+          "answer": "D",
+          "explanation": "\\(k+3=9,\\quad k=9-3=6\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Growth",
+          "question": "A sheet is folded in half at each fold. Starting with one layer, how many layers are there after 4 folds?",
+          "options": {
+            "A": "\\(9\\)",
+            "B": "\\(16\\)",
+            "C": "\\(8\\)",
+            "D": "\\(32\\)"
+          },
+          "answer": "B",
+          "explanation": "Start at 1 and double 4 times. \\(1 \\times 2^{4}=16\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Common base",
+          "question": "Solve \\(4^{k}=2^{8}\\) for \\(k\\).",
+          "options": {
+            "A": "\\(8\\)",
+            "B": "\\(6\\)",
+            "C": "\\(5\\)",
+            "D": "\\(4\\)"
+          },
+          "answer": "D",
+          "explanation": "\\(4^{k}=(2^{2})^k=2^{2k}\\). Hence \\(2k=8,\\quad k=4\\).",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Fractional exponents",
+          "question": "Evaluate \\(8^{2/3}\\).",
+          "options": {
+            "A": "\\(2\\)",
+            "B": "\\(8\\)",
+            "C": "\\(4\\)",
+            "D": "\\(5\\)"
+          },
+          "answer": "C",
+          "explanation": "Take the cube root first, then square it. \\((\\sqrt[3]{8})^2=2^{2}=4\\)",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Combined laws",
+          "question": "For \\(p\\ne 0\\), simplify \\(\\frac{(p^{3})^3}{p^{4} \\cdot p^{2}}\\).",
+          "options": {
+            "A": "\\(p^{3}\\)",
+            "B": "\\(p^{5}\\)",
+            "C": "\\(p^{15}\\)",
+            "D": "\\(p^{7}\\)"
+          },
+          "answer": "A",
+          "explanation": "Multiply exponents in the numerator and add them in the denominator. \\(\\frac{p^{9}}{p^{6}}=p^{9-6}=p^{3}\\)",
+          "difficulty": "Challenging"
+        }
+      ]
+    },
+    {
+      "worksheet": "Chapter Review",
+      "title": "Set 2",
+      "duration": 20,
+      "questions": [
+        {
+          "topic": "Squares",
+          "question": "A square board has 12 rows of 12 tiles. Which expression counts all the tiles?",
+          "options": {
+            "A": "\\(12^3\\)",
+            "B": "\\(12^2\\)",
+            "C": "\\(2^{12}\\)",
+            "D": "\\(12+12\\)"
+          },
+          "answer": "B",
+          "explanation": "Each of the 12 rows has 12 tiles, so the total is \\(12\\times12=12^2\\).",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Order of operations",
+          "question": "Evaluate \\(3^{2}+4 \\times 2\\).",
+          "options": {
+            "A": "\\(26\\)",
+            "B": "\\(15\\)",
+            "C": "\\(13\\)",
+            "D": "\\(17\\)"
+          },
+          "answer": "D",
+          "explanation": "\\(3^{2}+4 \\times 2=9+8=17\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Zero exponent",
+          "question": "Find \\(3^{0}+4^{1}+5^{0}\\).",
+          "options": {
+            "A": "\\(4\\)",
+            "B": "\\(5\\)",
+            "C": "\\(6\\)",
+            "D": "\\(12\\)"
+          },
+          "answer": "C",
+          "explanation": "Each nonzero base raised to zero gives 1. \\(1+4+1=6\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Product rule",
+          "question": "Simplify \\(q^{4} \\cdot q^{5}\\).",
+          "options": {
+            "A": "\\(q^{9}\\)",
+            "B": "\\(q^{20}\\)",
+            "C": "\\(q^{1}\\)",
+            "D": "\\(q^{10}\\)"
+          },
+          "answer": "A",
+          "explanation": "Add the exponents of the same base. \\(q^{4+5}=q^{9}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Quotient rule",
+          "question": "Which power of 4 equals \\(\\frac{4^{10}}{4^{3}}\\)?",
+          "options": {
+            "A": "\\(4^{13}\\)",
+            "B": "\\(4^{7}\\)",
+            "C": "\\(4^{2}\\)",
+            "D": "\\(4^{10}\\)"
+          },
+          "answer": "B",
+          "explanation": "Subtract the lower exponent. \\(4^{10-3}=4^{7}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Signs",
+          "question": "Evaluate \\((-3)^{3}\\).",
+          "options": {
+            "A": "\\(27\\)",
+            "B": "\\(9\\)",
+            "C": "\\(-27\\)",
+            "D": "\\(-9\\)"
+          },
+          "answer": "C",
+          "explanation": "An odd number of negative factors gives a negative product. \\(3^{3}=27\\).",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Negative exponents",
+          "question": "Which fraction equals \\(3^{-3}\\)?",
+          "options": {
+            "A": "\\(\\frac{1}{9}\\)",
+            "B": "\\(-\\frac{1}{27}\\)",
+            "C": "\\(\\frac{1}{28}\\)",
+            "D": "\\(\\frac{1}{27}\\)"
+          },
+          "answer": "D",
+          "explanation": "\\(3^{-3}=\\frac{1}{3^{3}}=\\frac{1}{27}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Power of a product",
+          "question": "Expand \\((3q^{4})^2\\).",
+          "options": {
+            "A": "\\(3q^{8}\\)",
+            "B": "\\(9q^{8}\\)",
+            "C": "\\(9q^{6}\\)",
+            "D": "\\(9q^{16}\\)"
+          },
+          "answer": "B",
+          "explanation": "Square both factors. \\(3^{2}q^{4 \\times 2}=9q^{8}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Powers of ten",
+          "question": "Which number is \\(3.4 \\times 10^{5}\\)?",
+          "options": {
+            "A": "\\(340000\\)",
+            "B": "\\(34000\\)",
+            "C": "\\(3400000\\)",
+            "D": "\\(3400\\)"
+          },
+          "answer": "A",
+          "explanation": "Move the decimal point 5 places to the right to get 340000.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Roots",
+          "question": "Find the positive value of \\(16^{1/2}+27^{1/3}\\).",
+          "options": {
+            "A": "\\(1\\)",
+            "B": "\\(19\\)",
+            "C": "\\(8\\)",
+            "D": "\\(7\\)"
+          },
+          "answer": "D",
+          "explanation": "The square root of 16 is 4 and the cube root of 27 is 3. Their sum is 7.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Missing exponent",
+          "question": "Find \\(k\\) if \\(3^{k} \\times 3^{4}=3^{11}\\).",
+          "options": {
+            "A": "\\(6\\)",
+            "B": "\\(11\\)",
+            "C": "\\(7\\)",
+            "D": "\\(15\\)"
+          },
+          "answer": "C",
+          "explanation": "\\(k+4=11,\\quad k=11-4=7\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Growth",
+          "question": "A colony doubles each hour. Starting with one cell, how many cells are there after 5 hours?",
+          "options": {
+            "A": "\\(32\\)",
+            "B": "\\(11\\)",
+            "C": "\\(16\\)",
+            "D": "\\(64\\)"
+          },
+          "answer": "A",
+          "explanation": "Start at 1 and double 5 times. \\(1 \\times 2^{5}=32\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Common base",
+          "question": "Solve \\(9^{k}=3^{10}\\) for \\(k\\).",
+          "options": {
+            "A": "\\(10\\)",
+            "B": "\\(8\\)",
+            "C": "\\(5\\)",
+            "D": "\\(6\\)"
+          },
+          "answer": "C",
+          "explanation": "\\(9^{k}=(3^{2})^k=3^{2k}\\). Hence \\(2k=10,\\quad k=5\\).",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Reciprocals",
+          "question": "Evaluate \\(\\left(\\frac{2}{3}\\right)^{-2}\\).",
+          "options": {
+            "A": "\\(\\frac{3}{2}\\)",
+            "B": "\\(\\frac{9}{4}\\)",
+            "C": "\\(\\frac{4}{9}\\)",
+            "D": "\\(-\\frac{4}{9}\\)"
+          },
+          "answer": "B",
+          "explanation": "Invert the fraction and square both parts. \\((3/2)^2=9/4\\).",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Combined laws",
+          "question": "For \\(q\\ne 0\\), simplify \\(\\frac{(q^{4})^3}{q^{5} \\cdot q^{3}}\\).",
+          "options": {
+            "A": "\\(q^{7}\\)",
+            "B": "\\(q^{20}\\)",
+            "C": "\\(q^{9}\\)",
+            "D": "\\(q^{4}\\)"
+          },
+          "answer": "D",
+          "explanation": "Multiply exponents in the numerator and add them in the denominator. \\(\\frac{q^{12}}{q^{8}}=q^{12-8}=q^{4}\\)",
+          "difficulty": "Challenging"
+        }
+      ]
+    },
+    {
+      "worksheet": "Chapter Review",
+      "title": "Set 3",
+      "duration": 20,
+      "questions": [
+        {
+          "topic": "Comparing powers",
+          "question": "Which expression has the greatest value?",
+          "options": {
+            "A": "\\(3^4\\)",
+            "B": "\\(4^3\\)",
+            "C": "\\(2^6\\)",
+            "D": "\\(5^2\\)"
+          },
+          "answer": "A",
+          "explanation": "The values are 81, 64, 64 and 25. The greatest is 81.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Order of operations",
+          "question": "Evaluate \\(4^{2}+5 \\times 2\\).",
+          "options": {
+            "A": "\\(42\\)",
+            "B": "\\(19\\)",
+            "C": "\\(26\\)",
+            "D": "\\(21\\)"
+          },
+          "answer": "C",
+          "explanation": "\\(4^{2}+5 \\times 2=16+10=26\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Zero exponent",
+          "question": "Find \\(4^{0}+5^{1}+6^{0}\\).",
+          "options": {
+            "A": "\\(5\\)",
+            "B": "\\(7\\)",
+            "C": "\\(6\\)",
+            "D": "\\(15\\)"
+          },
+          "answer": "B",
+          "explanation": "Each nonzero base raised to zero gives 1. \\(1+5+1=7\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Product rule",
+          "question": "Simplify \\(r^{5} \\cdot r^{6}\\).",
+          "options": {
+            "A": "\\(r^{30}\\)",
+            "B": "\\(r^{1}\\)",
+            "C": "\\(r^{12}\\)",
+            "D": "\\(r^{11}\\)"
+          },
+          "answer": "D",
+          "explanation": "Add the exponents of the same base. \\(r^{5+6}=r^{11}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Quotient rule",
+          "question": "Which power of 5 equals \\(\\frac{5^{12}}{5^{4}}\\)?",
+          "options": {
+            "A": "\\(5^{8}\\)",
+            "B": "\\(5^{16}\\)",
+            "C": "\\(5^{2}\\)",
+            "D": "\\(5^{12}\\)"
+          },
+          "answer": "A",
+          "explanation": "Subtract the lower exponent. \\(5^{12-4}=5^{8}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Signs",
+          "question": "Evaluate \\((-4)^{5}\\).",
+          "options": {
+            "A": "\\(1024\\)",
+            "B": "\\(-1024\\)",
+            "C": "\\(20\\)",
+            "D": "\\(-20\\)"
+          },
+          "answer": "B",
+          "explanation": "An odd number of negative factors gives a negative product. \\(4^{5}=1024\\).",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Negative exponents",
+          "question": "Which fraction equals \\(4^{-3}\\)?",
+          "options": {
+            "A": "\\(\\frac{1}{16}\\)",
+            "B": "\\(-\\frac{1}{64}\\)",
+            "C": "\\(\\frac{1}{64}\\)",
+            "D": "\\(\\frac{1}{65}\\)"
+          },
+          "answer": "C",
+          "explanation": "\\(4^{-3}=\\frac{1}{4^{3}}=\\frac{1}{64}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Power of a product",
+          "question": "Expand \\((4r^{5})^2\\).",
+          "options": {
+            "A": "\\(16r^{10}\\)",
+            "B": "\\(4r^{10}\\)",
+            "C": "\\(16r^{7}\\)",
+            "D": "\\(16r^{25}\\)"
+          },
+          "answer": "A",
+          "explanation": "Square both factors. \\(4^{2}r^{5 \\times 2}=16r^{10}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Powers of ten",
+          "question": "Which number is \\(4.5 \\times 10^{6}\\)?",
+          "options": {
+            "A": "\\(450000\\)",
+            "B": "\\(45000000\\)",
+            "C": "\\(45000\\)",
+            "D": "\\(4500000\\)"
+          },
+          "answer": "D",
+          "explanation": "Move the decimal point 6 places to the right to get 4500000.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Roots",
+          "question": "Find the positive value of \\(25^{1/2}+64^{1/3}\\).",
+          "options": {
+            "A": "\\(1\\)",
+            "B": "\\(29\\)",
+            "C": "\\(9\\)",
+            "D": "\\(10\\)"
+          },
+          "answer": "C",
+          "explanation": "The square root of 25 is 5 and the cube root of 64 is 4. Their sum is 9.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Missing exponent",
+          "question": "Find \\(k\\) if \\(4^{k} \\times 4^{5}=4^{13}\\).",
+          "options": {
+            "A": "\\(7\\)",
+            "B": "\\(8\\)",
+            "C": "\\(13\\)",
+            "D": "\\(18\\)"
+          },
+          "answer": "B",
+          "explanation": "\\(k+5=13,\\quad k=13-5=8\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Growth",
+          "question": "A branch splits into two at each stage. Starting with one tip, how many tips are there after 6 stages?",
+          "options": {
+            "A": "\\(13\\)",
+            "B": "\\(32\\)",
+            "C": "\\(128\\)",
+            "D": "\\(64\\)"
+          },
+          "answer": "D",
+          "explanation": "Start at 1 and double 6 times. \\(1 \\times 2^{6}=64\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Common base",
+          "question": "Solve \\(16^{k}=4^{12}\\) for \\(k\\).",
+          "options": {
+            "A": "\\(12\\)",
+            "B": "\\(6\\)",
+            "C": "\\(10\\)",
+            "D": "\\(7\\)"
+          },
+          "answer": "B",
+          "explanation": "\\(16^{k}=(4^{2})^k=4^{2k}\\). Hence \\(2k=12,\\quad k=6\\).",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Area",
+          "question": "A square has side \\(2^4\\) cm. How many square centimetres are in its area?",
+          "options": {
+            "A": "\\(256\\)",
+            "B": "\\(32\\)",
+            "C": "\\(64\\)",
+            "D": "\\(128\\)"
+          },
+          "answer": "A",
+          "explanation": "Area equals side times side. \\(2^4\\times2^4=2^8=256\\).",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Combined laws",
+          "question": "For \\(r\\ne 0\\), simplify \\(\\frac{(r^{5})^3}{r^{6} \\cdot r^{4}}\\).",
+          "options": {
+            "A": "\\(r^{9}\\)",
+            "B": "\\(r^{25}\\)",
+            "C": "\\(r^{5}\\)",
+            "D": "\\(r^{11}\\)"
+          },
+          "answer": "C",
+          "explanation": "Multiply exponents in the numerator and add them in the denominator. \\(\\frac{r^{15}}{r^{10}}=r^{15-10}=r^{5}\\)",
+          "difficulty": "Challenging"
+        }
+      ]
+    },
+    {
+      "worksheet": "Chapter Review",
+      "title": "Set 4",
+      "duration": 20,
+      "questions": [
+        {
+          "topic": "Base and exponent",
+          "question": "In which expression is 7 the exponent and 3 the base?",
+          "options": {
+            "A": "\\(7^3\\)",
+            "B": "\\(3\\times7\\)",
+            "C": "\\(7+3\\)",
+            "D": "\\(3^7\\)"
+          },
+          "answer": "D",
+          "explanation": "The base is the repeated factor. The exponent tells us to use 3 seven times.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Order of operations",
+          "question": "Evaluate \\(5^{2}+6 \\times 2\\).",
+          "options": {
+            "A": "\\(62\\)",
+            "B": "\\(37\\)",
+            "C": "\\(23\\)",
+            "D": "\\(31\\)"
+          },
+          "answer": "B",
+          "explanation": "\\(5^{2}+6 \\times 2=25+12=37\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Zero exponent",
+          "question": "Find \\(5^{0}+6^{1}+7^{0}\\).",
+          "options": {
+            "A": "\\(8\\)",
+            "B": "\\(6\\)",
+            "C": "\\(7\\)",
+            "D": "\\(18\\)"
+          },
+          "answer": "A",
+          "explanation": "Each nonzero base raised to zero gives 1. \\(1+6+1=8\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Product rule",
+          "question": "Simplify \\(s^{6} \\cdot s^{7}\\).",
+          "options": {
+            "A": "\\(s^{42}\\)",
+            "B": "\\(s^{1}\\)",
+            "C": "\\(s^{13}\\)",
+            "D": "\\(s^{14}\\)"
+          },
+          "answer": "C",
+          "explanation": "Add the exponents of the same base. \\(s^{6+7}=s^{13}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Quotient rule",
+          "question": "Which power of 6 equals \\(\\frac{6^{14}}{6^{5}}\\)?",
+          "options": {
+            "A": "\\(6^{19}\\)",
+            "B": "\\(6^{2}\\)",
+            "C": "\\(6^{14}\\)",
+            "D": "\\(6^{9}\\)"
+          },
+          "answer": "D",
+          "explanation": "Subtract the lower exponent. \\(6^{14-5}=6^{9}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Signs",
+          "question": "Evaluate \\((-5)^{2}\\).",
+          "options": {
+            "A": "\\(25\\)",
+            "B": "\\(-25\\)",
+            "C": "\\(10\\)",
+            "D": "\\(-10\\)"
+          },
+          "answer": "A",
+          "explanation": "An even number of negative factors gives a positive product. \\(5^{2}=25\\).",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Negative exponents",
+          "question": "Which fraction equals \\(5^{-3}\\)?",
+          "options": {
+            "A": "\\(\\frac{1}{25}\\)",
+            "B": "\\(\\frac{1}{125}\\)",
+            "C": "\\(-\\frac{1}{125}\\)",
+            "D": "\\(\\frac{1}{126}\\)"
+          },
+          "answer": "B",
+          "explanation": "\\(5^{-3}=\\frac{1}{5^{3}}=\\frac{1}{125}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Power of a product",
+          "question": "Expand \\((5s^{6})^2\\).",
+          "options": {
+            "A": "\\(5s^{12}\\)",
+            "B": "\\(25s^{8}\\)",
+            "C": "\\(25s^{36}\\)",
+            "D": "\\(25s^{12}\\)"
+          },
+          "answer": "D",
+          "explanation": "Square both factors. \\(5^{2}s^{6 \\times 2}=25s^{12}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Powers of ten",
+          "question": "Which number is \\(5.6 \\times 10^{7}\\)?",
+          "options": {
+            "A": "\\(5600000\\)",
+            "B": "\\(560000000\\)",
+            "C": "\\(56000000\\)",
+            "D": "\\(560000\\)"
+          },
+          "answer": "C",
+          "explanation": "Move the decimal point 7 places to the right to get 56000000.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Roots",
+          "question": "Find the positive value of \\(36^{1/2}+125^{1/3}\\).",
+          "options": {
+            "A": "\\(1\\)",
+            "B": "\\(11\\)",
+            "C": "\\(41\\)",
+            "D": "\\(12\\)"
+          },
+          "answer": "B",
+          "explanation": "The square root of 36 is 6 and the cube root of 125 is 5. Their sum is 11.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Missing exponent",
+          "question": "Find \\(k\\) if \\(5^{k} \\times 5^{6}=5^{15}\\).",
+          "options": {
+            "A": "\\(9\\)",
+            "B": "\\(8\\)",
+            "C": "\\(15\\)",
+            "D": "\\(21\\)"
+          },
+          "answer": "A",
+          "explanation": "\\(k+6=15,\\quad k=15-6=9\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Growth",
+          "question": "A file is copied so the total doubles each round. Starting with one file, how many files are there after 7 rounds?",
+          "options": {
+            "A": "\\(15\\)",
+            "B": "\\(64\\)",
+            "C": "\\(128\\)",
+            "D": "\\(256\\)"
+          },
+          "answer": "C",
+          "explanation": "Start at 1 and double 7 times. \\(1 \\times 2^{7}=128\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Common base",
+          "question": "Solve \\(25^{k}=5^{14}\\) for \\(k\\).",
+          "options": {
+            "A": "\\(7\\)",
+            "B": "\\(14\\)",
+            "C": "\\(12\\)",
+            "D": "\\(8\\)"
+          },
+          "answer": "A",
+          "explanation": "\\(25^{k}=(5^{2})^k=5^{2k}\\). Hence \\(2k=14,\\quad k=7\\).",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Error analysis",
+          "question": "Mira writes \\(2^3+2^3=2^6\\). Which power should replace \\(2^6\\)?",
+          "options": {
+            "A": "\\(2^5\\)",
+            "B": "\\(2^9\\)",
+            "C": "\\(2^3\\)",
+            "D": "\\(2^4\\)"
+          },
+          "answer": "D",
+          "explanation": "Adding two equal terms doubles one term. \\(2\\times2^3=2^4\\).",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Combined laws",
+          "question": "For \\(s\\ne 0\\), simplify \\(\\frac{(s^{6})^3}{s^{7} \\cdot s^{5}}\\).",
+          "options": {
+            "A": "\\(s^{11}\\)",
+            "B": "\\(s^{6}\\)",
+            "C": "\\(s^{30}\\)",
+            "D": "\\(s^{13}\\)"
+          },
+          "answer": "B",
+          "explanation": "Multiply exponents in the numerator and add them in the denominator. \\(\\frac{s^{18}}{s^{12}}=s^{18-12}=s^{6}\\)",
+          "difficulty": "Challenging"
+        }
+      ]
+    },
+    {
+      "worksheet": "Chapter Review",
+      "title": "Set 5",
+      "duration": 20,
+      "questions": [
+        {
+          "topic": "Prime factors",
+          "question": "Which product gives the prime factorisation of 72?",
+          "options": {
+            "A": "\\(2^4\\times3\\)",
+            "B": "\\(2\\times3^4\\)",
+            "C": "\\(2^3\\times3^2\\)",
+            "D": "\\(2^2\\times3^3\\)"
+          },
+          "answer": "C",
+          "explanation": "Divide 72 by 2 three times to get 9. Then \\(9=3^2\\), so \\(72=2^3\\times3^2\\).",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Order of operations",
+          "question": "Evaluate \\(6^{2}+7 \\times 2\\).",
+          "options": {
+            "A": "\\(50\\)",
+            "B": "\\(86\\)",
+            "C": "\\(27\\)",
+            "D": "\\(43\\)"
+          },
+          "answer": "A",
+          "explanation": "\\(6^{2}+7 \\times 2=36+14=50\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Zero exponent",
+          "question": "Find \\(6^{0}+7^{1}+8^{0}\\).",
+          "options": {
+            "A": "\\(7\\)",
+            "B": "\\(8\\)",
+            "C": "\\(21\\)",
+            "D": "\\(9\\)"
+          },
+          "answer": "D",
+          "explanation": "Each nonzero base raised to zero gives 1. \\(1+7+1=9\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Product rule",
+          "question": "Simplify \\(t^{7} \\cdot t^{8}\\).",
+          "options": {
+            "A": "\\(t^{56}\\)",
+            "B": "\\(t^{15}\\)",
+            "C": "\\(t^{1}\\)",
+            "D": "\\(t^{16}\\)"
+          },
+          "answer": "B",
+          "explanation": "Add the exponents of the same base. \\(t^{7+8}=t^{15}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Quotient rule",
+          "question": "Which power of 7 equals \\(\\frac{7^{16}}{7^{6}}\\)?",
+          "options": {
+            "A": "\\(7^{22}\\)",
+            "B": "\\(7^{2}\\)",
+            "C": "\\(7^{10}\\)",
+            "D": "\\(7^{16}\\)"
+          },
+          "answer": "C",
+          "explanation": "Subtract the lower exponent. \\(7^{16-6}=7^{10}\\)",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Signs",
+          "question": "Evaluate \\((-6)^{4}\\).",
+          "options": {
+            "A": "\\(-1296\\)",
+            "B": "\\(24\\)",
+            "C": "\\(-24\\)",
+            "D": "\\(1296\\)"
+          },
+          "answer": "D",
+          "explanation": "An even number of negative factors gives a positive product. \\(6^{4}=1296\\).",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Negative exponents",
+          "question": "Which fraction equals \\(6^{-3}\\)?",
+          "options": {
+            "A": "\\(\\frac{1}{216}\\)",
+            "B": "\\(\\frac{1}{36}\\)",
+            "C": "\\(-\\frac{1}{216}\\)",
+            "D": "\\(\\frac{1}{217}\\)"
+          },
+          "answer": "A",
+          "explanation": "\\(6^{-3}=\\frac{1}{6^{3}}=\\frac{1}{216}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Power of a product",
+          "question": "Expand \\((6t^{7})^2\\).",
+          "options": {
+            "A": "\\(6t^{14}\\)",
+            "B": "\\(36t^{9}\\)",
+            "C": "\\(36t^{14}\\)",
+            "D": "\\(36t^{49}\\)"
+          },
+          "answer": "C",
+          "explanation": "Square both factors. \\(6^{2}t^{7 \\times 2}=36t^{14}\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Powers of ten",
+          "question": "Which number is \\(6.7 \\times 10^{8}\\)?",
+          "options": {
+            "A": "\\(67000000\\)",
+            "B": "\\(670000000\\)",
+            "C": "\\(6700000000\\)",
+            "D": "\\(6700000\\)"
+          },
+          "answer": "B",
+          "explanation": "Move the decimal point 8 places to the right to get 670000000.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Roots",
+          "question": "Find the positive value of \\(49^{1/2}+216^{1/3}\\).",
+          "options": {
+            "A": "\\(13\\)",
+            "B": "\\(1\\)",
+            "C": "\\(55\\)",
+            "D": "\\(14\\)"
+          },
+          "answer": "A",
+          "explanation": "The square root of 49 is 7 and the cube root of 216 is 6. Their sum is 13.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Missing exponent",
+          "question": "Find \\(k\\) if \\(6^{k} \\times 6^{7}=6^{17}\\).",
+          "options": {
+            "A": "\\(9\\)",
+            "B": "\\(17\\)",
+            "C": "\\(24\\)",
+            "D": "\\(10\\)"
+          },
+          "answer": "D",
+          "explanation": "\\(k+7=17,\\quad k=17-7=10\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Growth",
+          "question": "A pattern doubles its dots each step. Starting with one dot, how many dots are there after 8 steps?",
+          "options": {
+            "A": "\\(17\\)",
+            "B": "\\(256\\)",
+            "C": "\\(128\\)",
+            "D": "\\(512\\)"
+          },
+          "answer": "B",
+          "explanation": "Start at 1 and double 8 times. \\(1 \\times 2^{8}=256\\)",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Common base",
+          "question": "Solve \\(36^{k}=6^{16}\\) for \\(k\\).",
+          "options": {
+            "A": "\\(16\\)",
+            "B": "\\(14\\)",
+            "C": "\\(9\\)",
+            "D": "\\(8\\)"
+          },
+          "answer": "D",
+          "explanation": "\\(36^{k}=(6^{2})^k=6^{2k}\\). Hence \\(2k=16,\\quad k=8\\).",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Place value",
+          "question": "How many zeros are at the end of \\(2^7\\times5^5\\) in decimal form?",
+          "options": {
+            "A": "\\(12\\)",
+            "B": "\\(2\\)",
+            "C": "\\(5\\)",
+            "D": "\\(7\\)"
+          },
+          "answer": "C",
+          "explanation": "Pair each 5 with a 2. This gives \\(2^2\\times10^5=400000\\), with five final zeros.",
+          "difficulty": "Challenging"
+        },
+        {
+          "topic": "Combined laws",
+          "question": "For \\(t\\ne 0\\), simplify \\(\\frac{(t^{7})^3}{t^{8} \\cdot t^{6}}\\).",
+          "options": {
+            "A": "\\(t^{7}\\)",
+            "B": "\\(t^{13}\\)",
+            "C": "\\(t^{35}\\)",
+            "D": "\\(t^{15}\\)"
+          },
+          "answer": "A",
+          "explanation": "Multiply exponents in the numerator and add them in the denominator. \\(\\frac{t^{21}}{t^{14}}=t^{21-14}=t^{7}\\)",
+          "difficulty": "Challenging"
+        }
+      ]
+    },
+    {
       "worksheet": "WS-1",
       "title": "Set 1",
       "duration": 20,
