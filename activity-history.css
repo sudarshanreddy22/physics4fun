@@ -23,3 +23,27 @@
 .p4f-history-error{color:#b45309;font-size:13px}
 .p4f-notice{padding:9px;display:flex;justify-content:space-between;align-items:center;gap:5px;border:1px solid #ddd6fe;border-radius:8px}
 .p4f-unread{border-left:4px solid #7c3aed}
+
+.p4f-activity-date-filter{display:flex;align-items:end;flex-wrap:wrap;gap:6px}
+.p4f-activity-date-filter label{flex:1 1 120px;min-width:0}
+.p4f-activity-date-filter button{min-height:37px}
+.p4f-activity-day{display:grid;gap:4px;background:var(--card,#fff);border:1px solid #ddd6fe;border-radius:10px;padding:8px 10px;min-width:0;color:#312e81}
+.p4f-activity-day-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;padding:4px 0;border-bottom:1px solid #ddd6fe}
+.p4f-activity-day .p4f-history-event:last-child{border-bottom:0}
+.p4f-activity-count{font-size:13px;color:#7c3aed;font-weight:600}
+.p4f-mock-chart{display:flex;gap:7px;overflow-x:auto;align-items:end;padding:8px 3px 2px}
+.p4f-mock-column{display:grid;gap:4px;text-align:center;flex:1 0 54px;min-width:54px;max-width:100px;font-size:12px}
+.p4f-mock-track{height:116px;display:flex;align-items:end;background:#8882;border-radius:5px;overflow:hidden}
+.p4f-mock-fill{background:#7c3aed;width:100%;border-radius:4px 4px 0 0}
+.p4f-mock-insight{padding:8px 10px;border-left:3px solid #7c3aed;background:#ede9fe;color:#4c1d95;border-radius:6px;font-size:13px}
+.p4f-mock-summary,.p4f-mock-attempt{display:grid;gap:4px;padding:8px;border:1px solid #ddd6fe;border-radius:8px;overflow-wrap:anywhere}
+.p4f-mock-horizontal,.p4f-mock-split{display:flex;height:8px;border-radius:8px;overflow:hidden;background:#8882}
+.p4f-mock-horizontal span{background:#7c3aed;border-radius:8px}
+.p4f-mock-attempt-head{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.p4f-mock-attempt-head>div{min-width:0;flex:1 1 170px}
+.p4f-mock-score{color:#6d28d9;font-variant-numeric:tabular-nums;white-space:nowrap}
+.p4f-mock-correct{background:#16a34a}.p4f-mock-incorrect{background:#dc2626}.p4f-mock-unanswered{background:#94a3b8}
+.p4f-mock-attempt details{font-size:13px;padding-top:4px}.p4f-mock-attempt summary{cursor:pointer;font-weight:600}
+body.dark .p4f-activity-day{background:#20173d;color:#e9d5ff;border-color:#59417d}
+body.dark .p4f-mock-score{color:#c4b5fd}
+@media(max-width:420px){.p4f-history button{padding:7px 9px}.p4f-mock-attempt-head{gap:3px}.p4f-activity-day{padding:6px 8px}.p4f-activity-date-filter label{flex-basis:100px}}

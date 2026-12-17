@@ -74,3 +74,24 @@ are granted to bookmarks, favourites, diaries or generated papers. Histories
 show recorded/synced data, not a reconstruction of activity before logging.
 Roster name/grade/board labels are snapshots at assignment time; remove and
 re-add to refresh them after profile changes.
+
+### Student visit and mock-performance detail
+
+For any student in Activity History, **Day-wise visits** lists timestamped
+learning-resource and published-paper visits, grouped by calendar day in IST.
+Reopening a resource after leaving it creates a fresh visit; answering every
+question within the same worksheet does not. Mock-test set names are recorded
+when the test is opened. Dates can be filtered and older records loaded.
+
+The **Mock performance** tab uses the student's recorded completed attempts:
+score (correct answers / total questions), percentage, correct/incorrect/
+unanswered counts, accuracy, time, per-test averages and repeated-set
+improvement, score progression and any available topic/difficulty breakdown.
+Metrics apply to the loaded records and active filters. Older attempts lacking
+curriculum metadata or detailed answers display only their available fields.
+Client-side results and learning visits are educational activity records, not
+verified attendance/proctored exam results. Offline activity may not appear
+until it has synced; activity not recorded cannot be recovered.
+
+No additional Firestore access is granted. The existing explicit roster rule
+still restricts teacher reads to actively assigned students.

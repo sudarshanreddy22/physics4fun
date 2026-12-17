@@ -15,7 +15,7 @@ const box=(title,parent=ui.home)=>{
   if(title)n.append(el('h2',title));
   parent.append(n);return n;
 };
-const day=(date=new Date())=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+const day=(date=new Date())=>new Date(date.getTime()+330*60000).toISOString().slice(0,10);
 const fmt=t=>new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
 function read(key){
   if(!user)return [];
@@ -52,15 +52,18 @@ const api=()=>frame()?.p4fSession;
 const key=x=>[x.board,x.grade,x.slug,x.section,x.group,x.sheet,x.level].join('|');
 const caption=x=>[x.className,x.name,x.group,x.sheet||x.label,x.sheet&&x.level,x.sheet&&Number.isInteger(x.question)?'Q'+(x.question+1):''].filter(Boolean).join(' · ');
 const role=()=>ui.admin?'admin':ui.teacher?'teacher':'student';
+const visitCaption=x=>[x.className,x.name,x.group,x.sheet||x.label,x.sheet&&x.level].filter(Boolean).join(' · ');
 function capture(){
-  if(document.visibilityState==='hidden'||!user||ui.panel.hidden||frame()?.p4fAccountKey!==user.uid)return;
+  if(document.visibilityState==='hidden'||!user||ui.panel.hidden||frame()?.p4fAccountKey!==user.uid){lastView='';lastHistory='';return}
   const x=api()?.current();if(!x)return;
   const recent=read('recent'), today=day();
   const view=JSON.stringify([key(x),x.question,today]);
+  const historyKey=key(x)+'|'+today;
+  // Count a new resource visit (or a return after leaving), not every question tap.
+  // Keep the section label in the existing event format field.
+  if(fs&&lastHistory!==historyKey){lastHistory=historyKey;recordActivity('learn',{title:visitCaption(x),format:x.label,board:x.board,grade:x.grade});}
   if(lastView===view)return;
   lastView=view;
-  const historyKey=key(x)+'|'+today;
-  if(lastHistory!==historyKey){lastHistory=historyKey;recordActivity('learn',{title:caption(x),board:x.board,grade:x.grade});}
   write('recent',[{...x,day:today,at:Date.now()},...recent.filter(v=>key(v)!==key(x))].slice(0,15));
   const days=read('days');if(!days.includes(today))write('days',[today,...days].slice(0,730));
 }
@@ -73,8 +76,8 @@ function resume(x){
 }
 function streak(){
   const dates=new Set(read('days')), d=new Date();let count=0;
-  if(!dates.has(day(d)))d.setDate(d.getDate()-1);
-  while(dates.has(day(d))){count++;d.setDate(d.getDate()-1)}
+  if(!dates.has(day(d)))d.setTime(d.getTime()-86400000);
+  while(dates.has(day(d))){count++;d.setTime(d.getTime()-86400000)}
   return count;
 }
 function history(parent,kind='recent'){
@@ -356,7 +359,7 @@ async function publishedPapers(parent){
     const snap=await f.getDocs(q);if(user?.uid!==uid||!section.isConnected)return;
     message.textContent=snap.empty?'No papers published for your class yet.':'';
     for(const doc of snap.docs.sort((a,b)=>(b.data().updatedAt?.toMillis()||0)-(a.data().updatedAt?.toMillis()||0))){
-      const d=doc.data(),details=el('details',undefined,'hub-doubt-card');details.append(el('summary',d.title),el('small',d.subject+' · '+d.kind+' · '+d.board+' · Class '+d.grade));
+      const d=doc.data(),details=el('details',undefined,'hub-doubt-card');details.addEventListener('toggle',()=>{if(details.open&&details.isConnected&&user?.uid===uid)recordActivity('learn',{title:d.title,board:d.board,grade:d.grade,format:'Published '+(d.kind||'paper')})});details.append(el('summary',d.title),el('small',d.subject+' · '+d.kind+' · '+d.board+' · Class '+d.grade));
       try{const paper=JSON.parse(d.payload),questions=paper.questions||[];let previous='';questions.forEach((item,i)=>{if(item.section!==previous){previous=item.section;details.append(el('h4','Section '+(window.P4FPaperMath?.sectionLabel(item.section,paper.sectionStyle)||item.section)+' · '+item.sectionName))}const line=el('p');line.append(document.createTextNode((i+1)+'. '));const text=el('span');const value=window.P4FPaperMath?.optionLabels(item.question,paper.optionStyle)||item.question;if(window.P4FPaperMath)window.P4FPaperMath.render(text,value);else text.textContent=value;line.append(text);details.append(line)})}catch{details.append(el('p','This paper could not be displayed.'))}
       section.append(details);
     }
@@ -555,6 +558,12 @@ function bind(context){
     new MutationObserver(()=>{teach.hidden=ui.panel.hidden;if(ui.panel.hidden)stage?.close()}).observe(ui.panel,{attributes:true,attributeFilter:['hidden']});
   }
   window.addEventListener('pagehide',capture);
+  document.addEventListener('visibilitychange',capture);
+  new MutationObserver(capture).observe(ui.panel,{attributes:true,attributeFilter:['hidden']});
+  window.addEventListener('message',e=>{
+    if(e.origin===location.origin&&e.source===frame()&&e.data==='p4f-activity-view')capture();
+  });
+
   window.addEventListener('hashchange',()=>{if(ui.route()!=='learn' && ui.panel.hidden)stage?.close()});
   window.addEventListener('storage',e=>{
     if(!user||!e.key?.endsWith(':'+user.uid))return;

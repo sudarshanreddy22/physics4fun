@@ -2861,6 +2861,7 @@ async function loadMock() {
 }
 
 function renderChapterPracticeMenu(data, wrap) {
+  window.p4fActivePracticeSet=null;
   wrap.replaceChildren();
   const groups = new Map();
   for (const set of data.sets) {
@@ -2900,6 +2901,7 @@ function renderChapterPracticeMenu(data, wrap) {
 }
 
 function renderMock(d, wrap) {
+  window.p4fActivePracticeSet=Array.isArray(d.sets)?null:{title:d.title||CUR.chapter,grade:CUR.grade,slug:CUR.slug};
   window.p4fMockStart=Date.now();
   if (Array.isArray(d.sets)) {
     if (typeof renderPracticeSets === 'function') return renderPracticeSets(d, wrap);
@@ -2935,8 +2937,10 @@ function submitMock(total, totalMarks) {
       const selected=document.querySelector('.mock-options[data-idx="'+i+'"] [data-selected]')?.dataset.opt;
       return {...q,selected,correct:!!selected && selected===String(q.answer)};
     });
-    const record={title:data.title||CUR.chapter,date:new Date().toISOString(),items,total:items.length,score:items.filter(x=>x.correct).length,stats:{},seconds:Math.round((Date.now()-window.p4fMockStart)/1000)};
-    try{const key='p4f-practice:'+uid;localStorage.setItem(key,JSON.stringify([record,...JSON.parse(localStorage.getItem(key)||'[]')].slice(0,50)))}catch(e){console.warn('Result storage unavailable',e)}
+    const title=data.title||CUR.chapter, stats={};
+    for(const q of items)for(const key of new Set([q.difficulty,q.topic].filter(Boolean))){const a=stats[key]||(stats[key]={correct:0,total:0});a.total++;a.correct+=Number(q.correct)}
+    const record={title,board:parseGradeId(CUR.grade)[0],grade:CUR.grade,chapter:CUR.chapter,testKey:[CUR.grade,CUR.slug,title].join('|'),date:new Date().toISOString(),items,total:items.length,score:items.filter(x=>x.correct).length,stats,seconds:Math.round((Date.now()-window.p4fMockStart)/1000)};
+    try{const key='p4f-practice:'+uid;localStorage.setItem(key,JSON.stringify([record,...JSON.parse(localStorage.getItem(key)||'[]')].slice(0,100)))}catch(e){console.warn('Result storage unavailable',e)}
   }
   document.getElementById('mock-submit').hidden=true;
   let correct = 0;

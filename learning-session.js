@@ -14,6 +14,10 @@
       if(!sheet || id('p4fWorksheetTree')?.dataset.loading)return null;
       Object.assign(x,{sheet:sheet.name,group:sheet.group||'',level:IITOTH.level,question:IIT_PRACTICE.index});
     }
+    if(CUR.section==='mock'){
+      const test=window.p4fActivePracticeSet;
+      if(test&&test.grade===CUR.grade&&test.slug===CUR.slug)Object.assign(x,{sheet:test.title,group:test.group||''});
+    }
     return x;
   }
   const choose=(el,value)=>{
@@ -54,4 +58,15 @@
     return {...result,desc:path+'descriptive.js',objective:path+'objective.js',sim:path+'simulation.js',flash:path+'flashcards.js',games:path+'games.js',mind:path+'mindmap.js',gloss:path+'glossary.js',pyq:path+'pyqs.js'};
   }
   window.p4fSession={current,resume,chapters,files};
+  // Capture deliberate navigation promptly as well as the dashboard's fallback polling.
+  let scheduled=false;
+  function notifyVisit(){
+    if(scheduled)return;
+    scheduled=true;
+    requestAnimationFrame(()=>{scheduled=false;if(allowed()&&window.parent!==window)window.parent.postMessage('p4f-activity-view',location.origin)});
+  }
+  document.addEventListener('click',notifyVisit,true);
+  document.addEventListener('change',notifyVisit,true);
+
 })();
+
