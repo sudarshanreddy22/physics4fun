@@ -132,21 +132,20 @@ html body #paperStudio#paperStudio .ps-math-tools button{min-width:30px!importan
 html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!important}
 #paperStudio #ps-progress{font-size:12px;line-height:1.4}
 </style>
-<link rel="stylesheet" href="/paper-studio.css?v=2">
 <details><summary class="ps-top"><span class="ps-brand"><span class="ps-spark" aria-hidden="true">✦</span>AI Studio</span><span class="ps-live" id="ps-top-total"></span></summary>
 <fieldset>
-<div class="ps-quota"><div class="ps-quota-head"><div><span>DAILY AI REQUESTS</span><strong id="ps-quota-count">— / 20</strong><small id="ps-quota-detail">Checking available requests…</small></div><button type="button" id="ps-quota-refresh" aria-label="Refresh available requests" title="Refresh usage">↻</button></div><progress id="ps-quota-track" max="20"></progress></div>
+<div class="ps-quota"><div class="ps-quota-head"><div><span>Daily AI requests</span><strong id="ps-quota-count">— / 20</strong><small id="ps-quota-detail">Checking available requests…</small></div><button type="button" id="ps-quota-refresh" aria-label="Refresh available requests" title="Refresh usage">↻</button></div><progress id="ps-quota-track" max="20"></progress></div>
 <section class="ps-drive-panel" id="ps-drive-panel" aria-labelledby="ps-drive-title">
-<div class="ps-drive-head"><span class="ps-drive-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#188038" d="M8 3h6l-8 14H0z"/><path fill="#fbbc04" d="m14 3 10 17h-6L8 3z"/><path fill="#4285f4" d="M6 14h15l3 6H3z"/></svg></span><div><h3 id="ps-drive-title">My Google Drive</h3><small>Save papers to your own account</small></div><span id="ps-drive-state" role="status" data-phase="checking">Checking…</span></div>
-<div id="ps-drive-connected" hidden><div class="ps-drive-info"><span>Google account</span><strong id="ps-drive-account"></strong></div><div class="ps-drive-info"><span>Destination</span><strong id="ps-drive-folder">No folder selected</strong></div></div>
-<div class="ps-drive-actions"><button type="button" id="ps-drive-connect">Connect Google Drive</button><button type="button" id="ps-drive-choose" hidden>Choose folder</button><button type="button" id="ps-drive-disconnect" hidden>Disconnect</button><button type="button" id="ps-drive-retry" hidden>Check setup</button></div>
+<div class="ps-drive-head"><span class="ps-drive-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#188038" d="M8 3h6l-8 14H0z"/><path fill="#fbbc04" d="m14 3 10 17h-6L8 3z"/><path fill="#4285f4" d="M6 14h15l3 6H3z"/></svg></span><div><h3 id="ps-drive-title">Google Drive</h3></div><span id="ps-drive-state" role="status" data-phase="checking">Checking…</span></div>
+<div id="ps-drive-connected" hidden><div class="ps-drive-info"><strong id="ps-drive-account"></strong></div><div class="ps-drive-info"><span>Folder</span><strong id="ps-drive-folder">Not selected</strong></div></div>
+<div class="ps-drive-actions"><button type="button" id="ps-drive-connect" aria-label="Connect Google Drive">Connect</button><button type="button" id="ps-drive-choose" hidden>Choose folder</button><button type="button" id="ps-drive-disconnect" hidden>Disconnect</button><button type="button" id="ps-drive-retry" hidden>Check setup</button></div>
 <output id="ps-drive-message" aria-live="polite"></output><a id="ps-drive-last-file" target="_blank" rel="noopener noreferrer" hidden>Open last saved file</a>
 </section>
-<div class="ps-format-options" role="group" aria-label="Document type"><label><input type="radio" name="kind" value="Question paper" checked><span><b>Question paper</b><small>Exam-ready sections</small></span></label><label><input type="radio" name="kind" value="Worksheet"><span><b>Worksheet</b><small>Practice &amp; revision</small></span></label></div>
+<div class="ps-format-options" role="group" aria-label="Document type"><label><input type="radio" name="kind" value="Question paper" checked><span><b>Question paper</b></span></label><label><input type="radio" name="kind" value="Worksheet"><span><b>Worksheet</b></span></label></div>
 <div class="ps-board" aria-label="Curriculum">
 <button type="button" data-board="CBSE" aria-pressed="true">CBSE</button><button type="button" data-board="IIT Foundation" aria-pressed="false">IIT Foundation</button><button type="button" data-board="ICSE" aria-pressed="false">ICSE</button><button type="button" data-board="State Board" aria-pressed="false">State Board</button>
 </div>
-<span id="ps-mode" class="ps-mode"></span>
+
 <div class="ps-grid">
 
 <label>Grade<input name="grade" type="number" min="1" max="12" value="9" required></label>
@@ -156,6 +155,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
 <label class="ps-wide">Title / set<input name="exam" value="Practice • Set A" maxlength="80"></label>
 </div>
 <div class="ps-totals" aria-live="polite"><div class="ps-stat" id="ps-question-stat"><span>No. of questions</span><select id="ps-total-count" aria-label="Total number of questions"><option value="">Choose</option></select><strong id="ps-question-total" hidden>0</strong></div><div class="ps-stat"><span>Total marks</span><strong id="ps-mark-total">0</strong></div></div>
+<details class="ps-pattern" id="ps-pattern"><summary><span>Question types &amp; marks</span><small id="ps-mode" class="ps-mode"></small></summary>
 <div class="ps-panel" id="ps-objective">
 <div class="ps-panel-title"><span class="ps-section-number" id="ps-objective-no">Section A</span><strong>Objective questions</strong></div>
 <div class="ps-choice-labels" role="group" aria-label="MCQ option labels"><span>Option labels</span><label><input type="radio" name="optionStyle" value="letters" checked> A B C D</label><label><input type="radio" name="optionStyle" value="numbers"> 1 2 3 4</label></div>
@@ -163,12 +163,12 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
 <div class="ps-row" id="ps-ar-row"><strong>Assertion–reason</strong><label>Questions<input id="ps-ar-count" type="number" min="0" max="25" value="2" required></label><label>Marks each<input id="ps-ar-marks" type="number" min="1" max="10" value="1" required></label><output class="ps-subtotal" id="ps-ar-total"></output></div>
 </div>
 <div id="ps-descriptive"><div class="ps-descriptive-title"><strong>Descriptive sections</strong><label>No. of sections<input id="ps-section-count" type="number" min="0" max="6" value="3" required></label></div><div id="ps-sections"></div></div>
-<p id="ps-limit" class="ps-muted">Maximum 25 questions per draft.</p>
-<div class="ps-reference"><div class="ps-reference-title"><strong>Reference files</strong><span>Optional</span></div><label class="ps-upload"><span class="ps-upload-icon">＋</span><span><b>Attach reference material</b><small>PDF, DOCX, PPTX, XLSX, images &amp; text</small></span><input id="ps-attachments" type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml"></label><div id="ps-attachment-list"></div><div class="ps-reference-actions"><small id="ps-attachment-count">0 / 6 files · 2.5 MB total</small><button type="button" id="ps-analyze">✦ Analyze references</button></div><output id="ps-reference-report" hidden></output><details class="ps-extra"><summary>Add notes or syllabus</summary><textarea name="source" aria-label="Source notes" maxlength="16000" placeholder="Paste notes or excerpts; exclude personal information."></textarea></details></div>
-<div class="ps-actions"><button type="button" class="primary" data-do="generate">✦ Generate with AI</button><button type="button" data-do="manual">Create blank draft</button></div>
+<p id="ps-limit" class="ps-muted">Maximum 25 questions per draft.</p></details>
+<div class="ps-reference"><div class="ps-reference-title"><strong>Reference files <small>(optional)</small></strong></div><label class="ps-upload"><span class="ps-upload-icon">＋</span><span><b>Attach files</b><small>PDF, DOCX, PPTX, XLSX, images &amp; text</small></span><input id="ps-attachments" type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml"></label><div id="ps-attachment-list"></div><div class="ps-reference-actions"><small id="ps-attachment-count">0 / 6 files · 2.5 MB total</small><button type="button" id="ps-analyze">Analyze</button></div><output id="ps-reference-report" hidden></output><details class="ps-extra"><summary>Add notes or syllabus</summary><textarea name="source" aria-label="Source notes" maxlength="16000" placeholder="Paste notes or excerpts; exclude personal information."></textarea></details></div>
+<div class="ps-actions"><button type="button" class="primary" data-do="generate">✦ Generate</button><button type="button" data-do="manual">Blank draft</button></div>
 <div class="ps-actions" id="ps-resume-controls" hidden><button type="button" id="ps-resume" class="primary">Resume generation</button><button type="button" id="ps-keep-draft">Keep current draft</button></div>
 <output id="ps-progress" role="status" aria-live="polite"></output>
-<p class="ps-muted">Gemini free-tier · Up to 5 objective or 3 descriptive questions per request; 20 requests per account per day, subject to shared quota. Review answers before printing. Do not send confidential or personal information.</p>
+<p class="ps-muted">Review AI answers before printing. Never upload personal or confidential data. Free-tier shared quota applies.</p>
 <details class="ps-extra"><summary>Saved papers &amp; question bank</summary><p class="ps-muted">Saved only in this browser for your account. Source notes are excluded.</p><div id="ps-saved"></div></details>
 <details class="ps-extra"><summary>Use an external AI chat</summary><button type="button" data-do="prompt">Prepare prompt</button><textarea id="ps-json" aria-label="Prompt or AI response" placeholder="Copy the prompt to your AI chat, then replace it here with the JSON reply."></textarea><button type="button" data-do="import">Import reply</button></details>
 <div id="ps-draft"></div>
@@ -200,36 +200,62 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   }
   $('#ps-quota-refresh').onclick=refreshQuota;
   const drive=window.P4FIntegrations?.createDriveSession?.();
-  const driveMessage=$('#ps-drive-message'),driveLink=$('#ps-drive-last-file');
+  const drivePanel=$('#ps-drive-panel');
+  drivePanel.remove();
+  const driveEl=s=>drivePanel.querySelector(s);
+  const driveMessage=driveEl('#ps-drive-message'),driveLink=driveEl('#ps-drive-last-file');
+  let quotaLoaded=false,disposed=false;
+  // The settings panel lives in Profile, not in the generation form. Both views
+  // share this one staff-scoped Drive session even when the studio is detached.
+  root.mountDriveProfile=host=>{
+    if(host&&drivePanel.parentNode!==host)host.insertBefore(drivePanel,host.querySelector('#p4fLibraryMenu'));
+  };
+  root.activate=()=>{if(!quotaLoaded){quotaLoaded=true;refreshQuota()}};
+  function setDrawer(open){
+    const toggle=document.getElementById('p4fDashboardToggle');
+    if(toggle&&(toggle.getAttribute('aria-expanded')==='true')!==open)toggle.click();
+  }
+  function openDriveProfile(){
+    if(disposed||!drivePanel.isConnected)return;
+    setDrawer(true);
+    drivePanel.scrollIntoView({block:'nearest'});
+    const control=drivePanel.querySelector('button:not([hidden]):not(:disabled)');
+    control?.focus({preventScroll:true});
+  }
   function syncDrive(state){
     const {phase,connected,account:identity,folder,error}=state;
     const map={checking:'Checking…',loading:'Loading…','not-configured':'Setup pending',unavailable:'Unavailable',disconnected:'Not connected',connecting:'Connecting…',connected:'Connected',choosing:'Choose folder',saving:'Saving…',expired:'Expired'};
-    const badge=$('#ps-drive-state');badge.textContent=map[phase]||'Unavailable';badge.dataset.phase=phase;
-    $('#ps-drive-connected').hidden=!connected;
-    $('#ps-drive-account').textContent=identity?.email||identity?.name||'';
-    $('#ps-drive-folder').textContent=folder?.name||'No folder selected';
-    const connect=$('#ps-drive-connect'),choose=$('#ps-drive-choose'),disconnect=$('#ps-drive-disconnect'),retry=$('#ps-drive-retry');
+    const badge=driveEl('#ps-drive-state');badge.textContent=map[phase]||'Unavailable';badge.dataset.phase=phase;
+    driveEl('#ps-drive-connected').hidden=!connected;
+    driveEl('#ps-drive-account').textContent=identity?.email||identity?.name||'';
+    driveEl('#ps-drive-folder').textContent=folder?.name||'No folder selected';
+    const connect=driveEl('#ps-drive-connect'),choose=driveEl('#ps-drive-choose'),disconnect=driveEl('#ps-drive-disconnect'),retry=driveEl('#ps-drive-retry');
     connect.hidden=connected;connect.disabled=!['disconnected','expired'].includes(phase);
-    connect.textContent=phase==='expired'?'Reconnect Google Drive':'Connect Google Drive';
+    connect.textContent=phase==='expired'?'Reconnect':'Connect';connect.setAttribute('aria-label',phase==='expired'?'Reconnect Google Drive':'Connect Google Drive');
     choose.hidden=!connected;choose.disabled=phase!=='connected';choose.textContent=folder?'Change folder':'Choose folder';
     disconnect.hidden=!connected&&phase!=='connecting';disconnect.disabled=phase==='saving';
     retry.hidden=!['not-configured','unavailable'].includes(phase);
-    driveMessage.textContent=error||(phase==='connected'?(folder?'New exports will save to this folder.':'Choose a destination folder for your exports.'):phase==='disconnected'?'Select your own Google account. No access to your other Drive files is requested.':phase==='checking'||phase==='loading'?'Checking Google Drive availability…':'');
+    driveMessage.textContent=error||(phase==='connected'?(folder?'':'Choose a destination folder for your exports.'):phase==='disconnected'?'Connect your own account to save papers.':phase==='checking'||phase==='loading'?'Checking Google Drive availability…':'');
     if(!connected)driveLink.hidden=true;
   }
   drive?.subscribe(syncDrive);
   async function refreshDrive(){
     if(!drive){driveMessage.textContent='Drive tools are unavailable. Refresh the dashboard.';return}
     drive.check();
-    try{const config=await api({mode:'drive-config'});await drive.configure(config.drive)}
-    catch(e){drive.configError('Could not check Google Drive setup. Tap Check setup to retry.')}
+    try{const config=await api({mode:'drive-config'});if(!disposed)await drive.configure(config.drive)}
+    catch(e){if(!disposed)drive.configError('Could not check Google Drive setup. Tap Check setup to retry.')}
   }
   function driveAction(fn){try{const result=fn();Promise.resolve(result).catch(e=>{driveMessage.textContent=e.message})}catch(e){driveMessage.textContent=e.message}}
-  $('#ps-drive-connect').onclick=()=>driveAction(()=>drive.connect());
-  $('#ps-drive-choose').onclick=()=>driveAction(()=>drive.chooseFolder());
-  $('#ps-drive-disconnect').onclick=()=>{drive?.disconnect();driveMessage.textContent='Disconnected from this Physics4Fun session.'};
-  $('#ps-drive-retry').onclick=refreshDrive;
-  root.disconnectDrive=()=>drive?.disconnect();
+  driveEl('#ps-drive-connect').onclick=()=>driveAction(()=>drive.connect());
+  driveEl('#ps-drive-choose').onclick=()=>driveAction(async()=>{
+    // The Google Picker is a page modal; close the high-z-index drawer before
+    // opening it, then return to the destination settings when it finishes.
+    setDrawer(false);
+    try{await drive.chooseFolder()}finally{openDriveProfile()}
+  });
+  driveEl('#ps-drive-disconnect').onclick=()=>{drive?.disconnect();driveMessage.textContent='Disconnected from this Physics4Fun session.'};
+  driveEl('#ps-drive-retry').onclick=refreshDrive;
+  root.disconnectDrive=()=>{disposed=true;drive?.disconnect();drivePanel.remove();root.remove()};
 
   function refs(){return window.P4FReferences.payload(attachments,$('[name=source]').value,analysis)}
   function updateAttachments(){
@@ -287,7 +313,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     if(!integer(count,0,MAX_SECTIONS))return;
     for(let i=0;i<count;i++){
       const s=sectionData[i]??{name:'Descriptive Questions',type:'Short answer',count:2,marks:2};
-      const card=node(target,'div');card.className='ps-panel';
+      const card=node(target,'div');card.className='ps-panel ps-descriptive-card';
       const top=node(card,'div');top.className='ps-panel-title';
       const badge=node(top,'span',sectionLetter(i+1));badge.className='ps-section-number';
       const sub=node(top,'strong');sub.setAttribute('aria-live','polite');
@@ -296,8 +322,8 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
       const type=labeled(grid,'Question type','select');
       descTypes.forEach(t=>node(type,'option',t).value=t);type.value=descTypes.includes(s.type)?s.type:descTypes[0];
       const line=node(grid,'div');line.className='ps-row';
-      const n=numeric(line,'No. of questions',s.count,1,LIMIT);
-      const marks=numeric(line,'Marks / question',s.marks,1,10);
+      const n=numeric(line,'Questions',s.count,1,LIMIT);
+      const marks=numeric(line,'Marks each',s.marks,1,10);
       const subtotal=node(line,'output');subtotal.className='ps-subtotal';
       for(const field of [name,type,n,marks])field.addEventListener('input',total);
       descControls.push({name,type,count:n,marks,subtotal,sub});
@@ -402,12 +428,13 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   function validPlan(){
     const core=[...inputs,$('#ps-mcq-count'),$('#ps-mcq-marks')];
     if(!isIIT())core.push($('#ps-ar-count'),$('#ps-ar-marks'),$('#ps-section-count'),...descControls.flatMap(c=>[c.name,c.type,c.count,c.marks]));
-    if(core.some(x=>!x.reportValidity()))return null;
+    const invalid=core.find(x=>!x.checkValidity());
+    if(invalid){if($('#ps-pattern').contains(invalid))$('#ps-pattern').open=true;invalid.reportValidity();return null}
     const plan=slots();
-    if(!plan.length||plan.length>LIMIT){status.textContent='Choose 1–25 questions.';return null}
-    if(!isIIT()&&sectionSettings().some(s=>!s.name.trim())){status.textContent='Enter a name for each descriptive section.';return null}
+    if(!plan.length||plan.length>LIMIT){$('#ps-pattern').open=true;status.textContent='Choose 1–25 questions.';return null}
+    if(!isIIT()&&sectionSettings().some(s=>!s.name.trim())){$('#ps-pattern').open=true;status.textContent='Enter a name for each descriptive section.';return null}
     if(board==='CBSE'&&fields().kind==='Question paper'&&(!plan.some(q=>objectiveTypes.includes(q.type))||!plan.some(q=>descTypes.includes(q.type)))){
-      status.textContent='CBSE question papers need objective and descriptive questions.';return null;
+      $('#ps-pattern').open=true;status.textContent='CBSE question papers need objective and descriptive questions.';return null;
     }
     return plan;
   }
@@ -616,7 +643,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     }
     if(action==='drive'){
       const state=drive?.state();
-      if(state&&['connected','disconnected','expired'].includes(state.phase)){
+      if(state?.phase==='connected'&&state.folder){
         return drive.save(file).then(data=>{
           if(data){
             record('drive',meta);report('Saved to '+data.folderName+': '+file.name);
@@ -625,8 +652,8 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
           }else report('Drive saving cancelled.');
         });
       }
-      $('#ps-drive-panel').scrollIntoView({block:'nearest',behavior:'smooth'});
-      report('Google Drive is not ready. Check the My Google Drive panel, or use Share file to choose Drive on your device.');
+      openDriveProfile();
+      report('Connect Google Drive and choose a folder in Profile, then tap Drive again to save.');
       return;
     }
     if(action==='share'){
@@ -657,7 +684,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const fmt=node(shareRow,'select');fmt.setAttribute('aria-label','Sharing file type');['pdf','docx'].forEach(v=>node(fmt,'option',v.toUpperCase()).value=v);
     tool(shareRow,'send','Share actual file using your device',()=>run(()=>exportFile(f,scope.value,fmt.value,'share')),'','Share file');
     tool(shareRow,'share','Open WhatsApp',()=>run(()=>exportFile(f,scope.value,fmt.value,'whatsapp')),'ps-share','WhatsApp');
-    tool(shareRow,'drive','Save in your Google Drive',()=>run(()=>exportFile(f,scope.value,fmt.value,'drive')),'ps-drive','Drive');
+    tool(shareRow,'drive','Save to your selected Google Drive folder',()=>run(()=>exportFile(f,scope.value,fmt.value,'drive')),'ps-drive','Drive');
     node(draft,'small','Share file attaches the document in your device share menu. WhatsApp opens the chat app with the file downloaded.').className='ps-muted';
     const notice=node(draft,'output');notice.className='ps-export-notice';notice.setAttribute('role','status');
     let n=0;
@@ -731,9 +758,10 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     });
   });
   root.querySelectorAll('[name=optionStyle]').forEach(x=>x.addEventListener('change',()=>{if(draftFields&&rows.length){draftFields={...draftFields,optionStyle:x.value};render()}}));
-  renderSections();refreshBoard();library();refreshQuota();refreshDrive();
+  renderSections();refreshBoard();library();refreshDrive();
   return root;
 };
+
 
 
 

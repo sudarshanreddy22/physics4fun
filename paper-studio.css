@@ -50,25 +50,89 @@ html body #paperStudio#paperStudio .ps-drive{color:#406aa8!important;background:
 @media(prefers-color-scheme:dark){html body #paperStudio#paperStudio{color:#29203d}}
 
 
-/* Personal Drive connection: compact and independent of the AI request counter. */
-html body #paperStudio#paperStudio .ps-drive-panel{background:#fff;border:1px solid #ddd4ef;border-radius:14px;padding:11px;margin-bottom:12px;color:#33234e;box-shadow:0 2px 7px #6d3db00a;scroll-margin-top:90px}
-html body #paperStudio#paperStudio .ps-drive-head{display:flex;align-items:center;gap:8px;min-width:0}
-html body #paperStudio#paperStudio .ps-drive-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:#f0f5ff;flex:0 0 37px}
-html body #paperStudio#paperStudio .ps-drive-head>div{flex:1;min-width:0}
-html body #paperStudio#paperStudio .ps-drive-head h3{margin:0!important;font:750 14px/1.25 system-ui!important;color:#3e2a67}
-html body #paperStudio#paperStudio .ps-drive-head small{font:500 10px/1.35 system-ui!important;color:#77688c;display:block;margin-top:2px}
-html body #paperStudio#paperStudio #ps-drive-state{flex-shrink:0;background:#f0e9fc;border:1px solid #e3d6f4;border-radius:100px;padding:4px 7px;font:700 10px/1.2 system-ui;color:#6a42a1;text-align:center}
-html body #paperStudio#paperStudio #ps-drive-state[data-phase="connected"],html body #paperStudio#paperStudio #ps-drive-state[data-phase="saving"],html body #paperStudio#paperStudio #ps-drive-state[data-phase="choosing"]{color:#286544;background:#e9f6ed;border-color:#c9e7d3}
-html body #paperStudio#paperStudio #ps-drive-state[data-phase="not-configured"],html body #paperStudio#paperStudio #ps-drive-state[data-phase="expired"],html body #paperStudio#paperStudio #ps-drive-state[data-phase="unavailable"]{color:#8b5d1b;background:#fff3dd;border-color:#efdcac}
-html body #paperStudio#paperStudio #ps-drive-connected{display:grid;gap:5px;background:#faf8ff;border:1px solid #eee5f8;border-radius:9px;padding:7px 9px;margin-top:9px}
-html body #paperStudio#paperStudio .ps-drive-info{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:500 11px/1.35 system-ui}
-html body #paperStudio#paperStudio .ps-drive-info span{color:#7b6b91;flex-shrink:0}
-html body #paperStudio#paperStudio .ps-drive-info strong{color:#40276d;font-weight:700;overflow-wrap:anywhere;text-align:right;min-width:0}
-html body #paperStudio#paperStudio .ps-drive-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
-html body #paperStudio#paperStudio .ps-drive-actions button{width:auto!important;min-height:34px!important;height:auto!important;padding:6px 10px!important;border-radius:8px!important;font:650 11px/1.35 system-ui!important;color:#6632b5!important;background:#f3edfe!important;border:1px solid #e3d7f5!important}
-html body #paperStudio#paperStudio #ps-drive-connect{background:#7040c8!important;color:#fff!important;border-color:#7040c8!important}
-html body #paperStudio#paperStudio #ps-drive-disconnect{background:#fff!important;color:#75618f!important}
-html body #paperStudio#paperStudio .ps-drive-actions button:disabled{opacity:.5}
-html body #paperStudio#paperStudio #ps-drive-message{display:block!important;font:500 11px/1.4 system-ui!important;color:#6f6084!important;white-space:normal;overflow-wrap:anywhere;margin-top:6px}
-html body #paperStudio#paperStudio #ps-drive-last-file{display:inline-block;color:#6231b1;font:650 12px/1.4 system-ui;margin-top:7px;text-decoration:underline}
-@media(max-width:360px){html body #paperStudio#paperStudio .ps-drive-head{gap:6px}html body #paperStudio#paperStudio #ps-drive-state{font-size:9px;padding:4px 5px}}
+/* Compact builder: defaults remain visible; section-level settings open on demand. */
+html body #paperStudio#paperStudio{background:#fff!important;border:1px solid #e4dcef!important;border-radius:12px!important;margin:6px 0!important;padding:10px!important;box-shadow:none!important}
+html body #paperStudio#paperStudio .ps-quota{background:#f7f3ff;color:#432479;border:1px solid #e3d8f7;box-shadow:none;padding:8px 10px;margin-bottom:10px;border-radius:10px}
+html body #paperStudio#paperStudio .ps-quota-head>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:3px 9px}
+html body #paperStudio#paperStudio .ps-quota-head span{color:#5c4485;font:650 11px/1.25 system-ui;letter-spacing:0}
+html body #paperStudio#paperStudio .ps-quota-head strong{font:750 18px/1.2 system-ui;color:#5e2ab3}
+html body #paperStudio#paperStudio .ps-quota-head small{flex-basis:100%;font:500 11px/1.3 system-ui;color:#75638f}
+html body #paperStudio#paperStudio #ps-quota-refresh{width:32px!important;min-width:32px!important;height:32px!important;min-height:32px!important;font-size:18px!important;color:#6130b5!important;background:#eee5fc!important;border:0!important;border-radius:8px!important}
+html body #paperStudio#paperStudio .ps-quota progress{height:4px;margin-top:6px;background:#e6dcf9;accent-color:#7741c7}
+html body #paperStudio#paperStudio .ps-quota progress::-webkit-progress-bar{background:#e6dcf9}
+html body #paperStudio#paperStudio .ps-quota progress::-webkit-progress-value{background:#7741c7}
+html body #paperStudio#paperStudio .ps-format-options{gap:6px;margin:0 0 8px}
+html body #paperStudio#paperStudio .ps-format-options label{min-height:36px;flex-direction:row!important;justify-content:center;gap:6px;padding:7px!important;border-radius:8px}
+html body #paperStudio#paperStudio .ps-format-options b{font-size:12px}
+html body #paperStudio#paperStudio .ps-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 8px}
+html body #paperStudio#paperStudio .ps-board button{min-width:0!important;min-height:35px!important;padding:5px 3px!important;white-space:normal!important;font-size:11px!important;flex:none!important;border-radius:7px!important}
+html body #paperStudio#paperStudio .ps-grid{display:grid!important;grid-template-columns:minmax(0,.7fr) minmax(0,1.25fr) minmax(0,1fr)!important;gap:7px!important;margin:8px 0!important}
+html body #paperStudio#paperStudio .ps-topic-pair{gap:7px}
+html body #paperStudio#paperStudio label{font-size:11px!important;gap:3px!important;line-height:1.3!important}
+html body #paperStudio#paperStudio :is(input:not([type=radio]):not([type=file]),select){min-height:36px!important;height:auto!important;padding:7px 8px!important;border-radius:7px!important;font:500 13px/1.25 system-ui!important;min-width:0!important;margin:0!important}
+html body #paperStudio#paperStudio .ps-totals{gap:6px;margin:8px 0}
+html body #paperStudio#paperStudio .ps-stat{min-height:40px;padding:6px 8px;border-radius:8px;background:#f6f2fc}
+html body #paperStudio#paperStudio .ps-stat span{font-size:11px}
+html body #paperStudio#paperStudio .ps-stat strong{font-size:18px}
+html body #paperStudio#paperStudio #ps-total-count{width:57px!important;height:32px!important;min-height:32px!important;font:750 17px/1 system-ui!important;padding:3px 4px!important}
+html body #paperStudio#paperStudio .ps-pattern{border:1px solid #e2d9f1;border-radius:8px;margin:8px 0;padding:0;background:#fff}
+html body #paperStudio#paperStudio .ps-pattern>summary{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;list-style:none;padding:9px;min-height:38px;color:#4c2588;font:700 12px/1.3 system-ui}
+html body #paperStudio#paperStudio .ps-pattern>summary::-webkit-details-marker{display:none}
+html body #paperStudio#paperStudio .ps-pattern>summary:after{content:'⌄';margin-left:auto;font-size:16px}
+html body #paperStudio#paperStudio .ps-pattern[open]>summary:after{content:'⌃'}
+html body #paperStudio#paperStudio .ps-pattern>summary .ps-mode{display:inline;font:500 10px/1.3 system-ui;color:#796594;margin:0}
+html body #paperStudio#paperStudio .ps-pattern>.ps-panel,html body #paperStudio#paperStudio .ps-pattern #ps-descriptive{margin:0;padding:8px;border:0;border-top:1px solid #eee7f5;border-radius:0}
+html body #paperStudio#paperStudio .ps-panel-title{gap:5px;margin:0 0 5px}
+html body #paperStudio#paperStudio .ps-panel-title strong{font-size:12px}
+html body #paperStudio#paperStudio .ps-section-number{font-size:11px;padding:3px 6px}
+html body #paperStudio#paperStudio .ps-choice-labels{margin:4px 0;gap:4px}
+html body #paperStudio#paperStudio .ps-choice-labels label{min-height:32px;padding:4px 6px!important}
+html body #paperStudio#paperStudio .ps-row{grid-template-columns:minmax(0,1.15fr) minmax(49px,.75fr) minmax(51px,.75fr) minmax(42px,.55fr);gap:5px;padding:4px 0}
+html body #paperStudio#paperStudio .ps-row>strong{font-size:11px;overflow-wrap:anywhere}
+html body #paperStudio#paperStudio .ps-row output{font-size:11px;white-space:normal;margin:0;padding:0 0 8px}
+html body #paperStudio#paperStudio .ps-descriptive-title{margin:0 0 4px;gap:7px}
+html body #paperStudio#paperStudio .ps-descriptive-title>strong{font-size:12px}
+html body #paperStudio#paperStudio .ps-descriptive-title label{width:94px!important}
+html body #paperStudio#paperStudio .ps-descriptive-card{margin:0;padding:7px 0;border:0;border-radius:0;border-top:1px solid #eee7f5}
+html body #paperStudio#paperStudio .ps-section-grid{gap:5px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+html body #paperStudio#paperStudio .ps-section-grid .ps-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(42px,auto);padding:0}
+html body #paperStudio#paperStudio #ps-limit{margin:0;padding:5px 9px 8px;font-size:10px}
+html body #paperStudio#paperStudio .ps-reference{margin:8px 0;padding:8px;border-radius:8px}
+html body #paperStudio#paperStudio .ps-reference-title strong{font-size:12px}
+html body #paperStudio#paperStudio .ps-reference-title small{color:#81758f;font-weight:500;font-size:10px}
+html body #paperStudio#paperStudio .ps-upload{padding:6px 8px!important;gap:7px;margin:5px 0!important;border-radius:7px}
+html body #paperStudio#paperStudio .ps-upload-icon{width:27px;height:27px;border-radius:6px;font-size:18px;flex:0 0 27px}
+html body #paperStudio#paperStudio .ps-upload input{position:absolute;inset:0;opacity:0;width:100%!important;height:100%!important;cursor:pointer}
+html body #paperStudio#paperStudio .ps-actions{gap:6px;margin:8px 0}
+html body #paperStudio#paperStudio .ps-actions button{flex:0 1 auto!important;min-height:34px!important;padding:7px 12px!important;border-radius:8px!important;font-size:12px!important}
+html body #paperStudio#paperStudio .ps-actions button.primary{flex:1 1 auto!important}
+html body #paperStudio#paperStudio .ps-extra{padding-top:6px;margin-top:5px}
+html body #paperStudio#paperStudio .ps-extra summary{font-size:12px}
+html body #paperStudio#paperStudio .ps-muted{font:500 11px/1.4 system-ui;margin:4px 0}
+html body #paperStudio#paperStudio .ps-share-row{grid-template-columns:minmax(48px,.7fr) repeat(3,minmax(0,1.2fr));gap:5px}
+html body #paperStudio#paperStudio .ps-share-row button,html body #paperStudio#paperStudio .ps-export-bar button{min-height:36px!important;font-size:11px!important;white-space:normal!important}
+@media(max-width:360px){html body #paperStudio#paperStudio{padding:8px!important}html body #paperStudio#paperStudio .ps-grid{grid-template-columns:minmax(0,.7fr) minmax(0,1.2fr) minmax(0,1fr)!important;gap:5px!important}html body #paperStudio#paperStudio .ps-board button{font-size:10px!important}html body #paperStudio#paperStudio .ps-share-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Profile drawer: same session as the Drive export button, no OAuth state in storage. */
+html body #workspaceNav #p4fIntegratedResources #ps-drive-panel{display:block!important;box-sizing:border-box;min-width:0;width:100%;margin:5px 0 10px!important;padding:9px!important;border:1px solid #ffffff38!important;border-radius:9px!important;background:#ffffff12!important;color:#fff!important;box-shadow:none!important;scroll-margin-top:8px}
+#ps-drive-panel *{box-sizing:border-box}
+html body #workspaceNav #ps-drive-panel [hidden]{display:none!important}
+#ps-drive-panel .ps-drive-head{display:flex;align-items:center;gap:6px}
+#ps-drive-panel .ps-drive-head>div{flex:1;min-width:0}
+#ps-drive-panel .ps-drive-icon{display:grid;place-items:center;width:24px;height:24px;flex:0 0 24px;border-radius:5px;background:white}
+#ps-drive-panel .ps-drive-icon svg{width:16px;height:16px}
+html body #workspaceNav #ps-drive-panel h3{color:#fff!important;margin:0!important;font:700 13px/1.25 system-ui!important}
+#ps-drive-panel #ps-drive-state{color:#e4dcf8;font:650 10px/1.2 system-ui;text-align:right;flex-shrink:0}
+#ps-drive-panel #ps-drive-state[data-phase="connected"]{color:#b8f4d1}
+#ps-drive-panel #ps-drive-connected{display:grid;gap:4px;margin:7px 0;font:500 11px/1.35 system-ui}
+#ps-drive-panel .ps-drive-info{display:flex;align-items:baseline;gap:7px;justify-content:space-between;min-width:0}
+#ps-drive-panel .ps-drive-info span{color:#e2d8f6;font-size:10px}
+#ps-drive-panel .ps-drive-info strong{color:#fff;font-weight:600;min-width:0;overflow-wrap:anywhere}
+#ps-drive-panel .ps-drive-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-top:6px}
+html body #workspaceNav #p4fIntegratedResources #ps-drive-panel button{display:inline-flex!important;justify-content:center!important;align-items:center!important;min-height:34px!important;width:auto!important;max-width:100%!important;min-width:0!important;height:auto!important;padding:6px 9px!important;margin:0!important;border-radius:7px!important;border:1px solid #ffffff38!important;background:#ffffff19!important;color:white!important;font:650 11px/1.2 system-ui!important;text-align:center!important}
+html body #workspaceNav #ps-drive-panel #ps-drive-connect{background:#fff!important;color:#50239b!important}
+html body #workspaceNav #ps-drive-panel button:disabled{opacity:.55}
+html body #workspaceNav #ps-drive-panel #ps-drive-message{display:block;font:500 10px/1.35 system-ui;color:#e8ddfa;overflow-wrap:anywhere;margin:5px 0 0}
+html body #workspaceNav #ps-drive-panel #ps-drive-message:empty{display:none!important}
+html body #workspaceNav #ps-drive-panel #ps-drive-last-file{display:block;color:white!important;font:600 11px/1.4 system-ui;text-decoration:underline;margin-top:5px}
+html body #workspaceNav #ps-drive-panel :is(button,a):focus-visible{outline:2px solid white;outline-offset:2px}

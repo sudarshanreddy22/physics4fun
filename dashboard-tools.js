@@ -262,10 +262,17 @@ function probe(url,force=false){
   });
   checks.set(url,entry);return entry.promise;
 }
-function studio(parent){
-  if(!user?.account||!(ui.teacher||ui.admin)||!window.createPaperStudio)return false;
+function ensureStudio(){
+  if(!user?.account||!(ui?.teacher||ui?.admin)||!window.createPaperStudio)return null;
   user.studio??=window.createPaperStudio(user.account,{record:((uid)=>(kind,data)=>user?.uid===uid?recordActivity(kind,data):false)(user.uid)});
-  if(user.studio.parentNode!==parent)parent.append(user.studio);
+  user.studio.mountDriveProfile?.(document.getElementById('p4fIntegratedResources'));
+  return user.studio;
+}
+function studio(parent){
+  const instance=ensureStudio();
+  if(!instance)return false;
+  if(instance.parentNode!==parent)parent.append(instance);
+  instance.activate?.();
   // Opening the AI Studio tab immediately exposes the form rather than
   // requiring another tap on the original collapsible card.
   const details=user.studio.querySelector('#paperStudio > details');
@@ -445,6 +452,7 @@ function enterClass(){
 }
 function bind(context){
   ui=context;
+  ensureStudio();
   bell=action('',()=>ui.go('news'));bell.id='hubBell';bell.hidden=true;
   bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4M12 1v2"/></svg><small></small>';
   document.getElementById('p4fWorkspaceDisplay')?.prepend(bell);
@@ -464,14 +472,15 @@ function bind(context){
     if(!ui.home.hidden && ui.route()==='overview')ui.render();
   });
 }
-function stop(){
-  user?.studio?.disconnectDrive?.();
+function stop(preserveStudio=false){
+  if(!preserveStudio)user?.studio?.disconnectDrive?.();
   unsub.forEach(fn=>fn());unsub=[];clearInterval(clock);clearInterval(captureTimer);
   activity?.stop();activity=null;lastView='';lastHistory='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
 }
 async function start(db,uid,profile,account){
   const previous=user?.uid===uid?user:null;
-  stop();const session=user={db,uid,profile,account:account??previous?.account,studio:previous?.studio};
+  stop(!!previous);const session=user={db,uid,profile,account:account??previous?.account,studio:previous?.studio};
+  ensureStudio();
   if(ui?.route()==='assessments'&&!ui.home.hidden)ui.render();
   captureTimer=setInterval(capture,1100);clock=setInterval(updateOnly,30000);badge();
   try{
@@ -507,5 +516,6 @@ async function start(db,uid,profile,account){
 }
 window.p4fTools={start,stop,bind,page,summary,resources,studio,decorate,capture};
 })();
+
 
 
