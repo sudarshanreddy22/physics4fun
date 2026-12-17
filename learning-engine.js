@@ -1657,8 +1657,7 @@ function formatIITSolution(explanation) {
   return '<div class="iit-solution-split"><div class="iit-solution-calculation">' +
     mathify(calculation) + '</div><div class="iit-solution-diagram">' + diagram + '</div></div>';
 }
-// Vectors-2 WS-1 uses a shared view preference across questions.
-// Share one relation column across all calculations, even across prose breaks.
+// Only explicitly aligned equations share a relation column.
 function vectorCalculationRow(step) {
   const prefix = '\\(\\displaystyle ';
   if (step.startsWith(prefix)) {
@@ -2563,16 +2562,12 @@ function worksheetFile(url, key) {
     document.head.appendChild(script);
   });
 }
-function fetchWorksheets(url, vectors) {
+function fetchWorksheets(url) {
   if(worksheetCache.has(url)) return worksheetCache.get(url);
   window.iitOthersData=undefined;
-  if(vectors) window.p4fVectorWS1LayoutData=undefined;
-  const pending=Promise.all([
-    worksheetFile(url,'iitOthersData'),
-    vectors ? worksheetFile('boards/iit-foundation/grade9/ch5/ws1-layout-data.js?v=20261215.1','p4fVectorWS1LayoutData') : null
-  ]).then(([data,layout])=>{
-    if ((!data?.worksheets?.length || (vectors && !layout)) && worksheetCache.get(url)===pending) worksheetCache.delete(url);
-    return [data,layout];
+  const pending=worksheetFile(url,'iitOthersData').then(data=>{
+    if (!data?.worksheets?.length && worksheetCache.get(url)===pending) worksheetCache.delete(url);
+    return data;
   });
   if(worksheetCache.size>=2) worksheetCache.delete(worksheetCache.keys().next().value);
   worksheetCache.set(url,pending);
@@ -2600,9 +2595,8 @@ async function renderIITOthersView() {
   const tree=document.getElementById('p4fWorksheetTree');
   if(tree){tree.replaceChildren();tree.dataset.loading='true';tree.hidden=false;}
     const worksheetSlug = board === 'iit-foundation' && gradeNum === '8' && requestedSlug === 'motion-in-a-starlight-line' ? 'ch3' : CUR.slug;
-    const url = `boards/${board}/grade${gradeNum}/${worksheetSlug}/others.js` + (board === 'iit-foundation' && gradeNum === '9' && worksheetSlug === 'ch5' ? '?v=20261212-vectors2-solution-ui' : '') + (worksheetSlug === 'ch3' && board === 'iit-foundation' && gradeNum === '8' ? '?v=20261127-split-1' : (board === 'iit-foundation' && gradeNum === '10' && worksheetSlug === 'ch1' ? '?v=20261128-diagrams-2' : ''));
-  const vectors=board==='iit-foundation' && gradeNum==='9' && requestedSlug==='ch5';
-  const [data,layout]=await fetchWorksheets(url,vectors);
+    const url = `boards/${board}/grade${gradeNum}/${worksheetSlug}/others.js` + (board === 'iit-foundation' && gradeNum === '9' && worksheetSlug === 'ch5' ? '?v=20261217-vector-board' : '') + (worksheetSlug === 'ch3' && board === 'iit-foundation' && gradeNum === '8' ? '?v=20261127-split-1' : (board === 'iit-foundation' && gradeNum === '10' && worksheetSlug === 'ch1' ? '?v=20261128-diagrams-2' : ''));
+  const data=await fetchWorksheets(url);
   const fallbackGrade8Motion=board==='iit-foundation' && gradeNum==='8' && requestedSlug==='motion-in-a-starlight-line';
   if(fallbackGrade8Motion && !Array.isArray(data?.worksheets) && !window.P4F_GRADE8_MOTION_WORKSHEETS){
     await worksheetFile('/learning-worksheet-data.js?v=20261210.8','P4F_GRADE8_MOTION_WORKSHEETS');
@@ -2610,19 +2604,6 @@ async function renderIITOthersView() {
   if(loadToken!==iitWorksheetLoadToken || requestedSlug!==CUR.slug || CUR.section!=='iitoth' || parseGradeId(CUR.grade).join('/')!==[board,gradeNum].join('/'))return;
   if(tree)delete tree.dataset.loading;
   window.iitOthersData=data;
-  if(vectors){
-    const target = window.iitOthersData?.worksheets?.find(w=>w.name==='WS-1' && w.group==='Vectors-2');
-
-    if (target && layout) {
-      for (const level of ['core','optimal']) {
-        if (Array.isArray(target[level]) && Array.isArray(layout[level]) && target[level].length === layout[level].length &&
-            target[level].every((q,i)=>q.no===layout[level][i].no)) {
-          target[level] = target[level].map((q,i)=>({...q,...layout[level][i]}));
-        }
-      }
-    }
-  }
-
   /* IMPORTANT: do not invent worksheet counts or placeholder worksheets.
      Display exactly the worksheets supplied by the chapter's others.js. */
 

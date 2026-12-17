@@ -1,0 +1,221 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vector construction</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;background:#f8f9ff;color:#273355;border-radius:14px;display:flex;flex-direction:column;align-items:center;font:600 clamp(12px,3.4vw,22px)/1.3 system-ui}
+svg{width:100%;flex:1;min-height:0;touch-action:none;cursor:grab}
+svg:active{cursor:grabbing}
+text{paint-order:stroke;stroke:#f8f9ff;stroke-width:4;stroke-linejoin:round}
+header,footer{text-align:center;padding:4px 3px}
+header{display:flex;gap:4px 12px;justify-content:center;flex-wrap:wrap}
+footer{color:#495872;font-size:.92em}
+</style>
+<header></header>
+<svg role="img" tabindex="0" aria-label="Drag to explore or use left and right arrows"></svg>
+<footer></footer>
+<script>
+'use strict';
+// Angles are counterclockwise from +x. Convert to screen coordinates only when drawing.
+const [mode,p,q,t,bearing,reference]=location.hash.slice(1).split(',');
+const svg=document.querySelector('svg'), header=document.querySelector('header'), footer=document.querySelector('footer');
+const blue='#1653bd', red='#ba3e23', purple='#6825bd', green='#007568', grey='#697797';
+const rad=Math.PI/180, O=[0,0], polar=(r,d)=>[r*Math.cos(d*rad),r*Math.sin(d*rad)];
+const add=([x,y],[u,v])=>[x+u,y+v], mul=([x,y],s)=>[x*s,y*s];
+const lengthOf=v=>Math.hypot(...v), angle=([x,y])=>Math.atan2(y,x)/rad;
+const wrap=d=>((d+540)%360+360)%360-180;
+const fmt=x=>String(+x.toFixed(2));
+const spatial=mode==='xyz', pair=['sum','diff'].includes(mode);
+let delta=0, view3=true, plane=bearing && ['xy','yz','xz'].includes(bearing)?bearing:'xy';
+let origin,scale,frame,drag,screen;
+function element(tag,attrs,label){
+  const el=document.createElementNS(svg.namespaceURI,tag);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  if(label!==undefined)el.textContent=label;
+  svg.append(el);
+}
+function legend(color,text){
+  const span=document.createElement('span');
+  span.style.color=color;span.textContent=text;header.append(span);
+}
+function fit(points){
+  const xs=points.map(v=>v[0]),ys=points.map(v=>v[1]);
+  const x=Math.min(...xs),y=Math.min(...ys), w=Math.max(...xs)-x,h=Math.max(...ys)-y;
+  const W=svg.clientWidth,H=svg.clientHeight;
+  if(!W||!H)return;
+  const zoom=Math.min(W/290,H/145,1.65);
+  screen=[W/zoom,H/zoom];
+  svg.setAttribute('viewBox','0 0 '+screen.join(' '));
+  scale=Math.min((screen[0]-64)/w,(screen[1]-52)/h);
+  if(!w && !h)scale=1;
+  origin=[screen[0]/2-(x+w/2)*scale,screen[1]/2+(y+h/2)*scale];
+}
+const pos=([x,y])=>[origin[0]+scale*x,origin[1]-scale*y];
+function line(a,b,color=grey,dash=false,width=1.6){
+  const [x1,y1]=pos(a),[x2,y2]=pos(b);
+  element('line',{x1,y1,x2,y2,stroke:color,'stroke-width':width,'stroke-dasharray':dash?'5 4':'none','stroke-linecap':'round'});
+}
+function arrow(a,b,color,width=3.4){
+  const v=add(b,mul(a,-1)),size=Math.min(11/scale,lengthOf(v)*.38);
+  if(size*scale<.01)return;
+  const d=angle(v);
+  line(a,add(b,polar(-size*.65,d)),color,false,width);
+  element('polygon',{points:[b,add(b,polar(-size,d+26)),add(b,polar(-size,d-26))].map(pos).join(' '),fill:color});
+}
+function label(v,text,color,d=0,r=13){
+  const [x,y]=pos(add(v,polar(r/scale,d)));
+  element('text',{x:Math.max(10,Math.min(screen[0]-10,x)),y:Math.max(10,Math.min(screen[1]-9,y)),fill:color,'font-size':14,'text-anchor':'middle','dominant-baseline':'central'},text);
+}
+function arc(start,end,radius=27){
+  const sweep=wrap(end-start),r=radius/scale;
+  if(Math.abs(sweep)<.02)return;
+  const path=[pos(polar(r,start)),pos(polar(r,end))];
+  element('path',{d:'M '+path[0]+' A '+radius+' '+radius+' 0 0 '+(sweep<0?1:0)+' '+path[1],stroke:green,'stroke-width':2.6,fill:'none'});
+}
+function axis(d,size,name){
+  const end=polar(size,d);
+  line(O,end,grey,true);label(end,name,grey,d);
+}
+function drawPair(){
+  const a=+(bearing||0),b=a+(+t)+delta,A=polar(+p,a),B=polar(+q,b);
+  const R=add(A,B),D=add(A,mul(B,-1)),diff=mode==='diff';
+  const ref=reference==='north'?90:reference==='south'?-90:a;
+  const deg=Math.abs(wrap(b-ref)),axisSize=Math.max(+p,+q)*.82;
+  legend(blue,'P = '+fmt(+p));legend(red,'Q = '+fmt(+q));legend(purple,'R = '+fmt(lengthOf(R)));
+  if(diff)legend(grey,'|P − Q| = '+fmt(lengthOf(D)));
+  legend(green,fmt(deg)+'°'+(reference?' from '+reference:' between'));
+  const straight=a===0 && Math.abs(Math.sin((b-a)*rad))<.00001;
+  footer.textContent=straight?'Collinear arrows shown on separate rows · Drag to turn Q':
+    (lengthOf(R)>.0001?'P to R  '+fmt(Math.abs(wrap(angle(R)-a)))+'°   ·   R to Q  '+fmt(Math.abs(wrap(b-angle(R))))+'°':'')+'   ·   Drag to turn Q';
+  if(straight && a===0){
+    const gap=Math.max(+p,+q)*.22;
+    const rows=[[A,blue,'P'],[B,red,'Q'],[R,purple,'R']];
+    if(diff)rows.push([D,grey,'D']);
+    fit(rows.flatMap(([v],i)=>[[0,-i*gap],[v[0],-i*gap]]));
+    rows.forEach(([v,color,name],i)=>{
+      const start=[0,-i*gap];
+      label(start,name,color,v[0]<0?0:180);
+      arrow(start,add(start,v),color);
+    });
+    return;
+  }
+  fit([O,A,B,R,...(reference?[polar(axisSize,ref)]:[]),...(a===30?[polar(axisSize,0)]:[])]);
+  if(reference)axis(ref,axisSize,reference==='north'?'N':'S');
+  if(a===30)axis(0,axisSize,'x');
+  line(A,R,grey,true);line(B,R,grey,true);
+  if(diff)arrow(B,A,grey,2.2);
+  arrow(O,A,blue);arrow(O,B,red);arrow(O,R,purple);
+  const radius=Math.min(31,scale*Math.min(+p,+q)*.68);
+  arc(ref,b,radius);
+  if(a===30)arc(0,a,radius*.66);
+  if(a===30)legend(green,'P at 30° to x');
+}
+function drawComponents(){
+  const base=mode==='project'?45:t==='y'?90:0;
+  const d=angle([+p,+q])+delta,L=Math.hypot(+p,+q);
+  const V=polar(L,d),along=L*Math.cos((d-base)*rad),across=L*Math.sin((d-base)*rad);
+  const A=polar(along,base),B=polar(across,base+90);
+  legend(purple,'Length '+fmt(L));
+  if(mode==='project')legend(blue,'Along u = '+fmt(along));
+  else {legend(blue,'x = '+fmt(V[0]));legend(red,'y = '+fmt(V[1]));}
+  legend(green,fmt(Math.abs(wrap(d-base)))+'° from '+t);
+  footer.textContent=mode==='project'?'u points along (1, 1) · Drag to rotate':'Drag the purple vector to change its direction';
+  fit([O,V,A,B,polar(L*1.04,base),polar(L*1.04,base===90?0:90)]);
+  axis(base,L*1.04,t);
+  if(mode!=='project')axis(base===90?0:90,L*1.04,base===90?'x':'y');
+  line(A,V,grey,true);line(B,V,grey,true);
+  arrow(O,A,mode==='project'||base===0?blue:red);
+  arrow(O,B,base===90?blue:red);arrow(O,V,purple);
+  const radius=Math.min(30,L*scale*.45);
+  arc(base,d,radius);
+  const gap=wrap(d-base);
+  if(Math.abs(gap)>=45 && Math.abs(gap)<=90 && L*scale>76)
+    label(O,fmt(Math.abs(gap))+'°',green,base+gap/2,radius+17);
+}
+function drawSpace(){
+  const v=[+p,+q,+t],size=Math.max(...v.map(Math.abs)),yaw=delta+27;
+  const project=([x,y,z])=>view3?
+    [x*Math.cos(yaw*rad)-y*Math.sin(yaw*rad),z*.9063078-.4226183*(x*Math.sin(yaw*rad)+y*Math.cos(yaw*rad))]:
+    [...plane].map(k=>[x,y,z]['xyz'.indexOf(k)]);
+  const flat=v.map((n,i)=>plane.includes('xyz'[i])?n:0);
+  const axes=v.map((_,i)=>project(v.map((_,j)=>i===j?size*1.1:0)));
+  const F=project(flat),V=project(v),legs=flat.map((n,i)=>project(flat.map((m,j)=>i===j?m:0)));
+  legend(purple,'('+v.map(fmt).join(', ')+')  •  length '+fmt(lengthOf(v)));
+  legend(blue,plane+' = '+fmt(lengthOf(flat)));
+  legend(green,'Angle to z '+fmt(Math.acos(v[2]/lengthOf(v))/rad)+'°');
+  footer.textContent=(bearing==='positive'? 'Positive root · ':'')+(view3?'Drag to rotate':'Plane view')+' · Tap to switch plane';
+  fit([O,F,V,...axes,...legs]);
+  axes.forEach((end,i)=>{if(lengthOf(end)>.001){line(O,end,grey,true);label(end,'xyz'[i],grey,angle(end));}});
+  legs.forEach(end=>{if(lengthOf(end)>.001){line(O,end,blue);line(end,F,blue,true);}});
+  if(view3){line(F,V,red,true,2);arrow(O,V,purple);}
+  arrow(O,F,blue,2.6);
+}
+function drawSlope(){
+  const d=Math.max(0,Math.min(90,+p+delta)),W=[0,-10];
+  const N=polar(10*Math.cos(d*rad),d-90),S=polar(10*Math.sin(d*rad),d+180);
+  legend(purple,'W = 10g');legend(blue,'Downhill '+fmt(lengthOf(S))+'g');
+  legend(red,'Into plane '+fmt(lengthOf(N))+'g');legend(green,fmt(d)+'°');
+  footer.textContent='Drag to change the slope · Weight stays vertical';
+  fit([O,W,N,S,polar(9,d),polar(10,d+180),[9,0]]);
+  line(polar(10,d+180),polar(9,d),grey,false,3);line(O,[9,0],grey,true);
+  line(S,W,grey,true);line(N,W,grey,true);
+  arrow(O,N,red);arrow(O,S,blue);arrow(O,W,purple);arc(0,d);arc(-90,d-90);
+}
+function drawRing(){
+  const vectors=Array.from({length:11},(_,i)=>polar(5,30*i+delta));
+  const R=vectors.reduce(add,O);
+  legend(blue,'11 × 5 N');legend(green,'30° apart');legend(purple,'R = 5 N');
+  footer.textContent='Dashed arrow completes the circle · Drag to rotate';
+  fit([[-5,-5],[5,5]]);
+  vectors.forEach((v,i)=>arrow(O,v,i===5?purple:blue,2.6));
+  line(O,mul(R,-1),red,true,3);arc(delta,delta+30);
+  label(R,'R',purple,angle(R));
+}
+function draw(){
+  if(!svg.clientWidth||!svg.clientHeight)return;
+  svg.replaceChildren();header.replaceChildren();
+  if(pair)drawPair();else if(spatial)drawSpace();else if(mode==='ring')drawRing();
+  else if(mode==='slope')drawSlope();else drawComponents();
+}
+function stop(){cancelAnimationFrame(frame);}
+function notify(){parent.postMessage({type:'p4f-vector-view',spatial:view3},'*');}
+function reset(){stop();delta=0;view3=true;plane=['xy','yz','xz'].includes(bearing)?bearing:'xy';draw();if(spatial)notify();}
+function play(){
+  stop();const start=performance.now();
+  function tick(now){
+    const u=Math.max(0,Math.min(1,(now-start)/4200));
+    delta=(mode==='slope'?25:spatial?180:pair?90:45)*Math.sin(2*Math.PI*u);
+    if(u===1)delta=0;
+    draw();if(u<1)frame=requestAnimationFrame(tick);
+  }
+  if(spatial){view3=true;notify();}
+  frame=requestAnimationFrame(tick);
+}
+window.addEventListener('message',e=>{
+  if(e.source!==parent||e.data?.type!=='p4f-vector-control')return;
+  switch(e.data.control){
+    case 'reset':reset();break;
+    case 'play':play();break;
+    case '3d':if(spatial){stop();view3=!view3;notify();draw();}break;
+  }
+});
+svg.onpointerdown=e=>{stop();drag={x:e.clientX,d:delta};svg.setPointerCapture(e.pointerId);};
+svg.onpointermove=e=>{
+  if(!drag)return;
+  delta=drag.d+(e.clientX-drag.x)*270/svg.clientWidth;
+  if(mode==='slope')delta=Math.max(-30,Math.min(60,delta));
+  draw();
+};
+svg.onpointerup=e=>{
+  if(spatial&&drag&&Math.abs(e.clientX-drag.x)<5)plane={xy:'yz',yz:'xz',xz:'xy'}[plane];
+  drag=null;draw();
+};
+svg.onpointercancel=()=>drag=null;
+svg.onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();stop();delta+=e.key==='ArrowLeft'?-1:1;draw();}
+  if(e.key==='Home')reset();
+};
+new ResizeObserver(draw).observe(svg);
+reset();
+</script>
