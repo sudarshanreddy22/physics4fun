@@ -34,8 +34,11 @@
   }
   function createDriveSession(uid){
     const cacheKey=uid?'p4f-drive-session:'+uid:null;
+    const preferenceKey=cacheKey?cacheKey+':account':null;
+    const preference=()=>{try{return preferenceKey?JSON.parse(localStorage.getItem(preferenceKey)||'null'):null}catch{return null}};
+    function rememberPreference(){try{if(preferenceKey&&account?.email&&config)localStorage.setItem(preferenceKey,JSON.stringify({clientId:config.clientId,email:account.email,folder}))}catch{}}
     const cached=()=>{try{return cacheKey?JSON.parse(sessionStorage.getItem(cacheKey)||'null'):null}catch{return null}};
-    function remember(){try{if(cacheKey&&accessToken&&config)sessionStorage.setItem(cacheKey,JSON.stringify({clientId:config.clientId,accessToken,expiresAt,account,folder}))}catch{}}
+    function remember(){rememberPreference();try{if(cacheKey&&accessToken&&config)sessionStorage.setItem(cacheKey,JSON.stringify({clientId:config.clientId,accessToken,expiresAt,account,folder}))}catch{}}
     function forget(){try{if(cacheKey)sessionStorage.removeItem(cacheKey)}catch{}}
     function scheduleExpiry(){clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>clearToken('expired','Google Drive access expired. Connect again to continue.'),Math.max(0,Math.min(expiresAt-Date.now(),2147483647)))}
 
@@ -103,7 +106,8 @@
                 if(!response.ok)throw Error('Google Drive account could not be verified (HTTP '+response.status+'). Check Drive API setup and permissions.');
                 const details=await response.json();if(attempt!==version)return;
                 if(!details.user?.emailAddress&&!details.user?.displayName)throw Error('Google Drive did not identify the selected account.');
-                accessToken=token;account={name:details.user.displayName||'',email:details.user.emailAddress||''};folder=null;
+                const previous=preference();
+                accessToken=token;account={name:details.user.displayName||'',email:details.user.emailAddress||''};folder=previous?.clientId===config.clientId&&previous.email===account.email&&previous.folder?.id?previous.folder:null;
                 expiresAt=Date.now()+Math.max(1,lifetime-30)*1000;
                 scheduleExpiry();
                 connecting=null;phase='connected';error='';remember();emit();resolve(state());
@@ -112,7 +116,8 @@
             error_callback:()=>fail('Google account selection was closed or blocked. Try again.')
           });
           // Explicit account selection: never silently reuse a different staff member's Google account.
-          client.requestAccessToken({prompt:'select_account consent'});
+          const previous=preference();
+          client.requestAccessToken(previous?.clientId===config.clientId&&previous.email?{prompt:'',login_hint:previous.email}:{prompt:'select_account'});
         }catch(e){fail(e.message||'Google Drive connection failed.')}
       });
     }
@@ -144,7 +149,7 @@
       try{const data=await upload(file,token,destination);if(attempt!==version)throw Error('Drive session changed before the upload completed. Check the selected folder.');phase='connected';emit();return {...data,folderName:destination.name}}
       catch(e){if(attempt===version){if(e.code==='DRIVE_EXPIRED')clearToken('expired',e.message);else{phase='connected';error=e.message;emit()}}throw e}
     }
-    function disconnect(){clearToken(config?(g.google?.picker?'disconnected':'unavailable'):'not-configured')}
+    function disconnect(){try{if(preferenceKey)localStorage.removeItem(preferenceKey)}catch{}clearToken(config?(g.google?.picker?'disconnected':'unavailable'):'not-configured')}
     return {state,subscribe(fn){listeners.add(fn);fn(state());return ()=>listeners.delete(fn)},check,configure,configError,connect,chooseFolder,save,disconnect};
   }
   async function whatsapp(file,download){
