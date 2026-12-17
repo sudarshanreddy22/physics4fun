@@ -1,0 +1,25 @@
+.p4f-history{display:grid;gap:10px;min-width:0;color:inherit}
+.p4f-history h2,.p4f-history h3,.p4f-history p{margin:0}
+.p4f-history button{color:#6d28d9;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:8px 12px;font:600 13px/1.3 system-ui;cursor:pointer;white-space:normal;text-align:left}
+.p4f-history button[aria-pressed="true"]{background:#6d28d9;color:white;border-color:#6d28d9}
+.p4f-history button:disabled{opacity:.5;cursor:not-allowed}
+.p4f-history button:focus-visible,.p4f-history input:focus-visible,.p4f-history select:focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}
+.p4f-history-heading,.p4f-history-tabs,.p4f-roster-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.p4f-history-heading,.p4f-roster-row{justify-content:space-between}
+.p4f-history-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:6px}
+.p4f-history-stats>div{display:grid;gap:3px;padding:10px;border:1px solid #ddd6fe;border-radius:9px;overflow-wrap:anywhere}
+.p4f-history-stats b{font-size:15px;color:#7c3aed}
+.p4f-history small{display:block;font-size:12px;opacity:.8;overflow-wrap:anywhere}
+.p4f-history-content,.p4f-history-timeline,.p4f-activity-field{display:grid;gap:7px;min-width:0}
+.p4f-history-event{display:flex;align-items:flex-start;gap:9px;padding:9px 0;border-bottom:1px solid #8883}
+.p4f-history-event>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.p4f-history-dot{flex:none;width:28px;height:28px;display:grid;place-items:center;background:#ede9fe;color:#6d28d9;border-radius:50%;font-weight:bold}
+.p4f-history input,.p4f-history select{width:100%;min-width:0;padding:9px;border:1px solid #c4b5fd;border-radius:8px;font:inherit;background:var(--card,#fff);color:#312e81}
+.p4f-activity-field span{font-size:13px;font-weight:600}
+.p4f-person-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:5px;max-height:250px;overflow:auto}
+.p4f-person-list button{overflow-wrap:anywhere}
+.p4f-roster-row{border-bottom:1px solid #8883;padding:6px 0}
+.p4f-roster-row span{flex:1;min-width:120px;overflow-wrap:anywhere}
+.p4f-history-error{color:#b45309;font-size:13px}
+.p4f-notice{padding:9px;display:flex;justify-content:space-between;align-items:center;gap:5px;border:1px solid #ddd6fe;border-radius:8px}
+.p4f-unread{border-left:4px solid #7c3aed}

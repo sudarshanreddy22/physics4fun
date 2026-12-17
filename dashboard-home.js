@@ -97,7 +97,7 @@ function manageTools() {
   ]) manage.append(button(label,icon,()=>go(id)));
 }
 function progress() {
-  if (admin) return overview();
+  if (admin) {overview(); group('Activity').append(button('Student & teacher activity',9,()=>go('activity')));return;}
   if (teacher) {
     const grid = group('Teaching progress');
     for (const [label,metric,icon] of [
@@ -113,10 +113,11 @@ function progress() {
     const tools = group('Teaching tools');
     tools.append(button('Manage questions',8,()=>go('questionManagement')),
       button('Add resource',5,()=>go('editor')));
+    group('Activity').append(button('My activity & student history',9,()=>go('activity')));
   } else {
     const summary = byId('practiceHistory').querySelector('.exam-overview');
     if (summary) home.append(summary.cloneNode(true));
-    group('Practice history').append(button('View results',9,()=>go('practiceResults')));
+    group('Practice history').append(button('View results',9,()=>go('practiceResults')),button('My activity history',6,()=>go('activity')));
   }
 }
 
@@ -261,12 +262,12 @@ function render() {
   if(id!==lastRoute){lastRoute=id;}
   const viewing = !panel.hidden;
   bar.hidden = dash.hidden;
-  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && id==='adminProfile'));
+  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && id==='adminProfile'));
   dash.classList.toggle('homeReplaced',!home.hidden);
   home.classList.toggle('studioHome',!home.hidden&&id==='aiStudio'&&(admin||teacher));
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
-    const active = id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (id==='practiceResults'?'overview':id==='staffDoubts'?'space':id)===tabs[i][2];
+    const active = id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':id==='staffDoubts'?'space':id)===tabs[i][2];
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
@@ -277,6 +278,7 @@ function render() {
     window.p4fTools?.page(id);
     if(id==='space'&&(admin||teacher))group('',home).append(button('Doubts inbox','doubts',()=>go('staffDoubts')));
   }
+  else if(id==='activity') window.p4fTools?.activityPage(home);
   else if(id==='aiStudio'&&(admin||teacher)) studioHome();
   else if(id==='doubts'||id==='staffDoubts') window.p4fTools?.doubts(home);
   else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher)window.p4fTools?.publishedPapers(home);}
@@ -303,4 +305,5 @@ const refresh = new MutationObserver(()=>{
 for (const id of metrics) refresh.observe(byId(id),{childList:true,subtree:true,characterData:true});
 render();
 })();
+
 

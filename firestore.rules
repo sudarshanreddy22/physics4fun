@@ -164,8 +164,32 @@ match /announcementHistory/{id} {
 function ownsDashboard(uid) {
   return request.auth != null && request.auth.uid == uid && (active() || admin());
 }
+// Activity sharing is an explicit, admin-managed roster, never inferred from grade/board.
+function activeStudent(uid) {
+  let student = get(/databases/$(database)/documents/users/$(uid)).data;
+  return student.role == 'student' && student.status == 'active';
+}
+function rosterTeacher(uid) {
+  let staff = get(/databases/$(database)/documents/users/$(uid)).data;
+  return staff.role == 'teacher' && staff.status == 'active';
+}
+function canReadStudentActivity(uid) {
+  return teacher() && activeStudent(uid)
+    && exists(/databases/$(database)/documents/teachingAssignments/$(request.auth.uid)/students/$(uid));
+}
+match /teachingAssignments/{teacherUid}/students/{studentUid} {
+  allow get, list: if admin() || (teacher() && request.auth.uid == teacherUid);
+  allow create, update: if admin() && rosterTeacher(teacherUid) && activeStudent(studentUid)
+    && request.resource.data.keys().hasOnly(['name','board','grade','assignedAt'])
+    && request.resource.data.keys().hasAll(['name','board','grade','assignedAt'])
+    && request.resource.data.name is string && request.resource.data.name.size() <= 100
+    && request.resource.data.board is string && request.resource.data.board.size() <= 100
+    && request.resource.data.grade is string && request.resource.data.grade.size() <= 20
+    && request.resource.data.assignedAt == request.time;
+  allow delete: if admin();
+}
 match /users/{uid}/dashboardActivity/{kind} {
-  allow read: if ownsDashboard(uid) || (admin() && kind in ['recent','days']);
+  allow read: if ownsDashboard(uid) || ((admin() || canReadStudentActivity(uid)) && kind in ['recent','days']);
   allow create, update: if ownsDashboard(uid)
     && (kind in ['recent','stars','days','seen'] || (kind == 'diary' && teacher()))
     && request.resource.data.keys().hasOnly(['data','updatedAt'])
@@ -173,7 +197,7 @@ match /users/{uid}/dashboardActivity/{kind} {
     && request.resource.data.updatedAt == request.time;
 }
 match /users/{uid}/activityHistory/{event} {
-  allow read: if ownsDashboard(uid) || admin();
+  allow read: if ownsDashboard(uid) || admin() || canReadStudentActivity(uid);
   allow create: if ownsDashboard(uid)
     && request.resource.data.keys().hasOnly(['kind','title','board','grade','format','count','createdAt'])
     && request.resource.data.keys().hasAll(['kind','title','board','grade','format','count','createdAt'])
@@ -187,7 +211,7 @@ match /users/{uid}/activityHistory/{event} {
   allow update, delete: if false;
 }
 match /users/{uid}/dashboardAttempts/{attempt} {
-  allow read: if ownsDashboard(uid) || admin();
+  allow read: if ownsDashboard(uid) || admin() || canReadStudentActivity(uid);
   allow create, update: if ownsDashboard(uid) && member().role == 'student'
     && attempt.matches('^[0-9a-f]{64}$')
     && request.resource.data.keys().hasOnly(['data','date'])
@@ -196,4 +220,5 @@ match /users/{uid}/dashboardAttempts/{attempt} {
 }
 }
 }
+
 

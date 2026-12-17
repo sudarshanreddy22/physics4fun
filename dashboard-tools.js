@@ -457,6 +457,16 @@ function resources(docs){
   }).filter(x=>x.time).sort((a,b)=>b.time-a.time);
   const target=ui.home.querySelector('[data-updates]');if(target)whatsNew(target);
 }
+async function activityPage(parent){
+  const root=box('',parent),session=user;
+  root.append(el('p','Loading activity…'));
+  if(!session){root.replaceChildren(el('p','Loading your account…'));return}
+  try{
+    const {f,db}=await firestoreFor(session.uid);
+    if(!root.isConnected||user!==session)return;
+    await window.P4FAdminActivity.directory(root,{fs:f,db,uid:session.uid,profile:session.profile,role:role(),isCurrent:()=>user===session&&root.isConnected});
+  }catch(e){if(root.isConnected&&user===session)root.replaceChildren(el('p','Activity unavailable. Check your connection and Firebase rules.'))}
+}
 function page(id){
   if(!user)return;
   if(id==='news'){
@@ -564,7 +574,7 @@ async function start(db,uid,profile,account){
   const previous=user?.uid===uid?user:null;
   stop(!!previous);const session=user={db,uid,profile,account:account??previous?.account,studio:previous?.studio};
   ensureStudio();
-  if(['assessments','aiStudio','doubts','staffDoubts'].includes(ui?.route())&&!ui.home.hidden)ui.render();
+  if(['assessments','aiStudio','doubts','staffDoubts','activity'].includes(ui?.route())&&!ui.home.hidden)ui.render();
   captureTimer=setInterval(capture,1100);clock=setInterval(updateOnly,30000);badge();
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
@@ -597,8 +607,9 @@ async function start(db,uid,profile,account){
     },e=>{if(user===session){error='Announcements unavailable · '+e.code;updateOnly()}}));
   }catch(e){if(user===session){error='Announcements unavailable. Check the connection.';updateOnly()}}
 }
-window.p4fTools={start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers};
+window.p4fTools={start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage};
 })();
+
 
 
 

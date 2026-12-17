@@ -52,3 +52,25 @@ To activate automatic restoration after a refresh or browser restart:
 3. The project also needs `P4F_DRIVE_TOKEN_ENCRYPTION_KEY` (64 random hexadecimal characters, server-only, Production sensitive), the existing private `BLOB_READ_WRITE_TOKEN`, and existing `P4F_DRIVE_CLIENT_ID`, `P4F_DRIVE_PICKER_API_KEY`, `P4F_DRIVE_PROJECT_NUMBER`. Do not rotate the encryption key without migrating or removing saved Drive links. Encrypted records are stored under `drive-links/v1/`, separated from quota markers.
 4. Redeploy `firebase-functions/vercel`. GET `/api/generate` reports `drivePersistentConfigured: true` when server prerequisites exist. Staff must authorize once through Profile; if Google previously granted only tab access and does not return an offline refresh credential, remove the old Physics4Fun connection in Google Account → Security → third-party connections and authorize again. Test by selecting a folder, refreshing, reopening, and saving a sample PDF. Explicit disconnect removes the encrypted grant; Google's access can also be revoked independently in the Google account.
 5. If the server secret is not configured, the previous limited browser-session path remains available with an honest remembered-account state and one-click reconnect. Firebase rules do not govern Google Drive OAuth.
+
+
+## Activity history and teacher student rosters
+
+Open **Overview → Student & teacher activity** as admin. The Student history and
+Teacher activity tabs let you search users and open individual timelines.
+Use **Assign students** to select an active teacher and add each of their active
+students; remove the assignment to revoke future history access. A student can
+be assigned to more than one teacher. Board/class similarity does not grant
+history access. The roster is independent of existing lesson/doubt assignments.
+
+Teachers open **Progress → My activity & student history**: My students only
+queries the teacher's own roster; My activity shows that teacher's own events.
+Students open **Progress → My activity history** for their own events.
+
+Deploy the updated `firestore.rules` before assigning students. Teacher student
+history reads require an active teacher, an active student, and an explicit
+roster entry. Roster changes can only be made by an admin. No roster permissions
+are granted to bookmarks, favourites, diaries or generated papers. Histories
+show recorded/synced data, not a reconstruction of activity before logging.
+Roster name/grade/board labels are snapshots at assignment time; remove and
+re-add to refresh them after profile changes.
