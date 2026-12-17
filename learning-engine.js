@@ -2852,7 +2852,7 @@ async function loadMock() {
   document.querySelectorAll('[data-mock]').forEach(s=>s.remove());
   await new Promise(res => {
     const s = document.createElement('script');
-    s.dataset.mock = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/mocktest.js?v=20261204-2`;
+    s.dataset.mock = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/mocktest.js?v=20261217-1`;
     s.onload = () => res(true); s.onerror = () => { console.warn('Unable to load chapter resource:', s.src); s.remove(); res(false); }; document.head.appendChild(s);
   });
   window.mockTestData
@@ -2860,9 +2860,51 @@ async function loadMock() {
     : renderComingSoon(wrap,'🎯','Mock Test','Mock test for this chapter is being prepared. Add questions in <code>mocktest.js</code>');
 }
 
+function renderChapterPracticeMenu(data, wrap) {
+  wrap.replaceChildren();
+  const groups = new Map();
+  for (const set of data.sets) {
+    const label = set.worksheet || data.title;
+    if (!groups.has(label)) {
+      const heading = document.createElement('h3');
+      heading.textContent = label;
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px';
+      wrap.append(heading, row);
+      groups.set(label, row);
+    }
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'gv-btn active';
+    const duration = set.duration || data.duration || 20;
+    button.textContent = set.title + ' · ' + set.questions.length + ' Q · ' + duration + ' min';
+    button.onclick = () => {
+      const test = {
+        ...set, duration, totalMarks: set.totalMarks || set.questions.length,
+        title: [data.title, set.worksheet, set.title].filter(Boolean).join(' · ')
+      };
+      window.mockTestData = test;
+      renderMock(test, wrap);
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.className = 'gv-btn';
+      back.textContent = '← All sets';
+      back.onclick = () => {
+        window.mockTestData = data;
+        renderChapterPracticeMenu(data, wrap);
+      };
+      wrap.prepend(back);
+    };
+    groups.get(label).append(button);
+  }
+}
+
 function renderMock(d, wrap) {
   window.p4fMockStart=Date.now();
-  if(Array.isArray(d.sets))return renderPracticeSets(d,wrap);
+  if (Array.isArray(d.sets)) {
+    if (typeof renderPracticeSets === 'function') return renderPracticeSets(d, wrap);
+    return renderChapterPracticeMenu(d, wrap);
+  }
   let html = `<div class="mock-header"><span class="mock-icon">🎯</span><div class="mock-info"><h3>${d.title}</h3><p>Test your understanding chapter-wise!</p><div class="mock-badges"><span class="mock-badge">⏱ ${d.duration} min</span><span class="mock-badge">📝 ${d.questions.length} Qs</span><span class="mock-badge">⭐ ${d.totalMarks} Marks</span></div></div></div>`;
   html += d.questions.map((q,i) =>
     `<div class="mock-q-card"><div class="mock-q-num">Question ${i+1}</div><div class="mock-q-text">${mathify(q.question)}</div>
