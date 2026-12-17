@@ -9,12 +9,12 @@ class Element{
   append(...nodes){this.children.push(...nodes);}
   replaceChildren(...nodes){this.children.forEach(n=>{n.isConnected=false});this.children=nodes;}
   setAttribute(k,v){this.attributes[k]=v;}
-  get classList(){return {add(){}}}
+  get classList(){return {add(){},remove(){}}}
   scrollIntoView(){}
 }
 const all=(n)=>[n,...n.children.flatMap(all)];
 const text=n=>all(n).map(x=>x.textContent).join(' ');
-const api=()=>{const c={document:{createElement:t=>new Element(t)},console};vm.createContext(c);vm.runInContext(src,c);return c.P4FAdminActivity};
+const api=()=>{const c={document:{createElement:t=>new Element(t)},console,confirm:()=>true};vm.createContext(c);vm.runInContext(src,c);return c.P4FAdminActivity};
 const docs=(rows)=>({docs:rows.map(([id,data])=>({id,data:()=>data}))});
 function fake(){
   const calls=[];
@@ -29,17 +29,17 @@ test('teacher directory reads only its own roster, then one selected assigned st
   const {fs,calls}=fake(),root=new Element('div');
   await api().directory(root,{fs,db:{},uid:'t1',profile:{},role:'teacher',isCurrent:()=>true});
   assert.deepEqual(calls,['teachingAssignments/t1/students']);
-  const target=all(root).find(x=>x.tag==='button'&&x.textContent.includes('Assigned student'));
+  const target=all(root).find(x=>x.tag==='button'&&text(x).includes('Assigned student'));
   assert.ok(target);target.onclick();await new Promise(r=>setImmediate(r));
   assert.deepEqual(calls,['teachingAssignments/t1/students','users/s1/activityHistory','users/s1/dashboardAttempts']);
-  assert.match(text(root),/Vectors/);all(root).find(x=>x.textContent==='Mock performance').onclick();assert.match(text(root),/Mock Test 1/);
+  assert.match(text(root),/Vectors/);all(root).find(x=>x.tag==='button'&&text(x).trim()==='Mock performance').onclick();assert.match(text(root),/Mock Test 1/);
   assert.doesNotMatch(text(root),/Assign students/);
 });
 test('student loads own history only',async()=>{
   const {fs,calls}=fake(),root=new Element('div');
   await api().directory(root,{fs,db:{},uid:'s2',profile:{},role:'student',isCurrent:()=>true});
   assert.deepEqual(calls,['users/s2/activityHistory','users/s2/dashboardAttempts']);
-  all(root).find(x=>x.textContent==='Mock performance').onclick();assert.match(text(root),/Mock Test 1/);
+  all(root).find(x=>x.tag==='button'&&text(x).trim()==='Mock performance').onclick();assert.match(text(root),/Mock Test 1/);
 });
 test('rules require roster and active roles, and protect private dashboard data',()=>{
   const rules=fs.readFileSync(path.join(__dirname,'../firestore.rules'),'utf8');
@@ -63,6 +63,7 @@ test('daily visits group by India time and retain repeats on different days',asy
   assert.match(shown,/17 Dec 2026/);assert.match(shown,/16 Dec 2026/);
   assert.equal(all(root).filter(x=>x.textContent==='Vectors · Notes').length,2);
   assert.match(shown,/CBSE · Grade 9/);
+  all(root).find(x=>x.tag==='button'&&text(x).trim()==='Custom').onclick();
   const from=all(root).find(x=>x.attributes['aria-label']==='From date');from.value='2026-12-17';from.onchange();
   assert.match(text(root),/1 recorded visit · 1 day/);
 });
@@ -76,12 +77,12 @@ test('mock performance computes correct, incorrect, unanswered, average and impr
   ]):docs([]);
   fs.getDocFromServer=async()=>({data:()=>({data:'[]'})});
   await api().render(root,{fs,db:{},uid:'s1',profile:{role:'student'}});
-  all(root).find(x=>x.textContent==='Mock performance').onclick();
+  all(root).find(x=>x.tag==='button'&&text(x).trim()==='Mock performance').onclick();
   const shown=text(root);
   assert.match(shown,/3\/4 · 75%/);
-  assert.match(shown,/Correct 3 · Incorrect 0 · Unanswered 1/);
-  assert.match(shown,/Correct 1 · Incorrect 1 · Unanswered 2/);
-  assert.match(shown,/50% Average score/);
+  assert.match(shown,/Correct 3\s+Incorrect 0\s+Unanswered 1/);
+  assert.match(shown,/Correct 1\s+Incorrect 1\s+Unanswered 2/);
+  assert.match(shown,/50%\s+Average score/);
   assert.match(shown,/\+50\.0 percentage points/);
   assert.match(shown,/1m 35s/);
   assert.match(shown,/Speed: 3\/4/);
@@ -100,10 +101,10 @@ test('admin can open either student or teacher activity; teacher view does not l
   const {fs,calls}=fake(),root=new Element('div'),get=fs.getDocsFromServer;
   fs.getDocsFromServer=async p=>{if(p==='users'){calls.push(p);return docs([['s1',{name:'Student account',role:'student'}],['t1',{name:'Teacher account',role:'teacher'}]])}return get(p)};
   await api().directory(root,{fs,db:{},uid:'admin',profile:{},role:'admin',isCurrent:()=>true});
-  all(root).find(x=>x.textContent==='Student account').onclick();await new Promise(r=>setImmediate(r));
+  all(root).find(x=>x.tag==='button'&&text(x).includes('Student account')).onclick();await new Promise(r=>setImmediate(r));
   assert.ok(calls.includes('users/s1/dashboardAttempts'));
-  all(root).find(x=>x.textContent==='Teacher activity').onclick();await new Promise(r=>setImmediate(r));
-  all(root).find(x=>x.textContent==='Teacher account').onclick();await new Promise(r=>setImmediate(r));
+  all(root).find(x=>x.tag==='button'&&text(x).trim()==='Teacher activity').onclick();await new Promise(r=>setImmediate(r));
+  all(root).find(x=>x.tag==='button'&&text(x).includes('Teacher account')).onclick();await new Promise(r=>setImmediate(r));
   assert.ok(calls.includes('users/t1/activityHistory'));assert.ok(!calls.includes('users/t1/dashboardAttempts'));
 });
 
@@ -121,4 +122,42 @@ test('learning session identifies the exact mock set and ignores stale chapter c
   const visit=window.p4fSession.current();
   assert.equal(visit.sheet,'Set 3');assert.equal(visit.group,'WS-2');assert.equal(visit.label,'Mock Tests');
   context.CUR.slug='another-chapter';assert.equal(window.p4fSession.current().sheet,undefined);
+});
+
+test('question review displays recorded answers and can filter mistakes',async()=>{
+  const {fs}=fake(),root=new Element('div');
+  fs.getDocsFromServer=async p=>p.endsWith('/dashboardAttempts')?docs([['a',{date:1710000000000,data:JSON.stringify({value:{title:'Vectors',total:2,score:1,items:[
+    {question:'Speed unit?',options:{A:'m/s',B:'m'},selected:'A',answer:'A',correct:true},
+    {question:'Acceleration unit?',options:{A:'m/s',B:'m/s²'},selected:'A',answer:'B',correct:false,explanation:'Change in velocity per second.'}
+  ]}})}]]):docs([]);
+  await api().render(root,{fs,db:{},uid:'s1',profile:{role:'student'}});
+  all(root).find(x=>x.tag==='button'&&text(x).trim()==='Mock performance').onclick();
+  const review=all(root).find(x=>x.className==='p4f-question-review');assert.ok(review);review.open=true;review.ontoggle();
+  assert.match(text(review),/Correct answer: m\/s²/);assert.match(text(review),/Student answer: m\/s/);
+  const filter=all(review).find(x=>x.attributes['aria-label']==='Questions');filter.value='incorrect';filter.onchange();
+  assert.match(text(review),/Acceleration unit/);assert.doesNotMatch(text(review),/Speed unit/);
+});
+test('same-minute identical shares group without losing records',async()=>{
+  const {fs}=fake(),root=new Element('div');
+  fs.getDocsFromServer=async()=>docs([['a',{kind:'share',title:'Acceleration',format:'PDF',createdAt:1710000000000}],['b',{kind:'share',title:'Acceleration',format:'PDF',createdAt:1710000001000}],['c',{kind:'export',title:'Acceleration',format:'PDF',createdAt:1710000000000}]]);
+  await api().render(root,{fs,db:{},uid:'t1',profile:{role:'teacher'}});
+  const group=all(root).find(x=>x.className==='p4f-event-group');assert.ok(group);
+  assert.match(text(group),/×2/);
+  assert.equal(all(group).find(x=>x.className==='p4f-event-repeats').children.length,2);
+  assert.match(text(root),/3 records/);
+});
+test('assignment page is admin-only and bulk assignment/removal writes only selected roster documents',async()=>{
+  const root=new Element('div'),calls=[],writes=[],members=new Map(),users=[['t1',{name:'Teacher',role:'teacher',status:'active'}],['s1',{name:'A Student',role:'student',status:'active',grade:'6',board:'CBSE'}],['s2',{name:'B Student',role:'student',status:'active',grade:'7',board:'CBSE'}],['s3',{name:'Disabled Student',role:'student',status:'disabled'}]];
+  const f={collection:(_db,...p)=>p.join('/'),doc:(ref,id)=>ref+'/'+id,serverTimestamp:()=>123,getDocsFromServer:async p=>{calls.push(p);return docs(p==='users'?users:[...members])},writeBatch:()=>{const changes=[];return {set:(p,v)=>changes.push(['set',p,v]),delete:p=>changes.push(['delete',p]),commit:async()=>{for(const change of changes){writes.push(change);const id=change[1].split('/').at(-1);if(change[0]==='set')members.set(id,change[2]);else members.delete(id)}}}}};
+  await api().assignments(root,{fs:f,db:{},role:'teacher'});assert.deepEqual(calls,[]);
+  await api().assignments(root,{fs:f,db:{},role:'admin',teacherUid:'t1'});assert.deepEqual(calls,['users','teachingAssignments/t1/students']);
+  assert.doesNotMatch(text(root),/Disabled Student/);
+  all(root).find(x=>x.tag==='button'&&text(x).trim()==='Select all shown').onclick();
+  await all(root).find(x=>x.tag==='button'&&text(x).trim()==='Assign selected').onclick();
+  assert.equal(members.size,2);assert.equal(writes[0][1],'teachingAssignments/t1/students/s1');
+  assert.deepEqual(Object.keys(writes[0][2]).sort(),['assignedAt','board','grade','name']);
+  all(root).find(x=>x.tag==='button'&&text(x).trim()==='Assigned (2)').onclick();
+  all(root).find(x=>x.tag==='button'&&text(x).trim()==='Select all shown').onclick();
+  await all(root).find(x=>x.tag==='button'&&text(x).trim()==='Remove selected').onclick();
+  assert.equal(members.size,0);assert.equal(writes.filter(x=>x[0]==='delete').length,2);
 });

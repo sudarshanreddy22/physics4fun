@@ -2,7 +2,43 @@
 (function(g){
   'use strict';
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
-  const btn=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b};
+  const icons={
+    users:'<circle cx="9" cy="8" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 5a3 3 0 0 1 0 6M22 21v-3a6 6 0 0 0-4-5"/>',
+    book:'<path d="M12 7v14M3 4h4a5 5 0 0 1 5 3 5 5 0 0 1 5-3h4v15h-4a6 6 0 0 0-5 2 6 6 0 0 0-5-2H3Z"/>',
+    chart:'<path d="M3 3v18h18M7 15l5-5 4 3 5-7M17 6h4v4"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/>',
+    login:'<path d="M10 17l5-5-5-5M15 12H2M14 3h6a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1h-6"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+    share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4"/>',
+    ai:'<path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4L12 2ZM20 2v4m-2-2h4M4 16v4m-2-2h4"/>',
+    cloud:'<path d="M7 18a5 5 0 1 1 .6-10A6 6 0 0 1 19 10a4 4 0 0 1 0 8M12 21V11m-4 4 4-4 4 4"/>',
+    check:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/>',
+    refresh:'<path d="M20 8A8 8 0 0 0 6 5L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/>',
+    next:'<path d="m9 5 7 7-7 7"/>',back:'<path d="m12 5-7 7 7 7M5 12h15"/>',
+    search:'<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+    play:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4Z"/>',
+    file:'<path d="M5 3h9l5 5v13H5ZM14 3v5h5M8 12h8M8 16h8"/>',
+    award:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8"/>',
+    list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>'
+  };
+  const icon=name=>{const n=el('span',null,'p4f-icon');n.setAttribute('aria-hidden','true');n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(icons[name]||icons.list)+'</svg>';return n};
+  const btn=(text,fn,symbol)=>{const b=el('button');b.type='button';b.onclick=fn;if(symbol)b.append(icon(symbol));b.append(el('span',text));return b};
+  const initials=x=>String(x.name||'?').trim().split(/\s+/).slice(0,2).map(n=>n[0]||'').join('').toUpperCase();
+  const avatar=x=>el('span',initials(x),'p4f-avatar');
+  const profileMeta=x=>[gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ');
+  function person(x){const n=el('div',null,'p4f-person-identity'),body=el('div');body.append(el('strong',x.name||'Unnamed account'));if(profileMeta(x))body.append(el('small',profileMeta(x)));n.append(avatar(x),body);return n}
+  function heading(text,name){const n=el('h3',null,'p4f-section-title');n.append(icon(name),el('span',text));return n}
+  function searchBox(placeholder,label){const wrap=el('div',null,'p4f-search'),input=el('input');input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',label);wrap.append(icon('search'),input);return {wrap,input}}
+  function pick(label,items){const wrap=el('label',null,'p4f-activity-field'),select=el('select');select.setAttribute('aria-label',label);for(const [value,text] of items){const o=el('option',text);o.value=value;select.append(o)}wrap.append(el('span',label),select);return {wrap,select}}
+  function peopleFilters(parent,items,draw){
+    const search=searchBox('Search by name or class','Search accounts'),grid=el('div',null,'p4f-filter-grid');
+    const values=(key,display)=>[...new Set(items.map(x=>String(x[key]||'')).filter(Boolean))].sort((a,b)=>display(a).localeCompare(display(b),undefined,{numeric:true})).map(v=>[v,display(v)]);
+    const grade=pick('Grade',[['','All grades'],...values('grade',gradeName)]),board=pick('Board',[['','All boards'],...values('board',boardName)]);
+    grid.append(grade.wrap,board.wrap);parent.append(search.wrap,grid);
+    search.input.oninput=grade.select.onchange=board.select.onchange=draw;
+    return x=>[x.name,x.email,profileMeta(x)].filter(Boolean).join(' ').toLowerCase().includes(search.input.value.trim().toLowerCase())&&(!grade.select.value||String(x.grade||'')===grade.select.value)&&(!board.select.value||String(x.board||'')===board.select.value);
+  }
   const ms=x=>x?.toMillis?.()||Number(x)||0;
   const date=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}):'Not recorded';
   const json=x=>{try{return JSON.parse(x?.data||'[]')}catch{return []}};
@@ -33,7 +69,7 @@
     const counts=attempted!==null&&attempted>=score?{correct:score,incorrect:attempted-score,unanswered:total-attempted,attempted}:null;
     const time=ms(data.date)||Date.parse(x.date)||0,title=x.title||'Assessment attempt';
     const stats=Object.entries(x.stats||{}).filter(([k,v])=>k!=='undefined'&&k!=='null'&&v&&Number.isFinite(v.correct)&&Number.isFinite(v.total)&&v.total>0&&v.correct>=0&&v.correct<=v.total);
-    return {id:doc.id,kind:'assessment',title,time,board:x.board||'',grade:x.grade||'',chapter:x.chapter||'',testKey:x.testKey||[x.board,x.grade,x.chapter,title].filter(Boolean).join('|'),score:usable?score:null,total:usable?total:null,percent:usable?100*score/total:null,counts,seconds:numeric(x.seconds),stats};
+    return {id:doc.id,kind:'assessment',title,time,board:x.board||'',grade:x.grade||'',chapter:x.chapter||'',testKey:x.testKey||[x.board,x.grade,x.chapter,title].filter(Boolean).join('|'),score:usable?score:null,total:usable?total:null,percent:usable?100*score/total:null,counts,seconds:numeric(x.seconds),stats,items};
   }
   function groupByDay(records){
     const map=new Map();
@@ -41,75 +77,122 @@
     return [...map].sort(([a],[b])=>b.localeCompare(a));
   }
   const attemptDetail=x=>[x.total!==null&&x.score!==null?'Score '+x.score+'/'+x.total:'Score unavailable',formatPercent(x.percent),x.counts?'Correct '+x.counts.correct+' · Incorrect '+x.counts.incorrect+' · Unanswered '+x.counts.unanswered:'',x.counts?.attempted>0?'Accuracy '+formatPercent(100*x.counts.correct/x.counts.attempted):'',Number.isFinite(x.seconds)&&x.seconds>=0?'Time '+fmtDuration(x.seconds):''].filter(Boolean).join(' · ');
-  function card(stats,value,title){const c=el('div');c.append(el('b',String(value)),el('small',title));stats.append(c)}
+  function card(stats,value,title,symbol='chart'){const c=el('div',null,'p4f-stat');c.append(icon(symbol),el('b',String(value)),el('small',title));stats.append(c)}
   function dateBounds(parent,state,redraw){
-    const controls=el('div',null,'p4f-activity-date-filter');
-    for(const [name,key] of [['From','from'],['To','to']]){
-      const label=el('label',null,'p4f-activity-field'),input=el('input');
-      input.type='date';input.value=state[key];input.setAttribute('aria-label',name+' date');
-      input.onchange=()=>{state[key]=input.value;redraw()};label.append(el('span',name),input);controls.append(label);
-    }
-    const clear=btn('Clear dates',()=>{state.from='';state.to='';redraw()});controls.append(clear);parent.append(controls);
-    if(state.from&&state.to&&state.from>state.to)parent.append(el('p','Choose an end date on or after the start date.','p4f-history-error'));
+    const controls=el('div',null,'p4f-date-controls'),presets=el('div',null,'p4f-history-tabs p4f-presets');
+    for(const [key,label] of [['all','All dates'],['1','Today'],['7','7 days'],['30','30 days'],['custom','Custom']]){
+      const b=btn(label,()=>{state.preset=key;if(key==='all'||key==='custom'){state.from='';state.to=''}else{const end=dateKey(Date.now()),start=Date.parse(end+'T00:00:00+05:30')-(Number(key)-1)*86400000;state.from=dateKey(start);state.to=end}redraw()});
+      b.setAttribute('aria-pressed',String(state.preset===key));presets.append(b);
+    }controls.append(presets);
+    if(state.preset==='custom'){
+      const inputs=el('div',null,'p4f-filter-grid');
+      for(const [name,key] of [['From','from'],['To','to']]){
+        const label=el('label',null,'p4f-activity-field'),input=el('input');input.type='date';input.value=state[key];input.setAttribute('aria-label',name+' date');
+        input.onchange=()=>{state[key]=input.value;redraw()};label.append(el('span',name),input);inputs.append(label);
+      }controls.append(inputs);
+      if(state.from&&state.to&&state.from>state.to)controls.append(el('p','Choose an end date on or after the start date.','p4f-history-error'));
+    }parent.append(controls);
   }
   const inRange=(x,state)=>{const k=dateKey(x.time);return (!state.from||k>=state.from)&&(!state.to||k<=state.to)};
-  function renderEvent(x){
-    const row=el('div',null,'p4f-history-event');
-    const mark=el('span',({learn:'↗',assessment:'✓','sign-in':'↪',generation:'✦',analysis:'✦',export:'↓',share:'↗',drive:'△'})[x.kind]||'·','p4f-history-dot');
-    const body=el('div');body.append(el('small',[shortTime(x.time),kinds[x.kind]||x.kind,resourceKind(x)].filter(Boolean).join(' · ')),el('strong',x.title||kinds[x.kind]||'Activity'));
+  function eventIcon(x){if(x.kind==='learn'){const f=resourceKind(x).toLowerCase();return /simul|video/.test(f)?'play':/mock|test|worksheet|practice/.test(f)?'check':/ppt|notes|examples/.test(f)?'book':'file'}return ({assessment:'chart','sign-in':'login',generation:'ai',analysis:'ai',export:'download',share:'share',drive:'cloud'})[x.kind]||'list'}
+  function renderEvent(x,repeat=1){
+    const row=el('div',null,'p4f-history-event'),mark=el('span',null,'p4f-history-dot p4f-event-'+eventIcon(x)),body=el('div');
+    mark.append(icon(eventIcon(x)));
+    body.append(el('small',[shortTime(x.time),kinds[x.kind]||x.kind,resourceKind(x)].filter(Boolean).join(' · ')),el('strong',x.title||kinds[x.kind]||'Activity'));
     const meta=[boardName(x.board),gradeName(x.grade),x.kind==='assessment'?attemptDetail(x):x.detail,x.kind!=='learn'&&x.count>0?x.count+' items':''].filter(Boolean);
-    if(meta.length)body.append(el('small',meta.join(' · ')));row.append(mark,body);return row;
+    if(meta.length)body.append(el('small',meta.join(' · ')));row.append(mark,body);if(repeat>1)row.append(el('span','×'+repeat,'p4f-repeat'));return row;
   }
   function renderDays(root,records,empty){
     const timeline=el('div',null,'p4f-history-timeline');
     for(const [d,items] of groupByDay(records)){
-      const day=el('section',null,'p4f-activity-day'),head=el('div',null,'p4f-activity-day-head');
-      head.append(el('strong',dayLabel(d)),el('small',items.length+' '+(items.length===1?'record':'records')));day.append(head);
-      items.forEach(x=>day.append(renderEvent(x)));timeline.append(day);
+      const day=el('div',null,'p4f-activity-day'),head=el('div',null,'p4f-activity-day-head');
+      head.append(icon('calendar'),el('strong',dayLabel(d)),el('small',items.length+' '+(items.length===1?'record':'records')));day.append(head);
+      const groups=new Map();
+      items.forEach((x,i)=>{const key=['export','share'].includes(x.kind)?JSON.stringify([Math.floor(x.time/60000),x.kind,x.title,resourceKind(x),x.board,x.grade,x.count,x.detail]):'single'+i;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)});
+      for(const list of groups.values()){
+        if(list.length===1)day.append(renderEvent(list[0]));
+        else{const detail=el('details',null,'p4f-event-group'),summary=el('summary');summary.append(renderEvent(list[0],list.length),icon('next'));detail.append(summary);const inner=el('div',null,'p4f-event-repeats');list.forEach(x=>inner.append(renderEvent(x)));detail.append(inner);day.append(detail)}
+      }timeline.append(day);
     }
-    if(!records.length)timeline.append(el('p',empty));root.append(timeline);
+    if(!records.length)timeline.append(el('p',empty,'p4f-empty'));root.append(timeline);
+  }
+  function progressTrack(value){const track=el('div',null,'p4f-mock-horizontal'),fill=el('span');fill.style.width=value+'%';track.append(fill);return track}
+  function chart(root,scored){
+    const recent=scored.slice(0,10).reverse(),wrap=el('div',null,'p4f-mock-chart'),w=Math.max(310,recent.length*66+44),h=170;
+    const points=recent.map((x,i)=>[recent.length===1?w/2:40+i*(w-68)/(recent.length-1),136-x.percent*1.08]);
+    const grid=[0,50,100].map(n=>'<line x1="32" x2="'+(w-16)+'" y1="'+(136-n*1.08)+'" y2="'+(136-n*1.08)+'" stroke="currentColor" opacity=".15"/><text x="25" y="'+(140-n*1.08)+'" text-anchor="end" font-size="10" fill="currentColor">'+n+'%</text>').join('');
+    const marks=points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#8b5cf6" stroke="white" stroke-width="1.5"/><text x="'+x+'" y="'+(y-10)+'" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">'+formatPercent(recent[i].percent)+'</text><text x="'+x+'" y="155" font-size="10" text-anchor="middle" fill="currentColor">'+dateKey(recent[i].time).slice(5)+'</text>').join('');
+    wrap.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="min-width:'+w+'px" role="img" aria-label="Recent mock test score progression">'+grid+'<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+marks+'</svg>';
+    root.append(heading('Score progression','chart'),wrap,el('small','Last '+recent.length+' scored attempt'+(recent.length===1?'':'s')+' · oldest to newest'));
+  }
+  const plain=v=>String(v??'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/?[a-z][a-z0-9]*(?:\s+[^>]*)?>/gi,'').trim();
+  function answerText(q,key){if(key===null||key===undefined||key==='')return 'Not answered';const opts=q.options;const value=Array.isArray(opts)?opts[/^\d+$/.test(String(key))?Number(key):'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(String(key).toUpperCase())]:opts?.[key];return plain(value==null?key:typeof value==='object'?value.text??value.label??key:value)}
+  function questionReview(x){
+    const details=el('details',null,'p4f-question-review'),body=el('div',null,'p4f-review-body');details.append(el('summary','Question-by-question review'),body);
+    let initialized=false;
+    details.ontoggle=()=>{
+      if(!details.open||initialized)return;initialized=true;
+      const questions=x.items.map((q,i)=>({q:q||{},i,status:q?.selected===null||q?.selected===undefined||q?.selected===''?'unanswered':q.correct===true?'correct':q.correct===false?'incorrect':'unknown'}));
+      if(!questions.some(({q})=>q.question)){body.append(el('p','Question-level details were not recorded for this attempt.','p4f-empty'));return}
+      const filter=pick('Questions',[['','All questions'],['incorrect','Incorrect'],['unanswered','Unanswered'],['correct','Correct']]),list=el('div',null,'p4f-question-list');body.append(filter.wrap,list);
+      function draw(){list.replaceChildren();for(const {q,i,status} of questions.filter(x=>!filter.select.value||x.status===filter.select.value)){
+        const row=el('div',null,'p4f-review-question'),head=el('div',null,'p4f-review-head');
+        head.append(el('b','Q'+(i+1)),el('span',({correct:'Correct',incorrect:'Incorrect',unanswered:'Unanswered',unknown:'Not recorded'})[status],'p4f-status '+status));
+        row.append(head,el('strong',plain(q.question)||'Question text not recorded'));
+        if(q.topic||q.difficulty)row.append(el('small',[q.topic,q.difficulty].filter(Boolean).join(' · ')));
+        row.append(el('p','Student answer: '+answerText(q,q.selected),'p4f-answer '+status));
+        if(q.answer!==undefined&&q.answer!==null&&q.answer!=='')row.append(el('p','Correct answer: '+answerText(q,q.answer),'p4f-answer correct'));
+        if(q.explanation)row.append(el('small',plain(q.explanation)));list.append(row);
+      }if(!list.children.length)list.append(el('p','No questions match this filter.','p4f-empty'))}
+      filter.select.onchange=draw;draw();
+    };return details;
   }
   function renderMocks(root,attempts,more,filter,state,draw){
     const exams=new Map();for(const x of attempts)if(!exams.has(x.testKey))exams.set(x.testKey,x);
-    const controls=el('div',null,'p4f-activity-field'),select=el('select');select.setAttribute('aria-label','Filter mock tests');
-    const all=el('option','All mock tests');all.value='';select.append(all);
-    for(const [key,x] of exams){const o=el('option',[x.title,boardName(x.board),gradeName(x.grade)].filter(Boolean).join(' · '));o.value=key;select.append(o)}
-    select.value=state.exam;select.onchange=()=>{state.exam=select.value;draw()};controls.append(el('span','Mock test / set'),select);root.append(controls);
-    const records=attempts.filter(x=>(!state.exam||x.testKey===state.exam)&&filter(x)).sort((a,b)=>b.time-a.time);
-    const scored=records.filter(x=>Number.isFinite(x.percent)),stats=el('div',null,'p4f-history-stats');
-    card(stats,records.length,'Attempt'+(records.length===1?'':'s')+' shown');
-    card(stats,new Set(records.map(x=>x.testKey)).size,'Completed sets');
-    card(stats,formatPercent(scored.length?scored.reduce((n,x)=>n+x.percent,0)/scored.length:null),'Average score');
-    card(stats,formatPercent(scored.length?Math.max(...scored.map(x=>x.percent)):null),'Best score');
-    card(stats,formatPercent(scored[0]?.percent),'Latest score');
-    root.append(stats,el('small',more?'Summary uses loaded attempts matching the filters. Load older records for more history.':'Summary uses recorded attempts matching the filters.'));
-    if(!records.length){root.append(el('p','No completed mock tests match these filters.'));return}
+    const chapters=[...new Map(attempts.filter(x=>x.chapter).map(x=>[JSON.stringify([x.board,x.grade,x.chapter]),x])).entries()];
+    const chapterKey=x=>JSON.stringify([x.board,x.grade,x.chapter]);
+    const chapter=pick('Chapter',[['','All chapters'],...chapters.map(([k,x])=>[k,[x.chapter,gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ')])]);
+    const exam=pick('Mock test / set',[['','All mock tests'],...[...exams].filter(([,x])=>!state.chapter||chapterKey(x)===state.chapter).map(([k,x])=>[k,[x.title,gradeName(x.grade)].filter(Boolean).join(' · ')])]);
+    exam.select.setAttribute('aria-label','Filter mock tests');chapter.select.value=state.chapter;exam.select.value=state.exam;
+    chapter.select.onchange=()=>{state.chapter=chapter.select.value;state.exam='';draw()};exam.select.onchange=()=>{state.exam=exam.select.value;draw()};
+    const controls=el('div',null,'p4f-filter-grid');controls.append(chapter.wrap,exam.wrap);root.append(controls);
+    const records=attempts.filter(x=>(!state.chapter||chapterKey(x)===state.chapter)&&(!state.exam||x.testKey===state.exam)&&filter(x)).sort((a,b)=>b.time-a.time);
+    const scored=records.filter(x=>Number.isFinite(x.percent)),stats=el('div',null,'p4f-history-stats p4f-mock-stats');
+    const avg=list=>list.reduce((n,x)=>n+x.percent,0)/list.length;
+    card(stats,records.length,'Attempts','check');card(stats,new Set(records.map(x=>x.testKey)).size,'Completed sets','book');
+    card(stats,formatPercent(avg(scored)),'Average score','chart');card(stats,formatPercent(scored.length?Math.max(...scored.map(x=>x.percent)):null),'Best score','award');card(stats,formatPercent(scored[0]?.percent),'Latest score','clock');
+    const counted=records.filter(x=>x.counts),answered=counted.reduce((n,x)=>n+x.counts.attempted,0);
+    card(stats,formatPercent(answered?100*counted.reduce((n,x)=>n+x.counts.correct,0)/answered:null),'Answer accuracy','check');
+    root.append(stats,el('small',more?'Showing loaded attempts. Load older records for more history.':'Summary uses recorded attempts matching these filters.'));
+    if(!records.length){root.append(el('p','No completed mock tests match these filters.','p4f-empty'));return}
     if(scored.length){
-      const recent=scored.slice(0,10).reverse(),chart=el('div',null,'p4f-mock-chart');
-      root.append(el('h3','Score progression · last '+recent.length+' scored attempts'));
-      for(const x of recent){
-        const col=el('div',null,'p4f-mock-column'),track=el('div',null,'p4f-mock-track'),fill=el('div',null,'p4f-mock-fill');
-        fill.style.height=x.percent+'%';track.append(fill);col.append(el('strong',formatPercent(x.percent)),track,el('small',dateKey(x.time).slice(5)));col.title=x.title+' · '+date(x.time)+' · '+attemptDetail(x);col.setAttribute('aria-label',col.title);chart.append(col);
-      }
-      root.append(chart,el('small','Each bar is one completed attempt, oldest to newest.'));
+      chart(root,scored);
       const same=scored.filter(x=>x.testKey===scored[0].testKey);
       if(same.length>1){const delta=same[0].percent-same[1].percent;root.append(el('p','Latest repeat of '+same[0].title+': '+(delta>0?'+':'')+delta.toFixed(1)+' percentage points vs previous attempt.','p4f-mock-insight'))}
-      const byExam=new Map();for(const x of scored){if(!byExam.has(x.testKey))byExam.set(x.testKey,[]);byExam.get(x.testKey).push(x)}
-      root.append(el('h3','Mock-test-wise performance'));
-      for(const list of byExam.values()){
-        const avg=list.reduce((n,x)=>n+x.percent,0)/list.length,bar=el('div',null,'p4f-mock-summary'),track=el('div',null,'p4f-mock-horizontal'),fill=el('span');
-        fill.style.width=avg+'%';track.append(fill);bar.append(el('strong',list[0].title),el('small',list.length+' scored attempt'+(list.length===1?'':'s')+' · Average '+formatPercent(avg)+' · Best '+formatPercent(Math.max(...list.map(x=>x.percent)))+' · Latest '+formatPercent(list[0].percent)),track);root.append(bar);
+      for(const [title,key,label] of [['Chapter-wise performance',chapterKey,x=>[x.chapter||'Chapter not recorded',gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ')],['Mock-test-wise performance',x=>x.testKey,x=>x.title]]){
+        const groups=new Map();for(const x of scored){const k=key(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
+        const section=el('details',null,'p4f-mock-breakdown');section.open=title.startsWith('Mock');section.append(el('summary',title));
+        for(const list of groups.values()){
+          const bar=el('div',null,'p4f-mock-summary'),head=el('div',null,'p4f-mock-attempt-head');
+          head.append(el('strong',label(list[0])),el('b',formatPercent(avg(list)),'p4f-mock-score'));
+          bar.append(head,progressTrack(avg(list)),el('small',list.length+' scored attempt'+(list.length===1?'':'s')+' · Best '+formatPercent(Math.max(...list.map(x=>x.percent)))+' · Latest '+formatPercent(list[0].percent)));section.append(bar);
+        }root.append(section);
       }
     }
-    root.append(el('h3','Completed attempts · day-wise'));
+    root.append(heading('Completed attempts · day-wise','calendar'));
     for(const [d,items] of groupByDay(records)){
-      const day=el('section',null,'p4f-activity-day'),head=el('div',null,'p4f-activity-day-head');head.append(el('strong',dayLabel(d)),el('small',items.length+' attempt'+(items.length===1?'':'s')));day.append(head);
+      const day=el('div',null,'p4f-activity-day'),head=el('div',null,'p4f-activity-day-head');head.append(icon('calendar'),el('strong',dayLabel(d)),el('small',items.length+' attempt'+(items.length===1?'':'s')));day.append(head);
       for(const x of items){
-        const item=el('article',null,'p4f-mock-attempt'),top=el('div',null,'p4f-mock-attempt-head');
-        const info=el('div');info.append(el('strong',x.title),el('small',[shortTime(x.time),boardName(x.board),gradeName(x.grade),x.chapter].filter(Boolean).join(' · ')));
-        top.append(info,el('strong',x.score===null?'—':x.score+'/'+x.total+' · '+formatPercent(x.percent),'p4f-mock-score'));item.append(top,el('small',attemptDetail(x)));
-        if(x.counts){const track=el('div',null,'p4f-mock-split');for(const [key,value] of [['correct',x.counts.correct],['incorrect',x.counts.incorrect],['unanswered',x.counts.unanswered]]){const part=el('span',null,'p4f-mock-'+key);part.style.width=(100*value/x.total)+'%';track.append(part)}track.setAttribute('aria-label','Correct '+x.counts.correct+', incorrect '+x.counts.incorrect+', unanswered '+x.counts.unanswered);item.append(track)}
-        if(x.stats.length){const details=el('details');details.append(el('summary','Topic / difficulty breakdown'));for(const [label,v] of x.stats)details.append(el('p',label+': '+v.correct+'/'+v.total+' · '+formatPercent(100*v.correct/v.total)));item.append(details)}
+        const item=el('div',null,'p4f-mock-attempt'),top=el('div',null,'p4f-mock-attempt-head'),info=el('div');info.append(el('strong',x.title),el('small',[shortTime(x.time),boardName(x.board),gradeName(x.grade),x.chapter].filter(Boolean).join(' · ')));
+        top.append(info,el('strong',x.score===null?'—':x.score+'/'+x.total+' · '+formatPercent(x.percent),'p4f-mock-score'));item.append(top);
+        if(x.counts){
+          const track=el('div',null,'p4f-mock-split'),legend=el('div',null,'p4f-mock-legend');
+          for(const [key,value] of [['correct',x.counts.correct],['incorrect',x.counts.incorrect],['unanswered',x.counts.unanswered]]){const part=el('span',null,'p4f-mock-'+key);part.style.width=(100*value/x.total)+'%';track.append(part);const label=el('span',key[0].toUpperCase()+key.slice(1)+' '+value,key);legend.append(label)}
+          track.setAttribute('aria-label','Correct '+x.counts.correct+', incorrect '+x.counts.incorrect+', unanswered '+x.counts.unanswered);item.append(track,legend);
+        }
+        item.append(el('small',[x.counts?.attempted>0?'Accuracy '+formatPercent(100*x.counts.correct/x.counts.attempted):'',Number.isFinite(x.seconds)&&x.seconds>=0?'Time '+fmtDuration(x.seconds):''].filter(Boolean).join(' · ')));
+        if(x.stats.length){const details=el('details');details.append(el('summary','Topic / difficulty breakdown'));for(const [label,v] of x.stats){const row=el('div',null,'p4f-topic-row');row.append(el('small',label+': '+v.correct+'/'+v.total+' · '+formatPercent(100*v.correct/v.total)),progressTrack(100*v.correct/v.total));details.append(row)}item.append(details)}
+        if(x.items.length)item.append(questionReview(x));else item.append(el('small','Question-level details not recorded.'));
         day.append(item);
       }root.append(day);
     }
@@ -124,7 +207,7 @@
     const read=(collection,field,cursor)=>fs.getDocsFromServer(fs.query(collection,fs.orderBy(field,'desc'),...(cursor?[fs.startAfter(cursor)]:[]),fs.limit(50)));
     const student=profile.role!=='teacher';
     let events=[],attempts=[],recent=[],days=[],eventCursor,attemptCursor,moreEvents=true,moreAttempts=student,filter=student?'learn':'all',errors=[];
-    const state={from:'',to:'',exam:''};
+    const state={from:'',to:'',exam:'',chapter:'',preset:'all'};
     const initial=await Promise.allSettled([read(eventQuery,'createdAt'),student?read(attemptQuery,'date'):Promise.resolve(null),get('recent'),get('days')]);
     if(!valid())return;
     function eventsFrom(snap){eventCursor=snap.docs.at(-1);moreEvents=snap.docs.length===50;events.push(...snap.docs.map(d=>{const x=d.data();return {...x,time:ms(x.createdAt)}}))}
@@ -139,14 +222,14 @@
     function draw(){
       if(!valid())return;
       root.replaceChildren();
-      const heading=el('div',null,'p4f-history-heading');heading.append(el('strong',profile.name||'Activity history'),btn('Refresh',()=>render(root,options)));root.append(heading);
+      const header=el('div',null,'p4f-history-heading'),identity=person({...profile,name:profile.name||'My activity'});if(profile.email)identity.children[1].append(el('small',profile.email));header.append(identity,btn('Refresh',()=>render(root,options),'refresh'));root.append(header);
       if(errors.length===initial.length-(student?0:1)){root.append(el('p','Activity history unavailable. Check access, Firebase rules and your connection.','p4f-history-error'));return}
       const stats=el('div',null,'p4f-history-stats'),last=events.find(x=>x.kind==='sign-in');
-      card(stats,date(last?.time),'Last sign-in in loaded records');card(stats,days.length,'Recorded learning days');
-      if(student)card(stats,attempts.length+(moreAttempts?'+':''),'Mock attempts loaded');else card(stats,events.filter(x=>x.kind==='generation').length+(moreEvents?'+':''),'AI generations loaded');root.append(stats);
+      card(stats,date(last?.time),'Latest recorded sign-in','login');card(stats,days.length,'Recorded learning days','calendar');
+      if(student)card(stats,attempts.length+(moreAttempts?'+':''),'Mock attempts loaded','chart');else card(stats,events.filter(x=>x.kind==='generation').length+(moreEvents?'+':''),'AI generations loaded','ai');root.append(stats);
       root.append(el('small',(profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
       if(errors.length)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
-      const tabs=el('div',null,'p4f-history-tabs');for(const [v,t] of Object.entries(filters)){const b=btn(t,()=>{filter=v;draw()});b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}root.append(tabs);
+      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const b=btn(t,()=>{filter=v;draw()},({learn:'book',assessment:'chart',all:'list',ai:'ai',signin:'login'})[v]);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}root.append(tabs);
       dateBounds(root,state,draw);
       const range=x=>inRange(x,state);
       if(filter==='assessment')renderMocks(root,attempts,moreAttempts,range,state,draw);
@@ -160,102 +243,119 @@
       if(loadEvents||loadAttempts){const older=btn('Load older records',async()=>{older.disabled=true;try{const results=await Promise.allSettled([loadEvents?read(eventQuery,'createdAt',eventCursor):Promise.resolve(null),loadAttempts?read(attemptQuery,'date',attemptCursor):Promise.resolve(null)]);if(!valid())return;if(results[0].status==='fulfilled'&&results[0].value)eventsFrom(results[0].value);if(results[1].status==='fulfilled'&&results[1].value)attemptsFrom(results[1].value);draw();if(results.some(r=>r.status==='rejected'))root.append(el('p','Some older activity could not be loaded.','p4f-history-error'))}finally{older.disabled=false}});root.append(older)}
     }draw();
   }
-  async function directory(root,{fs,db,uid,profile={},role,isCurrent}){
+  const entries=snap=>snap.docs.map(d=>({...d.data(),uid:d.id})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+  async function directory(root,{fs,db,uid,profile={},role,isCurrent=()=>root.isConnected}){
     root.classList.add('p4f-history','p4f-activity-directory');
     const rosterRef=t=>fs.collection(db,'teachingAssignments',t,'students');
     const valid=()=>isCurrent()&&root.isConnected;
-    const entries=snap=>snap.docs.map(d=>({uid:d.id,...d.data()})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
-    let mode=role==='admin'?'students':role==='teacher'?'students':'mine',revision=0;
-    const directoryHeading=el('h2',role==='admin'?'Activity history':role==='teacher'?'Class activity':'My activity history');
-    const tabs=el('div',null,'p4f-history-tabs'),content=el('div',null,'p4f-history-content');
+    let mode=role==='admin'||role==='teacher'?'students':'mine',revision=0;
+    const directoryHeading=el('h2',role==='admin'?'Activity history':role==='teacher'?'Class activity':'My activity history','p4f-directory-title');
+    const tabs=el('div',null,'p4f-history-tabs p4f-directory-tabs'),content=el('div',null,'p4f-history-content');
     root.replaceChildren(directoryHeading,tabs,content);
-    const nav=role==='admin'?[['students','Student history'],['teachers','Teacher activity'],['assign','Assign students']]:role==='teacher'?[['students','My students'],['mine','My activity']]:[];
-    const label=(x,admin=false)=>[x.name||'Unnamed account',x.grade?'Grade '+x.grade:'',x.board,admin?x.email:''].filter(Boolean).join(' · ');
-    const searchMatch=(x,q)=>label(x,role==='admin').toLowerCase().includes(q.trim().toLowerCase());
-    function selectField(text,items,admin=false){
-      const wrap=el('label',null,'p4f-activity-field');wrap.append(el('span',text));
-      const select=el('select');const empty=el('option','Select '+text.toLowerCase());empty.value='';select.append(empty);
-      for(const x of items){const o=el('option',label(x,admin));o.value=x.uid;select.append(o)}
-      wrap.append(select);return {wrap,select};
-    }
+    const nav=role==='admin'?[['students','Student activity','users'],['teachers','Teacher activity','book']]:role==='teacher'?[['students','My students','users'],['mine','My activity','clock']]:[];
+    if(!nav.length)tabs.hidden=true;
     function listPeople(items,rev){
       if(!valid()||revision!==rev)return;
       content.replaceChildren();
-      const lookup=el('input');lookup.type='search';lookup.placeholder='Search by name or class';lookup.setAttribute('aria-label','Search accounts');
-      const info=el('small');const list=el('div',null,'p4f-person-list'),history=el('div');
-      content.append(lookup,info,list,history);
+      const split=el('div',null,'p4f-directory-split'),left=el('div',null,'p4f-directory-list'),history=el('div',null,'p4f-directory-detail'),list=el('div',null,'p4f-person-list'),info=el('small');
+      const matches=peopleFilters(left,items,()=>drawPeople());left.append(info,list);split.append(left,history);content.append(split);
       let selected=null;
+      function close(){selected=null;root.classList.remove('has-selection');split.classList.remove('has-selection');history.replaceChildren(el('p','Select an account to view activity.','p4f-empty'));drawPeople()}
       function drawPeople(){
-        list.replaceChildren();const found=items.filter(x=>searchMatch(x,lookup.value));
-        info.textContent=found.length+' of '+items.length+' '+(mode==='teachers'?'teachers':'students');
-        if(!found.length)list.append(el('p',items.length?'No matching accounts.':role==='teacher'?'No students assigned. Ask your administrator to assign your students.':'No accounts found.'));
-        for(const x of found){const b=btn(label(x,role==='admin'),()=>{
-          selected=x.uid;drawPeople();
-          const pane=el('div');history.replaceChildren(pane);
-          render(pane,{fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selected===x.uid&&pane.isConnected});
-          pane.scrollIntoView({block:'nearest'});
-        });b.setAttribute('aria-pressed',String(selected===x.uid));list.append(b)}
-      }
-      lookup.oninput=drawPeople;drawPeople();
-    }
-    async function manageRoster(users,rev){
-      if(!valid()||revision!==rev)return;
-      const teachers=users.filter(x=>x.role==='teacher'&&x.status==='active'),students=users.filter(x=>x.role==='student'&&x.status==='active');
-      content.replaceChildren(el('p','Assign individual students to an active teacher. Only assigned student histories are accessible to that teacher.'));
-      const picker=selectField('Teacher',teachers,true),body=el('div');
-      content.append(picker.wrap,body);
-      let rosterRevision=0;
-      async function load(){
-        const token=++rosterRevision,teacherUid=picker.select.value;
-        const current=()=>valid()&&revision===rev&&token===rosterRevision&&picker.select.value===teacherUid;
-        body.replaceChildren();if(!teacherUid)return;
-        body.append(el('p','Loading assigned students…'));
-        try{
-          const assigned=entries(await fs.getDocsFromServer(rosterRef(teacherUid)));if(!current())return;
-          body.replaceChildren();
-          const assignedIds=new Set(assigned.map(x=>x.uid));
-          const available=students.filter(x=>!assignedIds.has(x.uid));
-          const search=el('input');search.type='search';search.placeholder='Find student by name, class or email';search.setAttribute('aria-label','Find student to assign');
-          const choice=selectField('Student',available,true);const add=btn('Assign student',async()=>{
-            const target=available.find(x=>x.uid===choice.select.value);if(!target||!current())return;
-            add.disabled=true;message.textContent='Saving assignment…';
-            try{await fs.setDoc(fs.doc(rosterRef(teacherUid),target.uid),{name:String(target.name||'Unnamed student').slice(0,100),board:String(target.board||'').slice(0,100),grade:String(target.grade||'').slice(0,20),assignedAt:fs.serverTimestamp()});if(current())await load()}
-            catch(e){if(current()){message.textContent=errorText(e);add.disabled=false}}
+        list.replaceChildren();const found=items.filter(matches);info.textContent=found.length+' of '+items.length+' '+(mode==='teachers'?'teachers':'students');
+        if(!found.length)list.append(el('p',items.length?'No matching accounts.':role==='teacher'?'No students assigned. Ask your administrator to assign your students.':'No accounts found.','p4f-empty'));
+        for(const x of found){
+          const b=btn('',()=>{
+            selected=x.uid;root.classList.add('has-selection');split.classList.add('has-selection');drawPeople();
+            const pane=el('div'),back=btn('Back to '+(mode==='teachers'?'teachers':'students'),close,'back');back.className='p4f-back';history.replaceChildren(back,pane);
+            if(role==='admin'&&mode==='teachers'&&typeof fs.getCountFromServer==='function'){
+              const count=el('small','','p4f-assigned-count');history.replaceChildren(back,count,pane);
+              fs.getCountFromServer(rosterRef(x.uid)).then(s=>{if(valid()&&selected===x.uid&&count.isConnected)count.textContent=s.data().count+' assigned students'}).catch(()=>{});
+            }
+            render(pane,{fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selected===x.uid&&pane.isConnected});
+            if(typeof matchMedia==='function'&&matchMedia('(max-width: 900px)').matches)history.scrollIntoView({block:'start'});
           });
-          const message=el('p','');message.setAttribute('role','status');
-          search.oninput=()=>{const selected=choice.select.value;choice.select.replaceChildren();const o=el('option','Select student');o.value='';choice.select.append(o);for(const x of available.filter(x=>searchMatch(x,search.value))){const o=el('option',label(x,true));o.value=x.uid;choice.select.append(o)}if([...choice.select.options].some(o=>o.value===selected))choice.select.value=selected;add.disabled=!choice.select.value};
-          choice.select.onchange=()=>add.disabled=!choice.select.value;add.disabled=true;
-          body.append(search,choice.wrap,add,message,el('h3','Assigned students ('+assigned.length+')'));
-          if(!assigned.length)body.append(el('p','No students assigned yet.'));
-          for(const x of assigned){const row=el('div',null,'p4f-roster-row');const remove=btn('Remove',async()=>{
-              if(!current()||!confirm('Remove this student from the teacher’s activity roster?'))return;
-              remove.disabled=true;try{await fs.deleteDoc(fs.doc(rosterRef(teacherUid),x.uid));if(current())await load()}catch(e){if(current()){message.textContent=errorText(e);remove.disabled=false}}
-            });row.append(el('span',label(users.find(u=>u.uid===x.uid)||x,true)),remove);body.append(row)}
-        }catch(e){if(current())body.replaceChildren(el('p',errorText(e),'p4f-history-error'))}
-      }
-      picker.select.onchange=load;
-      if(!teachers.length)body.append(el('p','No active teachers available.'));
+          b.replaceChildren(person(x),icon('next'));b.className='p4f-person-card';b.setAttribute('aria-pressed',String(selected===x.uid));list.append(b);
+        }
+      }close();
     }
     async function show(){
-      const rev=++revision;tabs.replaceChildren();
-      for(const [key,title] of nav){const b=btn(title,()=>{mode=key;show()});b.setAttribute('aria-pressed',String(mode===key));tabs.append(b)}
-      content.replaceChildren(el('p','Loading…'));
+      const rev=++revision;root.classList.remove('has-selection');tabs.replaceChildren();
+      for(const [key,title,symbol] of nav){const b=btn(title,()=>{mode=key;show()},symbol);b.setAttribute('aria-pressed',String(mode===key));tabs.append(b)}
+      content.replaceChildren(el('p','Loading…','p4f-empty'));
       try{
         if(mode==='mine'){const pane=el('div');content.replaceChildren(pane);return render(pane,{fs,db,uid,profile:{...profile,role},isCurrent:()=>valid()&&revision===rev&&pane.isConnected})}
         if(role==='teacher'){
-          // Never query the global users collection from a teacher account.
+          // Teachers NEVER query the global account directory.
           const students=entries(await fs.getDocsFromServer(rosterRef(uid)));
-          if(valid()&&revision===rev)listPeople(students,rev);
-          return;
+          if(valid()&&revision===rev)listPeople(students,rev);return;
         }
         if(role!=='admin')return;
         const users=entries(await fs.getDocsFromServer(fs.collection(db,'users')));
-        if(!valid()||revision!==rev)return;
-        if(mode==='assign')return manageRoster(users,rev);
-        listPeople(users.filter(x=>x.role===(mode==='teachers'?'teacher':'student')),rev);
-      }catch(e){if(valid()&&revision===rev)content.replaceChildren(el('p',errorText(e),'p4f-history-error'),btn('Retry',show))}
-    }
-    await show();
+        if(valid()&&revision===rev)listPeople(users.filter(x=>x.role===(mode==='teachers'?'teacher':'student')),rev);
+      }catch(e){if(valid()&&revision===rev)content.replaceChildren(el('p',errorText(e),'p4f-history-error'),btn('Retry',show,'refresh'))}
+    }await show();
+  }
+  async function assignments(root,{fs,db,role,teacherUid='',isCurrent=()=>root.isConnected}){
+    root.classList.add('p4f-history','p4f-assignments');
+    if(role!=='admin'){root.replaceChildren(el('p','Only administrators can manage assignments.'));return}
+    const valid=()=>root.isConnected&&isCurrent(),rosterRef=t=>fs.collection(db,'teachingAssignments',t,'students');
+    const title=el('h2','Student–Teacher Assignments'),body=el('div',null,'p4f-assignment-body');
+    root.replaceChildren(title,el('p','Assign students to control which student histories each teacher can access.','p4f-muted'),body);
+    try{
+      const users=entries(await fs.getDocsFromServer(fs.collection(db,'users')));if(!valid())return;
+      const teachers=users.filter(x=>x.role==='teacher'&&x.status==='active'),students=users.filter(x=>x.role==='student'&&x.status==='active'),byId=new Map(users.map(x=>[x.uid,x]));
+      const teacher=pick('Teacher',[['','Choose a teacher'],...teachers.map(x=>[x.uid,[x.name,profileMeta(x),x.email].filter(Boolean).join(' · ')])]),roster=el('div',null,'p4f-assignment-roster');
+      body.append(teacher.wrap,roster);teacher.select.value=teachers.some(x=>x.uid===teacherUid)?teacherUid:'';
+      let rev=0;
+      async function load(message=''){
+        const currentTeacher=teacher.select.value,revision=++rev,active=()=>valid()&&revision===rev&&teacher.select.value===currentTeacher;
+        roster.replaceChildren();
+        if(!currentTeacher){roster.append(el('p',teachers.length?'Choose a teacher to manage their students.':'No active teachers available.','p4f-empty'));return}
+        roster.append(el('p','Loading assigned students…','p4f-empty'));
+        try{
+          const assigned=entries(await fs.getDocsFromServer(rosterRef(currentTeacher)));if(!active())return;
+          const ids=new Set(assigned.map(x=>x.uid)),available=students.filter(x=>!ids.has(x.uid)),members=assigned.map(x=>byId.get(x.uid)||x);
+          const header=el('div',null,'p4f-assignment-header');header.append(person(teachers.find(t=>t.uid===currentTeacher)),el('strong',assigned.length+' assigned','p4f-repeat'));
+          const tabs=el('div',null,'p4f-history-tabs'),filters=el('div',null,'p4f-assignment-filters'),toolbar=el('div',null,'p4f-roster-toolbar'),list=el('div',null,'p4f-roster-list'),status=el('p',message,'p4f-muted');status.setAttribute('role','status');
+          roster.replaceChildren(header,tabs,filters,toolbar,list,status);
+          let mode='available',selected=new Set(),busy=false;
+          const matches=peopleFilters(filters,[...available,...members],()=>draw());
+          const visible=()=> (mode==='available'?available:members).filter(matches),action=btn('Assign selected',save,'users');
+          action.className='p4f-primary';
+          const selectAll=btn('Select all shown',()=>{const found=visible();if(found.length&&found.every(x=>selected.has(x.uid)))found.forEach(x=>selected.delete(x.uid));else found.forEach(x=>selected.add(x.uid));draw()},'check');
+          async function save(){
+            if(!active()||busy||!selected.size)return;
+            const remove=mode==='assigned',targets=[...(remove?members:available)].filter(x=>selected.has(x.uid));
+            if(!targets.length||remove&&!confirm('Remove '+targets.length+' selected student assignments? Their records will not be deleted.'))return;
+            busy=true;teacher.select.disabled=true;status.textContent='Saving changes…';draw();
+            let saved=0;
+            try{
+              // Each assignment validates both account documents in rules. Keep batches within the 20-access limit.
+              for(let i=0;i<targets.length;i+=8){
+                const batch=fs.writeBatch(db),chunk=targets.slice(i,i+8);
+                for(const x of chunk){const ref=fs.doc(rosterRef(currentTeacher),x.uid);if(remove)batch.delete(ref);else batch.set(ref,{name:String(x.name||'Unnamed student').slice(0,100),board:String(x.board||'').slice(0,100),grade:String(x.grade||'').slice(0,20),assignedAt:fs.serverTimestamp()})}
+                await batch.commit();saved+=chunk.length;
+              }
+              if(active())await load(saved+' student'+(saved===1?'':'s')+(remove?' removed.':' assigned.'));
+            }catch(e){if(active())await load((saved?saved+' changes saved. ':'')+errorText(e))}
+            finally{if(valid())teacher.select.disabled=false}
+          }
+          function draw(){
+            if(!active())return;
+            tabs.replaceChildren();for(const [v,t] of [['available','Available ('+available.length+')'],['assigned','Assigned ('+members.length+')']]){const b=btn(t,()=>{mode=v;selected.clear();draw()});b.disabled=busy;b.setAttribute('aria-pressed',String(mode===v));tabs.append(b)}
+            const found=visible();toolbar.replaceChildren(selectAll,el('small',selected.size+' selected'),action);
+            selectAll.disabled=busy||!found.length;action.disabled=busy||!selected.size;action.replaceChildren(icon(mode==='available'?'users':'check'),el('span',mode==='available'?'Assign selected':'Remove selected'));
+            list.replaceChildren();if(!found.length)list.append(el('p','No matching students.','p4f-empty'));
+            for(const x of found){
+              const row=el('label',null,'p4f-roster-row'),check=el('input');check.type='checkbox';check.checked=selected.has(x.uid);check.disabled=busy;check.setAttribute('aria-label','Select '+(x.name||'student'));
+              check.onchange=()=>{if(check.checked)selected.add(x.uid);else selected.delete(x.uid);draw()};row.append(check,person(x));list.append(row);
+            }
+          }draw();
+        }catch(e){if(active())roster.replaceChildren(el('p',errorText(e),'p4f-history-error'),btn('Retry',()=>load(),'refresh'))}
+      }
+      teacher.select.onchange=()=>load();await load();
+    }catch(e){if(valid())body.replaceChildren(el('p',errorText(e),'p4f-history-error'))}
   }
   function notifications(root,items,uid){
     const key='p4f-admin-notifications:'+uid;let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
@@ -270,6 +370,6 @@
       if(!list.length)root.append(el('p','No notifications here.'));
     }draw();
   }
-  g.P4FAdminActivity={render,notifications,directory};
+  g.P4FAdminActivity={render,notifications,directory,assignments};
 })(globalThis);
 

@@ -48,22 +48,8 @@ html body:has(#p4fLibraryPanel[hidden])>header #p4fWorkspaceDisplay button:is([r
 }
 
 
-/* History and notification cards */
-.p4f-history{padding:10px!important;background:#faf7ff;color:#35234f;border-radius:13px;margin:8px 0;border:1px solid #e4d9f4;text-align:left;min-width:0}
-.p4f-history-heading{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:8px;color:#5826a3}
-.p4f-history-heading button,.p4f-history-tabs button,.p4f-notice button,.p4f-history>button{padding:5px 8px!important;min-height:30px!important;width:auto!important;font-size:11px!important;line-height:1.3!important;border-radius:8px!important;background:#fff!important;border:1px solid #dbc9f3!important;color:#6130a5!important}
-.p4f-history-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:8px 0}
-.p4f-history-stats>div{padding:9px;border:1px solid #e2d7f3;border-radius:9px;background:white;display:grid;gap:5px;min-width:0}
-.p4f-history-stats b{font-size:15px;color:#6730bb;overflow-wrap:anywhere}
-.p4f-history-stats small,.p4f-history small,.p4f-notice small{font-size:11px;color:#78678b;line-height:1.4}
-.p4f-history-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
-.p4f-history-tabs button[aria-pressed=true]{background:#7138c8!important;color:white!important;border-color:#7138c8!important}
-.p4f-history-timeline{display:grid;gap:7px;margin-bottom:8px}
-.p4f-history-event{display:flex;align-items:flex-start;gap:8px;background:white;border:1px solid #e6dcf5;border-radius:10px;padding:8px}
-.p4f-history-dot{flex:0 0 26px;height:26px;display:grid;place-items:center;background:#eee3ff;border-radius:50%;color:#7439c9;font-weight:750}
-.p4f-history-event>div,.p4f-notice>div{display:grid;gap:3px;min-width:0;flex:1}
-.p4f-history-event strong,.p4f-notice strong{font-size:13px;line-height:1.4;overflow-wrap:anywhere;color:#34234f}
-.p4f-history-error{font-size:11px;color:#9c4260}
-.p4f-notice{display:flex;justify-content:space-between;align-items:center;gap:7px;background:#fff;border:1px solid #e5def0;border-radius:12px;padding:10px!important;margin:6px 0!important}
-.p4f-notice.p4f-unread{border-left:4px solid #864adb;background:#f4edff}
 .p4f-notice.hubBox{display:block}
+/* Keep announcement cards independent of the activity-history theme. */
+#roleHome .hubBox.p4f-notice{display:block;border:1px solid var(--rim);border-radius:12px;background:var(--paper);padding:10px!important;margin:6px 0!important}
+#roleHome .hubBox.p4f-notice.p4f-unread{border-left:4px solid #864adb;background:var(--wash)}
+#roleHome .hubBox .p4f-history-heading:not(.p4f-history .p4f-history-heading){display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:8px;color:var(--violet);padding:0;background:transparent;border:0}

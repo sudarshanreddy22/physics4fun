@@ -461,7 +461,7 @@ function resources(docs){
   const target=ui.home.querySelector('[data-updates]');if(target)whatsNew(target);
 }
 async function activityPage(parent){
-  const root=box('',parent),session=user;
+  const root=el('div',undefined,'p4f-activity-shell'),session=user;parent.append(root);
   root.append(el('p','Loading activity…'));
   if(!session){root.replaceChildren(el('p','Loading your account…'));return}
   try{
@@ -469,6 +469,19 @@ async function activityPage(parent){
     if(!root.isConnected||user!==session)return;
     await window.P4FAdminActivity.directory(root,{fs:f,db,uid:session.uid,profile:session.profile,role:role(),isCurrent:()=>user===session&&root.isConnected});
   }catch(e){if(root.isConnected&&user===session)root.replaceChildren(el('p','Activity unavailable. Check your connection and Firebase rules.'))}
+}
+let assignmentTeacher='';
+function openAssignments(teacherUid=''){
+  if(!ui?.admin)return;assignmentTeacher=teacherUid;ui.go('studentAssignments');
+}
+async function assignmentPage(parent){
+  const root=el('div',undefined,'p4f-activity-shell'),session=user;parent.append(root);
+  if(!session||!ui.admin){root.append(el('p','Loading your account…'));return}
+  const selected=assignmentTeacher;
+  root.append(el('p','Loading assignments…'));
+  try{const {f,db}=await firestoreFor(session.uid);if(!root.isConnected||user!==session)return;
+    await window.P4FAdminActivity.assignments(root,{fs:f,db,role:role(),teacherUid:selected,isCurrent:()=>user===session&&root.isConnected});
+  }catch(e){if(root.isConnected&&user===session)root.replaceChildren(el('p','Assignments unavailable. Check your connection and Firebase rules.'))}
 }
 function page(id){
   if(!user)return;
@@ -575,7 +588,7 @@ function bind(context){
   });
 }
 function stop(preserveStudio=false){
-  if(!preserveStudio)user?.studio?.disconnectDrive?.();
+  if(!preserveStudio){user?.studio?.disconnectDrive?.();assignmentTeacher=''}
   unsub.forEach(fn=>fn());unsub=[];clearInterval(clock);clearInterval(captureTimer);
   activity?.stop();activity=null;lastView='';lastHistory='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
 }
@@ -583,7 +596,7 @@ async function start(db,uid,profile,account){
   const previous=user?.uid===uid?user:null;
   stop(!!previous);const session=user={db,uid,profile,account:account??previous?.account,studio:previous?.studio};
   ensureStudio();
-  if(['assessments','aiStudio','doubts','staffDoubts','activity'].includes(ui?.route())&&!ui.home.hidden)ui.render();
+  if(['assessments','aiStudio','doubts','staffDoubts','activity','studentAssignments'].includes(ui?.route())&&!ui.home.hidden)ui.render();
   captureTimer=setInterval(capture,1100);clock=setInterval(updateOnly,30000);badge();
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
@@ -616,7 +629,7 @@ async function start(db,uid,profile,account){
     },e=>{if(user===session){error='Announcements unavailable · '+e.code;updateOnly()}}));
   }catch(e){if(user===session){error='Announcements unavailable. Check the connection.';updateOnly()}}
 }
-window.p4fTools={start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage};
+window.p4fTools={start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments};
 })();
 
 

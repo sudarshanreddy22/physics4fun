@@ -90,11 +90,14 @@ function overview() {
 }
 function manageTools() {
   const manage = group('Manage');
+  for(const [label,key,icon] of [['Student Management','studentMetric','cap'],['Teacher Management','teacherMetric','teacher']]){
+    manage.append(button(label,icon,()=>byId(key)?.closest('.stat')?.click()));
+  }
   for (const [label,id,icon] of [
-    ['User Management','userPanel','users'],['Content Hub','resourcePanel',2],
+    ['User Management','userPanel','users'],['Student–Teacher Assignments','studentAssignments','users'],['Content Hub','resourcePanel',2],
     ['Bookmarks','bookmarksPanel','bookmark'],['Notifications','notificationsPanel','bell'],
     ['Question Reports','reportsPanel',5],['User Requests','requestsPanel',7]
-  ]) manage.append(button(label,icon,()=>go(id)));
+  ]) manage.append(button(label,icon,()=>id==='studentAssignments'?window.p4fTools?.openAssignments():go(id)));
 }
 function progress() {
   if (admin) {overview(); group('Activity').append(button('Student & teacher activity',9,()=>go('activity')));return;}
@@ -262,12 +265,12 @@ function render() {
   if(id!==lastRoute){lastRoute=id;}
   const viewing = !panel.hidden;
   bar.hidden = dash.hidden;
-  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && id==='adminProfile'));
+  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && ['adminProfile','studentAssignments'].includes(id)));
   dash.classList.toggle('homeReplaced',!home.hidden);
   home.classList.toggle('studioHome',!home.hidden&&id==='aiStudio'&&(admin||teacher));
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
-    const active = id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':id==='staffDoubts'?'space':id)===tabs[i][2];
+    const active = id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':['staffDoubts','studentAssignments','userPanel'].includes(id)?'space':id)===tabs[i][2];
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
@@ -279,6 +282,7 @@ function render() {
     if(id==='space'&&(admin||teacher))group('',home).append(button('Doubts inbox','doubts',()=>go('staffDoubts')));
   }
   else if(id==='activity') window.p4fTools?.activityPage(home);
+  else if(id==='studentAssignments'&&admin)window.p4fTools?.assignmentPage(home);
   else if(id==='aiStudio'&&(admin||teacher)) studioHome();
   else if(id==='doubts'||id==='staffDoubts') window.p4fTools?.doubts(home);
   else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher)window.p4fTools?.publishedPapers(home);}

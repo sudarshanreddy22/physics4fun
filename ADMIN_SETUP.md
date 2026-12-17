@@ -56,10 +56,12 @@ To activate automatic restoration after a refresh or browser restart:
 
 ## Activity history and teacher student rosters
 
-Open **Overview → Student & teacher activity** as admin. The Student history and
+Open **Overview → Student & teacher activity** as admin. The Student activity and
 Teacher activity tabs let you search users and open individual timelines.
-Use **Assign students** to select an active teacher and add each of their active
-students; remove the assignment to revoke future history access. A student can
+Open **Manage → Student–Teacher Assignments** to choose an active teacher, filter the
+student directory and bulk assign or remove selected students. Active teacher
+profiles in User Management also provide a Manage students shortcut. Removing an
+assignment revokes future history access without deleting student records. A student can
 be assigned to more than one teacher. Board/class similarity does not grant
 history access. The roster is independent of existing lesson/doubt assignments.
 
@@ -86,7 +88,9 @@ when the test is opened. Dates can be filtered and older records loaded.
 The **Mock performance** tab uses the student's recorded completed attempts:
 score (correct answers / total questions), percentage, correct/incorrect/
 unanswered counts, accuracy, time, per-test averages and repeated-set
-improvement, score progression and any available topic/difficulty breakdown.
+improvement, score progression and available chapter/topic/difficulty breakdowns.
+Expand Question-by-question review for recorded student and correct answers,
+explanations and correct/incorrect/unanswered filters.
 Metrics apply to the loaded records and active filters. Older attempts lacking
 curriculum metadata or detailed answers display only their available fields.
 Client-side results and learning visits are educational activity records, not
