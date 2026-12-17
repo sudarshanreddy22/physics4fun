@@ -123,7 +123,7 @@ test('successful alternate is retained for subsequent batches without duplicate 
 });
 test('health reports both allowlisted models without claiming upstream availability',async()=>{
   const {res,calls}=await fixture({method:'GET'})();
-  assert.deepEqual(res.data,{service:'Physics4Fun Gemini API',model:'gemini-3.1-flash-lite',freeTierAlternate:'gemini-3.5-flash-lite',ready:true,paidFallback:false});
+  assert.deepEqual(res.data,{service:'Physics4Fun Gemini API',model:'gemini-3.1-flash-lite',freeTierAlternate:'gemini-3.5-flash-lite',ready:true,personalGeminiSupported:true,paidFallback:false});
   assert.equal(geminiCalls(calls).length,0);
 });
 

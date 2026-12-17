@@ -154,7 +154,7 @@ export function createHandler({fetchImpl=globalThis.fetch,env=process.env,reserv
     res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
     if(req.method==='OPTIONS')return res.status(204).end();
     const ready=!!(env.GEMINI_API_KEY?.trim()&&env.GEMINI_FREE_TIER_CONFIRMED==='true'&&env.BLOB_READ_WRITE_TOKEN);
-    if(req.method==='GET')return res.status(ready?200:503).json({service:'Physics4Fun Gemini API',model:MODEL,freeTierAlternate:ALTERNATE_MODEL,ready,paidFallback:false});
+    if(req.method==='GET')return res.status(ready?200:503).json({service:'Physics4Fun Gemini API',model:MODEL,freeTierAlternate:ALTERNATE_MODEL,ready,personalGeminiSupported:!!env.BLOB_READ_WRITE_TOKEN,paidFallback:false});
     if(req.method!=='POST')return fail(405,'POST required');
     const token=req.headers.authorization?.match(/^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/)?.[1];
     if(!token)return fail(401,'Please sign in again.');
@@ -171,7 +171,7 @@ export function createHandler({fetchImpl=globalThis.fetch,env=process.env,reserv
     // can validate a key but cannot determine its project's billing status.
     const body=req.body||{}, personal=Object.hasOwn(body,'personalGeminiKey');
     const personalKey=personal&&typeof body.personalGeminiKey==='string'?body.personalGeminiKey.trim():'';
-    if(personal&&(!/^AIza[\w-]{25,100}$/.test(personalKey)||body.freeTierConfirmed!==true))
+    if(personal&&(!/^[\x21-\x7E]{20,256}$/.test(personalKey)||body.freeTierConfirmed!==true))
       return fail(400,'Enter a valid personal Gemini API key and confirm billing is disabled.');
     const personalMode=typeof body.mode==='string'&&body.mode.startsWith('personal-')&&body.mode!=='personal-gemini-check';
     if(personalMode&&!personal)return fail(400,'Connect your personal Gemini key in Profile.');

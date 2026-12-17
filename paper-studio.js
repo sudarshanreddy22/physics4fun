@@ -222,7 +222,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   gem('#ps-gemini-connect').onclick=async()=>{
     if($('fieldset').disabled){syncGemini('Finish the current paper action first.');return}
     const key=gem('#ps-personal-key').value.trim(),button=gem('#ps-gemini-connect');
-    if(!/^AIza[\w-]{25,100}$/.test(key)||!gem('#ps-gemini-free').checked){syncGemini('Enter an API key and confirm that billing is disabled.');return}
+    if(!/^[\x21-\x7E]{20,256}$/.test(key)||!gem('#ps-gemini-free').checked){syncGemini('Enter an API key and confirm that billing is disabled.');return}
     const attempt=++geminiAttempt;button.disabled=true;syncGemini('Verifying API key…');
     try{const result=await api({mode:'personal-gemini-check',personalGeminiKey:key,freeTierConfirmed:true});
       if(!result.personalGemini||!result.verified)throw Error('Personal Gemini is not available on the deployed API yet.');

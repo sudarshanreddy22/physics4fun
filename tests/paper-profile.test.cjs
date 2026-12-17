@@ -38,7 +38,7 @@ test('Drive panel is moved to Profile; Save uses existing selected destination a
   for(const dashboard of ['admin.html','teacher.html']){
     const html=read(dashboard);
     assert.match(html,/paper-studio\.css\?v=13/);
-    assert.match(html,/paper-studio\.js\?v=13/);
+    assert.match(html,/paper-studio\.js\?v=14/);
     assert.match(html,/dashboard-tools\.js\?v=12/);
   }
 });
