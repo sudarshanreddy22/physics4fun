@@ -146,6 +146,32 @@
     const s=String(value??''),ranges=segments(s).filter(p=>p.math);
     return s.replace(/\(([A-D])\)|\b(?:option|choice)\s+([A-D])\b|^([A-D])$/gi,(m,a,b,c,index)=>ranges.some(r=>index>=r.start&&index<r.end)?m:m.replace(/[A-D]$/i,x=>String(x.toUpperCase().charCodeAt(0)-64)).replace(/\(([A-D])\)/i,(_,x)=>'('+String(x.toUpperCase().charCodeAt(0)-64)+')'));
   }
+  const roman=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+  function sectionLabel(value,style){
+    const key=String(value??'A');
+    return style==='roman'&&/^[A-J]$/.test(key)?roman[key.charCodeAt(0)-65]:key;
+  }
+  // Only relabel genuine line-start subparts, never the contents of math spans.
+  function subpartMarkers(value){
+    const s=String(value??''),ranges=segments(s).filter(p=>p.math);
+    return [...s.matchAll(/^([ \t]*)(?:\(([a-e]|iv|iii|ii|i|v)\)|([a-e]|iv|iii|ii|i|v)[.)])(?=[ \t]|$)/gm)]
+      .filter(m=>!ranges.some(r=>m.index+m[1].length>=r.start&&m.index+m[1].length<r.end))
+      .map(m=>({start:m.index+m[1].length,end:m.index+m[0].length,index:roman.map(x=>x.toLowerCase()).includes(m[2]??m[3])?roman.indexOf((m[2]??m[3]).toUpperCase()):(m[2]??m[3]).charCodeAt(0)-97}));
+  }
+  function subpartLabels(value,style){
+    let s=String(value??'');const markers=subpartMarkers(s);
+    for(const m of markers.reverse()){
+      if(m.index<0||m.index>4)continue;
+      const label=style==='roman'?roman[m.index].toLowerCase():String.fromCharCode(97+m.index);
+      s=s.slice(0,m.start)+'('+label+')'+s.slice(m.end);
+    }
+    return s;
+  }
+  function hasSubparts(value,count){
+    if(count<2)return true;
+    const indices=subpartMarkers(value).map(x=>x.index);
+    return indices.length===count&&indices.every((n,i)=>n===i);
+  }
   function formattedQuestion(value,type,style){
     const q=questionText(value,type),p=optionParts(q,type);
     if(!p.options.length)return q;
@@ -234,7 +260,8 @@
     }
     return box(0,0,0,()=>{});
   }
-  global.P4FPaperMath={parse,segments,mathml,omml,render,measure,questionText,optionParts,optionLabels,formattedQuestion};
+  global.P4FPaperMath={parse,segments,mathml,omml,render,measure,questionText,optionParts,optionLabels,formattedQuestion,sectionLabel,subpartLabels,hasSubparts};
 })(globalThis);
+
 
 

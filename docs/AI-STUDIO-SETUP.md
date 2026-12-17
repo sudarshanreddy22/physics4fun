@@ -23,3 +23,7 @@ New records begin once permissions are deployed. Existing synchronized recent le
 Up to six attachments, 2.5 MB combined, 48,000 characters of extracted notes/text. PDF, PNG, JPEG and WebP are sent inline to Gemini. DOCX/PPTX/XLSX have text extracted locally (images, formatting and complex embedded objects are not extracted); use PDF for scanned documents or layouts. TXT/MD/CSV/TSV/JSON/HTML/XML are supported as text. Legacy Office, encrypted and unsupported files must be converted. Avoid personal/confidential material; Google's free-tier data policies apply.
 
 
+
+
+## Paper format
+Select 1–30 questions (default 20), class 1–12, curriculum, mixed or individual difficulty, and a board-specific exam name or custom name. The CBSE question paper requires objective and descriptive questions; IIT Foundation is MCQ-only. Section labels may be letters or Roman numerals. Descriptive sections support 2–5 optional subparts per question, with alphabetic or Roman labels and marks per complete question. Subparts do not count as separate top-level questions. A 30-question draft may require multiple Gemini requests; the existing daily allowance remains 20 requests.

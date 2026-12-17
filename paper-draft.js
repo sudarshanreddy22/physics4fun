@@ -13,12 +13,16 @@
     const known=new Set(existing.map(q=>fingerprint(q.question)));
     return items.map((q,i)=>{
       if(fields.some(k=>typeof q?.[k]!=='string'||!q[k].trim()))throw Error('Gemini returned an incomplete question.');
-      const question=global.P4FPaperMath?.questionText(q.question,plan[i].type)??q.question;
+      const math=global.P4FPaperMath,slot=plan[i],multi=!objective.has(slot.type)&&Number(slot.subparts)>1;
+      let question=math?.questionText(q.question,slot.type)??q.question;
+      if(multi&&math&&!math.hasSubparts(question,Number(slot.subparts)))throw Error('Gemini returned incomplete subquestions. Resume to request a complete question.');
+      const label=value=>multi&&math?math.subpartLabels(value,f.subpartStyle):value;
+      question=label(question);
       if(objective.has(plan[i].type)&&!['A','B','C','D'].every(letter=>question.split('\n').some(line=>line.startsWith('('+letter+') ')&&line.slice(4).trim())))throw Error('Gemini returned a question without four complete options. Resume to try again.');
       const sig=fingerprint(question);
       if(!sig||known.has(sig))throw Error('Gemini repeated a question. Resume to request a new one.');
       known.add(sig);
-      return {...plan[i],chapter:typeof q.chapter==='string'&&q.chapter.trim()?q.chapter:f.topics,question,answer:q.answer.replace(/\r\n?/g,'\n'),solution:q.solution.replace(/\r\n?/g,'\n')};
+      return {...plan[i],chapter:typeof q.chapter==='string'&&q.chapter.trim()?q.chapter:f.topics,question,answer:label(q.answer.replace(/\r\n?/g,'\n')),solution:label(q.solution.replace(/\r\n?/g,'\n'))};
     });
   }
   async function continueJob(job,existing,request,onBatch,onProgress){
@@ -37,3 +41,4 @@
   }
   global.P4FPaperDraft={nextBatch,prepare,continueJob};
 })(globalThis);
+

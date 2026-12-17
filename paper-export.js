@@ -26,12 +26,15 @@
       add('meta',count(rows));
       let i=0;
       ordered.forEach(g=>{
-        const prefix=fields.board==='IIT Foundation'?'':'Section '+g.section+' — ';
+        const prefix=fields.board==='IIT Foundation'?'':'Section '+(global.P4FPaperMath?.sectionLabel(g.section,fields.sectionStyle)??g.section)+' — ';
         const uniform=g.rows.every(q=>q.marks===g.rows[0].marks);
         add('section',prefix+g.name+'  ('+count(g.rows)+(uniform?'  •  '+marks(g.rows[0].marks)+' each':'')+')');
         g.rows.forEach(q=>{
-          add('question',(++i)+'.  '+(global.P4FPaperMath?.formattedQuestion(q.question,q.type,fields.optionStyle)??q.question));
-          if(answers){add('answer','Answer: '+(global.P4FPaperMath?.optionLabels(q.answer,['MCQ','Assertion–reason'].includes(q.type)?fields.optionStyle:'letters')??q.answer));add('body',global.P4FPaperMath?.optionLabels(q.solution,['MCQ','Assertion–reason'].includes(q.type)?fields.optionStyle:'letters')??q.solution);}
+          const math=global.P4FPaperMath,objective=['MCQ','Assertion–reason'].includes(q.type);
+          const label=value=>objective?(math?.optionLabels(value,fields.optionStyle)??value):Number(q.subparts)>1?(math?.subpartLabels(value,fields.subpartStyle)??value):value;
+          const question=objective?(math?.formattedQuestion(q.question,q.type,fields.optionStyle)??q.question):label(q.question);
+          add('question',(++i)+'.  '+question);
+          if(answers){add('answer','Answer: '+label(q.answer));add('body',label(q.solution));}
         });
       });
     }
@@ -212,6 +215,7 @@
   }
   global.P4FPaperExport={blocks,docx,pdf,pdfFromJpegs,file,download,filename};
 })(globalThis);
+
 
 
 

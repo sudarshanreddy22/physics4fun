@@ -170,3 +170,32 @@ test('Drive config is staff-only and independent of Gemini and quota',async()=>{
  const student=await fixture({env,body,role:'student'})();assert.equal(student.res.code,403);
  const guest=await fixture({env,body,token:''})();assert.equal(guest.res.code,401);
 });
+
+
+test('30 questions fit in ordered batches while preserving the 20-request daily cap',async()=>{
+  let counter=0;
+  const body={...paper,slots:Array.from({length:30},()=>({type:'MCQ',marks:1,subparts:1}))};
+  const provider=req=>{
+    const input=JSON.parse(req.contents[0].parts[0].text);
+    assert.equal(input.slots.length,5);
+    assert.equal(input.excludeQuestions.length,counter);
+    assert.ok(input.slots.every(s=>s.subparts===1));
+    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({questions:input.slots.map(()=>({...question,question:'Question '+(++counter)}))})}]}}]});
+  };
+  const {res,reserved}=await fixture({body,provider})();
+  assert.equal(res.code,200);assert.equal(reserved,6);assert.equal(res.data.questions.length,30);
+});
+test('last partial batch receives 29 earlier questions; subparts metadata reaches Gemini',async()=>{
+  const body={...paper,slots:[{type:'Long answer',marks:5,subparts:3}],excludeQuestions:Array.from({length:29},(_,i)=>'Earlier question '+i)};
+  const provider=req=>{
+    const input=JSON.parse(req.contents[0].parts[0].text);assert.equal(input.excludeQuestions.length,29);assert.equal(input.slots[0].subparts,3);
+    assert.match(req.systemInstruction.parts[0].text,/marks are the total marks for all subparts/);
+    return Response.json({candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify({questions:[{...question,question:'(a) First\n(b) Second\n(c) Third'}]})}]}}]});
+  };
+  assert.equal((await fixture({body,provider})()).res.code,200);
+});
+test('31 questions and invalid objective subparts are rejected before quota',async()=>{
+  for(const body of [{...paper,slots:Array.from({length:31},()=>({type:'MCQ',marks:1}))},{...paper,slots:[{type:'MCQ',marks:1,subparts:2}]},{...paper,slots:[{type:'Long answer',marks:5,subparts:6}]},{...paper,excludeQuestions:Array.from({length:31},(_,i)=>'Q '+i)}]){
+    const {res,reserved}=await fixture({body})();assert.equal(res.code,400);assert.equal(reserved,0);
+  }
+});
