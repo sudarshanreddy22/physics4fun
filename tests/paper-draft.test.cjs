@@ -30,9 +30,9 @@ test('typed equations expose exact source offsets, including old undelimited not
 });
 test('question numbering and options, without type/mark badges, carry native equations into export',()=>{
   const q={...item(1),...plan[0]},blocks=E.blocks(f,[q]);
-  const question=blocks.find(x=>x.kind==='question').text;
-  assert.match(question,/^1\. +Find/);assert.doesNotMatch(question,/MCQ|\[1 mark\]/);
-  assert.match(question,/\n\(A\) .*\n\(B\) .*\n\(C\) .*\n\(D\)/);
+  const question=blocks.find(x=>x.kind==='question');
+  assert.equal(question.number,1);assert.match(question.text,/^Find/);assert.doesNotMatch(question.text,/MCQ|\[1 mark\]/);
+  assert.match(blocks.find(x=>x.kind==='options').text,/^\(A\) .*\n\(B\) .*\n\(C\) .*\n\(D\)/);
   assert.match(blocks.find(x=>x.kind==='section').text,/1 mark each/);
 });
 test('math formula click targets the exact original equation',()=>{
@@ -54,7 +54,7 @@ test('equation editor replaces one formula and keeps question prose and options'
   }
   const node=(p,t,text)=>{const e=new El(t,text);p.append(e);return e};
   const button=(p,text,fn)=>{const e=node(p,'button',text);e.onclick=fn;return e};
-  const context=vm.createContext({node,button,labeled:(p,text,tag)=>node(node(p,'label',text),tag),showMath:M.render,grow:()=>{}});
+  const context=vm.createContext({node,button,labeled:(p,text,tag)=>node(node(p,'label',text),tag),showMath:M.render,grow:()=>{},scheduleSave:()=>{}});
   vm.runInContext(s.slice(s.indexOf('  function mathEditor('),s.indexOf('  function exportFile('))+'\nthis.create=mathEditor;',context);
   const parent=new El('div'),q={question:String.raw`Find $\sqrt{2}$ (A) 3 (B) 4 (C) 5 (D) 6`};
   const ed=context.create(parent,'Question',q,'question'),part=M.segments(q.question).find(p=>p.math);
@@ -65,3 +65,4 @@ test('equation editor replaces one formula and keeps question prose and options'
   assert.equal(q.question,String.raw`Find $\frac{5}{2}$ (A) 3 (B) 4 (C) 5 (D) 6`);
   assert.ok(list(parent).some(e=>e.innerHTML?.includes('<mfrac>')));
 });
+

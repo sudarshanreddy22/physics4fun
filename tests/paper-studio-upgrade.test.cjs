@@ -23,6 +23,7 @@ test('references preserve text and inline binary, reject oversized or unsupporte
 test('export follows numeric MCQ labels in question and answer',()=>{
  const q={type:'MCQ',section:'A',sectionName:'MCQs',marks:1,question:'Find $x$.\n(A) $1$\n(B) $2$\n(C) $3$\n(D) $4$',answer:'(B)',solution:'Option B'};
  const blocks=P4FPaperExport.blocks({optionStyle:'numbers',board:'IIT Foundation'},[q],'solutions');
- assert.match(blocks.find(b=>b.kind==='question').text,/\(2\) \$2\$/);
+ assert.match(blocks.find(b=>b.kind==='options').text,/\(2\) \$2\$/);
  assert.equal(blocks.find(b=>b.kind==='answer').text,'Answer: (2)');
 });
+

@@ -42,3 +42,13 @@ test('DOCX carries editable native math and subtopic in paper/solutions',async()
   assert.equal(E.blocks(f,rows,'paper').filter(x=>x.text==='Subtopic: Vectors').length,1);
   assert.match(E.filename(f,'paper','docx'),/Vectors/);
 });
+
+test('option columns are structured and Word math remains editable inside table cells',async()=>{
+  const f={exam:'Vectors',board:'IIT Foundation',optionStyle:'numbers'};
+  const rows=[{type:'MCQ',marks:1,question:String.raw`Find $\vec{R}$. (A) $\frac{1}{2}$ (B) $\sqrt{3}$ (C) $R_x$ (D) $60^\circ$`,answer:'(B)',solution:'Result.'}];
+  const blocks=E.blocks(f,rows,'paper'),opts=blocks.find(x=>x.kind==='options');
+  assert.equal(blocks.find(x=>x.kind==='question').number,1);assert.equal(opts.options.length,4);
+  assert.match(opts.options[1],/^\(2\)/);
+  const doc=new TextDecoder().decode(await E.docx(f,rows,'paper').arrayBuffer());
+  assert.match(doc,/<w:tbl>/);assert.match(doc,/<w:tc>[\s\S]*?<m:oMath>/);assert.match(doc,/<m:f>/);assert.match(doc,/<m:rad>/);
+});

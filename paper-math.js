@@ -18,7 +18,7 @@
       const items=[];
       while(i<s.length&&s[i]!==close){
         if(/\s/.test(s[i])){spaces();continue}
-        if(s[i]==='&'){i++;continue}
+        if(s[i]==='&'){i++;items.push({k:'align'});continue}
         if(s[i]==='^'||s[i]==='_'){
           const which=s[i++]==='^'?'sup':'sub',arg=atom();
           const base=items.pop()||text('');
@@ -184,7 +184,7 @@
     const m=mathml;
     switch(n.k){
       case 'text':{const tag=n.role==='plain'?'mtext':/^[\p{L}]$/u.test(n.v)?'mi':/^\d*\.?\d+$/.test(n.v)?'mn':'mo';return '<'+tag+'>'+esc(n.v)+'</'+tag+'>'}
-      case 'seq':{const rows=rowGroups(n);return rows.length>1?'<mtable columnalign="left">'+rows.map(r=>'<mtr><mtd>'+m(seq(r))+'</mtd></mtr>').join('')+'</mtable>':'<mrow>'+n.items.map(m).join('')+'</mrow>'}
+      case 'seq':{const rows=rowGroups(n),aligned=rows.some(r=>r.some(x=>x.k==='align'));return rows.length>1?'<mtable columnalign="'+(aligned?'right left':'left')+'" columnspacing="0em">'+rows.map(r=>{const i=r.findIndex(x=>x.k==='align');return '<mtr><mtd>'+m(seq(i<0?r:r.slice(0,i)))+'</mtd>'+(aligned?'<mtd>'+m(seq(i<0?[]:r.slice(i+1)))+'</mtd>':'')+'</mtr>'}).join('')+'</mtable>':'<mrow>'+n.items.map(m).join('')+'</mrow>'}
       case 'frac':return (n.binom?'<mrow><mo>(</mo>':'')+'<mfrac'+(n.binom?' linethickness="0"':'')+'>'+m(n.a)+m(n.b)+'</mfrac>'+(n.binom?'<mo>)</mo></mrow>':'');
       case 'root':return n.degree?'<mroot>'+m(n.a)+m(n.degree)+'</mroot>':'<msqrt>'+m(n.a)+'</msqrt>';
       case 'script':{const tag=n.sub&&n.sup?'msubsup':n.sub?'msub':'msup';return '<'+tag+'>'+m(n.base)+(n.sub?m(n.sub):'')+(n.sup?m(n.sup):'')+'</'+tag+'>'}
@@ -216,6 +216,7 @@
     switch(n.k){
       case 'text':return tag('r',(n.role==='plain'?'<m:rPr><m:nor/></m:rPr>':'')+tag('t',esc(n.v)));
       case 'seq':{const rows=rowGroups(n);return rows.length>1?tag('eqArr',rows.map(r=>tag('e',m(seq(r)))).join('')):n.items.map(m).join('')}
+      case 'align':return '<m:r><m:rPr><m:aln/></m:rPr><m:t></m:t></m:r>';
       case 'frac':{const f=tag('f',(n.binom?'<m:fPr><m:type m:val="noBar"/></m:fPr>':'')+tag('num',m(n.a))+tag('den',m(n.b)));return n.binom?m(text('('))+f+m(text(')')):f}
       case 'root':return tag('rad',n.degree?tag('deg',m(n.degree))+tag('e',m(n.a)):'<m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/>'+tag('e',m(n.a)));
       case 'script':return tag(n.sub&&n.sup?'sSubSup':n.sub?'sSub':'sSup',tag('e',m(n.base))+(n.sub?tag('sub',m(n.sub)):'')+(n.sup?tag('sup',m(n.sup)):''));
@@ -231,13 +232,19 @@
     const stroke=(c,x,y,x2,y2)=>{c.beginPath();c.moveTo(x,y);c.lineTo(x2,y2);c.lineWidth=Math.max(1,size/18);c.strokeStyle=c.fillStyle;c.stroke()};
     const sub=(node,scale=1)=>measure(ctx,node,size*scale);
     if(n.k==='text'){
-      const font=(n.role!=='plain'&&/^[\p{L}]$/u.test(n.v)?'italic ':'')+size+'px "Cambria Math", "STIX Two Math", "DejaVu Sans", serif';
+      const font=(n.role!=='plain'&&/^[\p{L}]$/u.test(n.v)?'italic ':'')+size+'px "Cambria Math", "STIX Two Math", "Times New Roman", "DejaVu Serif", serif';
       ctx.save();ctx.font=font;const w=ctx.measureText(n.v).width;ctx.restore();
-      return box(w,size*.8,size*.24,(c,x,y)=>{c.save();c.font=font;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(n.v,x,y);c.restore()});
+      const pad=n.role!=='plain'&&/^[=+−×÷±∓≤≥≠≈∝↔⇒]$/.test(n.v)?size*.13:0;
+      return box(w+2*pad,size*.8,size*.24,(c,x,y)=>{c.save();c.font=font;c.textAlign='left';c.textBaseline='alphabetic';c.fillText(n.v,x+pad,y);c.restore()});
     }
     if(n.k==='seq'){
       const groups=rowGroups(n);
-      if(groups.length>1){const lines=groups.map(r=>sub(seq(r))),w=Math.max(...lines.map(b=>b.w)),height=lines.reduce((h,b)=>h+b.up+b.down+size*.22,0);return box(w,height/2,height/2,(c,x,y)=>{let t=y-height/2;for(const b of lines){b.draw(c,x,t+b.up);t+=b.up+b.down+size*.22}})}
+      if(groups.length>1){
+        const aligned=groups.some(r=>r.some(v=>v.k==='align'));
+        const lines=groups.map(r=>{const i=r.findIndex(v=>v.k==='align');const left=sub(seq(i<0?r:r.slice(0,i))),right=sub(seq(i<0?[]:r.slice(i+1)));return {left,right,up:Math.max(left.up,right.up),down:Math.max(left.down,right.down)}});
+        const leftW=Math.max(...lines.map(b=>b.left.w)),rightW=Math.max(...lines.map(b=>b.right.w)),w=leftW+rightW,height=lines.reduce((h,b)=>h+b.up+b.down+size*.25,0);
+        return box(w,height/2,height/2,(c,x,y)=>{let t=y-height/2;for(const b of lines){b.left.draw(c,x+(aligned?leftW-b.left.w:0),t+b.up);b.right.draw(c,x+leftW,t+b.up);t+=b.up+b.down+size*.25}})
+      }
       const items=n.items.map(x=>sub(x));return box(items.reduce((w,b)=>w+b.w,0),Math.max(size*.8,...items.map(b=>b.up)),Math.max(size*.24,...items.map(b=>b.down)),(c,x,y)=>{for(const b of items){b.draw(c,x,y);x+=b.w}})
     }
     if(n.k==='frac'){
@@ -262,6 +269,7 @@
   }
   global.P4FPaperMath={parse,segments,mathml,omml,render,measure,questionText,optionParts,optionLabels,formattedQuestion,sectionLabel,subpartLabels,hasSubparts};
 })(globalThis);
+
 
 
 

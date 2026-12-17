@@ -129,7 +129,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
 <div id="ps-create-view">
 <div class="ps-quota"><div class="ps-quota-main"><span>Daily AI requests</span><strong id="ps-quota-count" role="status">— / 20 left</strong><button type="button" id="ps-quota-refresh" aria-label="Refresh available requests" title="Refresh usage">↻</button></div><small id="ps-quota-detail">Checking usage…</small></div>
 <section class="ps-drive-panel" id="ps-drive-panel" aria-labelledby="ps-drive-title">
-<div class="ps-drive-head"><span class="ps-drive-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#188038" d="M8 3h6l-8 14H0z"/><path fill="#fbbc04" d="m14 3 10 17h-6L8 3z"/><path fill="#4285f4" d="M6 14h15l3 6H3z"/></svg></span><div><h3 id="ps-drive-title">Google Drive</h3></div><span id="ps-drive-state" role="status" data-phase="checking">Checking…</span></div>
+<div class="ps-drive-head"><span class="ps-drive-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#34a853" d="M8 2L0 16l4 7 8-14z"/><path fill="#fbbc04" d="M8 2h8l8 14h-8z"/><path fill="#4285f4" d="M4 23h16l4-7H8z"/></svg></span><div><h3 id="ps-drive-title">Google Drive</h3></div><span id="ps-drive-state" role="status" data-phase="checking">Checking…</span></div>
 <div id="ps-drive-connected" hidden><div class="ps-drive-info"><strong id="ps-drive-account"></strong></div><div class="ps-drive-info"><span>Folder</span><strong id="ps-drive-folder">Not selected</strong></div></div>
 <div class="ps-drive-actions"><button type="button" id="ps-drive-connect" aria-label="Connect Google Drive">Connect</button><button type="button" id="ps-drive-choose" hidden>Choose folder</button><button type="button" id="ps-drive-disconnect" hidden>Disconnect</button><button type="button" id="ps-drive-retry" hidden>Check setup</button></div>
 <output id="ps-drive-message" aria-live="polite"></output><a id="ps-drive-last-file" target="_blank" rel="noopener noreferrer" hidden>Open last saved file</a>
@@ -184,11 +184,15 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   const labels={question:'Question',answer:'Answer key',solution:'Worked solution'};
   let activePaperId=null,saveTimer=null,librarySwitch=null;
   let board='CBSE', rows=[], draftFields=null, saved=[], descControls=[], pending=null, attachments=[], analysis='';
+  let personalGeminiKey='';
   const endpoint='https://physics4fun-paper-api.vercel.app/api/generate';
   const record=(kind,data={})=>{try{const event=data.count>25?{...data,title:String(data.title||'Paper').slice(0,270)+' ('+data.count+' questions)',count:0}:data;Promise.resolve(services.record?.(kind,event)).catch(()=>{})}catch{}};
   async function api(body){
+    const key=personalGeminiKey;
+    if(key&&body.mode!=='drive-config'&&body.mode!=='personal-gemini-check')body={...body,mode:'personal-'+(body.mode||'paper'),personalGeminiKey:key,freeTierConfirmed:true};
     const token=await account.getIdToken();
-    const res=await fetch(endpoint,{method:'POST',signal:AbortSignal.timeout(['quota','drive-config'].includes(body.mode)?15000:160000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(disposed)throw Error('Account signed out.');
+    const res=await fetch(endpoint,{method:'POST',signal:AbortSignal.timeout(['quota','personal-quota','drive-config','personal-gemini-check'].includes(body.mode)?15000:160000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw Error(data.error||'Gemini service unavailable. No paid fallback is used.');
     return data;
@@ -197,20 +201,45 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     try{
       const q=await api({mode:'quota'});
       $('#ps-quota-count').textContent=q.remaining+' / '+q.limit+' left';
-      $('#ps-quota-detail').textContent='Resets '+new Date(q.resetAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'2-digit'})+' IST'+(q.ready?'':' · AI not configured');
+      $('#ps-quota-detail').textContent='Resets '+new Date(q.resetAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'2-digit'})+' IST · '+(q.personalGemini?'Personal project':'Shared API')+(q.ready?'':' · AI not configured');
     }catch{ $('#ps-quota-count').textContent='— / 20 left';$('#ps-quota-detail').textContent='Usage unavailable · tap refresh'; }
   }
   $('#ps-quota-refresh').onclick=refreshQuota;
   const drive=window.P4FIntegrations?.createDriveSession?.(account.uid);
   const drivePanel=$('#ps-drive-panel');
   drivePanel.remove();
+  const geminiPanel=document.createElement('section');
+  geminiPanel.id='ps-gemini-panel';
+  geminiPanel.innerHTML='<div class="ps-integration-head"><span class="ps-gemini-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="p4fGeminiGradient" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><path fill="url(#p4fGeminiGradient)" d="M12 0C12 7 17 12 24 12 17 12 12 17 12 24 12 17 7 12 0 12 7 12 12 7 12 0Z"/></svg></span><strong>Google Gemini</strong><span id="ps-gemini-state" role="status">Shared API</span></div><div id="ps-gemini-form"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get your Gemini API key ↗</a><label for="ps-personal-key">Personal API key</label><input type="password" id="ps-personal-key" placeholder="Paste key" autocomplete="off" spellcheck="false"><label class="ps-gemini-confirm"><input type="checkbox" id="ps-gemini-free"> My project is free tier (billing disabled).</label><button type="button" id="ps-gemini-connect">Connect</button></div><button type="button" id="ps-gemini-disconnect" hidden>Disconnect</button><small id="ps-gemini-message" role="status">Use your own Google AI Studio project quota. Key stays in this tab only.</small>';
+  const gem=q=>geminiPanel.querySelector(q);
+  let geminiAttempt=0;
+  function syncGemini(message){
+    gem('#ps-gemini-state').textContent=personalGeminiKey?'Connected':'Shared API';
+    gem('#ps-gemini-form').hidden=!!personalGeminiKey;
+    gem('#ps-gemini-disconnect').hidden=!personalGeminiKey;
+    gem('#ps-gemini-message').textContent=message||(personalGeminiKey?'Using your project quota. Key is kept only until page refresh, tab closure or sign-out.':'Use your own Google AI Studio project quota. Key stays in this tab only.');
+  }
+  gem('#ps-gemini-connect').onclick=async()=>{
+    if($('fieldset').disabled){syncGemini('Finish the current paper action first.');return}
+    const key=gem('#ps-personal-key').value.trim(),button=gem('#ps-gemini-connect');
+    if(!/^AIza[\w-]{25,100}$/.test(key)||!gem('#ps-gemini-free').checked){syncGemini('Enter an API key and confirm that billing is disabled.');return}
+    const attempt=++geminiAttempt;button.disabled=true;syncGemini('Verifying API key…');
+    try{const result=await api({mode:'personal-gemini-check',personalGeminiKey:key,freeTierConfirmed:true});
+      if(!result.personalGemini||!result.verified)throw Error('Personal Gemini is not available on the deployed API yet.');
+      if(disposed||attempt!==geminiAttempt)return;
+      if($('fieldset').disabled)throw Error('Finish the current paper action, then reconnect.');
+      personalGeminiKey=key;gem('#ps-personal-key').value='';syncGemini();refreshQuota();
+    }catch(e){if(!disposed&&attempt===geminiAttempt)syncGemini(e.message)}
+    finally{button.disabled=false}
+  };
+  gem('#ps-gemini-disconnect').onclick=()=>{if($('fieldset').disabled){syncGemini('Finish the current paper action first.');return}geminiAttempt++;personalGeminiKey='';gem('#ps-personal-key').value='';gem('#ps-gemini-free').checked=false;syncGemini();refreshQuota()};
   const driveEl=s=>drivePanel.querySelector(s);
   const driveMessage=driveEl('#ps-drive-message'),driveLink=driveEl('#ps-drive-last-file');
   let quotaLoaded=false,disposed=false;
   // The settings panel lives in Profile, not in the generation form. Both views
   // share this one staff-scoped Drive session even when the studio is detached.
   root.mountDriveProfile=host=>{
-    if(host&&drivePanel.parentNode!==host)host.insertBefore(drivePanel,host.querySelector('#p4fLibraryMenu'));
+    if(host&&drivePanel.parentNode!==host){host.append(drivePanel,geminiPanel);}
   };
   root.activate=()=>{if(!quotaLoaded){quotaLoaded=true;refreshQuota()}};
   function setDrawer(open){
@@ -258,7 +287,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   driveEl('#ps-drive-disconnect').onclick=()=>{drive?.disconnect();driveMessage.textContent='Disconnected from this Physics4Fun session.'};
   driveEl('#ps-drive-retry').onclick=refreshDrive;
   const onPageHide=()=>flush();window.addEventListener('pagehide',onPageHide);
-  root.disconnectDrive=()=>{window.removeEventListener('pagehide',onPageHide);clearTimeout(saveTimer);if(saveTimer&&activePaperId&&rows.length)saveCurrent();disposed=true;paperStore.dispose();drive?.disconnect();drivePanel.remove();root.remove()};
+  root.disconnectDrive=()=>{window.removeEventListener('pagehide',onPageHide);clearTimeout(saveTimer);if(saveTimer&&activePaperId&&rows.length)saveCurrent();disposed=true;geminiAttempt++;personalGeminiKey='';gem('#ps-personal-key').value='';geminiPanel.remove();paperStore.dispose();drive?.disconnect();drivePanel.remove();root.remove()};
 
   function refs(){return window.P4FReferences.payload(attachments,$('[name=source]').value,analysis)}
   function updateAttachments(){
@@ -641,18 +670,10 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   function printPaper(mode,f=draftFields??fields(),list=rows){
     validate(list,f);
     const w=window.open('','_blank');if(!w)throw Error('Allow pop-ups to print.');
-    const body=w.document.body;
-    body.style.cssText='font:11.5pt/1.45 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere';
-    const style=w.document.createElement('style');style.textContent='.p4f-math{display:inline-block;vertical-align:middle;max-width:100%;white-space:normal}.p4f-math-display{display:block;margin:5px 0}';body.append(style);
     const exporter=window.P4FPaperExport;
     if(!exporter){w.close();throw Error('Export tools did not load. Refresh the page.')}
-    exporter.blocks(f,list,mode).forEach(b=>{
-      if(b.kind==='pagebreak'){const page=node(body,'div');page.style.breakAfter='page';return}
-      const tag=b.kind==='title'?'h2':b.kind==='section'?'h3':b.kind==='question'?'h4':'p';
-      const el=showMath(node(body,tag),b.text);
-      if(['section','question'].includes(b.kind))el.style.breakAfter='avoid';
-      if(b.kind==='title'||b.kind==='meta')el.style.textAlign='center';
-    });
+    w.document.title=f.fileName||f.exam||'Physics4Fun';
+    exporter.printLayout(w.document,f,list,mode);
     w.document.close();w.print();record('export',{title:f.topics,format:'Print',count:list.length});
   }
   // Inline vector icons, with accessible labels and fixed compact hit areas.
@@ -670,14 +691,18 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     file:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
     share:'<path d="M20 11.5a8.5 8.5 0 0 1-12.8 7.4L3 20l1.1-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M9 8c.5 3 2 4.5 5 5l1-1 2 1c0 2-1 3-3 2-4-1-7-4-7-7 0-1 1-2 2-2l1 2-1 1"/>',
     drive:'<path d="M9 3h6l7 12-3 6H5l-3-6L9 3Zm0 0 7 12m6 0H8M5 21l4-6"/>',
-    send:'<path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/>',
+    send:'<circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.5 10.5 7-4m-7 7 7 4"/>',
     print:'<path d="M7 8V3h10v5M6 17H3V9h18v8h-3M7 14h10v7H7z"/>'
   };
-  let iconSerial=0;
+  const brandIcons={
+    drive:'<path fill="#34A853" d="M8 2L0 16l4 7 8-14z"/><path fill="#FBBC04" d="M8 2h8l8 14h-8z"/><path fill="#4285F4" d="M4 23h16l4-7H8z"/>',
+    share:'<path fill="#25D366" d="M12 1a11 11 0 0 0-9.5 16.5L1 23l5.7-1.5A11 11 0 1 0 12 1z"/><path fill="#fff" d="M12 3a9 9 0 0 0-7.8 13.5l.3.5-.9 3.4 3.5-.9.5.3A9 9 0 1 0 12 3zm-3.7 4c.3-.3.7-.3 1-.1l1.4 2.4c.2.4-.1.8-.7 1.4.6 1.5 1.9 2.7 3.4 3.4.6-.7 1-1 1.4-.7l2.4 1.3c.3.2.3.7.1 1.1-1 1.8-3.5 1.1-5.4.1-2.1-1.1-4.2-3.4-4.9-5.7-.5-1.5.1-2.6.7-3.2z"/>',
+    pdf:'<path fill="#E53935" d="M4 1h10l6 6v16H4z"/><path fill="#FFCDD2" d="M14 1v6h6z"/><path d="M8 15c4-7 5-6 4-3-1 3-4 6-3 4 2-3 8-3 7-1-1 2-5-2-5-5" fill="none" stroke="white" stroke-width="1.2"/><text x="12" y="21" text-anchor="middle" fill="white" font-size="5.2" font-weight="700" font-family="Arial">PDF</text>',
+    docx:'<path fill="#185ABD" d="M6 1h10l5 5v17H6z"/><path fill="#6BA8E5" d="M16 1v5h5z"/><path stroke="#fff" d="M12 10h6m-6 4h6m-6 4h6"/><rect x="1" y="6" width="11" height="13" rx="1" fill="#103F91"/><text x="6.5" y="15" text-anchor="middle" fill="white" font-family="Arial" font-size="8" font-weight="bold">W</text>'
+  };
   function icon(parent,name){
-    const span=node(parent,'span');span.setAttribute('aria-hidden','true');
-    const id='psIcon'+(++iconSerial);
-    span.innerHTML='<svg class="ps-control-icon" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="'+id+'" x2="1" y2="1"><stop stop-color="#b99bef"/><stop offset="1" stop-color="#6433bd"/></linearGradient></defs><rect x="2" y="3" width="26" height="26" rx="7" fill="#4b2399" stroke="none"/><rect x="2" y="1" width="26" height="26" rx="7" fill="url(#'+id+')" stroke="none"/><g transform="translate(5 4) scale(.83)" stroke="#fff" stroke-width="2.2" fill="none">'+iconPaths[name]+'</g></svg>';return span;
+    const span=node(parent,'span');span.setAttribute('aria-hidden','true');const brand=brandIcons[name];
+    span.innerHTML='<svg class="ps-control-icon '+(brand?'ps-brand-icon':'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(brand?brand:'<g stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">'+iconPaths[name]+'</g>')+'</svg>';return span;
   }
   function tool(parent,name,label,fn,theme='',visible=''){
     const b=button(parent,'',fn);b.className=visible?'ps-tool '+theme:'ps-icon-btn '+theme;
@@ -784,8 +809,8 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     scope.value=exportMode;scope.onchange=()=>{exportMode=scope.value};
     
     const bar=node(draft,'div');bar.className='ps-export-bar';
-    tool(bar,'file','Download PDF',()=>run(()=>exportFile(f,scope.value,'pdf','download')),'ps-file-pdf','PDF');
-    tool(bar,'file','Download Word DOCX',()=>run(()=>exportFile(f,scope.value,'docx','download')),'ps-file-docx','DOCX');
+    tool(bar,'pdf','Download PDF',()=>run(()=>exportFile(f,scope.value,'pdf','download')),'ps-file-pdf','PDF');
+    tool(bar,'docx','Download Word DOCX',()=>run(()=>exportFile(f,scope.value,'docx','download')),'ps-file-docx','DOCX');
     tool(bar,'print','Print selected content',()=>run(()=>printPaper(scope.value)),'','Print');
     tool(bar,'save','Save in Paper Library',()=>run(()=>{validate(rows,f);saveCurrent(true);status.textContent='Saved in Paper Library.'}),'ps-save');
     const shareRow=node(draft,'div');shareRow.className='ps-share-row';
@@ -807,16 +832,20 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
         const read=node(content,'div');read.className='ps-readable';
         const editors=node(content,'div');editors.className='ps-editors';editors.hidden=true;
         let entries=[];
-        const solution=node(a,'details');solution.className='ps-solution';const toggle=node(solution,'summary');icon(toggle,'eye');node(toggle,'span','Answer & solution');
+        const actions=node(a,'div');actions.className='ps-q-actions';
+        const solution=node(a,'div');solution.className='ps-solution';solution.hidden=true;
         const answer=node(solution,'div');answer.className='ps-answer-line';
         const explanation=node(solution,'div');explanation.className='ps-readable';
-        const actions=node(a,'div');actions.className='ps-q-actions';
         tool(actions,'refresh','Regenerate question '+number,()=>{
           a.classList.add('ps-regenerating');a.setAttribute('aria-busy','true');
           return run(async()=>{try{await generateOne([{type:q.type,marks:q.marks,section:q.section,sectionName:q.sectionName,subparts:q.subparts??1}],i,f)}finally{a.classList.remove('ps-regenerating');a.setAttribute('aria-busy','false')}});
         },'ps-refresh');
         const edit=tool(actions,'edit','Edit question '+number,()=>setEditing(editors.hidden));
         tool(actions,'trash','Remove question '+number,()=>{clearPending();rows.splice(i,1);if(!rows.length&&activePaperId){paperStore.remove(activePaperId);activePaperId=null}render();scheduleSave()},'ps-remove');
+        const toggle=button(actions,'View solution',()=>{solution.hidden=!solution.hidden;syncSolutionToggle()});
+        toggle.className='ps-solution-toggle';toggle.setAttribute('aria-expanded','false');
+        function syncSolutionToggle(){toggle.replaceChildren();node(toggle,'span',solution.hidden?'View solution':'Hide solution');node(toggle,'span',solution.hidden?'⌄':'⌃').setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded',String(!solution.hidden))}
+        syncSolutionToggle();
         function editEquation(index,part){setEditing(true,false);entries[index].openEquation(part)}
         function refreshRead(){
           const math=window.P4FPaperMath,parts=math?.optionParts(q.question,q.type);
@@ -831,7 +860,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
           showMath(explanation,math?.optionLabels(q.solution||'—',numeric)??q.solution,part=>editEquation(2,part));
         }
         function setEditing(editing,focus=true){
-          editors.hidden=!editing;read.hidden=editing;solution.hidden=editing;
+          editors.hidden=!editing;read.hidden=editing;solution.hidden=true;toggle.hidden=editing;syncSolutionToggle();
           edit.replaceChildren();icon(edit,editing?'check':'edit');edit.title=editing?'Done editing':'Edit question';edit.setAttribute('aria-label',editing?'Done editing':'Edit question');
           edit.setAttribute('aria-pressed',String(editing));
           if(editing){if(!entries.length)entries=Object.entries(labels).map(([k,label])=>mathEditor(editors,label,q,k));entries.forEach(e=>e.refresh());if(focus)entries[0].source.focus()}
@@ -877,6 +906,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   syncExam();renderSections();refreshBoard();library();paperStore.sync();refreshDrive();
   return root;
 };
+
 
 
 

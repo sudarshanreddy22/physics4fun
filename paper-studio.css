@@ -236,3 +236,36 @@ html body #paperStudio#paperStudio button .ps-control-icon{width:18px!important;
 #paperStudio .ps-lib-empty{grid-column:1/-1;margin:10px 0;background:#fff;border:1px dashed #d8caef;border-radius:10px;padding:15px;text-align:center;color:#6c5985;font-size:13px}
 @media(min-width:900px){#paperStudio #ps-library-view>#ps-saved>.ps-library-card{margin:0}}
 @media(max-width:350px){html body #paperStudio#paperStudio .ps-library-card>.ps-lib-actions button{font-size:9px!important}}
+
+
+/* Consistent paper typography and compact question tools. */
+html body #paperStudio#paperStudio #ps-draft .ps-readable,
+html body #paperStudio#paperStudio .ps-option-grid,
+html body #paperStudio#paperStudio .ps-answer-line{font-family:Cambria,"Times New Roman",serif!important;font-size:16px!important;line-height:1.5!important;color:#202020!important}
+html body #paperStudio#paperStudio .p4f-math math{font-family:"Cambria Math","STIX Two Math",math;font-size:1.08em!important}
+html body #paperStudio#paperStudio .ps-option-grid{gap:4px 12px!important;margin:5px 0!important}
+html body #paperStudio#paperStudio #ps-draft .ps-q-actions{display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:5px!important;margin:7px 0 0!important;padding:5px 0 0;border-top:1px solid #eee9f4}
+html body #paperStudio#paperStudio #ps-draft .ps-q-actions .ps-solution-toggle{margin-left:auto!important;min-height:29px!important;font-size:11px!important;padding:5px 8px!important;white-space:nowrap!important;gap:6px!important}
+html body #paperStudio#paperStudio .ps-solution-toggle span:last-child{font-size:17px;line-height:10px}
+html body #paperStudio#paperStudio .ps-control-icon.ps-brand-icon{width:19px!important;height:19px!important;min-width:19px!important;stroke:none!important}
+html body #paperStudio#paperStudio .ps-export-bar{grid-template-columns:repeat(3,minmax(0,1fr)) 34px!important}
+html body #workspaceNav #p4fIntegratedResources #ps-drive-panel,html body #workspaceNav #p4fIntegratedResources #ps-gemini-panel{background:#fff!important;color:#292044!important;border:1px solid #e0d9ee!important;border-radius:12px!important;margin:6px 0 0!important;padding:10px!important;box-shadow:0 2px 8px #120a2922!important}
+html body #workspaceNav #ps-drive-panel h3,html body #workspaceNav #ps-drive-panel .ps-drive-info strong{color:#292044!important}
+html body #workspaceNav #ps-drive-panel .ps-drive-info span,html body #workspaceNav #ps-drive-panel #ps-drive-message{color:#5e536f!important}
+html body #workspaceNav #ps-drive-panel #ps-drive-state{color:#725a9c!important}
+html body #workspaceNav #ps-drive-panel #ps-drive-state[data-phase="connected"]{color:#168247!important}
+html body #workspaceNav #ps-drive-panel #ps-drive-last-file{color:#4d278c!important}
+html body #workspaceNav #p4fIntegratedResources #ps-drive-panel button,html body #workspaceNav #p4fIntegratedResources #ps-gemini-panel button{display:inline-flex!important;justify-content:center!important;align-items:center!important;min-height:32px!important;width:auto!important;padding:6px 10px!important;margin:0!important;border-radius:7px!important;border:1px solid #ded4ee!important;background:#f4effb!important;color:#512a94!important;font:650 12px/1.2 system-ui!important;text-align:center!important}
+html body #workspaceNav #ps-gemini-panel [hidden]{display:none!important}
+#ps-gemini-panel .ps-integration-head{display:flex;gap:7px;align-items:center;font:650 13px/1.3 system-ui}
+#ps-gemini-panel .ps-gemini-mark{width:20px;height:20px;flex:0 0 20px}
+#ps-gemini-panel .ps-gemini-mark svg{width:100%;height:100%}
+#ps-gemini-state{margin-left:auto;color:#725a9c;font-size:10px;white-space:nowrap}
+#ps-gemini-form{display:grid;gap:6px;margin-top:9px}
+#ps-gemini-form a{color:#5633a3!important;text-decoration:underline;font-size:11px}
+#ps-gemini-form label,#ps-gemini-message{font:500 11px/1.35 system-ui;color:#5e536f!important}
+#ps-gemini-panel #ps-personal-key{box-sizing:border-box;width:100%;min-width:0;padding:8px;border:1px solid #d9cde9;border-radius:7px;background:white;color:#201a30;font:13px system-ui}
+#ps-gemini-panel .ps-gemini-confirm{display:flex;align-items:center;gap:5px}
+#ps-gemini-panel .ps-gemini-confirm input{flex:0 0 auto;margin:0;accent-color:#6934c7}
+#ps-gemini-message{display:block;margin-top:7px;overflow-wrap:anywhere}
+#ps-gemini-disconnect{margin-top:7px!important}

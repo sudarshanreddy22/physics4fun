@@ -13,7 +13,7 @@ function fixture({role='teacher',admin=false,status='active',providerStatus=200,
     calls.push({url,options});
     if(url.includes('accounts:lookup'))return Response.json({users:[{localId:'u1',disabled,validSince:'0',customAttributes:JSON.stringify({admin})}]});
     if(url.includes('firestore.googleapis.com'))return Response.json({fields:{role:{stringValue:role},status:{stringValue:status}}});
-    if(url.includes('generativelanguage.googleapis.com')&&provider)return provider(JSON.parse(options.body),url);
+    if(url.includes('generativelanguage.googleapis.com')&&provider)return provider(options.body?JSON.parse(options.body):null,url);
     if(url.includes('generativelanguage.googleapis.com'))return providerStatus!==200?new Response('',{status:providerStatus}):Response.json({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'hidden'},{text:bodyText??(body.mode==='enhance'?'worked explanation':JSON.stringify({questions:[question]}))}]}}]});
     throw Error('Unexpected provider '+url);
   };
@@ -199,3 +199,23 @@ test('31 questions and invalid objective subparts are rejected before quota',asy
     const {res,reserved}=await fixture({body})();assert.equal(res.code,400);assert.equal(reserved,0);
   }
 });
+
+
+const personalKey='AIza'+'X'.repeat(35);
+test('personal Gemini uses caller key rather than shared key and returns no credential',async()=>{
+  const {res,calls,reserved}=await fixture({body:{...paper,mode:'personal-paper',personalGeminiKey:personalKey,freeTierConfirmed:true},env:{BLOB_READ_WRITE_TOKEN:'mock-blob'}})();
+  assert.equal(res.code,200);assert.equal(calls.at(-1).options.headers['x-goog-api-key'],personalKey);
+  assert.equal(reserved,1);assert.ok(!JSON.stringify(res.data).includes(personalKey));
+  assert.ok(!calls.at(-1).options.body.includes(personalKey));
+});
+test('personal Gemini requires explicit free-tier confirmation',async()=>{
+  const {res,calls,reserved}=await fixture({body:{...paper,personalGeminiKey:personalKey}})();
+  assert.equal(res.code,400);assert.equal(reserved,0);assert.equal(geminiCalls(calls).length,0);
+});
+test('personal API key check uses model metadata, not generation',async()=>{
+  const {res,calls,reserved}=await fixture({body:{mode:'personal-gemini-check',personalGeminiKey:personalKey,freeTierConfirmed:true},provider:()=>Response.json({supportedGenerationMethods:['generateContent']})})();
+  assert.equal(res.code,200);assert.deepEqual(res.data,{personalGemini:true,verified:true});assert.equal(reserved,0);
+  assert.ok(!calls.at(-1).url.includes(':generateContent'));
+});
+
+test('personal mode cannot silently fall back to the shared key',async()=>{const {res,calls}=await fixture({body:{...paper,mode:'personal-paper'}})();assert.equal(res.code,400);assert.equal(geminiCalls(calls).length,0)});

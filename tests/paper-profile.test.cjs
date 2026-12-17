@@ -29,18 +29,19 @@ test('students never instantiate the staff Drive access',async()=>{
 test('Drive panel is moved to Profile; Save uses existing selected destination and redirects incomplete setup',()=>{
   const studio=read('paper-studio.js');
   assert.match(studio,/const drivePanel=\$\('#ps-drive-panel'\);\s*drivePanel\.remove\(\)/);
-  assert.match(studio,/host\.insertBefore\(drivePanel,host\.querySelector\('#p4fLibraryMenu'\)\)/);
+  assert.match(studio,/host\.append\(drivePanel,geminiPanel\)/);
   assert.match(studio,/if\(state\?\.phase==='connected'&&state\.folder\)/);
   assert.match(studio,/openDriveProfile\(\);\s*report\('Connect Google Drive and choose a folder in Profile/);
-  assert.match(studio,/root\.disconnectDrive=\(\)=>\{[^\n]+disposed=true;paperStore\.dispose\(\);drive\?\.disconnect\(\);drivePanel\.remove\(\);root\.remove\(\)\}/);
+  assert.match(studio,/root\.disconnectDrive=\(\)=>\{[^\n]+disposed=true;[^\n]+geminiPanel\.remove\(\);paperStore\.dispose\(\);drive\?\.disconnect\(\);drivePanel\.remove\(\);root\.remove\(\)\}/);
   assert.match(studio,/<details class="ps-pattern" id="ps-pattern">/);
   assert.match(studio,/if\(\$\('#ps-pattern'\)\.contains\(invalid\)\)\$\('#ps-pattern'\)\.open=true/);
   for(const dashboard of ['admin.html','teacher.html']){
     const html=read(dashboard);
-    assert.match(html,/paper-studio\.css\?v=12/);
-    assert.match(html,/paper-studio\.js\?v=12/);
+    assert.match(html,/paper-studio\.css\?v=13/);
+    assert.match(html,/paper-studio\.js\?v=13/);
     assert.match(html,/dashboard-tools\.js\?v=12/);
   }
 });
+
 
 
