@@ -27,6 +27,53 @@ function member(){return get(/databases/$(database)/documents/users/$(request.au
 function active(){return request.auth != null && member().status == 'active';}
 function studentBoards(){let b = member().board; return b == 'CBSE with IIT Foundation' ? ['CBSE','IIT Foundation','CBSE with IIT Foundation'] : b == 'CISCE Cambridge with IIT Foundation' ? ['CISCE Cambridge','ICSE','IIT Foundation','CISCE Cambridge with IIT Foundation'] : b == 'AP State with IIT Foundation' ? ['AP State','State Board','IIT Foundation','AP State with IIT Foundation'] : b in ['ICSE with IIT Foundation','Cambridge with IIT Foundation'] ? ['ICSE','CISCE Cambridge','IIT Foundation',b] : b in ['ICSE','CISCE Cambridge'] ? ['ICSE','CISCE Cambridge'] : b in ['AP State','State Board'] ? ['AP State','State Board'] : [b];}
 function teacher(){return active() && member().role == 'teacher';}
+// Each staff member owns their private drafts, including answer keys.
+match /users/{uid}/generatedPapers/{id}{
+  allow read: if request.auth != null && request.auth.uid == uid && (admin() || teacher());
+  allow create, update: if request.auth != null && request.auth.uid == uid && (admin() || teacher())
+    && request.resource.data.keys().hasAll(['owner','payload','updatedAt'])
+    && request.resource.data.keys().hasOnly(['owner','payload','updatedAt'])
+    && request.resource.data.owner == uid && request.resource.data.payload is string
+    && request.resource.data.payload.size() <= 850000 && request.resource.data.updatedAt is int;
+  allow delete: if false;
+}
+// Published copies are intentionally separate from private full drafts.
+function publishedPaperValid(d){
+  return d.keys().hasAll(['owner','board','grade','subject','title','kind','payload','updatedAt'])
+    && d.keys().hasOnly(['owner','board','grade','subject','title','kind','payload','updatedAt'])
+    && d.board in ['CBSE','ICSE','State Board','IIT Foundation']
+    && d.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']
+    && d.subject is string && d.subject.size() <= 60 && d.title is string && d.title.size() <= 180
+    && d.kind in ['Question paper','Worksheet'] && d.payload is string && d.payload.size() <= 850000
+    && d.updatedAt == request.time;
+}
+match /publishedPapers/{id}{
+  allow read: if admin() || (teacher() && resource.data.owner == request.auth.uid)
+    || (active() && member().role == 'student' && resource.data.board in studentBoards() && resource.data.grade == member().grade);
+  allow create: if (admin() || teacher()) && request.resource.data.owner == request.auth.uid
+    && publishedPaperValid(request.resource.data);
+  allow update: if (admin() || teacher()) && resource.data.owner == request.auth.uid
+    && request.resource.data.owner == resource.data.owner && publishedPaperValid(request.resource.data);
+  allow delete: if (admin() || teacher()) && resource.data.owner == request.auth.uid;
+}
+// Student questions are private to their owner, admins and assigned teachers.
+match /learningDoubts/{id}{
+  allow read: if admin() || (active() && member().role == 'student' && resource.data.uid == request.auth.uid) || assigned(resource.data);
+  allow create: if active() && member().role == 'student' && request.resource.data.uid == request.auth.uid
+    && request.resource.data.keys().hasAll(['uid','board','grade','subject','chapter','question','status','createdAt'])
+    && request.resource.data.keys().hasOnly(['uid','board','grade','subject','chapter','question','status','createdAt'])
+    && request.resource.data.board in studentBoards() && request.resource.data.grade == member().grade
+    && request.resource.data.subject is string && request.resource.data.subject.size() > 0 && request.resource.data.subject.size() <= 60
+    && request.resource.data.chapter is string && request.resource.data.chapter.size() > 0 && request.resource.data.chapter.size() <= 200
+    && request.resource.data.question is string && request.resource.data.question.size() > 0 && request.resource.data.question.size() <= 3000
+    && request.resource.data.status == 'open' && request.resource.data.createdAt == request.time;
+  allow update: if (admin() || assigned(resource.data)) && resource.data.status == 'open'
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','answer','answeredBy','answeredAt'])
+    && request.resource.data.status == 'answered' && request.resource.data.answer is string
+    && request.resource.data.answer.size() > 0 && request.resource.data.answer.size() <= 6000
+    && request.resource.data.answeredBy == request.auth.uid && request.resource.data.answeredAt == request.time;
+  allow delete: if false;
+}
 match /content/{id}{
 allow read: if admin() || (teacher() && (resource.data.createdBy == request.auth.uid || resource.data.status == 'published')) || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board in studentBoards() && resource.data.grade == member().grade);
 allow delete: if admin();
@@ -149,3 +196,4 @@ match /users/{uid}/dashboardAttempts/{attempt} {
 }
 }
 }
+

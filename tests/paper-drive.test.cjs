@@ -3,21 +3,21 @@ const source=fs.readFileSync(path.join(__dirname,'../paper-integrations.js'),'ut
 const config={clientId:'123-test.apps.googleusercontent.com',apiKey:'browser-restricted-key',projectNumber:'123'};
 const scope='https://www.googleapis.com/auth/drive.file';
 function fixture(){
-  const calls=[],auths=[],pickers=[],timers=new Map();let nextTimer=0,nextStatus=200;
+  const calls=[],auths=[],pickers=[],timers=new Map(),storage=new Map();let nextTimer=0,nextStatus=200;
   class DocsView{setIncludeFolders(){return this}setSelectFolderEnabled(){return this}setMimeTypes(){return this}}
   class PickerBuilder{
     setOAuthToken(s){this.token=s;return this}setDeveloperKey(){return this}setAppId(){return this}setOrigin(){return this}addView(){return this}setTitle(){return this}setCallback(fn){this.callback=fn;return this}build(){pickers.push(this);return this}setVisible(v){this.visible=v}
   }
-  const context=vm.createContext({Blob,AbortSignal,crypto:globalThis.crypto,location:{origin:'https://physics4fun.in'},setTimeout(fn){const id=++nextTimer;timers.set(id,fn);return id},clearTimeout(id){timers.delete(id)},google:{accounts:{oauth2:{initTokenClient(options){const auth={options,requestAccessToken(params){this.params=params}};auths.push(auth);return auth}}},picker:{DocsView,PickerBuilder,ViewId:{FOLDERS:'folders'},Action:{PICKED:'picked',CANCEL:'cancel'}}},fetch:async(url,options)=>{
+  const context=vm.createContext({sessionStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},Blob,AbortSignal,crypto:globalThis.crypto,location:{origin:'https://physics4fun.in'},setTimeout(fn){const id=++nextTimer;timers.set(id,fn);return id},clearTimeout(id){timers.delete(id)},google:{accounts:{oauth2:{initTokenClient(options){const auth={options,requestAccessToken(params){this.params=params}};auths.push(auth);return auth}}},picker:{DocsView,PickerBuilder,ViewId:{FOLDERS:'folders'},Action:{PICKED:'picked',CANCEL:'cancel'}}},fetch:async(url,options)=>{
     calls.push({url,options});const token=options.headers.Authorization;
     if(url.includes('/about?'))return Response.json({user:{emailAddress:token.includes('teacher')?'teacher@example.test':'admin@example.test',displayName:'Staff'}});
     if(nextStatus!==200)return new Response('',{status:nextStatus});
     return Response.json({id:'saved123',name:'Paper.pdf'});
   }});
   vm.runInContext(source,context);
-  const create=()=>context.P4FIntegrations.createDriveSession();
+  const create=uid=>context.P4FIntegrations.createDriveSession(uid);
   const authorize=(i,token)=>auths[i].options.callback({access_token:token,scope,expires_in:3600});
-  return {create,calls,auths,pickers,timers,authorize,setUploadStatus:n=>nextStatus=n};
+  return {create,calls,auths,pickers,timers,authorize,storage,setUploadStatus:n=>nextStatus=n};
 }
 const file=new File(['test'],'Paper.pdf',{type:'application/pdf'});
 test('missing Drive configuration is explicitly unavailable',async()=>{
@@ -55,4 +55,15 @@ test('denied Drive scope does not connect or request account info',async()=>{
 test('folder picker cancel from a save with no selected destination returns null',async()=>{
  const f=fixture(),session=f.create();await session.configure(config);const c=session.connect();await f.authorize(0,'teacher-token');await c;
  const saving=session.save(file);assert.equal(f.pickers.length,1);f.pickers[0].callback({action:'cancel'});assert.equal(await saving,null);assert.equal(f.calls.length,1);session.disconnect();
+});
+
+
+test('same-tab reload restores a verified, unexpired account and folder; signout and account isolation',async()=>{
+ const f=fixture(),first=f.create('staff1');await first.configure(config);
+ const c=first.connect();await f.authorize(0,'admin-token');await c;
+ const pick=first.chooseFolder();f.pickers[0].callback({action:'picked',docs:[{id:'folder-a',name:'Papers'}]});await pick;
+ const restored=f.create('staff1');restored.check();await restored.configure(config);
+ assert.equal(restored.state().connected,true);assert.equal(restored.state().folder.id,'folder-a');assert.equal(f.auths.length,1);
+ const other=f.create('staff2');await other.configure(config);assert.equal(other.state().connected,false);
+ restored.disconnect();const next=f.create('staff1');await next.configure(config);assert.equal(next.state().connected,false);
 });

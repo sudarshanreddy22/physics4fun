@@ -188,3 +188,24 @@ html body #paperStudio#paperStudio .ps-export-bar button{min-height:34px!importa
   html body #paperStudio#paperStudio .ps-reference .ps-upload{margin:0!important}
   html body #paperStudio#paperStudio .ps-reference #ps-attachment-list,html body #paperStudio#paperStudio .ps-reference .ps-reference-actions,html body #paperStudio#paperStudio .ps-reference #ps-reference-report,html body #paperStudio#paperStudio .ps-reference .ps-extra{grid-column:1/-1}
 }
+
+
+/* Compact library & violet dimensional icons. */
+#paperStudio .ps-lib-title{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px}
+#paperStudio .ps-lib-title h3,#paperStudio .ps-lib-title h4{font-size:15px;color:#562aa1;margin:0;overflow-wrap:anywhere}
+#paperStudio .ps-lib-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:5px;margin:7px 0}
+#paperStudio #ps-lib-search{grid-column:1/-1}
+#paperStudio .ps-lib-fav{display:flex!important;flex-direction:row!important;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+#paperStudio .ps-lib-fav input{width:16px!important;height:16px!important;flex:none}
+#paperStudio .ps-library-card{border:1px solid #e1d7f4;border-radius:12px;padding:10px;margin:6px 0;background:#fff}
+#paperStudio .ps-lib-meta,#paperStudio .ps-lib-date{font-size:12px;line-height:1.3;margin:3px 0;color:#75658c}
+#paperStudio .ps-lib-published{display:inline-block;color:#6334b5;background:#f1e8ff;border-radius:6px;padding:2px 6px;margin-left:7px}
+#paperStudio .ps-lib-options{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:5px;margin-top:6px}
+#paperStudio .ps-lib-actions{display:flex;flex-wrap:wrap;gap:4px;margin:7px 0}
+html body #paperStudio#paperStudio .ps-lib-actions button{width:auto!important;min-height:32px!important;font-size:11px!important;gap:4px!important;padding:4px 6px!important;flex:0 0 auto!important}
+html body #paperStudio#paperStudio .ps-control-icon{width:22px!important;height:22px!important;min-width:22px!important}
+#paperStudio .ps-favorite{background:#ded0ff!important}
+#paperStudio .ps-generation-icon{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important}
+#paperStudio .ps-library-card details{border-top:1px solid #e9e1f5;padding-top:5px;font-size:12px}
+#paperStudio #ps-library-state{font-size:11px;color:#6d4b9f}
+@media(min-width:900px){#paperStudio #ps-saved{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#paperStudio #ps-lib-search{grid-column:span 2}}

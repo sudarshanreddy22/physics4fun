@@ -90,3 +90,25 @@ html body #roleHome .assessmentSubtabs button[aria-selected="true"]{background:#
 #p4fAssessmentPane>.chapterPicker{margin:0 0 10px}
 #p4fAssessmentPane.assessmentStudioPane #paperStudio{margin-top:0}
 #p4fAssessmentPane.assessmentStudioPane #paperStudio>details>.ps-top{display:none!important}
+
+
+/* Five equally sized role destinations; compact without truncating labels. */
+#roleTabs button{min-width:0;max-width:190px;white-space:nowrap}
+@media(max-width:420px){#roleTabs{padding-inline:3px}#roleTabs button{font-size:10px;gap:0}#roleTabs button>span:first-child{width:29px;height:29px}}
+#roleHome .assessmentSubtabs button>span:first-child{width:25px;height:25px;display:block}
+#roleHome .assessmentSubtabs button{display:flex;justify-content:center;align-items:center;gap:7px}
+
+#roleHome .hub-doubts{max-width:100%;padding:12px;background:var(--paper);border:1px solid var(--rim);border-radius:14px}
+#roleHome .hub-doubt-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#roleHome .hub-field{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--ink);min-width:0}
+#roleHome .hub-field:has(textarea){grid-column:1/-1}
+#roleHome .hub-field :is(input,select,textarea){font:14px/1.4 system-ui;width:100%;box-sizing:border-box;padding:8px;border:1px solid var(--rim);border-radius:8px;background:var(--paper);color:var(--ink)}
+#roleHome .hub-doubt-form>button{grid-column:1/-1;background:var(--violet);color:white;justify-content:center;min-height:36px;padding:5px}
+#roleHome .hub-doubt-header{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#roleHome .hub-doubt-header h3{margin:8px auto 8px 0;font-size:15px}
+#roleHome .hub-doubt-header :is(button,select){width:auto;min-height:32px;padding:4px 8px;font-size:12px}
+#roleHome .hub-doubt-card{background:var(--paper);border:1px solid var(--rim);border-radius:10px;padding:10px;margin:6px 0;overflow-wrap:anywhere}
+#roleHome .hub-doubt-card small{display:block;font-size:11px;color:var(--violet);margin-top:4px}
+#roleHome .hub-doubt-card p{white-space:pre-wrap;margin:6px 0}
+#roleHome .hub-doubt-answer{background:var(--wash);padding:8px;border-radius:7px}
+#roleHome .hub-doubt-status{font-size:12px;color:var(--violet)}

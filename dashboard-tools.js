@@ -262,22 +262,106 @@ function probe(url,force=false){
   });
   checks.set(url,entry);return entry.promise;
 }
+const staff=()=>ui?.admin||ui?.teacher;
+async function firestoreFor(uid){
+  const f=fs??await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
+  if(user?.uid!==uid)throw Error('Account changed. Sign in again.');return {f,db:user.db};
+}
+function paperServices(uid){
+  return {
+    record:(kind,data)=>user?.uid===uid?recordActivity(kind,data):false,
+    paperCloud:{
+      async list(){const {f,db}=await firestoreFor(uid);const snap=await f.getDocs(f.collection(db,'users',uid,'generatedPapers'));return snap.docs.map(d=>{try{return JSON.parse(d.data().payload)}catch{return null}}).filter(Boolean)},
+      async put(p){const {f,db}=await firestoreFor(uid),payload=JSON.stringify(p);if(new TextEncoder().encode(payload).length>850000)throw Error('Paper too large for cloud storage.');await f.setDoc(f.doc(db,'users',uid,'generatedPapers',p.id),{owner:uid,payload,updatedAt:p.updatedAt})}
+    },
+    async publish(p){const {f,db}=await firestoreFor(uid);const fields=p.fields;
+      const title=String(fields.fileName||fields.exam||fields.topics||'Question paper').slice(0,180);
+      const questions=p.rows.map(q=>({question:String(q.question||''),marks:Number(q.marks)||1,section:String(q.section||''),sectionName:String(q.sectionName||''),type:String(q.type||'')}));
+      const payload=JSON.stringify({questions,optionStyle:fields.optionStyle||'letters',sectionStyle:fields.sectionStyle||'letters'});
+      if(new TextEncoder().encode(payload).length>850000)throw Error('Paper is too large to publish.');
+      await f.setDoc(f.doc(db,'publishedPapers',uid+'_'+p.id),{owner:uid,board:fields.board,grade:String(fields.grade),subject:String(fields.subject||''),title,kind:fields.kind,payload,updatedAt:f.serverTimestamp()});
+    },
+    async unpublish(p){const {f,db}=await firestoreFor(uid);await f.deleteDoc(f.doc(db,'publishedPapers',uid+'_'+p.id))}
+  };
+}
 function ensureStudio(){
-  if(!user?.account||!(ui?.teacher||ui?.admin)||!window.createPaperStudio)return null;
-  user.studio??=window.createPaperStudio(user.account,{record:((uid)=>(kind,data)=>user?.uid===uid?recordActivity(kind,data):false)(user.uid)});
+  if(!user?.account||!staff()||!window.createPaperStudio)return null;
+  user.studio??=window.createPaperStudio(user.account,paperServices(user.uid));
   user.studio.mountDriveProfile?.(document.getElementById('p4fIntegratedResources'));
   return user.studio;
 }
-function studio(parent){
-  const instance=ensureStudio();
-  if(!instance)return false;
-  if(instance.parentNode!==parent)parent.append(instance);
-  instance.activate?.();
-  // Opening the AI Studio tab immediately exposes the form rather than
-  // requiring another tap on the original collapsible card.
-  const details=user.studio.querySelector('#paperStudio > details');
-  if(details)details.open=true;
+function studio(parent,mode='create',switchView){
+  const instance=ensureStudio();if(!instance)return false;
+  if(instance.parentNode!==parent){if(parent.replaceChildren)parent.replaceChildren(instance);else parent.append(instance)}
+  instance.activate?.();instance.showView?.(mode,switchView);
+  const details=instance.querySelector('#paperStudio > details');if(details)details.open=true;
   return true;
+}
+const studentBoards=b=>b==='CBSE with IIT Foundation'?['CBSE','IIT Foundation','CBSE with IIT Foundation']:b==='CISCE Cambridge with IIT Foundation'?['CISCE Cambridge','ICSE','IIT Foundation',b]:b==='AP State with IIT Foundation'?['AP State','State Board','IIT Foundation',b]:['ICSE with IIT Foundation','Cambridge with IIT Foundation'].includes(b)?['ICSE','CISCE Cambridge','IIT Foundation',b]:['ICSE','CISCE Cambridge'].includes(b)?['ICSE','CISCE Cambridge']:['AP State','State Board'].includes(b)?['AP State','State Board']:[b];
+function textField(tag,label,parent,limit=0){
+  const wrap=el('label',undefined,'hub-field');wrap.append(el('span',label));const input=el(tag);if(limit)input.maxLength=limit;wrap.append(input);parent.append(wrap);return input;
+}
+function doubts(parent){
+  const section=box(staff()?'Doubts inbox':'Ask a doubt',parent);
+  section.classList.add('hub-doubts');if(!user){section.append(el('p','Loading your account…'));return}
+  const session=user,uid=session.uid,isStaff=staff(),notice=el('p','Loading…','hub-doubt-status');notice.setAttribute('role','status');
+  const form=el('div',undefined,'hub-doubt-form');section.append(form);
+  if(!isStaff){
+    const board=textField('select','Board',form);for(const b of studentBoards(session.profile.board).filter(Boolean)){const option=el('option',b);option.value=b;board.append(option)}
+    const subject=textField('input','Subject',form,60);subject.placeholder='Physics';subject.value='Physics';
+    const chapter=textField('input','Chapter / topic',form,200);
+    const question=textField('textarea','Your doubt',form,3000);question.rows=4;question.placeholder='Describe what you need help with. Do not include personal information.';
+    const key='p4f-doubt-draft:'+uid;
+    try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved){if([...board.options].some(o=>o.value===saved.board))board.value=saved.board;subject.value=saved.subject||'Physics';chapter.value=saved.chapter||'';question.value=saved.question||''}}catch{}
+    const draft=()=>{try{localStorage.setItem(key,JSON.stringify({board:board.value,subject:subject.value,chapter:chapter.value,question:question.value}))}catch{}};
+    for(const input of [board,subject,chapter,question])input.addEventListener('input',draft);
+    const send=action('Submit doubt',async()=>{
+      if(!board.value||!subject.value.trim()||!chapter.value.trim()||!question.value.trim()){notice.textContent='Enter board, subject, chapter and your question.';return}
+      send.disabled=true;notice.textContent='Submitting…';
+      try{const {f,db}=await firestoreFor(uid);await f.addDoc(f.collection(db,'learningDoubts'),{uid,board:board.value,grade:String(session.profile.grade),subject:subject.value.trim(),chapter:chapter.value.trim(),question:question.value.trim(),status:'open',createdAt:f.serverTimestamp()});question.value='';chapter.value='';draft();notice.textContent='Doubt submitted.';await load()}
+      catch(e){notice.textContent='Not submitted. Your text is retained on this device. '+(e.code==='permission-denied'?'Cloud permissions are not available.':'Try again when connected.')}
+      finally{send.disabled=false}
+    });form.append(send);
+  }
+  section.append(notice);
+  const header=el('div',undefined,'hub-doubt-header'),filter=el('select');filter.setAttribute('aria-label','Doubt status');['All','Open','Answered'].forEach(v=>filter.append(el('option',v)));
+  header.append(el('h3',isStaff?'Student doubts':'My doubts'),filter,action('Refresh',()=>load()));section.append(header);
+  const list=el('div');section.append(list);let data=[];
+  function display(){
+    list.replaceChildren();const visible=data.filter(d=>filter.value==='All'||d.status===filter.value.toLowerCase());if(!visible.length)list.append(el('p','No matching doubts.'));
+    for(const d of visible){
+      const card=el('article',undefined,'hub-doubt-card');card.append(el('strong',d.subject+' · '+d.chapter),el('small',d.board+' · Class '+d.grade+' · '+(d.createdAt?.toMillis?fmt(d.createdAt.toMillis()):'Pending sync')+' · '+(d.status==='answered'?'Answered':'Open')),el('p',d.question));
+      if(d.answer){card.append(el('strong','Teacher response'),el('p',d.answer,'hub-doubt-answer'))}
+      if(isStaff&&d.status==='open'){
+        const reply=textField('textarea','Your answer',card,6000);reply.rows=3;
+        const respond=action('Send answer',async()=>{if(!reply.value.trim())return;respond.disabled=true;try{const {f,db}=await firestoreFor(uid);await f.updateDoc(f.doc(db,'learningDoubts',d.id),{status:'answered',answer:reply.value.trim(),answeredBy:uid,answeredAt:f.serverTimestamp()});notice.textContent='Answer sent.';await load()}catch(e){notice.textContent='Answer not saved. '+(e.code||'Retry.');respond.disabled=false}});card.append(respond);
+      }list.append(card);
+    }
+  }
+  filter.onchange=display;
+  async function load(){
+    try{const {f,db}=await firestoreFor(uid);let q=f.collection(db,'learningDoubts');
+      if(!isStaff)q=f.query(q,f.where('uid','==',uid));
+      else if(!ui.admin){const a=await f.getDoc(f.doc(db,'teachingAssignments',uid));if(!a.exists()){notice.textContent='Ask your admin to assign a board, class and subject to see student doubts.';return}const d=a.data();q=f.query(q,f.where('board','==',d.board),f.where('grade','==',d.grade),f.where('subject','==',d.subject))}
+      const snap=await f.getDocs(q);if(user?.uid!==uid||!section.isConnected)return;data=snap.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(b.createdAt?.toMillis()||0)-(a.createdAt?.toMillis()||0));notice.textContent='';display();
+    }catch(e){notice.textContent='Doubts unavailable. '+(e.code==='permission-denied'?'Firebase rules may need updating.':'Check your connection.')}
+  }
+  load();
+}
+async function publishedPapers(parent){
+  if(staff()||!user||!user.profile.board)return;
+  const uid=user.uid,profile=user.profile,section=box('Published papers',parent);section.classList.add('hub-doubts');
+  const message=el('p','Loading published papers…');section.append(message);
+  try{const {f,db}=await firestoreFor(uid);
+    const ref=f.collection(db,'publishedPapers'),q=f.query(ref,f.where('board','in',studentBoards(profile.board)),f.where('grade','==',String(profile.grade)));
+    const snap=await f.getDocs(q);if(user?.uid!==uid||!section.isConnected)return;
+    message.textContent=snap.empty?'No papers published for your class yet.':'';
+    for(const doc of snap.docs.sort((a,b)=>(b.data().updatedAt?.toMillis()||0)-(a.data().updatedAt?.toMillis()||0))){
+      const d=doc.data(),details=el('details',undefined,'hub-doubt-card');details.append(el('summary',d.title),el('small',d.subject+' · '+d.kind+' · '+d.board+' · Class '+d.grade));
+      try{const paper=JSON.parse(d.payload),questions=paper.questions||[];let previous='';questions.forEach((item,i)=>{if(item.section!==previous){previous=item.section;details.append(el('h4','Section '+(window.P4FPaperMath?.sectionLabel(item.section,paper.sectionStyle)||item.section)+' · '+item.sectionName))}const line=el('p');line.append(document.createTextNode((i+1)+'. '));const text=el('span');const value=window.P4FPaperMath?.optionLabels(item.question,paper.optionStyle)||item.question;if(window.P4FPaperMath)window.P4FPaperMath.render(text,value);else text.textContent=value;line.append(text);details.append(line)})}catch{details.append(el('p','This paper could not be displayed.'))}
+      section.append(details);
+    }
+  }catch(e){message.textContent='Published papers unavailable. '+(e.code==='permission-denied'?'Cloud permissions not ready.':'Try again later.')}
 }
 function decorate(){
   const current=api()?.current();
@@ -481,7 +565,7 @@ async function start(db,uid,profile,account){
   const previous=user?.uid===uid?user:null;
   stop(!!previous);const session=user={db,uid,profile,account:account??previous?.account,studio:previous?.studio};
   ensureStudio();
-  if(ui?.route()==='assessments'&&!ui.home.hidden)ui.render();
+  if(['assessments','aiStudio','doubts','staffDoubts'].includes(ui?.route())&&!ui.home.hidden)ui.render();
   captureTimer=setInterval(capture,1100);clock=setInterval(updateOnly,30000);badge();
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
@@ -514,8 +598,9 @@ async function start(db,uid,profile,account){
     },e=>{if(user===session){error='Announcements unavailable · '+e.code;updateOnly()}}));
   }catch(e){if(user===session){error='Announcements unavailable. Check the connection.';updateOnly()}}
 }
-window.p4fTools={start,stop,bind,page,summary,resources,studio,decorate,capture};
+window.p4fTools={start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers};
 })();
+
 
 
 

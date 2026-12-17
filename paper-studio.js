@@ -134,6 +134,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
 </style>
 <details><summary class="ps-top"><span class="ps-brand"><span class="ps-spark" aria-hidden="true">✦</span>AI Studio</span><span class="ps-live" id="ps-top-total"></span></summary>
 <fieldset>
+<div id="ps-create-view">
 <div class="ps-quota"><div class="ps-quota-head"><div><span>Daily AI requests</span><strong id="ps-quota-count">— / 20</strong><small id="ps-quota-detail">Checking available requests…</small></div><button type="button" id="ps-quota-refresh" aria-label="Refresh available requests" title="Refresh usage">↻</button></div><progress id="ps-quota-track" max="20"></progress></div>
 <section class="ps-drive-panel" id="ps-drive-panel" aria-labelledby="ps-drive-title">
 <div class="ps-drive-head"><span class="ps-drive-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#188038" d="M8 3h6l-8 14H0z"/><path fill="#fbbc04" d="m14 3 10 17h-6L8 3z"/><path fill="#4285f4" d="M6 14h15l3 6H3z"/></svg></span><div><h3 id="ps-drive-title">Google Drive</h3></div><span id="ps-drive-state" role="status" data-phase="checking">Checking…</span></div>
@@ -148,6 +149,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
 <label class="ps-form-row"><span class="ps-row-label">Class</span><select name="grade" required><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9" selected>9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
 <label class="ps-form-row"><span class="ps-row-label">Subject</span><input name="subject" value="Physics" required maxlength="60"></label>
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-exam-label">Exam name</span><div class="ps-exam-controls"><select id="ps-exam-preset" aria-labelledby="ps-exam-label"></select><input name="exam" aria-label="Custom exam name" maxlength="80" required hidden></div></div>
+<label class="ps-form-row ps-full"><span class="ps-row-label">File name</span><input name="fileName" maxlength="100" placeholder="e.g. Grade 9 – Vectors Test"></label>
 <label class="ps-form-row"><span class="ps-row-label">Chapter</span><input name="topics" placeholder="Motion in a Plane" required maxlength="300"></label>
 <label class="ps-form-row"><span class="ps-row-label">Subtopic</span><input name="subtopic" placeholder="Vectors, projectile motion" maxlength="200"></label>
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-level-label">Difficulty</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-level-label"><label><input type="radio" name="level" value="Easy">Easy</label><label><input type="radio" name="level" value="Moderate">Moderate</label><label><input type="radio" name="level" value="Difficult">Difficult</label><label><input type="radio" name="level" value="Mixed" checked>Mix</label></div></div>
@@ -171,10 +173,13 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
 <div class="ps-actions" id="ps-resume-controls" hidden><button type="button" id="ps-resume" class="primary">Resume generation</button><button type="button" id="ps-keep-draft">Keep current draft</button></div>
 <output id="ps-progress" role="status" aria-live="polite"></output>
 <p class="ps-muted">Review AI answers before printing. Never upload personal or confidential data. Free-tier shared quota applies.</p>
-<details class="ps-extra"><summary>Saved papers &amp; question bank</summary><p class="ps-muted">Saved only in this browser for your account. Source notes are excluded.</p><div id="ps-saved"></div></details>
+
 <details class="ps-extra"><summary>Use an external AI chat</summary><button type="button" data-do="prompt">Prepare prompt</button><textarea id="ps-json" aria-label="Prompt or AI response" placeholder="Copy the prompt to your AI chat, then replace it here with the JSON reply."></textarea><button type="button" data-do="import">Import reply</button></details>
 </div><!-- ps-builder -->
-<div id="ps-draft"></div>
+<div id="ps-draft"></div></div>
+<section id="ps-library-view" hidden><div class="ps-lib-title"><h3>Paper Library</h3><button type="button" id="ps-library-sync">↻ Sync</button></div>
+<div class="ps-lib-filters"><input id="ps-lib-search" type="search" placeholder="Search papers" aria-label="Search papers"><select id="ps-lib-board" aria-label="Board"><option value="">All boards</option></select><select id="ps-lib-grade" aria-label="Class"><option value="">All classes</option></select><select id="ps-lib-kind" aria-label="Paper type"><option value="">All types</option><option>Question paper</option><option>Worksheet</option></select><select id="ps-lib-subject" aria-label="Subject"><option value="">All subjects</option></select><select id="ps-lib-date" aria-label="Date"><option value="">All dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select><select id="ps-lib-sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="name">Name A–Z</option></select><label class="ps-lib-fav"><input type="checkbox" id="ps-lib-favorite">Favourites only</label></div>
+<output id="ps-library-state" aria-live="polite"></output><div id="ps-saved"></div></section>
 </fieldset><output id="ps-status" role="status"></output></details></section>
   `;
   const $=s=>root.querySelector(s), draft=$('#ps-draft'), status=$('#ps-status');
@@ -183,7 +188,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   const objectiveTypes=['MCQ','Assertion–reason'];
   const LIMIT=30, MAX_SECTIONS=6;
   const labels={question:'Question',answer:'Answer key',solution:'Worked solution'};
-  const key='p4f-papers:'+account.uid;
+  let activePaperId=null,saveTimer=null,librarySwitch=null;
   let board='CBSE', rows=[], draftFields=null, saved=[], descControls=[], pending=null, attachments=[], analysis='';
   const endpoint='https://physics4fun-paper-api.vercel.app/api/generate';
   const record=(kind,data={})=>{try{const event=data.count>25?{...data,title:String(data.title||'Paper').slice(0,270)+' ('+data.count+' questions)',count:0}:data;Promise.resolve(services.record?.(kind,event)).catch(()=>{})}catch{}};
@@ -202,7 +207,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     }catch{ $('#ps-quota-count').textContent='— / 20';$('#ps-quota-track').removeAttribute('value');$('#ps-quota-detail').textContent='Usage unavailable · tap refresh'; }
   }
   $('#ps-quota-refresh').onclick=refreshQuota;
-  const drive=window.P4FIntegrations?.createDriveSession?.();
+  const drive=window.P4FIntegrations?.createDriveSession?.(account.uid);
   const drivePanel=$('#ps-drive-panel');
   drivePanel.remove();
   const driveEl=s=>drivePanel.querySelector(s);
@@ -258,7 +263,8 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   });
   driveEl('#ps-drive-disconnect').onclick=()=>{drive?.disconnect();driveMessage.textContent='Disconnected from this Physics4Fun session.'};
   driveEl('#ps-drive-retry').onclick=refreshDrive;
-  root.disconnectDrive=()=>{disposed=true;drive?.disconnect();drivePanel.remove();root.remove()};
+  const onPageHide=()=>flush();window.addEventListener('pagehide',onPageHide);
+  root.disconnectDrive=()=>{window.removeEventListener('pagehide',onPageHide);clearTimeout(saveTimer);if(saveTimer&&activePaperId&&rows.length)saveCurrent();disposed=true;paperStore.dispose();drive?.disconnect();drivePanel.remove();root.remove()};
 
   function refs(){return window.P4FReferences.payload(attachments,$('[name=source]').value,analysis)}
   function updateAttachments(){
@@ -287,7 +293,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     {name:'Long Answer',type:'Long answer',count:2,marks:5}
   ];
   let sectionData=defaultSections.map(s=>({...s}));
-  try{const value=JSON.parse(localStorage.getItem(key)||'[]');saved=Array.isArray(value)?value.filter(p=>p?.fields&&Array.isArray(p.rows)):[]}catch{}
+
   function node(parent,tag,text=''){
     const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
   }
@@ -487,10 +493,29 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     }
     return plan;
   }
-  function persist(next){
-    try{localStorage.setItem(key,JSON.stringify(next));saved=next;library();return true}
-    catch{status.textContent='Browser storage unavailable or full.';return false}
+  const paperStore=window.P4FPaperLibrary.create(account.uid,services.paperCloud,(papers,info)=>{saved=papers;library();syncLabel(info)});
+  saved=paperStore.list();
+  function syncLabel(info){
+    $('#ps-library-state').textContent=info.error||(info.pending?info.pending+' change(s) waiting for cloud sync':info.synced?'Synced to your Physics4Fun account':'Saved on this device');
   }
+  function saveCurrent(allowNew=false){
+    if(!rows.length||!draftFields||(!activePaperId&&!allowNew))return;
+    const prev=saved.find(p=>p.id===activePaperId);
+    const p=paperStore.save({...prev,id:activePaperId||undefined,fields:{...draftFields},blueprint:fromRows(rows),rows:structuredClone(rows)});
+    activePaperId=p.id;return p;
+  }
+  function scheduleSave(){
+    if(!activePaperId)return;
+    clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;saveCurrent()},350);
+  }
+  function flush(){if(saveTimer){clearTimeout(saveTimer);saveTimer=null;if(activePaperId&&rows.length)saveCurrent()}}
+  function newDraft(){flush();activePaperId=null}
+  root.showView=(mode,switchView)=>{
+    librarySwitch=switchView;$('#ps-create-view').hidden=mode==='library';$('#ps-library-view').hidden=mode!=='library';
+    if(mode==='library'){if(saveTimer){clearTimeout(saveTimer);saveTimer=null;if(activePaperId&&rows.length)saveCurrent()}library();paperStore.sync()}
+  };
+  $('#ps-library-sync').onclick=()=>paperStore.sync();
+  for(const id of ['search','board','grade','kind','subject','date','sort','favorite'])$('#ps-lib-'+id).addEventListener(id==='search'?'input':'change',library);
   function fromRows(list){
     const get=type=>{const matching=list.filter(q=>q.type===type);return {count:matching.length,marks:matching[0]?.marks??1}};
     return {mcq:get('MCQ'),ar:get('Assertion–reason'),sections:grouped(list.filter(q=>descTypes.includes(q.type))).map(g=>({name:g.name,type:g.items[0].q.type,count:g.items.length,marks:g.items[0].q.marks,subparts:g.items[0].q.subparts??1})).slice(0,MAX_SECTIONS)};
@@ -499,7 +524,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const f={...p.fields};if(!boardButtons.some(b=>b.dataset.board===f.board))f.board='CBSE';
     const list=normalize(p.rows,f);
     if(f.board==='IIT Foundation'&&list.some(q=>q.type!=='MCQ')){status.textContent='This older IIT draft contains non-MCQs. Reuse its MCQs from the question bank instead.';return}
-    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(x.name==='subtopic')x.value=f.subtopic||'';else if(x.type==='radio')x.checked=x.value===(f[x.name]??({kind:'Question paper',level:'Mixed',optionStyle:'letters',sectionStyle:'letters',subpartStyle:'letters'}[x.name]));else if(f[x.name]!=null)x.value=f[x.name]});
+    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(['subtopic','fileName'].includes(x.name))x.value=f[x.name]||'';else if(x.type==='radio')x.checked=x.value===(f[x.name]??({kind:'Question paper',level:'Mixed',optionStyle:'letters',sectionStyle:'letters',subpartStyle:'letters'}[x.name]));else if(f[x.name]!=null)x.value=f[x.name]});
     optionsForBoard(f.board);syncExam(f.exam);
     const bp=p.blueprint??fromRows(list);
     $('#ps-mcq-count').value=bp.mcq.count;$('#ps-mcq-marks').value=bp.mcq.marks;
@@ -509,7 +534,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
       $('#ps-section-count').value=sectionData.length;renderSections();
     }
     refreshBoard();
-    clearPending();rows=structuredClone(list);draftFields=f;render();
+    clearPending();rows=structuredClone(list);draftFields=f;activePaperId=p.id;render();
   }
   function reuse(q){
     if(rows.length>=LIMIT){status.textContent='Maximum 30 questions.';return}
@@ -523,19 +548,48 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     }
     const section=objectiveTypes.includes(q.type)?'A':(target?.section||String.fromCharCode(66+grouped(rows.filter(r=>descTypes.includes(r.type))).length));
     const sectionName=f.board==='IIT Foundation'?'Multiple-choice questions':objectiveTypes.includes(q.type)?'Objective questions':target?.sectionName||q.type;
-    clearPending();rows.push({...q,question:questionText(q.question,q.type),section,sectionName});draftFields=f;render();
+    clearPending();rows.push({...q,question:questionText(q.question,q.type),section,sectionName});draftFields=f;render();scheduleSave();
   }
   function library(){
     const box=$('#ps-saved');box.replaceChildren();
-    if(!saved.length)node(box,'p','Save a draft to start your question bank.');
-    saved.forEach((p,i)=>{
-      const a=node(box,'article',heading(p.fields)+' · '+summary(p.rows));
-      node(a,'br');
-      button(a,'Open',()=>{if(rows.length&&!confirm('Replace the current draft?'))return;restore(p)});
-      button(a,'Delete',()=>{if(confirm('Delete this saved copy?'))persist(saved.filter((_,j)=>j!==i))});
-      const bank=node(a,'details');node(bank,'summary','Reuse questions');
-      p.rows.forEach(q=>{showMath(node(bank,'p'),q.question);button(bank,'Add to draft',()=>reuse(q));});
-    });
+    for(const [id,values] of [['board',['CBSE','IIT Foundation','ICSE','State Board']],['grade',Array.from({length:12},(_,i)=>String(i+1))],['subject',[...new Set(saved.map(p=>p.fields.subject).filter(Boolean))].sort()]]){
+      const select=$('#ps-lib-'+id),previous=select.value;select.replaceChildren();node(select,'option','All '+(id==='grade'?'classes':id+'s')).value='';
+      values.forEach(v=>node(select,'option',id==='grade'?'Class '+v:v).value=v);select.value=values.includes(previous)?previous:'';
+    }
+    const filter=id=>$('#ps-lib-'+id).value;
+    const name=p=>p.fields.fileName?.trim()||[p.fields.exam,p.fields.topics].filter(Boolean).join(' · ')||'Untitled paper';
+    const query=filter('search').trim().toLowerCase(),days=Number(filter('date'));
+    const list=saved.filter(p=>(!query||[name(p),heading(p.fields)].join(' ').toLowerCase().includes(query))&&(!filter('board')||p.fields.board===filter('board'))&&(!filter('grade')||String(p.fields.grade)===filter('grade'))&&(!filter('kind')||p.fields.kind===filter('kind'))&&(!filter('subject')||p.fields.subject===filter('subject'))&&(!days||(p.createdAt&&Date.now()-p.createdAt<=days*86400000))&&(!$('#ps-lib-favorite').checked||p.favorite));
+    list.sort((a,b)=>filter('sort')==='name'?name(a).localeCompare(name(b)):filter('sort')==='old'?(a.createdAt||0)-(b.createdAt||0):(b.createdAt||0)-(a.createdAt||0));
+    if(!list.length)node(box,'p',saved.length?'No matching papers.':'Your generated papers will appear here automatically.');
+    for(const p of list){
+      const card=node(box,'article');card.className='ps-library-card';
+      const row=node(card,'div');row.className='ps-lib-title';node(row,'h4',name(p));
+      tool(row,'star',p.favorite?'Remove favourite':'Add favourite',()=>paperStore.save({...p,favorite:!p.favorite}),p.favorite?'ps-favorite':'');
+      node(card,'p',[p.fields.kind,p.fields.board,'Class '+p.fields.grade,p.fields.subject,summary(p.rows)].filter(Boolean).join(' · ')).className='ps-lib-meta';
+      node(card,'small',p.createdAt?new Date(p.createdAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST':'Date unavailable').className='ps-lib-date';
+      if(p.published)node(card,'small','Published').className='ps-lib-published';
+      const options=node(card,'div');options.className='ps-lib-options';
+      const scope=node(options,'select');scope.setAttribute('aria-label','Export content');[['paper','Paper only'],['solutions','Solutions'],['both','Paper + solutions']].forEach(([v,t])=>node(scope,'option',t).value=v);
+      const fmt=node(options,'select');fmt.setAttribute('aria-label','File format');['pdf','docx'].forEach(v=>node(fmt,'option',v.toUpperCase()).value=v);
+      const actions=node(card,'div');actions.className='ps-lib-actions';
+      tool(actions,'edit','Edit paper',()=>{if(activePaperId!==p.id&&rows.length&&!confirm('Open this saved paper?'))return;flush();restore(saved.find(x=>x.id===p.id)||p);librarySwitch?.('create')},'','Edit');
+      tool(actions,'copy','Duplicate paper',()=>{const copy=paperStore.save({...p,id:undefined,createdAt:Date.now(),published:false,favorite:false,fields:{...p.fields,fileName:name(p)+' – Copy'}});status.textContent='Copy added to your library.'},'','Copy');
+      tool(actions,'drive','Save to Drive',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'drive',p.rows)),'','Drive');
+      tool(actions,'share','Share to WhatsApp',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'whatsapp',p.rows)),'','WhatsApp');
+      tool(actions,'send','Share file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'share',p.rows)),'','Share');
+      tool(actions,'file','Download file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'download',p.rows)),'','Download');
+      tool(actions,'print','Print paper',()=>run(()=>printPaper(scope.value,p.fields,p.rows)),'','Print');
+      tool(actions,'publish',p.published?'Update published paper':'Publish to students',()=>run(async()=>{
+        validate(p.rows,p.fields);if(!confirm('Publish the questions (without answers) to '+p.fields.board+' Class '+p.fields.grade+' students?'))return;
+        if(!services.publish)throw Error('Publishing unavailable.');await services.publish(p);paperStore.save({...p,published:true});status.textContent='Published to Assessments.';
+      }),'','Publish');
+      if(p.published)tool(actions,'eye','Unpublish paper',()=>run(async()=>{if(!confirm('Remove this published paper from student Assessments?'))return;await services.unpublish(p);paperStore.save({...p,published:false});status.textContent='Unpublished.'}),'','Unpublish');
+      tool(actions,'trash','Delete paper',()=>run(async()=>{if(!confirm('Delete this saved paper?'))return;if(p.published)await services.unpublish(p);if(activePaperId===p.id){clearTimeout(saveTimer);activePaperId=null;rows=[];draftFields=null;render()}paperStore.remove(p.id)}),'ps-remove','Delete');
+      const bank=node(card,'details');node(bank,'summary','Reuse individual questions');
+      bank.ontoggle=()=>{if(!bank.open||bank.children.length>1)return;p.rows.forEach(q=>{const block=node(bank,'div');showMath(node(block,'p'),q.question);button(block,'Add to draft',()=>{reuse(q);librarySwitch?.('create')})})};
+    }
+    syncLabel(paperStore.status());
   }
   function generationDetails(f,plan){
     const base=heading(f);
@@ -557,7 +611,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     $('#ps-resume-controls').hidden=true;
     try{
       await helper.continueJob(job,rows,(batch,exclude)=>requestBatch(batch,job.f,job.payload,exclude),(list,done,total)=>{
-        rows=list;draftFields=job.f;render();$('#ps-progress').textContent=done+' / '+total+' questions ready';
+        rows=list;draftFields=job.f;render();if(rows.length)saveCurrent(true);$('#ps-progress').textContent=done+' / '+total+' questions ready';
       },(done,total,count)=>{$('#ps-progress').textContent=done+' / '+total+' questions ready · Generating next '+count+'…'});
       validate(rows,job.f);
       clearPending(rows.length+' questions generated.');
@@ -571,7 +625,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   $('#ps-resume').onclick=()=>run(continuePending);
   $('#ps-keep-draft').onclick=()=>clearPending('Generation stopped. Current questions retained.');
   function startGeneration(plan,f){
-    pending={plan:structuredClone(plan),f,payload:refs(),offset:0};
+    newDraft();rows=[];draftFields=f;render();pending={plan:structuredClone(plan),f,payload:refs(),offset:0};
     return continuePending();
   }
   async function generateOne(plan,index,f){
@@ -583,28 +637,32 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const helper=window.P4FPaperDraft;if(!helper)throw Error('Refresh the dashboard to load the generation tools.');
     const result=helper.prepare(plan,items,f,index==null?[]:rows.filter((_,i)=>i!==index));
     const next=index==null?result:rows.map((q,i)=>i===index?result[0]:q);
-    if(index==null){validate(next,f);clearPending()}
-    rows=next;draftFields=f;render();if(index==null)draft.scrollIntoView({block:'start',behavior:'smooth'});
+    if(index==null){validate(next,f);newDraft();clearPending()}
+    rows=next;draftFields=f;render();saveCurrent(true);if(index==null)draft.scrollIntoView({block:'start',behavior:'smooth'});
   }
-  function printPaper(mode){
-    const f=draftFields??fields();validate(rows,f);
+  function printPaper(mode,f=draftFields??fields(),list=rows){
+    validate(list,f);
     const w=window.open('','_blank');if(!w)throw Error('Allow pop-ups to print.');
     const body=w.document.body;
     body.style.cssText='font:11.5pt/1.45 Arial,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere';
     const style=w.document.createElement('style');style.textContent='.p4f-math{display:inline-block;vertical-align:middle;max-width:100%;white-space:normal}.p4f-math-display{display:block;margin:5px 0}';body.append(style);
     const exporter=window.P4FPaperExport;
     if(!exporter){w.close();throw Error('Export tools did not load. Refresh the page.')}
-    exporter.blocks(f,rows,mode).forEach(b=>{
+    exporter.blocks(f,list,mode).forEach(b=>{
       if(b.kind==='pagebreak'){const page=node(body,'div');page.style.breakAfter='page';return}
       const tag=b.kind==='title'?'h2':b.kind==='section'?'h3':b.kind==='question'?'h4':'p';
       const el=showMath(node(body,tag),b.text);
       if(['section','question'].includes(b.kind))el.style.breakAfter='avoid';
       if(b.kind==='title'||b.kind==='meta')el.style.textAlign='center';
     });
-    w.document.close();w.print();record('export',{title:f.topics,format:'Print',count:rows.length});
+    w.document.close();w.print();record('export',{title:f.topics,format:'Print',count:list.length});
   }
   // Inline vector icons, with accessible labels and fixed compact hit areas.
   const iconPaths={
+    star:'<path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/>',
+    copy:'<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5V4H4v12h1"/>',
+    publish:'<path d="M12 19V4m-6 6 6-6 6 6M4 19v2h16v-2"/>',
+    spark:'<path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>',
     refresh:'<path d="M20 11a8 8 0 1 0-2.4 5.7L21 13"/><path d="M21 5v8h-8"/>',
     trash:'<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
     edit:'<path d="m5 16-1 4 4-1L20 7l-4-4L5 16Zm9-11 4 4"/>',
@@ -617,9 +675,11 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     send:'<path d="m3 3 18 9-18 9 4-9-4-9Zm4 9h14"/>',
     print:'<path d="M7 8V3h10v5M6 17H3V9h18v8h-3M7 14h10v7H7z"/>'
   };
+  let iconSerial=0;
   function icon(parent,name){
     const span=node(parent,'span');span.setAttribute('aria-hidden','true');
-    span.innerHTML='<svg class="ps-control-icon" viewBox="0 0 24 24" aria-hidden="true">'+iconPaths[name]+'</svg>';return span;
+    const id='psIcon'+(++iconSerial);
+    span.innerHTML='<svg class="ps-control-icon" viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="'+id+'" x2="1" y2="1"><stop stop-color="#b99bef"/><stop offset="1" stop-color="#6433bd"/></linearGradient></defs><rect x="2" y="3" width="26" height="26" rx="7" fill="#4b2399" stroke="none"/><rect x="2" y="1" width="26" height="26" rx="7" fill="url(#'+id+')" stroke="none"/><g transform="translate(5 4) scale(.83)" stroke="#fff" stroke-width="2.2" fill="none">'+iconPaths[name]+'</g></svg>';return span;
   }
   function tool(parent,name,label,fn,theme='',visible=''){
     const b=button(parent,'',fn);b.className=visible?'ps-tool '+theme:'ps-icon-btn '+theme;
@@ -676,19 +736,19 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     }).className='primary';
     button(controls,'Cancel',()=>{panel.hidden=true;selected=null});
     function refresh(){showMath(preview,source.value||'Enter '+label.toLowerCase()+'.',openEquation);grow(source)}
-    function change(){q[k]=source.value;refresh()}
+    function change(){q[k]=source.value;refresh();scheduleSave()}
     source.oninput=()=>{panel.hidden=true;selected=null;change()};
     refresh();
     return {source,refresh,openEquation,close(){panel.hidden=true;selected=null}};
   }
-  function exportFile(f,mode,format,action){
+  function exportFile(f,mode,format,action,list=rows){
     const report=message=>{status.textContent=message;const el=draft.querySelector('.ps-export-notice');if(el)el.textContent=message};
-    validate(rows,f);
+    validate(list,f);
     const exporter=window.P4FPaperExport;
     if(!exporter)throw Error('Export tools did not load. Refresh the page and try again.');
-    const file=exporter.file(f,rows,mode,format),meta={title:f.topics,format:format.toUpperCase(),count:rows.length};
+    const file=exporter.file(f,list,mode,format),meta={title:f.topics,format:format.toUpperCase(),count:list.length};
     if(action==='whatsapp'){
-      window.P4FIntegrations.whatsapp(file,exporter.download);record('export',meta);report('WhatsApp opened. Attach the downloaded file as a document.');return;
+      return window.P4FIntegrations.whatsapp(file,exporter.download).then(message=>{if(message!=='Sharing cancelled.')record('share',meta);report(message)});
     }
     if(action==='drive'){
       const state=drive?.state();
@@ -718,7 +778,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     if(!rows.length){draftFields=null;return}
     const f=draftFields??fields();
     const top=node(draft,'div');top.className='ps-draft-header';
-    node(top,'h3','Your paper');node(top,'strong',rows.length+' Q · '+rows.reduce((n,q)=>n+Number(q.marks),0)+' M').className='ps-draft-count';
+    node(top,'h3',f.fileName?.trim()||'Your paper');node(top,'strong',rows.length+' Q · '+rows.reduce((n,q)=>n+Number(q.marks),0)+' M').className='ps-draft-count';
     node(draft,'p',heading(f)).className='ps-draft-meta';
     const format=node(draft,'div');format.className='ps-file-controls';node(format,'span','Export');
     const scope=node(format,'select');scope.setAttribute('aria-label','Export content');
@@ -729,13 +789,13 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     tool(bar,'file','Download PDF',()=>run(()=>exportFile(f,scope.value,'pdf','download')),'ps-file-pdf','PDF');
     tool(bar,'file','Download Word DOCX',()=>run(()=>exportFile(f,scope.value,'docx','download')),'ps-file-docx','DOCX');
     tool(bar,'print','Print selected content',()=>run(()=>printPaper(scope.value)),'','Print');
-    tool(bar,'save','Save copy in this browser',()=>run(()=>{validate(rows,f);if(persist([{fields:f,blueprint:fromRows(rows),rows:structuredClone(rows)},...saved]))status.textContent='Saved in this browser.'}),'ps-save','Save');
+    tool(bar,'save','Save in Paper Library',()=>run(()=>{validate(rows,f);saveCurrent(true);status.textContent='Saved in Paper Library.'}),'ps-save');
     const shareRow=node(draft,'div');shareRow.className='ps-share-row';
     const fmt=node(shareRow,'select');fmt.setAttribute('aria-label','Sharing file type');['pdf','docx'].forEach(v=>node(fmt,'option',v.toUpperCase()).value=v);
     tool(shareRow,'drive','Save to your selected Google Drive folder',()=>run(()=>exportFile(f,scope.value,fmt.value,'drive')),'ps-drive','Save to Drive');
     tool(shareRow,'share','Share to WhatsApp',()=>run(()=>exportFile(f,scope.value,fmt.value,'whatsapp')),'ps-share','WhatsApp');
     tool(shareRow,'send','Share actual file using your device',()=>run(()=>exportFile(f,scope.value,fmt.value,'share')),'','Share file');
-    node(draft,'small','Share file opens the system file-share menu. WhatsApp opens the app and downloads the document for attachment.').className='ps-muted';
+    node(draft,'small','Share file opens the system file-share menu. WhatsApp uses the device file-share menu when available, otherwise opens WhatsApp after downloading the file.').className='ps-muted';
     const notice=node(draft,'output');notice.className='ps-export-notice';notice.setAttribute('role','status');
     let n=0;
     grouped(rows).forEach(g=>{
@@ -758,7 +818,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
           return run(async()=>{try{await generateOne([{type:q.type,marks:q.marks,section:q.section,sectionName:q.sectionName,subparts:q.subparts??1}],i,f)}finally{a.classList.remove('ps-regenerating');a.setAttribute('aria-busy','false')}});
         },'ps-refresh');
         const edit=tool(actions,'edit','Edit question '+number,()=>setEditing(editors.hidden));
-        tool(actions,'trash','Remove question '+number,()=>{clearPending();rows.splice(i,1);render()},'ps-remove');
+        tool(actions,'trash','Remove question '+number,()=>{clearPending();rows.splice(i,1);if(!rows.length&&activePaperId){paperStore.remove(activePaperId);activePaperId=null}render();scheduleSave()},'ps-remove');
         function editEquation(index,part){setEditing(true,false);entries[index].openEquation(part)}
         function refreshRead(){
           const math=window.P4FPaperMath,parts=math?.optionParts(q.question,q.type);
@@ -777,7 +837,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
           edit.replaceChildren();icon(edit,editing?'check':'edit');edit.title=editing?'Done editing':'Edit question';edit.setAttribute('aria-label',editing?'Done editing':'Edit question');
           edit.setAttribute('aria-pressed',String(editing));
           if(editing){if(!entries.length)entries=Object.entries(labels).map(([k,label])=>mathEditor(editors,label,q,k));entries.forEach(e=>e.refresh());if(focus)entries[0].source.focus()}
-          else{entries.forEach(e=>e.close());q.question=questionText(q.question,q.type);if(Number(q.subparts)>1&&window.P4FPaperMath)for(const k of Object.keys(labels)){q[k]=window.P4FPaperMath.subpartLabels(q[k],f.subpartStyle)}entries[0].source.value=q.question;refreshRead()}
+          else{entries.forEach(e=>e.close());q.question=questionText(q.question,q.type);if(Number(q.subparts)>1&&window.P4FPaperMath)for(const k of Object.keys(labels)){q[k]=window.P4FPaperMath.subpartLabels(q[k],f.subpartStyle)}entries[0].source.value=q.question;refreshRead();scheduleSave()}
         }
         refreshRead();if(!q.question?.trim())setEditing(true,false);
       });
@@ -803,20 +863,23 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
         let data;try{data=JSON.parse(box.value.trim().replace(/^\x60{3}(json)?|\x60{3}$/gi,''))}catch{throw Error('Paste a valid JSON reply from your AI chat.')}
         return accept(plan,data.questions,null,f);
       }
-      clearPending();rows=plan.map(s=>({...s,chapter:f.topics,question:'',answer:'',solution:''}));
+      newDraft();clearPending();rows=plan.map(s=>({...s,chapter:f.topics,question:'',answer:'',solution:''}));
       draftFields=f;render();
     });
   });
-  root.querySelectorAll('[name=optionStyle]').forEach(x=>x.addEventListener('change',()=>{if(draftFields&&rows.length){draftFields={...draftFields,optionStyle:x.value};render()}}));
+  $('[name=fileName]').addEventListener('input',()=>{if(draftFields){draftFields.fileName=$('[name=fileName]').value;const title=draft.querySelector('.ps-draft-header h3');if(title)title.textContent=draftFields.fileName.trim()||'Your paper';scheduleSave()}});
+  root.querySelectorAll('[name=optionStyle]').forEach(x=>x.addEventListener('change',()=>{if(draftFields&&rows.length){draftFields={...draftFields,optionStyle:x.value};render();scheduleSave()}}));
   root.querySelectorAll('[name=sectionStyle],[name=subpartStyle]').forEach(x=>x.addEventListener('change',()=>{
     if(!draftFields||!rows.length)return;
     draftFields={...draftFields,[x.name]:x.value};
     if(x.name==='subpartStyle')rows=rows.map(q=>Number(q.subparts)>1?{...q,...Object.fromEntries(Object.keys(labels).map(k=>[k,window.P4FPaperMath?.subpartLabels(q[k],x.value)??q[k]]))}:q);
-    render();
+    render();scheduleSave();
   }));
-  syncExam();renderSections();refreshBoard();library();refreshDrive();
+  for(const [selector,name] of [['[data-do=generate]','spark'],['[data-do=manual]','file'],['#ps-analyze','spark'],['#ps-quota-refresh','refresh']]){const b=$(selector);if(b){if(selector==='#ps-quota-refresh')b.textContent='';else b.textContent=b.textContent.replace('✦ ','');const art=icon(b,name);b.prepend(art);b.classList.add('ps-generation-icon')}}
+  syncExam();renderSections();refreshBoard();library();paperStore.sync();refreshDrive();
   return root;
 };
+
 
 
 

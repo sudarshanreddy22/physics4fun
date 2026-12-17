@@ -14,6 +14,8 @@ dash.before(home);
 document.body.append(bar);
 // Fixed vector artwork keeps labels aligned even on panels without color emoji fonts.
 const drawings = {
+  studio:'<rect x="20" y="12" width="59" height="76" rx="10"/><rect x="26" y="17" width="47" height="63" rx="6" fill="#f8f5ff"/><path d="M36 37h26M36 49h20M36 61h18" stroke="#8b5cf6" stroke-width="5"/><path d="m77 9 4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="url(#p4fLight)" stroke="#fff" stroke-width="2"/>',
+  doubts:'<path d="M12 18h76v56H46L24 90V74H12Q5 74 5 66V26Q5 18 12 18Z"/><path d="M36 37c0-15 29-15 29 1 0 10-15 10-15 22" fill="none" stroke="white" stroke-width="7"/><circle cx="50" cy="68" r="4" fill="white"/>',
   cap:'<path d="M26 51v25q24 19 48 0V51Z"/><path d="M5 42 50 20 95 42 50 64Z" fill="url(#p4fLight)"/><path d="M50 42 84 55V77" fill="none" stroke="#eaa52f" stroke-width="5"/><circle cx="84" cy="79" r="5" fill="#fca311"/>',
   teacher:'<rect x="26" y="14" width="66" height="56" rx="8"/><rect x="31" y="19" width="56" height="46" rx="5" fill="#eee9ff"/><path d="M44 34h30M53 45h20" stroke="#8b5cf6" stroke-width="5"/><path d="M33 76 66 49" stroke="#f59e0b" stroke-width="5"/><circle cx="24" cy="45" r="13" fill="url(#p4fLight)"/><path d="M4 88V76a20 16 0 0 1 40 0v12Z"/>',
   active:'<circle cx="50" cy="52" r="39"/><circle cx="50" cy="47" r="37" fill="url(#p4fLight)"/><path d="m30 47 14 14 26-29" stroke="white" stroke-width="9" fill="none"/>',
@@ -60,7 +62,7 @@ function go(hash) {
   else render();
 }
 const tabs = [
-  ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin?'Overview':'Progress',9,'overview'],
+  ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin||teacher?'AI Studio':'Doubts',admin||teacher?'studio':'doubts',admin||teacher?'aiStudio':'doubts'], [admin?'Overview':'Progress',9,'overview'],
   [admin?'Manage':teacher?'Classroom':'My Space',admin?'users':teacher?'teacher':'bookmark','space']
 ];
 for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
@@ -230,77 +232,39 @@ function learn(assessing,parent=home,subtabs=false) {
   }
 }
 
-// The staff Assessments workspace has two mutually exclusive views. Keep the
-// studio DOM intact in p4fTools so a generated paper survives switching tabs.
-let assessmentMode='assessments';
+// Keep the same studio instance mounted across its two views.
+let studioMode='create';
 let lastRoute='';
-function assessmentHome(){
-  const switcher=document.createElement('div');
-  switcher.className='assessmentSubtabs';
-  switcher.setAttribute('role','tablist');
-  switcher.setAttribute('aria-label','Assessment tools');
-  const pane=document.createElement('div');
-  pane.id='p4fAssessmentPane';
-  pane.setAttribute('role','tabpanel');
-  const views=[['assessments','Assessments'],['studio','AI Studio']];
-  const controls=views.map(([id,label])=>{
-    const tab=document.createElement('button');
-    tab.type='button';
-    tab.id='p4fAssessmentTab-'+id;
-    tab.textContent=label;
-    tab.setAttribute('role','tab');
-    tab.setAttribute('aria-controls',pane.id);
-    tab.onclick=()=>show(id);
-    tab.onkeydown=e=>{
-      const index=views.findIndex(v=>v[0]===id);
-      let next;
-      if(e.key==='ArrowLeft'||e.key==='ArrowRight')next=1-index;
-      else if(e.key==='Home')next=0;
-      else if(e.key==='End')next=views.length-1;
-      else return;
-      e.preventDefault();show(views[next][0]);controls[next].focus();
-    };
-    switcher.append(tab);
-    return tab;
+function studioHome(){
+  const switcher=document.createElement('div');switcher.className='assessmentSubtabs';
+  switcher.setAttribute('role','tablist');switcher.setAttribute('aria-label','AI Studio');
+  const pane=document.createElement('div');pane.className='assessmentStudioPane';pane.setAttribute('role','tabpanel');pane.id='p4fStudioPane';
+  const views=[['create','Create Paper'],['library','Paper Library']];
+  const controls=views.map(([id,label],index)=>{
+    const tab=button(label,id==='create'?'studio':'bookmark',()=>show(id));tab.id='p4fStudioTab-'+id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',pane.id);
+    tab.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-index;show(views[next][0]);controls[next].focus()}};
+    switcher.append(tab);return tab;
   });
   function show(mode){
-    assessmentMode=mode;
-    controls.forEach((tab,i)=>{
-      const selected=views[i][0]===mode;
-      tab.setAttribute('aria-selected',String(selected));
-      tab.tabIndex=selected?0:-1;
-    });
-    pane.setAttribute('aria-labelledby','p4fAssessmentTab-'+mode);
-    pane.classList.toggle('assessmentStudioPane',mode==='studio');
-    pane.replaceChildren();
-    if(mode==='studio'){
-      if(!window.p4fTools?.studio(pane)){
-        const message=document.createElement('p');
-        message.setAttribute('role','status');
-        message.textContent='AI Studio is loading…';
-        pane.append(message);
-      }
-    }else{
-      learn(true,pane,true);
-      window.p4fTools?.decorate();
-    }
+    studioMode=mode;controls.forEach((tab,i)=>{const active=views[i][0]===mode;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1});
+    pane.setAttribute('aria-labelledby','p4fStudioTab-'+mode);
+    if(!window.p4fTools?.studio(pane,mode,show)){pane.textContent='AI Studio is loading…'}
   }
-  home.append(switcher,pane);
-  show(assessmentMode);
+  home.append(switcher,pane);show(studioMode);
 }
 function route() {
   return location.hash.slice(1) || 'overview';
 }
 function render() {
   const id = route();
-  if(id!==lastRoute){assessmentMode='assessments';lastRoute=id;}
+  if(id!==lastRoute){lastRoute=id;}
   const viewing = !panel.hidden;
   bar.hidden = dash.hidden;
-  home.hidden = dash.hidden || viewing || !(['overview','learn','assessments','space','news'].includes(id)||(admin && id==='adminProfile'));
+  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && id==='adminProfile'));
   dash.classList.toggle('homeReplaced',!home.hidden);
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
-    const active = id==='news'&&!viewing ? i===3 : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (id==='practiceResults'?'overview':id)===tabs[i][2];
+    const active = id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (id==='practiceResults'?'overview':id==='staffDoubts'?'space':id)===tabs[i][2];
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
@@ -309,9 +273,11 @@ function render() {
   if(id==='space'||id==='news'){
     if(admin&&id==='space')manageTools();
     window.p4fTools?.page(id);
+    if(id==='space'&&(admin||teacher))group('',home).append(button('Doubts inbox','doubts',()=>go('staffDoubts')));
   }
-  else if (id==='assessments'&&(admin||teacher)) assessmentHome();
-  else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();}
+  else if(id==='aiStudio'&&(admin||teacher)) studioHome();
+  else if(id==='doubts'||id==='staffDoubts') window.p4fTools?.doubts(home);
+  else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher)window.p4fTools?.publishedPapers(home);}
   else if (id==='overview') {window.p4fTools?.summary();progress();}
   else {
     const profile = group('Admin Profile');
@@ -325,7 +291,7 @@ window.addEventListener('hashchange',render);
 for (const target of [dash,panel]) new MutationObserver(render).observe(target,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{
   // Filters may refresh in the background; do not disturb a teacher's AI draft or focus.
-  if(panel.hidden&&route()==='assessments'&&(admin||teacher)&&assessmentMode==='studio')return;
+  if(panel.hidden&&route()==='aiStudio'&&(admin||teacher))return;
   if (!panel.hidden || (['learn','assessments'].includes(route()) && !home.hidden)) render();
 }).observe(menu,{childList:true});
 const metrics = admin ? ['overviewPanel'] : teacher ? ['totalMetric','chapterMetric','extraMetric'] : ['practiceHistory'];
@@ -335,3 +301,4 @@ const refresh = new MutationObserver(()=>{
 for (const id of metrics) refresh.observe(byId(id),{childList:true,subtree:true,characterData:true});
 render();
 })();
+

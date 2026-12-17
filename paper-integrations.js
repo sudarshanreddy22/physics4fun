@@ -1,4 +1,4 @@
-/* Google Drive: one in-memory session per signed-in Physics4Fun staff dashboard. */
+/* Google Drive: one tab-scoped session per signed-in Physics4Fun staff dashboard. */
 (function(g){
   'use strict';
   const SCOPE='https://www.googleapis.com/auth/drive.file';
@@ -32,12 +32,19 @@
     const data=await response.json();if(!data?.id)throw Error('Google Drive did not return a saved file.');
     return data;
   }
-  function createDriveSession(){
+  function createDriveSession(uid){
+    const cacheKey=uid?'p4f-drive-session:'+uid:null;
+    const cached=()=>{try{return cacheKey?JSON.parse(sessionStorage.getItem(cacheKey)||'null'):null}catch{return null}};
+    function remember(){try{if(cacheKey&&accessToken&&config)sessionStorage.setItem(cacheKey,JSON.stringify({clientId:config.clientId,accessToken,expiresAt,account,folder}))}catch{}}
+    function forget(){try{if(cacheKey)sessionStorage.removeItem(cacheKey)}catch{}}
+    function scheduleExpiry(){clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>clearToken('expired','Google Drive access expired. Connect again to continue.'),Math.max(0,Math.min(expiresAt-Date.now(),2147483647)))}
+
     let config=null,phase='checking',error='',accessToken=null,expiresAt=0,account=null,folder=null,expiryTimer=null,version=0,activePicker=null,connecting=null,picking=null;
     const listeners=new Set();
     const state=()=>({phase,error,connected:!!accessToken&&expiresAt>Date.now(),account:account?{...account}:null,folder:folder?{...folder}:null,expiresAt});
     function emit(){const snapshot=state();for(const fn of listeners)try{fn(snapshot)}catch{}}
-    function clearToken(next='disconnected',message=''){
+    function clearToken(next='disconnected',message='',retain=false){
+      if(!retain)forget();
       version++;clearTimeout(expiryTimer);expiryTimer=null;
       if(activePicker){try{activePicker.setVisible(false)}catch{}activePicker=null}
       // Invalidate pending OAuth/picker callbacks, including on Physics4Fun sign-out.
@@ -46,15 +53,30 @@
       accessToken=null;expiresAt=0;account=null;folder=null;phase=next;error=message;emit();
     }
     function expired(){if(accessToken&&expiresAt<=Date.now())clearToken('expired','Google Drive access expired. Connect again to continue.')}
-    function configError(message){clearToken('unavailable',message||'Drive connection could not be checked. Retry shortly.')}
-    function check(){if(!accessToken)clearToken('checking')}
+    function configError(message){if(accessToken&&expiresAt>Date.now()){error=message;emit()}else clearToken('unavailable',message||'Drive connection could not be checked. Retry shortly.',true)}
+    function check(){if(!accessToken)clearToken('checking','',true)}
     async function configure(value){
       if(!validConfig(value)){clearToken('not-configured','Google Drive setup is not complete. Please ask the site administrator.');config=null;return}
       const changed=!config||config.clientId!==value.clientId||config.apiKey!==value.apiKey||String(config.projectNumber)!==String(value.projectNumber);
-      if(changed)clearToken('loading');
+      const prior=cached();
+      if(changed)clearToken('loading','',true);
       else if(['disconnected','connected','connecting','expired','choosing','saving'].includes(phase))return;
       config={clientId:value.clientId,apiKey:value.apiKey,projectNumber:String(value.projectNumber)};phase='loading';error='';const attempt=version;emit();
-      try{await loadLibraries();if(attempt!==version)return;phase='disconnected';emit()}
+      try{
+        await loadLibraries();if(attempt!==version)return;
+        if(prior?.clientId===config.clientId&&typeof prior.accessToken==='string'&&prior.expiresAt>Date.now()){
+          const response=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)',{headers:{Authorization:'Bearer '+prior.accessToken},signal:AbortSignal.timeout(15000)});
+          if(attempt!==version)return;
+          if(response.ok){
+            const details=await response.json();if(attempt!==version)return;
+            if(details.user?.emailAddress||details.user?.displayName){
+              accessToken=prior.accessToken;expiresAt=prior.expiresAt;account={name:details.user.displayName||'',email:details.user.emailAddress||''};folder=prior.folder?.id?prior.folder:null;
+              if(expiresAt>Date.now()){scheduleExpiry();phase='connected';remember();emit();return}
+            }
+          }
+        }
+        clearToken('disconnected');
+      }
       catch(e){if(attempt!==version)return;phase='unavailable';error=e.message;emit()}
     }
     function connect(){
@@ -83,8 +105,8 @@
                 if(!details.user?.emailAddress&&!details.user?.displayName)throw Error('Google Drive did not identify the selected account.');
                 accessToken=token;account={name:details.user.displayName||'',email:details.user.emailAddress||''};folder=null;
                 expiresAt=Date.now()+Math.max(1,lifetime-30)*1000;
-                expiryTimer=setTimeout(()=>clearToken('expired','Google Drive access expired. Connect again to continue.'),Math.min(expiresAt-Date.now(),2147483647));
-                connecting=null;phase='connected';error='';emit();resolve(state());
+                scheduleExpiry();
+                connecting=null;phase='connected';error='';remember();emit();resolve(state());
               }catch(e){fail(e.message||'Google Drive account verification failed.')}
             },
             error_callback:()=>fail('Google account selection was closed or blocked. Try again.')
@@ -108,7 +130,7 @@
             if(data.action===p.Action.CANCEL){finish(null);return}
             if(data.action!==p.Action.PICKED)return;
             const item=data.docs?.[0];if(!item?.id){finish(null,'No folder selected. Try again.');return}
-            folder={id:String(item.id),name:String(item.name||'Selected folder')};finish({...folder});
+            folder={id:String(item.id),name:String(item.name||'Selected folder')};remember();finish({...folder});
           }).build();activePicker.setVisible(true);
         }catch(e){finish(null,e.message||'Folder picker could not open.')}
       });
@@ -125,9 +147,17 @@
     function disconnect(){clearToken(config?(g.google?.picker?'disconnected':'unavailable'):'not-configured')}
     return {state,subscribe(fn){listeners.add(fn);fn(state());return ()=>listeners.delete(fn)},check,configure,configError,connect,chooseFolder,save,disconnect};
   }
-  function whatsapp(file,download){
+  async function whatsapp(file,download){
+    // A URL cannot preattach a local PDF. The native mobile share sheet can.
+    let native=false;try{native=!!(g.navigator?.share&&g.navigator?.canShare?.({files:[file]}))}catch{}
+    if(native){
+      try{await g.navigator.share({files:[file],title:file.name});return 'Share completed via your device.'}
+      catch(e){if(e.name==='AbortError')return 'Sharing cancelled.';download(file);return 'File downloaded. Open WhatsApp and attach it as a document.'}
+    }
     download(file);
     const link=document.createElement('a');link.href='https://wa.me/?text='+encodeURIComponent('Physics4Fun • '+file.name+' — attach the downloaded file as a document.');link.target='_blank';link.rel='noopener noreferrer';link.click();
+    return 'File downloaded and WhatsApp opened. Attach the document to your chat.';
   }
   g.P4FIntegrations={createDriveSession,whatsapp};
 })(globalThis);
+

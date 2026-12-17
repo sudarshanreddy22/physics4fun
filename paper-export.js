@@ -43,7 +43,8 @@
     return result;
   }
   function filename(fields,mode,extension){
-    const name=[fields.board,fields.grade?'Grade-'+fields.grade:'',fields.subject,fields.topics||fields.exam,fields.subtopic,mode==='solutions'?'Solutions':mode==='both'?'Paper-and-Solutions':fields.kind||'Question-Paper'].filter(Boolean).join('-');
+    const custom=String(fields.fileName||'').trim().replace(/\.(?:pdf|docx)$/i,'');
+    const name=custom?[custom,mode==='solutions'?'Solutions':mode==='both'?'Paper-and-Solutions':''].filter(Boolean).join('-'):[fields.board,fields.grade?'Grade-'+fields.grade:'',fields.subject,fields.topics||fields.exam,fields.subtopic,mode==='solutions'?'Solutions':mode==='both'?'Paper-and-Solutions':fields.kind||'Question-Paper'].filter(Boolean).join('-');
     return (name.normalize('NFKC').replace(/[^\p{L}\p{N}._-]+/gu,'-').replace(/-+/g,'-').replace(/^[.-]+|[.-]+$/g,'').slice(0,115)||'Physics4Fun')+'.'+extension;
   }
 
@@ -215,6 +216,7 @@
   }
   global.P4FPaperExport={blocks,docx,pdf,pdfFromJpegs,file,download,filename};
 })(globalThis);
+
 
 
 

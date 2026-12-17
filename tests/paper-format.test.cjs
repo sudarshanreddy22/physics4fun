@@ -48,3 +48,9 @@ test('form exposes class, exam presets, radio choices, section stepper and 30-qu
  assert.match(src,/name="sectionStyle" value="roman"/);assert.match(src,/name="subpartStyle" value="roman"/);
  assert.match(src,/Save to Drive/);assert.match(src,/Share to WhatsApp/);assert.match(src,/Download PDF/);assert.match(src,/Download Word DOCX/);
 });
+
+test('custom filename applies to all exports and keeps solutions separate',()=>{
+ assert.equal(exporter.filename({fileName:'Vectors Test.pdf'},'paper','docx'),'Vectors-Test.docx');
+ assert.equal(exporter.filename({fileName:'Vectors Test'},'solutions','pdf'),'Vectors-Test-Solutions.pdf');
+ assert.equal(exporter.filename({fileName:'Vectors/Test'},'both','pdf'),'Vectors-Test-Paper-and-Solutions.pdf');
+});

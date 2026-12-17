@@ -32,14 +32,15 @@ test('Drive panel is moved to Profile; Save uses existing selected destination a
   assert.match(studio,/host\.insertBefore\(drivePanel,host\.querySelector\('#p4fLibraryMenu'\)\)/);
   assert.match(studio,/if\(state\?\.phase==='connected'&&state\.folder\)/);
   assert.match(studio,/openDriveProfile\(\);\s*report\('Connect Google Drive and choose a folder in Profile/);
-  assert.match(studio,/root\.disconnectDrive=\(\)=>\{disposed=true;drive\?\.disconnect\(\);drivePanel\.remove\(\);root\.remove\(\)\}/);
+  assert.match(studio,/root\.disconnectDrive=\(\)=>\{[^\n]+disposed=true;paperStore\.dispose\(\);drive\?\.disconnect\(\);drivePanel\.remove\(\);root\.remove\(\)\}/);
   assert.match(studio,/<details class="ps-pattern" id="ps-pattern">/);
   assert.match(studio,/if\(\$\('#ps-pattern'\)\.contains\(invalid\)\)\$\('#ps-pattern'\)\.open=true/);
   for(const dashboard of ['admin.html','teacher.html']){
     const html=read(dashboard);
-    assert.match(html,/paper-studio\.css\?v=4/);
-    assert.match(html,/paper-studio\.js\?v=10/);
-    assert.match(html,/dashboard-tools\.js\?v=8/);
+    assert.match(html,/paper-studio\.css\?v=11/);
+    assert.match(html,/paper-studio\.js\?v=11/);
+    assert.match(html,/dashboard-tools\.js\?v=11/);
   }
 });
+
 
