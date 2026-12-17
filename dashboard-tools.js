@@ -465,6 +465,7 @@ function bind(context){
   });
 }
 function stop(){
+  user?.studio?.disconnectDrive?.();
   unsub.forEach(fn=>fn());unsub=[];clearInterval(clock);clearInterval(captureTimer);
   activity?.stop();activity=null;lastView='';lastHistory='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
 }
@@ -506,4 +507,5 @@ async function start(db,uid,profile,account){
 }
 window.p4fTools={start,stop,bind,page,summary,resources,studio,decorate,capture};
 })();
+
 

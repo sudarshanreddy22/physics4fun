@@ -48,3 +48,27 @@ html body #paperStudio#paperStudio .ps-share-row select{min-width:0!important;fo
 html body #paperStudio#paperStudio .ps-drive{color:#406aa8!important;background:#edf4ff!important}
 @media(max-width:450px){html body #paperStudio#paperStudio .ps-option-grid[data-columns="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}html body #paperStudio#paperStudio .ps-share-row{grid-template-columns:repeat(2,minmax(0,1fr))}html body #paperStudio#paperStudio .ps-share-row button{font-size:12px!important}}
 @media(prefers-color-scheme:dark){html body #paperStudio#paperStudio{color:#29203d}}
+
+
+/* Personal Drive connection: compact and independent of the AI request counter. */
+html body #paperStudio#paperStudio .ps-drive-panel{background:#fff;border:1px solid #ddd4ef;border-radius:14px;padding:11px;margin-bottom:12px;color:#33234e;box-shadow:0 2px 7px #6d3db00a;scroll-margin-top:90px}
+html body #paperStudio#paperStudio .ps-drive-head{display:flex;align-items:center;gap:8px;min-width:0}
+html body #paperStudio#paperStudio .ps-drive-icon{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:#f0f5ff;flex:0 0 37px}
+html body #paperStudio#paperStudio .ps-drive-head>div{flex:1;min-width:0}
+html body #paperStudio#paperStudio .ps-drive-head h3{margin:0!important;font:750 14px/1.25 system-ui!important;color:#3e2a67}
+html body #paperStudio#paperStudio .ps-drive-head small{font:500 10px/1.35 system-ui!important;color:#77688c;display:block;margin-top:2px}
+html body #paperStudio#paperStudio #ps-drive-state{flex-shrink:0;background:#f0e9fc;border:1px solid #e3d6f4;border-radius:100px;padding:4px 7px;font:700 10px/1.2 system-ui;color:#6a42a1;text-align:center}
+html body #paperStudio#paperStudio #ps-drive-state[data-phase="connected"],html body #paperStudio#paperStudio #ps-drive-state[data-phase="saving"],html body #paperStudio#paperStudio #ps-drive-state[data-phase="choosing"]{color:#286544;background:#e9f6ed;border-color:#c9e7d3}
+html body #paperStudio#paperStudio #ps-drive-state[data-phase="not-configured"],html body #paperStudio#paperStudio #ps-drive-state[data-phase="expired"],html body #paperStudio#paperStudio #ps-drive-state[data-phase="unavailable"]{color:#8b5d1b;background:#fff3dd;border-color:#efdcac}
+html body #paperStudio#paperStudio #ps-drive-connected{display:grid;gap:5px;background:#faf8ff;border:1px solid #eee5f8;border-radius:9px;padding:7px 9px;margin-top:9px}
+html body #paperStudio#paperStudio .ps-drive-info{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:500 11px/1.35 system-ui}
+html body #paperStudio#paperStudio .ps-drive-info span{color:#7b6b91;flex-shrink:0}
+html body #paperStudio#paperStudio .ps-drive-info strong{color:#40276d;font-weight:700;overflow-wrap:anywhere;text-align:right;min-width:0}
+html body #paperStudio#paperStudio .ps-drive-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+html body #paperStudio#paperStudio .ps-drive-actions button{width:auto!important;min-height:34px!important;height:auto!important;padding:6px 10px!important;border-radius:8px!important;font:650 11px/1.35 system-ui!important;color:#6632b5!important;background:#f3edfe!important;border:1px solid #e3d7f5!important}
+html body #paperStudio#paperStudio #ps-drive-connect{background:#7040c8!important;color:#fff!important;border-color:#7040c8!important}
+html body #paperStudio#paperStudio #ps-drive-disconnect{background:#fff!important;color:#75618f!important}
+html body #paperStudio#paperStudio .ps-drive-actions button:disabled{opacity:.5}
+html body #paperStudio#paperStudio #ps-drive-message{display:block!important;font:500 11px/1.4 system-ui!important;color:#6f6084!important;white-space:normal;overflow-wrap:anywhere;margin-top:6px}
+html body #paperStudio#paperStudio #ps-drive-last-file{display:inline-block;color:#6231b1;font:650 12px/1.4 system-ui;margin-top:7px;text-decoration:underline}
+@media(max-width:360px){html body #paperStudio#paperStudio .ps-drive-head{gap:6px}html body #paperStudio#paperStudio #ps-drive-state{font-size:9px;padding:4px 5px}}

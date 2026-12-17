@@ -156,3 +156,17 @@ test('unsupported MIME and oversized reference rejected before consuming quota',
   const {res,reserved}=await fixture({body:{...paper,references}})();assert.equal(res.code,400);assert.equal(reserved,0);
  }
 });
+
+
+test('Drive config is staff-only and independent of Gemini and quota',async()=>{
+ const env={P4F_DRIVE_CLIENT_ID:'123-test.apps.googleusercontent.com',P4F_DRIVE_PICKER_API_KEY:'restricted-browser-key',P4F_DRIVE_PROJECT_NUMBER:'123'};
+ const body={mode:'drive-config'};
+ for(const account of [{role:'teacher'},{admin:true}]){
+  const {res,calls,reserved}=await fixture({env,body,...account})();
+  assert.equal(res.code,200);assert.deepEqual(res.data,{drive:{clientId:env.P4F_DRIVE_CLIENT_ID,apiKey:env.P4F_DRIVE_PICKER_API_KEY,projectNumber:'123'}});
+  assert.equal(reserved,0);assert.equal(geminiCalls(calls).length,0);
+ }
+ const missing=await fixture({env:{},body})();assert.deepEqual(missing.res.data,{drive:null});
+ const student=await fixture({env,body,role:'student'})();assert.equal(student.res.code,403);
+ const guest=await fixture({env,body,token:''})();assert.equal(guest.res.code,401);
+});

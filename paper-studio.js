@@ -132,10 +132,16 @@ html body #paperStudio#paperStudio .ps-math-tools button{min-width:30px!importan
 html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!important}
 #paperStudio #ps-progress{font-size:12px;line-height:1.4}
 </style>
-<link rel="stylesheet" href="/paper-studio.css?v=1">
+<link rel="stylesheet" href="/paper-studio.css?v=2">
 <details><summary class="ps-top"><span class="ps-brand"><span class="ps-spark" aria-hidden="true">✦</span>AI Studio</span><span class="ps-live" id="ps-top-total"></span></summary>
 <fieldset>
 <div class="ps-quota"><div class="ps-quota-head"><div><span>DAILY AI REQUESTS</span><strong id="ps-quota-count">— / 20</strong><small id="ps-quota-detail">Checking available requests…</small></div><button type="button" id="ps-quota-refresh" aria-label="Refresh available requests" title="Refresh usage">↻</button></div><progress id="ps-quota-track" max="20"></progress></div>
+<section class="ps-drive-panel" id="ps-drive-panel" aria-labelledby="ps-drive-title">
+<div class="ps-drive-head"><span class="ps-drive-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26"><path fill="#188038" d="M8 3h6l-8 14H0z"/><path fill="#fbbc04" d="m14 3 10 17h-6L8 3z"/><path fill="#4285f4" d="M6 14h15l3 6H3z"/></svg></span><div><h3 id="ps-drive-title">My Google Drive</h3><small>Save papers to your own account</small></div><span id="ps-drive-state" role="status" data-phase="checking">Checking…</span></div>
+<div id="ps-drive-connected" hidden><div class="ps-drive-info"><span>Google account</span><strong id="ps-drive-account"></strong></div><div class="ps-drive-info"><span>Destination</span><strong id="ps-drive-folder">No folder selected</strong></div></div>
+<div class="ps-drive-actions"><button type="button" id="ps-drive-connect">Connect Google Drive</button><button type="button" id="ps-drive-choose" hidden>Choose folder</button><button type="button" id="ps-drive-disconnect" hidden>Disconnect</button><button type="button" id="ps-drive-retry" hidden>Check setup</button></div>
+<output id="ps-drive-message" aria-live="polite"></output><a id="ps-drive-last-file" target="_blank" rel="noopener noreferrer" hidden>Open last saved file</a>
+</section>
 <div class="ps-format-options" role="group" aria-label="Document type"><label><input type="radio" name="kind" value="Question paper" checked><span><b>Question paper</b><small>Exam-ready sections</small></span></label><label><input type="radio" name="kind" value="Worksheet"><span><b>Worksheet</b><small>Practice &amp; revision</small></span></label></div>
 <div class="ps-board" aria-label="Curriculum">
 <button type="button" data-board="CBSE" aria-pressed="true">CBSE</button><button type="button" data-board="IIT Foundation" aria-pressed="false">IIT Foundation</button><button type="button" data-board="ICSE" aria-pressed="false">ICSE</button><button type="button" data-board="State Board" aria-pressed="false">State Board</button>
@@ -180,7 +186,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   const record=(kind,data={})=>{try{Promise.resolve(services.record?.(kind,data)).catch(()=>{})}catch{}};
   async function api(body){
     const token=await account.getIdToken();
-    const res=await fetch(endpoint,{method:'POST',signal:AbortSignal.timeout(body.mode==='quota'?15000:160000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const res=await fetch(endpoint,{method:'POST',signal:AbortSignal.timeout(['quota','drive-config'].includes(body.mode)?15000:160000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
     const data=await res.json().catch(()=>({}));
     if(!res.ok)throw Error(data.error||'Gemini service unavailable. No paid fallback is used.');
     return data;
@@ -190,10 +196,41 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
       const q=await api({mode:'quota'});
       $('#ps-quota-count').textContent=q.remaining+' / '+q.limit+' available';
       $('#ps-quota-track').value=q.used;$('#ps-quota-detail').textContent=q.used+' used · Resets '+new Date(q.resetAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'2-digit'})+' IST'+(q.ready?'':' · AI not configured');
-      window.P4FIntegrations?.configure(q.drive);
     }catch{ $('#ps-quota-count').textContent='— / 20';$('#ps-quota-track').removeAttribute('value');$('#ps-quota-detail').textContent='Usage unavailable · tap refresh'; }
   }
   $('#ps-quota-refresh').onclick=refreshQuota;
+  const drive=window.P4FIntegrations?.createDriveSession?.();
+  const driveMessage=$('#ps-drive-message'),driveLink=$('#ps-drive-last-file');
+  function syncDrive(state){
+    const {phase,connected,account:identity,folder,error}=state;
+    const map={checking:'Checking…',loading:'Loading…','not-configured':'Setup pending',unavailable:'Unavailable',disconnected:'Not connected',connecting:'Connecting…',connected:'Connected',choosing:'Choose folder',saving:'Saving…',expired:'Expired'};
+    const badge=$('#ps-drive-state');badge.textContent=map[phase]||'Unavailable';badge.dataset.phase=phase;
+    $('#ps-drive-connected').hidden=!connected;
+    $('#ps-drive-account').textContent=identity?.email||identity?.name||'';
+    $('#ps-drive-folder').textContent=folder?.name||'No folder selected';
+    const connect=$('#ps-drive-connect'),choose=$('#ps-drive-choose'),disconnect=$('#ps-drive-disconnect'),retry=$('#ps-drive-retry');
+    connect.hidden=connected;connect.disabled=!['disconnected','expired'].includes(phase);
+    connect.textContent=phase==='expired'?'Reconnect Google Drive':'Connect Google Drive';
+    choose.hidden=!connected;choose.disabled=phase!=='connected';choose.textContent=folder?'Change folder':'Choose folder';
+    disconnect.hidden=!connected&&phase!=='connecting';disconnect.disabled=phase==='saving';
+    retry.hidden=!['not-configured','unavailable'].includes(phase);
+    driveMessage.textContent=error||(phase==='connected'?(folder?'New exports will save to this folder.':'Choose a destination folder for your exports.'):phase==='disconnected'?'Select your own Google account. No access to your other Drive files is requested.':phase==='checking'||phase==='loading'?'Checking Google Drive availability…':'');
+    if(!connected)driveLink.hidden=true;
+  }
+  drive?.subscribe(syncDrive);
+  async function refreshDrive(){
+    if(!drive){driveMessage.textContent='Drive tools are unavailable. Refresh the dashboard.';return}
+    drive.check();
+    try{const config=await api({mode:'drive-config'});await drive.configure(config.drive)}
+    catch(e){drive.configError('Could not check Google Drive setup. Tap Check setup to retry.')}
+  }
+  function driveAction(fn){try{const result=fn();Promise.resolve(result).catch(e=>{driveMessage.textContent=e.message})}catch(e){driveMessage.textContent=e.message}}
+  $('#ps-drive-connect').onclick=()=>driveAction(()=>drive.connect());
+  $('#ps-drive-choose').onclick=()=>driveAction(()=>drive.chooseFolder());
+  $('#ps-drive-disconnect').onclick=()=>{drive?.disconnect();driveMessage.textContent='Disconnected from this Physics4Fun session.'};
+  $('#ps-drive-retry').onclick=refreshDrive;
+  root.disconnectDrive=()=>drive?.disconnect();
+
   function refs(){return window.P4FReferences.payload(attachments,$('[name=source]').value,analysis)}
   function updateAttachments(){
     const list=$('#ps-attachment-list');list.replaceChildren();
@@ -577,13 +614,25 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     if(action==='whatsapp'){
       window.P4FIntegrations.whatsapp(file,exporter.download);record('export',meta);report('WhatsApp opened. Attach the downloaded file as a document.');return;
     }
-    if(action==='drive'&&window.P4FIntegrations?.isConfigured()){
-      return window.P4FIntegrations.save(file).then(data=>{if(data){record('drive',meta);report('Saved to your Google Drive: '+data.name)}else report('Drive saving cancelled.')});
+    if(action==='drive'){
+      const state=drive?.state();
+      if(state&&['connected','disconnected','expired'].includes(state.phase)){
+        return drive.save(file).then(data=>{
+          if(data){
+            record('drive',meta);report('Saved to '+data.folderName+': '+file.name);
+            driveMessage.textContent='Saved: '+file.name+' · '+data.folderName;
+            driveLink.href='https://drive.google.com/open?id='+encodeURIComponent(data.id);driveLink.hidden=false;
+          }else report('Drive saving cancelled.');
+        });
+      }
+      $('#ps-drive-panel').scrollIntoView({block:'nearest',behavior:'smooth'});
+      report('Google Drive is not ready. Check the My Google Drive panel, or use Share file to choose Drive on your device.');
+      return;
     }
-    if(action==='share'||action==='drive'){
+    if(action==='share'){
       let canShare=false;try{canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))}catch{}
       if(canShare)return navigator.share({files:[file],title:file.name}).then(()=>{record('share',meta);report('File shared via your device.')}).catch(e=>{if(e.name==='AbortError'){report('Sharing cancelled.');return}exporter.download(file);record('export',meta);report('File downloaded. Attach or upload it manually.')});
-      exporter.download(file);record('export',meta);report(action==='drive'?'Drive folder picker is not configured. File downloaded; upload it to your Drive.':'File downloaded. Attach it in WhatsApp.');return;
+      exporter.download(file);record('export',meta);report('File downloaded. Attach it in WhatsApp or upload it to your Drive.');return;
     }
     exporter.download(file);record('export',meta);report(format.toUpperCase()+' file downloaded.');
   }
@@ -682,9 +731,10 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     });
   });
   root.querySelectorAll('[name=optionStyle]').forEach(x=>x.addEventListener('change',()=>{if(draftFields&&rows.length){draftFields={...draftFields,optionStyle:x.value};render()}}));
-  renderSections();refreshBoard();library();refreshQuota();
+  renderSections();refreshBoard();library();refreshQuota();refreshDrive();
   return root;
 };
+
 
 
 

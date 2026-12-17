@@ -161,12 +161,14 @@ export function createHandler({fetchImpl=globalThis.fetch,env=process.env,reserv
     try{user=await authorized(token,fetchImpl)}catch(e){return e instanceof SyntaxError?fail(401,'Invalid token.'):fail(503,'Firebase lookup unavailable.')}
     if(user===false)return fail(403,'Active teacher or administrator account required.');
     if(!user)return fail(401,'Please sign in again.');
+    // Drive configuration is browser-public and independent of Gemini, usage or Blob.
+    const drive=env.P4F_DRIVE_CLIENT_ID&&env.P4F_DRIVE_PICKER_API_KEY&&env.P4F_DRIVE_PROJECT_NUMBER?
+      {clientId:env.P4F_DRIVE_CLIENT_ID,apiKey:env.P4F_DRIVE_PICKER_API_KEY,projectNumber:env.P4F_DRIVE_PROJECT_NUMBER}:null;
+    if(req.body?.mode==='drive-config')return res.status(200).json({drive});
     if(req.body?.mode==='quota'){
       if(!env.BLOB_READ_WRITE_TOKEN)return fail(503,'Usage check unavailable.');
       try{
         const usage=await readQuota(user.uid);
-        const drive=env.P4F_DRIVE_CLIENT_ID&&env.P4F_DRIVE_PICKER_API_KEY&&env.P4F_DRIVE_PROJECT_NUMBER?
-          {clientId:env.P4F_DRIVE_CLIENT_ID,apiKey:env.P4F_DRIVE_PICKER_API_KEY,projectNumber:env.P4F_DRIVE_PROJECT_NUMBER}:null;
         return res.status(200).json({...usage,ready,drive});
       }catch{return fail(503,'Usage check unavailable.')}
     }
@@ -220,6 +222,7 @@ export function createHandler({fetchImpl=globalThis.fetch,env=process.env,reserv
 }
 
 export default createHandler();
+
 
 
 

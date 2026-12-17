@@ -1,0 +1,58 @@
+const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../paper-integrations.js'),'utf8');
+const config={clientId:'123-test.apps.googleusercontent.com',apiKey:'browser-restricted-key',projectNumber:'123'};
+const scope='https://www.googleapis.com/auth/drive.file';
+function fixture(){
+  const calls=[],auths=[],pickers=[],timers=new Map();let nextTimer=0,nextStatus=200;
+  class DocsView{setIncludeFolders(){return this}setSelectFolderEnabled(){return this}setMimeTypes(){return this}}
+  class PickerBuilder{
+    setOAuthToken(s){this.token=s;return this}setDeveloperKey(){return this}setAppId(){return this}setOrigin(){return this}addView(){return this}setTitle(){return this}setCallback(fn){this.callback=fn;return this}build(){pickers.push(this);return this}setVisible(v){this.visible=v}
+  }
+  const context=vm.createContext({Blob,AbortSignal,crypto:globalThis.crypto,location:{origin:'https://physics4fun.in'},setTimeout(fn){const id=++nextTimer;timers.set(id,fn);return id},clearTimeout(id){timers.delete(id)},google:{accounts:{oauth2:{initTokenClient(options){const auth={options,requestAccessToken(params){this.params=params}};auths.push(auth);return auth}}},picker:{DocsView,PickerBuilder,ViewId:{FOLDERS:'folders'},Action:{PICKED:'picked',CANCEL:'cancel'}}},fetch:async(url,options)=>{
+    calls.push({url,options});const token=options.headers.Authorization;
+    if(url.includes('/about?'))return Response.json({user:{emailAddress:token.includes('teacher')?'teacher@example.test':'admin@example.test',displayName:'Staff'}});
+    if(nextStatus!==200)return new Response('',{status:nextStatus});
+    return Response.json({id:'saved123',name:'Paper.pdf'});
+  }});
+  vm.runInContext(source,context);
+  const create=()=>context.P4FIntegrations.createDriveSession();
+  const authorize=(i,token)=>auths[i].options.callback({access_token:token,scope,expires_in:3600});
+  return {create,calls,auths,pickers,timers,authorize,setUploadStatus:n=>nextStatus=n};
+}
+const file=new File(['test'],'Paper.pdf',{type:'application/pdf'});
+test('missing Drive configuration is explicitly unavailable',async()=>{
+  const {create}=fixture(),session=create();await session.configure(null);
+  assert.equal(session.state().phase,'not-configured');await assert.rejects(session.connect(),/setup is not complete/);
+});
+test('staff connections require account selection, use only drive.file, never expose a token',async()=>{
+  const f=fixture(),admin=f.create(),teacher=f.create();await admin.configure(config);await teacher.configure(config);
+  const p=admin.connect(),q=teacher.connect();
+  assert.equal(f.auths[0].options.scope,scope);assert.equal(f.auths[0].options.include_granted_scopes,false);assert.match(f.auths[0].params.prompt,/select_account/);
+  await f.authorize(0,'admin-token');await f.authorize(1,'teacher-token');await p;await q;
+  assert.equal(admin.state().account.email,'admin@example.test');assert.equal(teacher.state().account.email,'teacher@example.test');
+  assert.ok(!JSON.stringify(admin.state()).includes('admin-token'));
+  const a=admin.chooseFolder(),b=teacher.chooseFolder();f.pickers[0].callback({action:'picked',docs:[{id:'admin-destination',name:'Admin papers'}]});f.pickers[1].callback({action:'picked',docs:[{id:'teacher-destination',name:'Teacher papers'}]});await a;await b;
+  const result=await teacher.save(file);assert.equal(result.folderName,'Teacher papers');
+  const upload=f.calls.at(-1);assert.equal(upload.options.headers.Authorization,'Bearer teacher-token');assert.match(await upload.options.body.text(),/"parents":\["teacher-destination"\]/);assert.doesNotMatch(await upload.options.body.text(),/admin-destination/);
+  teacher.disconnect();assert.equal(teacher.state().connected,false);assert.equal(teacher.state().folder,null);assert.equal(admin.state().connected,true);admin.disconnect();
+});
+test('cancelling folder selection does not upload and expiry clears connection',async()=>{
+  const f=fixture(),session=f.create();await session.configure(config);const c=session.connect();await f.authorize(0,'teacher-token');await c;
+  const p=session.chooseFolder();f.pickers[0].callback({action:'cancel'});assert.equal(await p,null);assert.equal(session.state().folder,null);assert.equal(f.calls.length,1);
+  const p2=session.chooseFolder();f.pickers[1].callback({action:'picked',docs:[{id:'folder',name:'Papers'}]});await p2;f.setUploadStatus(401);
+  await assert.rejects(session.save(file),/expired/);assert.equal(session.state().phase,'expired');assert.equal(session.state().connected,false);assert.equal(session.state().folder,null);
+});
+test('sign-out cancels pending authorization, ignores delayed callbacks',async()=>{
+  const f=fixture(),session=f.create();await session.configure(config);const c=session.connect();
+  const cancelled=assert.rejects(c,/cancelled/);session.disconnect();await cancelled;await f.authorize(0,'admin-token');
+  assert.equal(session.state().connected,false);assert.equal(f.calls.length,0);
+});
+test('denied Drive scope does not connect or request account info',async()=>{
+ const f=fixture(),session=f.create();await session.configure(config);const c=session.connect();const rejected=assert.rejects(c,/Please grant/);
+ await f.auths[0].options.callback({access_token:'wrong-scope-token',expires_in:3600,scope:'email'});await rejected;
+ assert.equal(session.state().connected,false);assert.equal(f.calls.length,0);
+});
+test('folder picker cancel from a save with no selected destination returns null',async()=>{
+ const f=fixture(),session=f.create();await session.configure(config);const c=session.connect();await f.authorize(0,'teacher-token');await c;
+ const saving=session.save(file);assert.equal(f.pickers.length,1);f.pickers[0].callback({action:'cancel'});assert.equal(await saving,null);assert.equal(f.calls.length,1);session.disconnect();
+});
