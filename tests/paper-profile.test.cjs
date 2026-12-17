@@ -37,11 +37,47 @@ test('Drive panel is moved to Profile; Save uses existing selected destination a
   assert.match(studio,/if\(\$\('#ps-pattern'\)\.contains\(invalid\)\)\$\('#ps-pattern'\)\.open=true/);
   for(const dashboard of ['admin.html','teacher.html']){
     const html=read(dashboard);
-    assert.match(html,/paper-studio\.css\?v=13/);
-    assert.match(html,/paper-studio\.js\?v=14/);
+    assert.match(html,/paper-studio\.css\?v=15/);
+    assert.match(html,/paper-studio\.js\?v=15/);
     assert.match(html,/dashboard-tools\.js\?v=12/);
   }
 });
 
 
 
+
+test('draft file tools use readable text beside vector icons and the solution toggle expands accessibly',()=>{
+  const studio=read('paper-studio.js');
+  const helpers=studio.slice(studio.indexOf('  function node('),studio.indexOf('  const isIIT='));
+  const icons=studio.slice(studio.indexOf('  const iconPaths='),studio.indexOf('  function grow('));
+  const sync=studio.match(/function syncSolutionToggle\(\)\{[^\n]+\}/)[0];
+  function element(tag){
+    return {tag,children:[],attributes:{},set textContent(v){this.children=v?[v]:[]},get textContent(){return this.children.filter(x=>typeof x==='string').join('')},append(...items){this.children.push(...items)},setAttribute(name,value){this.attributes[name]=value}};
+  }
+  const document={createElement:element},parent=element('div');
+  const context=vm.createContext({document,parent});
+  vm.runInContext(helpers+icons+sync+`
+    globalThis.pdf=tool(parent,'pdf','Download PDF',()=>{},'ps-file-pdf','PDF');
+    globalThis.docx=tool(parent,'docx','Download Word DOCX',()=>{},'ps-file-docx','DOCX');
+    globalThis.solution={hidden:true};
+    globalThis.toggle=button(parent,'',()=>{solution.hidden=!solution.hidden;syncSolutionToggle()});
+    syncSolutionToggle();
+  `,context);
+  for(const name of ['pdf','docx']){
+    const button=context[name];
+    assert.equal(button.textContent,name.toUpperCase());
+    assert.equal(button.children[0].className,'ps-icon-wrap');
+    assert.match(button.children[0].innerHTML,/ps-brand-icon/);
+    assert.doesNotMatch(button.children[0].innerHTML,/<text/);
+  }
+  assert.equal(context.toggle.textContent,'View Solution');
+  assert.equal(context.toggle.attributes['aria-expanded'],'false');
+  assert.match(context.toggle.children[1].innerHTML,/m6 9 6 6 6-6/);
+  context.toggle.onclick();
+  assert.equal(context.toggle.textContent,'Hide Solution');
+  assert.equal(context.toggle.attributes['aria-expanded'],'true');
+  context.toggle.onclick();
+  assert.equal(context.toggle.textContent,'View Solution');
+  assert.match(read('paper-studio.css'),/button\.ps-solution-toggle\{[^}]*font:650 12px\/1 system-ui/);
+  assert.match(read('paper-studio.css'),/button\.ps-solution-toggle\[aria-expanded="true"\][^{]*\{transform:rotate\(180deg\)/);
+});

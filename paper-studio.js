@@ -686,6 +686,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     trash:'<path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 4v5m4-5v5"/>',
     edit:'<path d="m5 16-1 4 4-1L20 7l-4-4L5 16Zm9-11 4 4"/>',
     check:'<path d="m5 12 4 4L19 6"/>',
+    chevron:'<path d="m6 9 6 6 6-6"/>',
     eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     save:'<path d="M5 3h12l4 4v14H3V3h2Zm2 0v7h10V3M7 21v-7h10v7"/>',
     file:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
@@ -697,16 +698,16 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   const brandIcons={
     drive:'<path fill="#34A853" d="M8 2L0 16l4 7 8-14z"/><path fill="#FBBC04" d="M8 2h8l8 14h-8z"/><path fill="#4285F4" d="M4 23h16l4-7H8z"/>',
     share:'<path fill="#25D366" d="M12 1a11 11 0 0 0-9.5 16.5L1 23l5.7-1.5A11 11 0 1 0 12 1z"/><path fill="#fff" d="M12 3a9 9 0 0 0-7.8 13.5l.3.5-.9 3.4 3.5-.9.5.3A9 9 0 1 0 12 3zm-3.7 4c.3-.3.7-.3 1-.1l1.4 2.4c.2.4-.1.8-.7 1.4.6 1.5 1.9 2.7 3.4 3.4.6-.7 1-1 1.4-.7l2.4 1.3c.3.2.3.7.1 1.1-1 1.8-3.5 1.1-5.4.1-2.1-1.1-4.2-3.4-4.9-5.7-.5-1.5.1-2.6.7-3.2z"/>',
-    pdf:'<path fill="#E53935" d="M4 1h10l6 6v16H4z"/><path fill="#FFCDD2" d="M14 1v6h6z"/><path d="M8 15c4-7 5-6 4-3-1 3-4 6-3 4 2-3 8-3 7-1-1 2-5-2-5-5" fill="none" stroke="white" stroke-width="1.2"/><text x="12" y="21" text-anchor="middle" fill="white" font-size="5.2" font-weight="700" font-family="Arial">PDF</text>',
-    docx:'<path fill="#185ABD" d="M6 1h10l5 5v17H6z"/><path fill="#6BA8E5" d="M16 1v5h5z"/><path stroke="#fff" d="M12 10h6m-6 4h6m-6 4h6"/><rect x="1" y="6" width="11" height="13" rx="1" fill="#103F91"/><text x="6.5" y="15" text-anchor="middle" fill="white" font-family="Arial" font-size="8" font-weight="bold">W</text>'
+    pdf:'<path fill="#D9272E" d="M5 1h10l5 5v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z"/><path fill="#F6A6A6" d="M15 1v5h5Z"/><path fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" d="M6.6 18c2.1-2.5 4.8-7.9 4.6-10.2-.2-2.1-2.5.1-1 3.6 1.5 3.4 5.4 5.5 7.2 4.6 1.7-.9-1.5-2.6-5.8-1.4-3.4 1-6.5 3-5 3.4Z"/>',
+    docx:'<path fill="#185ABD" d="M7 1h10l5 5v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2Z"/><path fill="#79B5F4" d="M17 1v5h5Z"/><path stroke="#D5E9FF" stroke-width="1.4" stroke-linecap="round" d="M14 10h5m-5 4h5m-5 4h5"/><rect x="1" y="6" width="13" height="13" rx="1.8" fill="#103F91"/><path fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="m3.5 10 1.6 5.2L7.5 11l2.2 4.2 1.8-5.2"/>'
   };
   function icon(parent,name){
-    const span=node(parent,'span');span.setAttribute('aria-hidden','true');const brand=brandIcons[name];
+    const span=node(parent,'span');span.className='ps-icon-wrap';span.setAttribute('aria-hidden','true');const brand=brandIcons[name];
     span.innerHTML='<svg class="ps-control-icon '+(brand?'ps-brand-icon':'')+'" viewBox="0 0 24 24" aria-hidden="true">'+(brand?brand:'<g stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">'+iconPaths[name]+'</g>')+'</svg>';return span;
   }
   function tool(parent,name,label,fn,theme='',visible=''){
     const b=button(parent,'',fn);b.className=visible?'ps-tool '+theme:'ps-icon-btn '+theme;
-    b.title=label;b.setAttribute('aria-label',label);icon(b,name);if(visible)node(b,'span',visible);return b;
+    b.title=label;b.setAttribute('aria-label',label);icon(b,name);if(visible)b.append(visible);return b;
   }
   function grow(el){
     el.style.height='auto';el.style.height=Math.max(36,el.scrollHeight+2)+'px';
@@ -842,9 +843,9 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
         },'ps-refresh');
         const edit=tool(actions,'edit','Edit question '+number,()=>setEditing(editors.hidden));
         tool(actions,'trash','Remove question '+number,()=>{clearPending();rows.splice(i,1);if(!rows.length&&activePaperId){paperStore.remove(activePaperId);activePaperId=null}render();scheduleSave()},'ps-remove');
-        const toggle=button(actions,'View solution',()=>{solution.hidden=!solution.hidden;syncSolutionToggle()});
+        const toggle=button(actions,'',()=>{solution.hidden=!solution.hidden;syncSolutionToggle()});
         toggle.className='ps-solution-toggle';toggle.setAttribute('aria-expanded','false');
-        function syncSolutionToggle(){toggle.replaceChildren();node(toggle,'span',solution.hidden?'View solution':'Hide solution');node(toggle,'span',solution.hidden?'⌄':'⌃').setAttribute('aria-hidden','true');toggle.setAttribute('aria-expanded',String(!solution.hidden))}
+        function syncSolutionToggle(){toggle.textContent=solution.hidden?'View Solution':'Hide Solution';icon(toggle,'chevron');toggle.setAttribute('aria-expanded',String(!solution.hidden))}
         syncSolutionToggle();
         function editEquation(index,part){setEditing(true,false);entries[index].openEquation(part)}
         function refreshRead(){
@@ -906,6 +907,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   syncExam();renderSections();refreshBoard();library();paperStore.sync();refreshDrive();
   return root;
 };
+
 
 
 
