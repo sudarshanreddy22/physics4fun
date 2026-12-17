@@ -188,13 +188,13 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   const endpoint='https://physics4fun-paper-api.vercel.app/api/generate';
   const record=(kind,data={})=>{try{const event=data.count>25?{...data,title:String(data.title||'Paper').slice(0,270)+' ('+data.count+' questions)',count:0}:data;Promise.resolve(services.record?.(kind,event)).catch(()=>{})}catch{}};
   async function api(body){
-    const key=personalGeminiKey;
-    if(key&&body.mode!=='drive-config'&&body.mode!=='personal-gemini-check')body={...body,mode:'personal-'+(body.mode||'paper'),personalGeminiKey:key,freeTierConfirmed:true};
+    const key=personalGeminiKey,driveRequest=typeof body.mode==='string'&&body.mode.startsWith('drive-');
+    if(key&&!driveRequest&&body.mode!=='personal-gemini-check')body={...body,mode:'personal-'+(body.mode||'paper'),personalGeminiKey:key,freeTierConfirmed:true};
     const token=await account.getIdToken();
     if(disposed)throw Error('Account signed out.');
-    const res=await fetch(endpoint,{method:'POST',signal:AbortSignal.timeout(['quota','personal-quota','drive-config','personal-gemini-check'].includes(body.mode)?15000:160000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const res=await fetch(endpoint,{method:'POST',signal:AbortSignal.timeout(driveRequest?45000:['quota','personal-quota','personal-gemini-check'].includes(body.mode)?15000:160000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(driveRequest?{'X-P4F-Drive':'1'}:{})},body:JSON.stringify(body)});
     const data=await res.json().catch(()=>({}));
-    if(!res.ok)throw Error(data.error||'Gemini service unavailable. No paid fallback is used.');
+    if(!res.ok)throw Error(data.error||(driveRequest?'Google Drive service unavailable. Retry shortly.':'Gemini service unavailable. No paid fallback is used.'));
     return data;
   }
   async function refreshQuota(){
@@ -205,7 +205,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     }catch{ $('#ps-quota-count').textContent='— / 20 left';$('#ps-quota-detail').textContent='Usage unavailable · tap refresh'; }
   }
   $('#ps-quota-refresh').onclick=refreshQuota;
-  const drive=window.P4FIntegrations?.createDriveSession?.(account.uid);
+  const drive=window.P4FIntegrations?.createDriveSession?.(account.uid,api);
   const drivePanel=$('#ps-drive-panel');
   drivePanel.remove();
   const geminiPanel=document.createElement('section');
@@ -254,19 +254,19 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     control?.focus({preventScroll:true});
   }
   function syncDrive(state){
-    const {phase,connected,account:identity,folder,error}=state;
-    const map={checking:'Checking…',loading:'Loading…','not-configured':'Setup pending',unavailable:'Unavailable',disconnected:'Not connected',connecting:'Connecting…',connected:'Connected',choosing:'Choose folder',saving:'Saving…',expired:'Expired'};
+    const {phase,connected,linked,remembered,account:identity,folder,error}=state;
+    const map={checking:'Checking…',loading:'Loading…','not-configured':'Setup pending',unavailable:'Unavailable',disconnected:'Not connected',remembered:'Account saved',connecting:'Connecting…',connected:'Connected',choosing:'Choose folder',saving:'Saving…',expired:linked?'Linked · renew':'Reconnect needed'};
     const badge=driveEl('#ps-drive-state');badge.textContent=map[phase]||'Unavailable';badge.dataset.phase=phase;
-    driveEl('#ps-drive-connected').hidden=!connected;
+    driveEl('#ps-drive-connected').hidden=!connected&&!remembered;
     driveEl('#ps-drive-account').textContent=identity?.email||identity?.name||'';
     driveEl('#ps-drive-folder').textContent=folder?.name||'No folder selected';
     const connect=driveEl('#ps-drive-connect'),choose=driveEl('#ps-drive-choose'),disconnect=driveEl('#ps-drive-disconnect'),retry=driveEl('#ps-drive-retry');
-    connect.hidden=connected;connect.disabled=!['disconnected','expired'].includes(phase);
-    connect.textContent=phase==='expired'?'Reconnect':'Connect';connect.setAttribute('aria-label',phase==='expired'?'Reconnect Google Drive':'Connect Google Drive');
+    connect.hidden=connected;connect.disabled=!['disconnected','remembered','expired'].includes(phase);
+    connect.textContent=remembered||phase==='expired'?'Reconnect':'Connect';connect.setAttribute('aria-label',remembered||phase==='expired'?'Reconnect Google Drive':'Connect Google Drive');
     choose.hidden=!connected;choose.disabled=phase!=='connected';choose.textContent=folder?'Change folder':'Choose folder';
-    disconnect.hidden=!connected&&phase!=='connecting';disconnect.disabled=phase==='saving';
+    disconnect.hidden=!connected&&!remembered&&phase!=='connecting';disconnect.disabled=['saving','connecting','loading','checking','choosing'].includes(phase);
     retry.hidden=!['not-configured','unavailable'].includes(phase);
-    driveMessage.textContent=error||(phase==='connected'?(folder?'':'Choose a destination folder for your exports.'):phase==='disconnected'?'Connect your own account to save papers.':phase==='checking'||phase==='loading'?'Checking Google Drive availability…':'');
+    driveMessage.textContent=error||(phase==='connected'?(folder?(linked?'Google Drive will reconnect automatically.':'Connected for this tab. Your account and folder are remembered.'):'Choose a destination folder for your exports.'):phase==='remembered'?'Your Google account and folder are saved. Tap Reconnect to renew access.':phase==='expired'?(linked?'Your saved Drive link will renew automatically when needed.':'Tap Reconnect to renew access to your saved account.'):phase==='disconnected'?'Connect your own account to save papers.':phase==='checking'||phase==='loading'?'Checking Google Drive availability…':'');
     if(!connected)driveLink.hidden=true;
   }
   drive?.subscribe(syncDrive);
@@ -284,10 +284,10 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     setDrawer(false);
     try{await drive.chooseFolder()}finally{openDriveProfile()}
   });
-  driveEl('#ps-drive-disconnect').onclick=()=>{drive?.disconnect();driveMessage.textContent='Disconnected from this Physics4Fun session.'};
+  driveEl('#ps-drive-disconnect').onclick=()=>driveAction(async()=>{const result=await drive?.disconnect();driveMessage.textContent=result?.revoked===false?'Disconnected from Physics4Fun. You can also remove access in your Google Account.':'Disconnected from Physics4Fun.'});
   driveEl('#ps-drive-retry').onclick=refreshDrive;
   const onPageHide=()=>flush();window.addEventListener('pagehide',onPageHide);
-  root.disconnectDrive=()=>{window.removeEventListener('pagehide',onPageHide);clearTimeout(saveTimer);if(saveTimer&&activePaperId&&rows.length)saveCurrent();disposed=true;geminiAttempt++;personalGeminiKey='';gem('#ps-personal-key').value='';geminiPanel.remove();paperStore.dispose();drive?.disconnect();drivePanel.remove();root.remove()};
+  root.disconnectDrive=()=>{window.removeEventListener('pagehide',onPageHide);clearTimeout(saveTimer);if(saveTimer&&activePaperId&&rows.length)saveCurrent();disposed=true;geminiAttempt++;personalGeminiKey='';gem('#ps-personal-key').value='';geminiPanel.remove();paperStore.dispose();drive?.dispose();drivePanel.remove();root.remove()};
 
   function refs(){return window.P4FReferences.payload(attachments,$('[name=source]').value,analysis)}
   function updateAttachments(){
@@ -776,7 +776,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     }
     if(action==='drive'){
       const state=drive?.state();
-      if(state?.phase==='connected'&&state.folder){
+      if(state?.folder&&(state.phase==='connected'||(state.linked&&state.phase==='expired'))){
         return drive.save(file).then(data=>{
           if(data){
             record('drive',meta);report('Saved to '+data.folderName+': '+file.name);
@@ -907,6 +907,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   syncExam();renderSections();refreshBoard();library();paperStore.sync();refreshDrive();
   return root;
 };
+
 
 
 

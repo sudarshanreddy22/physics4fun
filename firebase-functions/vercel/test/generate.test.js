@@ -7,7 +7,7 @@ const paper={slots:[{type:'MCQ',marks:1}],details:'Grade 9 physics',source:''};
 const enhance={mode:'enhance',source:'Vector A',instructions:'Explain',context:{grade:'9'}};
 const keys={GEMINI_API_KEY:'mock-key',GEMINI_FREE_TIER_CONFIRMED:'true',BLOB_READ_WRITE_TOKEN:'mock-blob'};
 const question={question:'Q',answer:'A',solution:'S',chapter:'Vectors'};
-function fixture({role='teacher',admin=false,status='active',providerStatus=200,bodyText,provider,env=keys,allow=true,token=jwt(admin),origin='https://physics4fun.in',method='POST',body=paper,disabled=false}={}){
+function fixture({role='teacher',admin=false,status='active',providerStatus=200,bodyText,provider,env=keys,allow=true,token=jwt(admin),origin='https://physics4fun.in',method='POST',body=paper,disabled=false,driveHeader}={}){
   const calls=[];let reserved=0;
   const fetchImpl=async(url,options)=>{
     calls.push({url,options});
@@ -19,7 +19,7 @@ function fixture({role='teacher',admin=false,status='active',providerStatus=200,
   };
   const handler=createHandler({fetchImpl,env,readQuota:async()=>({limit:20,used:7,remaining:13,resetAt:'2026-12-18T00:00:00.000Z'}),reserveSlot:async()=>{reserved++;return typeof allow==='function'?allow(reserved):allow},sleep:async()=>{}});
   const res={code:0,headers:{},setHeader(k,v){this.headers[k]=v},status(n){this.code=n;return this},json(v){this.data=v;return this},end(){return this}};
-  return async()=>{await handler({method,headers:{origin,authorization:token?'Bearer '+token:undefined},body},res);return {res,calls,reserved}};
+  return async()=>{await handler({method,headers:{origin,authorization:token?'Bearer '+token:undefined,'x-p4f-drive':driveHeader},body},res);return {res,calls,reserved}};
 }
 test('active teacher gets questions from Gemini only',async()=>{const {res,calls,reserved}=await fixture()();assert.equal(res.code,200);assert.deepEqual(res.data,{questions:[question]});assert.equal(reserved,1);const provider=calls.at(-1);assert.match(provider.url,/gemini-3\.1-flash-lite:generateContent$/);assert.equal(provider.options.headers['x-goog-api-key'],'mock-key');assert.equal(JSON.parse(provider.options.body).generationConfig.responseMimeType,'application/json');assert.equal(calls.length,3)});
 test('admin enhancement returns plain text, excluding thoughts',async()=>{const {res,calls}=await fixture({admin:true,body:enhance})();assert.equal(res.code,200);assert.deepEqual(res.data,{text:'worked explanation'});assert.equal(calls.length,2)});
@@ -123,7 +123,7 @@ test('successful alternate is retained for subsequent batches without duplicate 
 });
 test('health reports both allowlisted models without claiming upstream availability',async()=>{
   const {res,calls}=await fixture({method:'GET'})();
-  assert.deepEqual(res.data,{service:'Physics4Fun Gemini API',model:'gemini-3.1-flash-lite',freeTierAlternate:'gemini-3.5-flash-lite',ready:true,personalGeminiSupported:true,paidFallback:false});
+  assert.deepEqual(res.data,{service:'Physics4Fun Gemini API',model:'gemini-3.1-flash-lite',freeTierAlternate:'gemini-3.5-flash-lite',ready:true,personalGeminiSupported:true,drivePersistentConfigured:false,paidFallback:false});
   assert.equal(geminiCalls(calls).length,0);
 });
 
@@ -163,7 +163,7 @@ test('Drive config is staff-only and independent of Gemini and quota',async()=>{
  const body={mode:'drive-config'};
  for(const account of [{role:'teacher'},{admin:true}]){
   const {res,calls,reserved}=await fixture({env,body,...account})();
-  assert.equal(res.code,200);assert.deepEqual(res.data,{drive:{clientId:env.P4F_DRIVE_CLIENT_ID,apiKey:env.P4F_DRIVE_PICKER_API_KEY,projectNumber:'123'}});
+  assert.equal(res.code,200);assert.deepEqual(res.data,{drive:{clientId:env.P4F_DRIVE_CLIENT_ID,apiKey:env.P4F_DRIVE_PICKER_API_KEY,projectNumber:'123',persistent:false}});
   assert.equal(reserved,0);assert.equal(geminiCalls(calls).length,0);
  }
  const missing=await fixture({env:{},body})();assert.deepEqual(missing.res.data,{drive:null});
@@ -219,3 +219,13 @@ test('personal API key check uses model metadata, not generation',async()=>{
 });
 
 test('personal mode cannot silently fall back to the shared key',async()=>{const {res,calls}=await fixture({body:{...paper,mode:'personal-paper'}})();assert.equal(res.code,400);assert.equal(geminiCalls(calls).length,0)});
+
+
+test('offline Drive credential operations demand staff auth, site origin and custom CSRF header',async()=>{
+ const body={mode:'drive-restore'};
+ const env={P4F_DRIVE_CLIENT_ID:'123-test.apps.googleusercontent.com',P4F_DRIVE_CLIENT_SECRET:'secret',P4F_DRIVE_TOKEN_ENCRYPTION_KEY:'ab'.repeat(32),BLOB_READ_WRITE_TOKEN:'private'};
+ assert.equal((await fixture({body,env})()).res.code,403);
+ assert.equal((await fixture({body,env,driveHeader:'1',role:'student'})()).res.code,403);
+ assert.equal((await fixture({body,env,driveHeader:'1',origin:'https://example.com'})()).res.code,403);
+ assert.equal((await fixture({body,env:{},driveHeader:'1'})()).res.code,503);
+});

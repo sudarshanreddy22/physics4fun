@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {driveSession,persistentDriveReady} from '../lib/drive-session.js';
 
 const project='physics4fun-eea28';
 // Public Firebase web configuration, shared with the dashboards.
@@ -140,7 +141,7 @@ async function gemini(request,key,fetchImpl,model,timeout=85000){
   return {status:200,data:{questions:questions.map(q=>Object.fromEntries(answerFields.map(k=>[k,q[k]])))}};
 }
 
-export function createHandler({fetchImpl=globalThis.fetch,env=process.env,reserveSlot=async uid=>reserve(uid,await import('@vercel/blob')),readQuota=async uid=>quota(uid,await import('@vercel/blob')),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+export function createHandler({fetchImpl=globalThis.fetch,env=process.env,reserveSlot=async uid=>reserve(uid,await import('@vercel/blob')),readQuota=async uid=>quota(uid,await import('@vercel/blob')),driveBlob=()=>import('@vercel/blob'),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
   // A warm function instance can prefer a recently successful alternate for
   // five minutes, avoiding repeated failures across successive paper batches.
   let preferredModel=MODEL,preferredUntil=0;
@@ -150,11 +151,11 @@ export function createHandler({fetchImpl=globalThis.fetch,env=process.env,reserv
     res.setHeader('Vary','Origin');
     if(req.headers.origin&&!origins.includes(req.headers.origin))return fail(403,'Invalid origin.');
     if(req.headers.origin)res.setHeader('Access-Control-Allow-Origin',req.headers.origin);
-    res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Headers','Authorization, Content-Type, X-P4F-Drive');
     res.setHeader('Access-Control-Allow-Methods','GET, POST, OPTIONS');
     if(req.method==='OPTIONS')return res.status(204).end();
     const ready=!!(env.GEMINI_API_KEY?.trim()&&env.GEMINI_FREE_TIER_CONFIRMED==='true'&&env.BLOB_READ_WRITE_TOKEN);
-    if(req.method==='GET')return res.status(ready?200:503).json({service:'Physics4Fun Gemini API',model:MODEL,freeTierAlternate:ALTERNATE_MODEL,ready,personalGeminiSupported:!!env.BLOB_READ_WRITE_TOKEN,paidFallback:false});
+    if(req.method==='GET')return res.status(ready?200:503).json({service:'Physics4Fun Gemini API',model:MODEL,freeTierAlternate:ALTERNATE_MODEL,ready,personalGeminiSupported:!!env.BLOB_READ_WRITE_TOKEN,drivePersistentConfigured:persistentDriveReady(env),paidFallback:false});
     if(req.method!=='POST')return fail(405,'POST required');
     const token=req.headers.authorization?.match(/^Bearer ([\w-]+\.[\w-]+\.[\w-]+)$/)?.[1];
     if(!token)return fail(401,'Please sign in again.');
@@ -164,8 +165,16 @@ export function createHandler({fetchImpl=globalThis.fetch,env=process.env,reserv
     if(!user)return fail(401,'Please sign in again.');
     // Drive configuration is browser-public and independent of Gemini, usage or Blob.
     const drive=env.P4F_DRIVE_CLIENT_ID&&env.P4F_DRIVE_PICKER_API_KEY&&env.P4F_DRIVE_PROJECT_NUMBER?
-      {clientId:env.P4F_DRIVE_CLIENT_ID,apiKey:env.P4F_DRIVE_PICKER_API_KEY,projectNumber:env.P4F_DRIVE_PROJECT_NUMBER}:null;
+      {clientId:env.P4F_DRIVE_CLIENT_ID,apiKey:env.P4F_DRIVE_PICKER_API_KEY,projectNumber:env.P4F_DRIVE_PROJECT_NUMBER,persistent:persistentDriveReady(env)}:null;
     if(req.body?.mode==='drive-config')return res.status(200).json({drive});
+    if(['drive-authorize','drive-restore','drive-unlink'].includes(req.body?.mode)){
+      if(!origins.includes(req.headers.origin)||req.headers['x-p4f-drive']!=='1')return fail(403,'Invalid Drive request origin.');
+      if(!persistentDriveReady(env))return fail(503,'Persistent Google Drive setup is not complete.');
+      try{
+        const response=await driveSession({mode:req.body.mode,body:req.body,uid:user.uid,origin:req.headers.origin,env,fetchImpl,blob:await driveBlob()});
+        return res.status(response.status).json(response.data);
+      }catch{return fail(503,'Google Drive connection storage is unavailable.')}
+    }
     // Personal credentials are opt-in, request-scoped and never persisted or logged.
     // The caller must independently confirm billing is disabled; a model lookup
     // can validate a key but cannot determine its project's billing status.
@@ -251,6 +260,7 @@ export function createHandler({fetchImpl=globalThis.fetch,env=process.env,reserv
 }
 
 export default createHandler();
+
 
 
 

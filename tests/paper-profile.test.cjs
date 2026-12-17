@@ -30,15 +30,15 @@ test('Drive panel is moved to Profile; Save uses existing selected destination a
   const studio=read('paper-studio.js');
   assert.match(studio,/const drivePanel=\$\('#ps-drive-panel'\);\s*drivePanel\.remove\(\)/);
   assert.match(studio,/host\.append\(drivePanel,geminiPanel\)/);
-  assert.match(studio,/if\(state\?\.phase==='connected'&&state\.folder\)/);
+  assert.match(studio,/if\(state\?\.folder&&\(state\.phase==='connected'/);
   assert.match(studio,/openDriveProfile\(\);\s*report\('Connect Google Drive and choose a folder in Profile/);
-  assert.match(studio,/root\.disconnectDrive=\(\)=>\{[^\n]+disposed=true;[^\n]+geminiPanel\.remove\(\);paperStore\.dispose\(\);drive\?\.disconnect\(\);drivePanel\.remove\(\);root\.remove\(\)\}/);
+  assert.match(studio,/root\.disconnectDrive=\(\)=>\{[^\n]+disposed=true;[^\n]+geminiPanel\.remove\(\);paperStore\.dispose\(\);drive\?\.dispose\(\);drivePanel\.remove\(\);root\.remove\(\)\}/);
   assert.match(studio,/<details class="ps-pattern" id="ps-pattern">/);
   assert.match(studio,/if\(\$\('#ps-pattern'\)\.contains\(invalid\)\)\$\('#ps-pattern'\)\.open=true/);
   for(const dashboard of ['admin.html','teacher.html']){
     const html=read(dashboard);
     assert.match(html,/paper-studio\.css\?v=15/);
-    assert.match(html,/paper-studio\.js\?v=15/);
+    assert.match(html,/paper-studio\.js\?v=16/);
     assert.match(html,/dashboard-tools\.js\?v=12/);
   }
 });
@@ -81,3 +81,4 @@ test('draft file tools use readable text beside vector icons and the solution to
   assert.match(read('paper-studio.css'),/button\.ps-solution-toggle\{[^}]*font:650 12px\/1 system-ui/);
   assert.match(read('paper-studio.css'),/button\.ps-solution-toggle\[aria-expanded="true"\][^{]*\{transform:rotate\(180deg\)/);
 });
+
