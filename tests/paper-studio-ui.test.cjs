@@ -8,15 +8,15 @@ test('staff use sparkle while students retain Doubts',()=>{
 test('studio tabs remain sticky below the fixed header and switch accessibly',()=>{
   assert.match(css,/\.studioSubtabs\{position:sticky;top:var\(--p4f-title-height,56px\)/);
   const source=home.slice(home.indexOf("let studioMode='create'"),home.indexOf('function route()'));
-  function element(tag){return {tag,children:[],attrs:{},append(...nodes){this.children.push(...nodes)},setAttribute(k,v){this.attrs[k]=v},focus(){this.focused=true}}}
+  function element(tag){return {tag,children:[],attrs:{},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},setAttribute(k,v){this.attrs[k]=v},focus(){this.focused=true}}}
   const host=element('div'), calls=[],scrolls=[];
   const context=vm.createContext({document:{createElement:element},home:host,window:{p4fTools:{studio(...args){calls.push(args);return true}},scrollTo(...args){scrolls.push(args)}}});
   vm.runInContext(source+'\nstudioHome();',context);
-  const [tabs,pane]=host.children,[create,library]=tabs.children;
-  assert.equal(tabs.attrs.role,'tablist');assert.equal(create.textContent,'Create Paper');assert.equal(library.textContent,'Paper Library');
+  const [tabs,pane]=host.children,[create,library,toolkit]=tabs.children;
+  assert.equal(tabs.attrs.role,'tablist');assert.equal(create.textContent,'Create Paper');assert.equal(library.textContent,'Paper Library');assert.equal(toolkit.textContent,'Teaching Toolkit');
   assert.equal(create.attrs['aria-selected'],'true');assert.equal(library.attrs['aria-selected'],'false');
   library.onclick();assert.equal(calls.at(-1)[0],pane);assert.equal(calls.at(-1)[1],'library');assert.equal(library.attrs['aria-selected'],'true');assert.equal(create.tabIndex,-1);
-  library.onkeydown({key:'ArrowLeft',preventDefault(){}});assert.equal(calls.at(-1)[1],'create');assert.equal(create.focused,true);assert.equal(scrolls.length,2);
+  library.onkeydown({key:'ArrowLeft',preventDefault(){}});assert.equal(calls.at(-1)[1],'create');assert.equal(create.focused,true);assert.equal(scrolls.length,2);create.onkeydown({key:'ArrowLeft',preventDefault(){}});assert.equal(toolkit.attrs['aria-selected'],'true');assert.equal(pane.children[0].src,'teaching-toolkit.html?embedded=1');toolkit.onkeydown({key:'ArrowRight',preventDefault(){}});assert.equal(create.attrs['aria-selected'],'true');
 });
 test('editor is always open, with no redundant heading or quota progress bar',()=>{
   assert.doesNotMatch(studio,/<details><summary class="ps-top"|ps-top-total|ps-quota-track/);
