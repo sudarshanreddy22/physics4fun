@@ -2215,9 +2215,8 @@ window.iitOthersData = {
           "marks": 1,
           "no": 23,
           "solutionSteps": [
-            "Assume P is at least Q. The minimum length occurs when the arrows oppose each other.",
-            "\\(R^2=(P-Q)^2=P^2+Q^2-2PQ\\)",
-            "\\(\\cos\\theta=-1\\Rightarrow\\theta=180^\\circ\\)"
+            "\\(R=|A-B|\\)",
+            "\\(\\begin{aligned}(A-B)^2&=A^2+B^2+2AB\\cos\\theta\\\\ A^2+B^2-2AB&=A^2+B^2+2AB\\cos\\theta\\\\-2AB&=2AB\\cos\\theta\\\\\\cos\\theta&=-1\\\\\\theta&=180^\\circ\\end{aligned}\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Condition for the resultant to equal the difference of magnitudes.",
@@ -2237,10 +2236,9 @@ window.iitOthersData = {
           "marks": 1,
           "no": 24,
           "solutionSteps": [
-            "Let P be the greater force. Then P + Q = 23.",
-            "\\(P^2+Q^2=17^2=289\\)",
-            "\\((P-Q)^2=2(289)-23^2=49\\)",
-            "\\(P-Q=7\\Rightarrow P=(23+7)/2=15\\,\\mathrm N\\)"
+            "Let P be the greater force. \\(P+Q=23,\\quad P^2+Q^2=17^2=289\\).",
+            "\\(\\begin{aligned}(P+Q)^2&=P^2+Q^2+2PQ\\\\529&=289+2PQ\\\\PQ&=120\\\\(P-Q)^2&=289-240=49\\\\P-Q&=7\\end{aligned}\\)",
+            "Adding the sum and difference: \\(2P=30\\Rightarrow P=15\\,\\mathrm N\\)."
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Greater force from perpendicular resultant 17 N and maximum 23 N.",
@@ -2260,9 +2258,8 @@ window.iitOthersData = {
           "marks": 1,
           "no": 25,
           "solutionSteps": [
-            "The maximum is the sum, the minimum is the difference.",
-            "\\(P+Q=10,\\quad P-Q=4\\)",
-            "\\(2P=14\\Rightarrow P=7\\,\\mathrm N\\)"
+            "Let P and Q be the larger and smaller forces.",
+            "\\(\\begin{aligned}P+Q&=10\\\\P-Q&=4\\\\2P&=14\\\\P&=7\\,\\mathrm N\\end{aligned}\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Larger force from maximum 10 N and minimum 4 N.",
@@ -2283,9 +2280,8 @@ window.iitOthersData = {
           "no": 26,
           "solutionSteps": [
             "Perpendicular vectors have zero dot product.",
-            "\\((\\vec A+\\vec B)\\cdot(\\vec A-\\vec B)=A^2-B^2=0\\)",
-            "\\(A^2=B^2\\Rightarrow A=B\\)",
-            "The forces have equal magnitudes."
+            "\\(\\begin{aligned}(\\vec A+\\vec B)\\cdot(\\vec A-\\vec B)&=0\\\\A^2-\\vec A\\cdot\\vec B+\\vec B\\cdot\\vec A-B^2&=0\\\\A^2-B^2&=0\\\\A&=B\\end{aligned}\\)",
+            "Equal magnitudes, not necessarily equal directions."
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Condition for vector sum and difference to be perpendicular.",
@@ -2305,9 +2301,9 @@ window.iitOthersData = {
           "marks": 1,
           "no": 27,
           "solutionSteps": [
-            "Let D be the length of the difference. Adding the two squared lengths cancels the cosine terms.",
-            "\\(R^2+D^2=2(1^2+1^2)=4\\)",
-            "\\(D=\\sqrt{4-1}=\\sqrt3\\)"
+            "\\(A=B=R=1\\).",
+            "\\(\\begin{aligned}1^2&=1^2+1^2+2\\cos\\theta\\\\\\cos\\theta&=-\\frac12\\\\\\theta&=120^\\circ\\end{aligned}\\)",
+            "\\(\\begin{aligned}D&=\\sqrt{1+1-2\\cos120^\\circ}\\\\&=\\sqrt{1+1+1}\\\\&=\\sqrt3\\end{aligned}\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Difference of two unit vectors whose sum is a unit vector.",
@@ -2327,9 +2323,8 @@ window.iitOthersData = {
           "marks": 1,
           "no": 28,
           "solutionSteps": [
-            "The second arrow points inward. Slide it to the common tail without turning it.",
-            "\\(\\theta=180^\\circ-60^\\circ=120^\\circ\\)",
-            "\\(R^2=2F^2+2F^2\\cos120^\\circ=F^2\\Rightarrow R=F\\)"
+            "The inclined arrow points inward. Translate it without turning it: \\(\\theta=180^\\circ-60^\\circ=120^\\circ\\).",
+            "\\(\\begin{aligned}R&=\\sqrt{F^2+F^2+2F^2\\cos120^\\circ}\\\\&=\\sqrt{2F^2-F^2}\\\\&=F\\end{aligned}\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Resultant of two equal forces in the given directions.",
@@ -2349,9 +2344,10 @@ window.iitOthersData = {
           "marks": 1,
           "no": 29,
           "solutionSteps": [
-            "The angle is from north, so the east component uses sine.",
-            "\\(P\\sin30^\\circ=10\\Rightarrow P=20\\,\\mathrm N\\)",
-            "\\(R=P\\cos30^\\circ=10\\sqrt3\\,\\mathrm N\\ \\text{north}\\)"
+            "The eastward component cancels the 10 N westward force.",
+            "\\(\\begin{aligned}P\\sin30^\\circ&=10\\\\P/2&=10\\\\P&=20\\,\\mathrm N\\end{aligned}\\)",
+            "\\(\\begin{aligned}R&=P\\cos30^\\circ\\\\&=20\\times\\frac{\\sqrt3}{2}\\\\&=10\\sqrt3\\,\\mathrm N\\end{aligned}\\)",
+            "Direction: north."
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Northward resultant of a westward 10 N force and an oblique force.",
@@ -2371,10 +2367,8 @@ window.iitOthersData = {
           "marks": 1,
           "no": 30,
           "solutionSteps": [
-            "Square both lengths and cancel the common terms.",
-            "\\(2AB\\cos\\theta=-2AB\\cos\\theta\\)",
-            "\\(4AB\\cos\\theta=0\\Rightarrow\\theta=90^\\circ\\)",
-            "Both vectors must be nonzero."
+            "\\(\\begin{aligned}A^2+B^2+2AB\\cos\\theta&=A^2+B^2-2AB\\cos\\theta\\\\4AB\\cos\\theta&=0\\\\\\cos\\theta&=0\\\\\\theta&=90^\\circ=\\frac{\\pi}{2}\\end{aligned}\\)",
+            "Both vectors are assumed nonzero."
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Angle when the vector sum and difference have equal magnitudes.",
