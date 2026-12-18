@@ -256,6 +256,7 @@ function studioHome(){
     if(changed)window.scrollTo(0,0);
   }
   home.append(switcher,pane);show(studioMode);
+  const toolkit=document.createElement('a');toolkit.href='teaching-toolkit.html';toolkit.target='_blank';toolkit.rel='noopener';toolkit.textContent='✦ Teaching Toolkit · Calculators & AI prompts';toolkit.className='studioToolkitLink';home.append(toolkit);
 }
 function route() {
   return location.hash.slice(1) || 'overview';
