@@ -27,7 +27,7 @@
   const icon=name=>{const n=el('span',null,'p4f-icon');n.setAttribute('aria-hidden','true');n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(icons[name]||icons.list)+'</svg>';return n};
   const btn=(text,fn,symbol)=>{const b=el('button');b.type='button';b.onclick=fn;if(symbol)b.append(icon(symbol));b.append(el('span',text));return b};
   const initials=x=>String(x.name||'?').trim().split(/\s+/).slice(0,2).map(n=>n[0]||'').join('').toUpperCase();
-  const avatar=x=>el('span',initials(x),'p4f-avatar');
+  const avatar=x=>{const n=el('span',null,'p4f-avatar');n.style.cssText='overflow:hidden;border-radius:50%;padding:0';const im=document.createElement('img');im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';let h=0;for(const c of String(x.uid||x.email||x.name||''))h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;const i=Number.isInteger(x.avatarIndex)&&x.avatarIndex>=0&&x.avatarIndex<20?x.avatarIndex:h%20;const fallback='/avatars/character-'+(i+1)+'.svg';const photo=x.photoURL||x.photoUrl||x.profileImageUrl||x.profileImage;im.onerror=()=>{im.onerror=null;im.src=fallback};im.src=typeof photo==='string'&&/^(https?:|data:image\/|\/)/.test(photo)?photo:fallback;n.append(im);return n};
   const profileMeta=x=>[gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ');
   function person(x){const n=el('div',null,'p4f-person-identity'),body=el('div');body.append(el('strong',x.name||'Unnamed account'));if(profileMeta(x))body.append(el('small',profileMeta(x)));n.append(avatar(x),body);return n}
   function heading(text,name){const n=el('h3',null,'p4f-section-title');n.append(icon(name),el('span',text));return n}
