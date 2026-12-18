@@ -369,7 +369,7 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
   #workspaceNav #ps-gemini-panel#ps-gemini-panel .p4f-gem-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;margin-top:5px!important}
   #workspaceNav #ps-drive-panel a{color:#e4d4ff!important}
   `;
-  document.head.append(serviceStyle);
+  serviceStyle.textContent+=`#p4fSettingsServices #ps-drive-panel,#p4fSettingsServices #ps-gemini-panel{background:var(--card,#fff)!important;color:var(--text,#29203d)!important;border:1px solid #bca8e566!important;border-radius:12px!important;padding:12px!important;margin:0!important;box-shadow:none!important}#p4fSettingsServices .ps-drive-actions,#p4fSettingsServices .p4f-gem-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#p4fSettingsServices .p4f-gem-actions{grid-template-columns:repeat(3,minmax(0,1fr))}#p4fSettingsServices .ps-drive-actions button,#p4fSettingsServices .p4f-gem-actions button,#p4fSettingsServices .p4f-gem-actions a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;width:100%;padding:6px 2px;font-size:11px;gap:4px;white-space:normal;overflow-wrap:anywhere;text-align:center;border-radius:8px;background:#ede9fe;color:#6327bd;border:0}#p4fSettingsServices [hidden]{display:none!important}#p4fSettingsServices .p4f-service-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;color:#7135ce}#p4fSettingsServices .p4f-gem-key{display:flex;align-items:center;gap:6px}#p4fSettingsServices #ps-personal-key{min-width:0;flex:1}#p4fSettingsServices .ps-drive-head,#p4fSettingsServices .ps-integration-head{display:flex;align-items:center;gap:8px}#p4fSettingsServices #ps-drive-state,#p4fSettingsServices #ps-gemini-state{margin-left:auto;font-size:11px}`;document.head.append(serviceStyle);
   const serviceIcon=d=>'<svg class="p4f-service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
   const servicePaths={connect:'M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 13-4l2 3M19 15a8 8 0 0 1-13 4l-2-3',folder:'M3 6h7l2 3h9v11H3z',disconnect:'M8 16l-2 2a4 4 0 0 1-6-6l4-4m12 0 2-2a4 4 0 0 1 6 6l-4 4M9 9l6 6',setup:'M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',key:'M15 3a6 6 0 0 0-5 9L3 19v2h4l2-2v-2h2l3-3a6 6 0 1 0 1-11',external:'M13 3h8v8m0-8L10 14M10 5H4v15h15v-6',link:'M10 8l3-3a5 5 0 0 1 7 7l-3 3M14 16l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8'};
   function serviceButton(b,key,label){b.innerHTML=serviceIcon(servicePaths[key])+'<span>'+label+'</span>';b.title=label;b.setAttribute('aria-label',label)}
@@ -414,8 +414,9 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
     if(toggle&&(toggle.getAttribute('aria-expanded')==='true')!==open)toggle.click();
   }
   function openDriveProfile(){
-    if(disposed||!drivePanel.isConnected)return;
-    setDrawer(true);
+    if(disposed)return;
+    setDrawer(false);location.hash='settings';
+    requestAnimationFrame(()=>{drivePanel.scrollIntoView({block:'nearest'});});
     drivePanel.scrollIntoView({block:'nearest'});
     const control=drivePanel.querySelector('button:not([hidden]):not(:disabled)');
     control?.focus({preventScroll:true});
