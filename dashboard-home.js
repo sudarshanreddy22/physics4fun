@@ -90,7 +90,6 @@ function overview() {
 }
 function manageTools() {
  const accounts=group('Accounts & access');
- for(const [label,key,icon] of [['Student Management','studentMetric','cap'],['Teacher Management','teacherMetric','teacher']])accounts.append(button(label,icon,()=>byId(key)?.closest('.stat')?.click()));
  accounts.append(button('User Management','users',()=>go('userPanel')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
  const content=group('Content & communication');
  for(const [label,id,icon] of [['Content Hub','resourcePanel',2],['Bookmarks','bookmarksPanel','bookmark'],['Notifications','notificationsPanel','bell'],['Question Reports','reportsPanel',5]])content.append(button(label,icon,()=>go(id)));
