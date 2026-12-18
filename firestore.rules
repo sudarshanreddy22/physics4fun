@@ -127,6 +127,17 @@ match /questionCorrections/{id}{
     request.resource.data.updatedAt == request.time;
   allow delete: if admin();
 }
+// Private profile image; no public student photographs.
+match /users/{uid}/preferences/avatar {
+ allow get: if request.auth != null && request.auth.uid == uid;
+ allow create, update: if request.auth != null && request.auth.uid == uid && (admin() || active())
+ && request.resource.data.keys().hasOnly(['kind','value','updatedAt'])
+ && request.resource.data.keys().hasAll(['kind','value','updatedAt'])
+ && request.resource.data.value is string
+ && ((request.resource.data.kind == 'avatar' && request.resource.data.value in ['default','atom','rocket','book','star','planet','bulb','robot','leaf'])
+ || (request.resource.data.kind == 'photo' && request.resource.data.value.size() <= 100000 && request.resource.data.value.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')))
+ && request.resource.data.updatedAt == request.time;
+}
 match /users/{uid}/preferences/learning {
  allow get: if request.auth != null && request.auth.uid == uid;
  allow create, update: if request.auth != null && request.auth.uid == uid && (admin() || active()) && request.resource.data.keys().hasOnly(['board','grade','chapter','section','updatedAt']) && request.resource.data.keys().hasAll(['board','grade','chapter','section','updatedAt']) && request.resource.data.board is string && request.resource.data.board.size() <= 100 && request.resource.data.grade is string && request.resource.data.grade.size() <= 100 && request.resource.data.chapter is string && request.resource.data.chapter.size() <= 300 && request.resource.data.section is string && request.resource.data.section.size() <= 100 && request.resource.data.updatedAt == request.time;
