@@ -243,20 +243,23 @@ function studioHome(){
   const switcher=document.createElement('div');switcher.className='studioSubtabs';
   switcher.setAttribute('role','tablist');switcher.setAttribute('aria-label','AI Studio');
   const pane=document.createElement('div');pane.className='studioPane';pane.setAttribute('role','tabpanel');pane.id='p4fStudioPane';
-  const views=[['create','Create Paper'],['library','Paper Library']];
+  const views=[['create','Create Paper'],['library','Paper Library'],['toolkit','Teaching Toolkit']];
   const controls=views.map(([id,label],index)=>{
     const tab=document.createElement('button');tab.type='button';tab.textContent=label;tab.onclick=()=>show(id);tab.id='p4fStudioTab-'+id;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',pane.id);
-    tab.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?1:1-index;show(views[next][0]);controls[next].focus()}};
+    tab.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?0:e.key==='End'?views.length-1:(index+(e.key==='ArrowLeft'?-1:1)+views.length)%views.length;show(views[next][0]);controls[next].focus()}};
     switcher.append(tab);return tab;
   });
+  let toolkitFrame;
   function show(mode){
     const changed=studioMode!==mode;studioMode=mode;controls.forEach((tab,i)=>{const active=views[i][0]===mode;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1});
     pane.setAttribute('aria-labelledby','p4fStudioTab-'+mode);
-    if(!window.p4fTools?.studio(pane,mode,show)){pane.textContent='AI Studio is loading…'}
+    if(mode==='toolkit'){
+      if(!toolkitFrame){toolkitFrame=document.createElement('iframe');toolkitFrame.className='studioToolkitFrame';toolkitFrame.title='Teaching Toolkit';toolkitFrame.src='teaching-toolkit.html?embedded=1';}
+      if(toolkitFrame.parentNode!==pane)pane.replaceChildren(toolkitFrame);
+    }else if(!window.p4fTools?.studio(pane,mode,show)){pane.textContent='AI Studio is loading…'}
     if(changed)window.scrollTo(0,0);
   }
   home.append(switcher,pane);show(studioMode);
-  const toolkit=document.createElement('a');toolkit.href='teaching-toolkit.html';toolkit.target='_blank';toolkit.rel='noopener';toolkit.textContent='✦ Teaching Toolkit · Calculators & AI prompts';toolkit.className='studioToolkitLink';home.append(toolkit);
 }
 function route() {
   return location.hash.slice(1) || 'overview';
