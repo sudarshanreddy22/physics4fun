@@ -535,10 +535,8 @@ function page(id){
   if(!ui.admin)grid.append(ui.button('Bookmarks',2,()=>ui.go('bookmarksPanel')));
   const state=el('small',syncStatus);
   state.id='hubSyncState';
-  ui.home.append(state);
-  ui.home.append(action('Refresh sync',()=>{
-    if(user)start(user.db,user.uid,user.profile,user.account);
-  }));
+  const refresh=action(ui.admin?'':'Refresh sync',()=>{if(user)start(user.db,user.uid,user.profile,user.account)});
+  if(ui.admin){refresh.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 8a8 8 0 0 0-14-3L3 8m0-5v5h5M4 16a8 8 0 0 0 14 3l3-3m0 5v-5h-5"/></svg>';refresh.title='Refresh sync';refresh.setAttribute('aria-label','Refresh sync');const row=el('div',undefined,'hubSyncCompact');row.append(state,refresh);ui.home.append(row)}else ui.home.append(state,refresh);
 }
 let stage;
 function enterClass(){
