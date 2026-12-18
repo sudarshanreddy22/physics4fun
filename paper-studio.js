@@ -231,6 +231,13 @@ html body #paperStudio#paperStudio .ps-lib-formats .ps-control-icon{width:20px!i
 html body #paperStudio#paperStudio .ps-lib-actions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important}
 html body #paperStudio#paperStudio .ps-lib-actions .ps-tool{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:4px 1px!important;font-size:9px!important;min-width:0!important;min-height:38px!important}
 html body #paperStudio#paperStudio .ps-lib-actions .ps-control-icon{width:20px!important;height:20px!important}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(1){width:15%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(2){width:17%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(3){width:22%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(4),html body #paperStudio#paperStudio .ps-desc-table th:nth-child(6){width:6%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(5){width:20%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(7){width:14%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(8){width:auto}
 </style>
 <fieldset>
 <div id="ps-create-view">
@@ -479,15 +486,15 @@ html body #paperStudio#paperStudio .ps-lib-actions .ps-control-icon{width:20px!i
     const wrap=node(target,'div');wrap.className='ps-desc-table-wrap';
     const table=node(wrap,'table');table.className='ps-desc-table';table.setAttribute('aria-label','Descriptive question sections');
     const head=node(node(table,'thead'),'tr');
-    ['Section','Name / Type','Parts','Questions','×','Marks/Q','=','Total'].forEach(t=>{const th=node(head,'th',t);th.scope='col'});
+    ['Section','Parts','Questions','×','Marks/Q','=','Total'].forEach(t=>{const th=node(head,'th',t);th.scope='col'});
     const body=node(table,'tbody');
     for(let i=0;i<count;i++){
       const s=sectionData[i]??{name:'Descriptive Questions',type:'Short answer',count:2,marks:2};
       const row=node(body,'tr');
       const badge=node(node(row,'td'),'span',sectionLetter(i+1));badge.className='ps-section-number';
       const label=(el,t)=>{el.setAttribute('aria-label','Section '+sectionLetter(i+1)+' '+t);return el};
-      const names=node(row,'td');names.className='ps-desc-names';
-      const name=label(node(names,'input'),'name');Object.assign(name,{value:s.name,maxLength:60,required:true});
+      const names=node(row,'td');names.hidden=true;
+      const name=label(node(names,'input'),'name');Object.assign(name,{value:'Descriptive questions',maxLength:60,required:true});
       const type=label(node(names,'select'),'question type');
       descTypes.forEach(t=>node(type,'option',t).value=t);type.value=descTypes.includes(s.type)?s.type:descTypes[0];
       const num=(title,value,min,max)=>{const el=label(node(node(row,'td'),'input'),title);Object.assign(el,{type:'number',value,min,max,required:true});return el};
@@ -498,7 +505,7 @@ html body #paperStudio#paperStudio .ps-lib-actions .ps-control-icon{width:20px!i
       const n=num('quantity',s.count,1,LIMIT);node(row,'td','×');const marks=num('marks per question',s.marks,1,10);node(row,'td','=');
       const cell=node(row,'td');const subtotal=node(cell,'output');subtotal.className='ps-desc-marks';subtotal.setAttribute('aria-live','polite');
       const sub=node(cell,'span');sub.hidden=true;
-      for(const field of [name,type,n,marks,subparts])field.addEventListener('input',total);
+      for(const field of [name,type,n,marks,subparts]){field.addEventListener('input',total);field.addEventListener('change',total)}
       descControls.push({name,type,count:n,marks,subparts,subtotal,sub,badge});
     }
   }
@@ -538,7 +545,7 @@ html body #paperStudio#paperStudio .ps-lib-actions .ps-control-icon{width:20px!i
   $('#ps-section-plus').onclick=()=>changeSections(1);
   root.querySelectorAll('[name=examType]').forEach(x=>x.addEventListener('change',refreshBoard));
   root.querySelectorAll('[name=sectionStyle],[name=kind]').forEach(x=>x.addEventListener('change',total));
-  ['#ps-mcq-count','#ps-mcq-marks','#ps-ar-count','#ps-ar-marks'].forEach(id=>$(id).addEventListener('input',total));
+  ['#ps-mcq-count','#ps-mcq-marks','#ps-ar-count','#ps-ar-marks'].forEach(id=>{ $(id).addEventListener('input',total);$(id).addEventListener('change',total)});
   function markingRows(){
     const result=[];
     const add=(type,count,marks,section,sectionName,subparts=1)=>result.push({type,count:safeCount(count),marks:safeMarks(marks),section,sectionName,subparts});
@@ -577,9 +584,9 @@ html body #paperStudio#paperStudio .ps-lib-actions .ps-control-icon{width:20px!i
     }total();
   };
   function total(){
-    const marking=markingRows(), plan=slots(), marks=plan.reduce((n,q)=>n+Number(q.marks),0);
+    const marking=markingRows(), plan=slots(), marks=marking.reduce((sum,q)=>sum+q.count*q.marks,0);
     $('#ps-question-total').textContent=plan.length;totalSelect.value=plan.length>=1&&plan.length<=LIMIT?String(plan.length):'';
-    $('#ps-mark-total').textContent=String(marks);
+    $('#ps-mark-total').textContent=String(marks);$('#ps-mark-total').title=marking.map(q=>q.count+' × '+q.marks).join(' + ')+' = '+marks;
     $('#ps-question-stat').classList.toggle('ps-over',plan.length>LIMIT||plan.length===0);
     $('#ps-objective-no').textContent=sectionLetter(0);
     $('#ps-section-display').textContent=number('#ps-section-count');
@@ -908,9 +915,13 @@ html body #paperStudio#paperStudio .ps-lib-actions .ps-control-icon{width:20px!i
     validate(list,f);
     const exporter=window.P4FPaperExport;
     if(!exporter)throw Error('Export tools did not load. Refresh the page and try again.');
-    const file=exporter.file(f,list,mode,format),meta={title:f.topics,format:format.toUpperCase(),count:list.length};
-    if(action==='whatsapp'){
-      return window.P4FIntegrations.whatsapp(file,exporter.download).then(message=>{if(message!=='Sharing cancelled.')record('share',meta);report(message)});
+    format=String(format).toLowerCase();if(!['docx','pdf'].includes(format))throw Error('Select DOCX or PDF.');
+    const file=exporter.file(f,list,mode,format);if(!file.name.toLowerCase().endsWith('.'+format)||file.type!==(format==='docx'?'application/vnd.openxmlformats-officedocument.wordprocessingml.document':'application/pdf'))throw Error('Export format mismatch. Refresh the page.');const meta={title:f.topics,format:format.toUpperCase(),count:list.length};
+    if(action==='whatsapp'||action==='share'){
+      let canShare=false;try{canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))}catch{}
+      if(canShare)return navigator.share({files:[file]}).then(()=>{record('share',meta);report('Shared '+file.name+' via your device.')}).catch(e=>{if(e.name==='AbortError'){report('Sharing cancelled.');return}report('Unable to share this '+format.toUpperCase()+' file. Use Download and attach it manually.')});
+      if(action==='whatsapp'){window.open('https://wa.me/?text='+encodeURIComponent(file.name),'_blank','noopener');report('WhatsApp opened. This browser cannot attach files directly. Use Download to attach the selected '+format.toUpperCase()+' file manually.');return}
+      report('File sharing is not supported by this browser. Use Download to attach the selected '+format.toUpperCase()+' file manually.');return;
     }
     if(action==='drive'){
       const state=drive?.state();
@@ -926,11 +937,6 @@ html body #paperStudio#paperStudio .ps-lib-actions .ps-control-icon{width:20px!i
       openDriveProfile();
       report('Connect Google Drive and choose a folder in Profile, then tap Drive again to save.');
       return;
-    }
-    if(action==='share'){
-      let canShare=false;try{canShare=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}))}catch{}
-      if(canShare)return navigator.share({files:[file],title:file.name}).then(()=>{record('share',meta);report('File shared via your device.')}).catch(e=>{if(e.name==='AbortError'){report('Sharing cancelled.');return}exporter.download(file);record('export',meta);report('File downloaded. Attach or upload it manually.')});
-      exporter.download(file);record('export',meta);report('File downloaded. Attach it in WhatsApp or upload it to your Drive.');return;
     }
     exporter.download(file);record('export',meta);report(format.toUpperCase()+' file downloaded.');
   }
@@ -953,7 +959,7 @@ html body #paperStudio#paperStudio .ps-lib-actions .ps-control-icon{width:20px!i
     tool(bar,'print','Print selected content',()=>run(()=>printPaper(scope.value)),'','Print');
     tool(bar,'save','Save in Paper Library',()=>run(()=>{validate(rows,f);saveCurrent(true);status.textContent='Saved in Paper Library.'}),'ps-save');
     const shareRow=node(draft,'div');shareRow.className='ps-share-row';
-    const fmt=node(shareRow,'select');fmt.setAttribute('aria-label','Sharing file type');['pdf','docx'].forEach(v=>node(fmt,'option',v.toUpperCase()).value=v);
+    const fmt=node(shareRow,'select');fmt.setAttribute('aria-label','Sharing file type');['docx','pdf'].forEach(v=>node(fmt,'option',v.toUpperCase()).value=v);
     tool(shareRow,'drive','Save to your selected Google Drive folder',()=>run(()=>exportFile(f,scope.value,fmt.value,'drive')),'ps-drive','Save to Drive');
     tool(shareRow,'share','Share to WhatsApp',()=>run(()=>exportFile(f,scope.value,fmt.value,'whatsapp')),'ps-share','WhatsApp');
     tool(shareRow,'send','Share actual file using your device',()=>run(()=>exportFile(f,scope.value,fmt.value,'share')),'','Share file');
