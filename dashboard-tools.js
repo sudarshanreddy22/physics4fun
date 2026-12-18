@@ -404,10 +404,13 @@ function availability(parent){
   const list=api()?.chapters()||[];
   if(!list.length){parent.append(el('p','Choose a board and class in Profile before checking files.'),action('Refresh',()=>{parent.replaceChildren();availability(parent)}));return}
   const status=el('p','Checks chapter files in the selected class. A file may still contain incomplete material.');
-  const wrap=el('div',undefined,'hubTable'),table=el('table'),head=el('tr');
+  const wrap=el('div',undefined,'hubTable'+(ui.admin?' hubAvailability':'')),table=el('table'),head=el('tr');
   wrap.append(table);table.append(head);head.append(el('th','Chapter'));
   const keys=Object.keys(api().files(list[0]));
-  for(const k of keys)head.append(el('th',labels[k]));
+  const short={notes:'N',ppt:'P',examples:'E',formulas:'F',worksheets:'W',practice:'M',sim:'S',desc:'D',objective:'O',flash:'FC',games:'G',mind:'MM',gloss:'GL',pyq:'PY'};
+ const paths={notes:'M4 4h16v16H4z M8 8h8M8 12h8M8 16h5',ppt:'M3 4h18v12H3z M12 16v5m-4 0h8',examples:'M5 4h14v16H5z M8 9h8m-8 4h5',formulas:'M5 5h14l-8 7 8 7H5',worksheets:'M5 3h14v18H5z M8 8h8M8 12h8M8 16h8',practice:'M12 5a8 8 0 1 0 0 16 8 8 0 0 0 0-16M12 9v5l3 2M9 2h6'};
+ for(const k of keys){const th=el('th',ui.admin?'':labels[k]||k);if(ui.admin){th.title=labels[k]||k;th.setAttribute('aria-label',labels[k]||k);if(paths[k])th.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>';th.append(el('span',short[k]||k.slice(0,2).toUpperCase()))}head.append(th)}
+ if(ui.admin){table.style.minWidth=Math.max(320,120+keys.length*31)+'px';const legend=el('p',keys.map(k=>(short[k]||k.slice(0,2).toUpperCase())+' = '+(labels[k]||k)).join(' · '),'hubAvailabilityLegend');parent.append(legend);}
   parent.append(status,wrap);
   const jobs=[];
   for(const item of list){
@@ -417,11 +420,11 @@ function availability(parent){
       const cell=el('td','—');row.append(cell);
       jobs.push(async force=>{
         const r=await probe(files[k],force);
-        cell.textContent=r.status;cell.title=r.url+' · '+r.ms+' ms';cell.dataset.state=r.status;
+        cell.textContent=ui.admin?({Available:'✓',Missing:'×'}[r.status]||'?'):r.status;cell.title=r.status+' · '+r.url+' · '+r.ms+' ms';cell.setAttribute('aria-label',(labels[k]||k)+': '+r.status);cell.dataset.state=r.status;
       });
     }
   }
-  const start=action('Check this class',async()=>{
+  const start=action('↻ Check this class',async()=>{
     start.disabled=true;
     for(let i=0;i<jobs.length&&parent.isConnected;i+=3){
       status.textContent='Checking files · '+i+' of '+jobs.length;
@@ -429,7 +432,7 @@ function availability(parent){
     }
     status.textContent='File check complete. Times are for this browser session.';start.disabled=false;
   });
-  parent.prepend(start);
+  parent.prepend(start);if(ui.admin)parent.append(el('p','✓ Available · × Missing · — Not checked · ? Other result','hubAvailabilityLegend'));
 }
 function health(parent){
  const rows=[...checks.values()].filter(x=>x.done).map(x=>x.result);
