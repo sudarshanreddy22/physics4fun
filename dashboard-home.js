@@ -246,21 +246,41 @@ const nextModules={
  library:[['Question Bank','Organise reusable questions.'],['Shared Papers','Share papers with authorised teachers.'],['Published Tests','Manage published assessments.']],
  toolkit:[['PDF to Complete Chapter','Generate resources from a chapter.'],['Simulation Generator','Create reviewed interactive simulations.'],['PPT Generator','Generate classroom presentations.'],['Notes Generator','Create structured chapter notes.'],['Lesson Planner','Plan lessons and activities.'],['Equation Editor','Compose mathematical notation.'],['Diagram Generator','Create labelled teaching diagrams.'],['Formula Generator','Prepare formula summaries.'],['IFP Teaching Mode','Full-screen classroom teaching.'],['What If? Experiments','Vectors, motion, waves and geometry.','teaching-toolkit.html']]
 };
+const nextGlyphs=['M4 5h16v14H4z M8 9h8 M8 13h6','M3 18l6-7 4 4 8-10 M16 5h5v5','M4 4h16v12H9l-5 4z M8 8h8 M8 12h5','M12 3v18 M3 12h18 M6 6l12 12 M18 6L6 18','M5 4h14v16H5z M9 4v16','M4 20V10 M10 20V4 M16 20v-7 M22 20H2','M12 3c-5 6-8 9-5 14 3 5 10 4 12-1 2-4-2-8-7-13z','M9 3h6 M10 3v7l-6 9h16l-6-9V3'];
 function nextLevel(parent,key){
  const section=document.createElement('section');section.className='p4f-next-level';
- const h=document.createElement('h2');h.textContent=key==='create'||key==='library'||key==='toolkit'?'More tools':'Explore more';section.append(h);
+ const h=document.createElement('h2');h.textContent=['create','library','toolkit'].includes(key)?'More tools':({student:'Learning tools',teacher:'Teaching tools',admin:'Management tools'}[key]);section.append(h);
  const grid=document.createElement('div');grid.className='p4f-next-grid';section.append(grid);
  const status=document.createElement('p');status.className='p4f-next-status';status.setAttribute('role','status');status.hidden=true;
- for(const [name,desc,url] of nextModules[key]){
-  const b=document.createElement('button');b.type='button';b.className='p4f-next-tile';
-  const icon=document.createElement('span');icon.className='p4f-next-icon';icon.setAttribute('aria-hidden','true');icon.textContent=url?'↗':'✦';
+ const modules=nextModules[key];const ready=modules.filter(x=>x[2]),planned=modules.filter(x=>!x[2]);
+ function tile(item,index,target){const [name,desc,url]=item;
+  const b=document.createElement('button');b.type='button';b.className='p4f-next-tile';b.title=desc;
+  const icon=document.createElement('span');icon.className='p4f-next-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+nextGlyphs[index%nextGlyphs.length]+'"/></svg>';
   const label=document.createElement('strong');label.textContent=name;
-  const badge=document.createElement('small');badge.textContent=url?'Open':'Coming soon';
-  b.append(icon,label,badge);b.onclick=()=>{if(url){location.href=url;return}status.hidden=false;status.textContent=name+' — '+desc+' This feature is planned and is not connected yet.';};grid.append(b);
+  const badge=document.createElement('small');badge.textContent=url?'Open ›':'Planned';
+  const info=document.createElement('span');info.className='p4f-next-info';info.append(label,badge);
+  b.append(icon,info);b.onclick=()=>{if(url){location.href=url;return}status.hidden=false;status.textContent=name+' — '+desc+' Not connected yet.';};target.append(b);
  }
+ ready.forEach((x,i)=>tile(x,i,grid));if(!ready.length)grid.hidden=true;
+ if(planned.length){const details=document.createElement('details');details.className='p4f-next-planned';const summary=document.createElement('summary');summary.textContent='Upcoming features ('+planned.length+')';details.append(summary);const upcoming=document.createElement('div');upcoming.className='p4f-next-grid';planned.forEach((x,i)=>tile(x,i+ready.length,upcoming));details.append(upcoming);section.append(details);}
  section.append(status);parent.append(section);
 }
-const nextStyle=document.createElement('style');nextStyle.textContent='.p4f-next-level{margin:12px 0}.p4f-next-level h2{font-size:14px;margin:6px 0}.p4f-next-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}.p4f-next-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:6px;border:1px solid #9471e866;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}.p4f-next-tile strong{font-size:11px;text-align:center}.p4f-next-tile small{font-size:9px;opacity:.75}.p4f-next-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(145deg,#bca0ef,#7540cc);color:white;box-shadow:0 2px 0 #5b2ca4;font-size:16px}.p4f-next-status{font-size:12px;padding:8px;border:1px solid #9471e866;border-radius:8px}';document.head.append(nextStyle);
+const nextStyle=document.createElement('style');nextStyle.textContent=`
+#roleHome .p4f-next-level{margin:8px 0;padding:8px;border:1px solid var(--rim);border-radius:14px;background:var(--paper);order:3}
+#roleHome .p4f-next-level h2{font-size:14px;margin:0 0 7px;color:var(--ink)}
+#roleHome .p4f-next-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#roleHome .p4f-next-grid[hidden]{display:none}
+html body #roleHome .p4f-next-tile{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:54px!important;padding:6px!important;margin:0!important;border:1px solid var(--rim)!important;border-radius:10px!important;background:var(--wash)!important;color:var(--ink)!important;text-align:left!important;box-shadow:none!important;min-width:0}
+#roleHome .p4f-next-info{display:flex;flex-direction:column;min-width:0;gap:2px}
+#roleHome .p4f-next-tile strong{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+#roleHome .p4f-next-tile small{font-size:10px;color:var(--violet)}
+#roleHome .p4f-next-icon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:linear-gradient(145deg,#bca0ef,#7540cc);color:white;box-shadow:0 2px 0 #5b2ca4}
+#roleHome .p4f-next-icon svg{width:20px;height:20px}
+#roleHome .p4f-next-planned summary{cursor:pointer;font-size:12px;font-weight:650;padding:9px 2px;color:var(--violet)}
+#roleHome .p4f-next-status{font-size:12px;padding:8px;border:1px solid var(--rim);border-radius:8px}
+#roleHome .p4f-next-tile:focus-visible{outline:2px solid var(--violet);outline-offset:2px}
+@media(min-width:760px){#roleHome .p4f-next-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+`;document.head.append(nextStyle);
 
 let studioMode='create';
 let lastRoute='';
