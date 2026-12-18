@@ -351,6 +351,24 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
   #workspaceNav .p4f-gem-actions button:disabled{opacity:.45}
   #workspaceNav .ps-gemini-confirm{font-size:10px!important;letter-spacing:0!important}
   `;
+  serviceStyle.textContent+=`
+  #workspaceNav #ps-drive-panel#ps-drive-panel,#workspaceNav #ps-gemini-panel#ps-gemini-panel{background:rgba(255,255,255,.055)!important;color:#fff!important;border:1px solid rgba(221,204,255,.22)!important;border-radius:10px!important;padding:9px!important;box-shadow:none!important}
+  #workspaceNav #ps-drive-panel#ps-drive-panel h3,#workspaceNav #ps-gemini-panel#ps-gemini-panel .ps-integration-head strong{color:#fff!important;font-size:13px!important}
+  #workspaceNav #ps-drive-panel #ps-drive-state,#workspaceNav #ps-gemini-panel #ps-gemini-state{color:#d8c6ff!important;font-size:10px!important}
+  #workspaceNav #ps-drive-panel .ps-drive-info,#workspaceNav #ps-drive-panel .ps-drive-info strong{color:#eee5ff!important;font-size:11px!important}
+  #workspaceNav #ps-drive-panel#ps-drive-panel .ps-drive-actions{gap:3px!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  #workspaceNav #ps-drive-panel#ps-drive-panel .ps-drive-actions button,#workspaceNav #ps-gemini-panel#ps-gemini-panel .p4f-gem-actions button,#workspaceNav #ps-gemini-panel#ps-gemini-panel .p4f-gem-actions a{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:44px!important;padding:4px 0!important;margin:0!important;border:0!important;border-radius:6px!important;background:rgba(255,255,255,.09)!important;color:#eee5ff!important;font-size:9px!important;line-height:1.15!important;letter-spacing:0!important;white-space:normal!important;text-align:center!important;text-decoration:none!important}
+  #workspaceNav #ps-drive-panel#ps-drive-panel button span,#workspaceNav #ps-gemini-panel#ps-gemini-panel .p4f-gem-actions span{font-size:9px!important;line-height:1.15!important;max-width:100%!important;overflow-wrap:anywhere!important;letter-spacing:0!important}
+  #workspaceNav #ps-drive-panel#ps-drive-panel button[hidden],#workspaceNav #ps-gemini-panel#ps-gemini-panel [hidden]{display:none!important}
+  #workspaceNav #ps-drive-panel button:disabled,#workspaceNav #ps-gemini-panel button:disabled{opacity:.45!important}
+  #workspaceNav #ps-drive-panel .p4f-service-icon,#workspaceNav #ps-gemini-panel .p4f-service-icon{color:#d5baff!important;width:18px!important;height:18px!important}
+  #workspaceNav #ps-gemini-panel#ps-gemini-panel .p4f-gem-key{background:rgba(255,255,255,.07)!important;border:1px solid rgba(221,204,255,.28)!important}
+  #workspaceNav #ps-gemini-panel#ps-gemini-panel #ps-personal-key{color:white!important;background:transparent!important;box-shadow:none!important}
+  #workspaceNav #ps-personal-key::placeholder{color:#d8c6ff!important}
+  #workspaceNav #ps-gemini-panel#ps-gemini-panel .ps-gemini-confirm,#workspaceNav #ps-drive-panel#ps-drive-panel #ps-drive-message,#workspaceNav #ps-gemini-panel#ps-gemini-panel #ps-gemini-message{color:#d8c6ff!important;font-size:10px!important;line-height:1.35!important;letter-spacing:0!important}
+  #workspaceNav #ps-gemini-panel#ps-gemini-panel .p4f-gem-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;margin-top:5px!important}
+  #workspaceNav #ps-drive-panel a{color:#e4d4ff!important}
+  `;
   document.head.append(serviceStyle);
   const serviceIcon=d=>'<svg class="p4f-service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
   const servicePaths={connect:'M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 13-4l2 3M19 15a8 8 0 0 1-13 4l-2-3',folder:'M3 6h7l2 3h9v11H3z',disconnect:'M8 16l-2 2a4 4 0 0 1-6-6l4-4m12 0 2-2a4 4 0 0 1 6 6l-4 4M9 9l6 6',setup:'M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',key:'M15 3a6 6 0 0 0-5 9L3 19v2h4l2-2v-2h2l3-3a6 6 0 1 0 1-11',external:'M13 3h8v8m0-8L10 14M10 5H4v15h15v-6',link:'M10 8l3-3a5 5 0 0 1 7 7l-3 3M14 16l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8'};
