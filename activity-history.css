@@ -257,3 +257,12 @@ dialog.activityPicker::backdrop{background:#24143c88;backdrop-filter:blur(4px)}
 .p4f-history .activityTopicLine{padding:5px 0;font-size:10px}
 .p4f-history .activityAnalysisSummary .activityArt{width:55px}
 .p4f-history .activityTopics .activityArt{width:48px}
+
+/* Compact directory and individual history */
+.p4f-history .activityColumns button,#roleHome .p4f-history .activityColumns button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;font-size:10px!important;min-height:24px!important;padding:2px 0!important;white-space:nowrap;gap:1px!important}
+.p4f-history .activityColumns{grid-template-columns:18px minmax(0,1.65fr) minmax(35px,.5fr) minmax(0,.95fr) minmax(42px,.65fr) 35px!important;margin-bottom:0}
+.p4f-history .activityUserRow,#roleHome .p4f-history .activityUserRow{grid-template-columns:minmax(0,1.65fr) minmax(35px,.5fr) minmax(0,.95fr) minmax(42px,.65fr) 35px!important}
+.p4f-history .p4f-directory-detail .p4f-history-stats:not(.p4f-mock-stats){display:none!important}
+.p4f-activity-directory.has-selection>.activityHero,.p4f-activity-directory.has-selection>.p4f-directory-tabs,.p4f-activity-directory:has(.p4f-directory-split.has-selection)>.activityHero,.p4f-activity-directory:has(.p4f-directory-split.has-selection)>.p4f-directory-tabs{display:none!important}
+.p4f-history .p4f-directory-detail .p4f-history-heading{padding:7px!important;border-radius:10px}
+.p4f-history .p4f-directory-detail .p4f-back{width:auto!important;justify-self:start;min-height:28px!important;padding:4px 7px!important;font-size:11px!important}
