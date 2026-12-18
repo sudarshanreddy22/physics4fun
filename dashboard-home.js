@@ -314,9 +314,11 @@ const backTrail=[];
 let backRoute=route(), returning=false;
 const backButton=document.createElement('button');
 backButton.type='button';backButton.id='p4fSectionBack';backButton.setAttribute('aria-label','Back to previous section');
-backButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Back</span>';
-backButton.hidden=true;dash.before(backButton);
-const backCss=document.createElement('style');backCss.textContent='html body #p4fSectionBack{display:flex;align-items:center;justify-content:center;gap:5px;width:max-content;min-height:32px;margin:6px 12px;padding:4px 10px;border:1px solid #a78bfa88;border-radius:8px;background:transparent;color:inherit;font:600 12px system-ui;cursor:pointer}html body #p4fSectionBack[hidden]{display:none!important}#p4fSectionBack:focus-visible{outline:2px solid #9463df;outline-offset:2px}';document.head.append(backCss);
+backButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg>';
+backButton.hidden=true;backButton.title='Back';
+const backCss=document.createElement('style');backCss.textContent='html body #p4fSectionBack{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 32px;width:32px!important;height:32px!important;min-height:32px!important;margin:0 8px 0 0!important;padding:0!important;border:1px solid #a78bfa88!important;border-radius:10px!important;background:linear-gradient(145deg,#f0e8ff,#ddd0ff)!important;color:#6327bd!important;box-shadow:0 2px 0 #a78bfa55!important;cursor:pointer}html body #p4fSectionBack[hidden]{display:none!important}#p4fSectionBack:focus-visible{outline:2px solid #9463df;outline-offset:2px}.p4f-section-backbar{display:flex;align-items:center;min-height:34px;margin:0 0 6px;order:-1;width:100%;box-sizing:border-box}.p4f-section-backbar[hidden]{display:none!important}.p4f-section-backbar strong{font:650 13px system-ui;color:inherit}';document.head.append(backCss);
+const backBar=document.createElement('div');backBar.className='p4f-section-backbar';const backTitle=document.createElement('strong');backBar.append(backButton,backTitle);
+function placeBack(target,id){backBar.hidden=backButton.hidden;backTitle.textContent=({learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',news:'Announcements',adminProfile:'Profile'}[id]||'');target.prepend(backBar);}
 backButton.onclick=()=>{
  if(!panel.hidden){go(['learn','assessments'].includes(route())?route():'learn');return;}
  if(route()==='aiStudio'&&studioMode!=='create'){document.getElementById('p4fStudioTab-create')?.click();return;}
@@ -339,7 +341,7 @@ function render() {
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
-  if (home.hidden) return;
+  if (home.hidden) {if(!dash.hidden)placeBack(viewing?panel:dash,id);else backBar.remove();return;}
   home.replaceChildren();
   if(id==='space'||id==='news'){
     if(admin&&id==='space')manageTools();
@@ -358,6 +360,7 @@ function render() {
     name.textContent = byId('accountName').textContent;
     profile.append(name,button('Sign Out','↪',()=>byId('accountMenu').querySelector('button').click()));
   }
+  placeBack(home,id);
 }
 window.p4fTools?.bind({home,bar,go,render,group,button,panel,menu,admin,teacher,route});
 window.addEventListener('hashchange',render);
