@@ -89,15 +89,11 @@ function overview() {
   }
 }
 function manageTools() {
-  const manage = group('Manage');
-  for(const [label,key,icon] of [['Student Management','studentMetric','cap'],['Teacher Management','teacherMetric','teacher']]){
-    manage.append(button(label,icon,()=>byId(key)?.closest('.stat')?.click()));
-  }
-  for (const [label,id,icon] of [
-    ['User Management','userPanel','users'],['Student–Teacher Assignments','studentAssignments','users'],['Content Hub','resourcePanel',2],
-    ['Bookmarks','bookmarksPanel','bookmark'],['Notifications','notificationsPanel','bell'],
-    ['Question Reports','reportsPanel',5],['User Requests','requestsPanel',7]
-  ]) manage.append(button(label,icon,()=>id==='studentAssignments'?window.p4fTools?.openAssignments():go(id)));
+ const accounts=group('Accounts & access');
+ for(const [label,key,icon] of [['Student Management','studentMetric','cap'],['Teacher Management','teacherMetric','teacher']])accounts.append(button(label,icon,()=>byId(key)?.closest('.stat')?.click()));
+ accounts.append(button('User Management','users',()=>go('userPanel')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
+ const content=group('Content & communication');
+ for(const [label,id,icon] of [['Content Hub','resourcePanel',2],['Bookmarks','bookmarksPanel','bookmark'],['Notifications','notificationsPanel','bell'],['Question Reports','reportsPanel',5]])content.append(button(label,icon,()=>go(id)));
 }
 function progress() {
   if (admin) {overview(); group('Activity').append(button('Student & teacher activity',9,()=>go('activity')));return;}
@@ -253,7 +249,7 @@ function nextLevel(parent,key,routeFilter){
  const grid=document.createElement('div');grid.className='p4f-next-grid';section.append(grid);
  const status=document.createElement('p');status.className='p4f-next-status';status.setAttribute('role','status');status.hidden=true;
  const placements={student:{learn:['Formula Book','Virtual Laboratory','Smart Revision','Voice Learning','Physics4Fun Shorts','Offline Learning','Smart Search','Public Tools'],assessments:['Mistake Book','Smart Practice','Daily Challenge'],doubts:['Ask P4F'],overview:['Chapter Mastery','Learning Streaks']},teacher:{overview:['AI Student Insights','Student Comparison','Question Difficulty Analysis','Student Activity History'],space:['Lesson Planner','Automatic Remarks','Assignment Manager','AI Teaching Assistant'],assessments:['Remedial Worksheets'],learn:['IFP Teaching Mode','What If? Experiments']},admin:{overview:['School Analytics','Activity Monitor'],space:['Announcements','User Management','Assign Students','AI Control Centre','Content Manager','Security Centre','Multi-AI Engine']}};
- const modules=routeFilter?nextModules[key].filter(x=>placements[key]?.[routeFilter]?.includes(x[0])):nextModules[key];if(!modules.length)return;
+ const modules=(routeFilter?nextModules[key].filter(x=>placements[key]?.[routeFilter]?.includes(x[0])):nextModules[key]).filter(x=>key!=='admin'||!['User Management','Assign Students','Content Manager','Activity Monitor'].includes(x[0]));if(!modules.length)return;
  function tile(item,index,target){const [name,desc,url]=item;
   const existing=key==='admin'?({'Announcements':'news','User Management':'userPanel','Assign Students':'studentAssignments','Activity Monitor':'activity','Content Manager':'resourcePanel'}[name]):key==='teacher'?({'Student Activity History':'activity'}[name]):null;
   const ready=Boolean(url||existing);
