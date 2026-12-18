@@ -328,12 +328,44 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
   const geminiPanel=document.createElement('section');
   geminiPanel.id='ps-gemini-panel';
   geminiPanel.innerHTML='<div class="ps-integration-head"><span class="ps-gemini-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="p4fGeminiGradient" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#4285f4"/><stop offset=".55" stop-color="#9b72cb"/><stop offset="1" stop-color="#d96570"/></linearGradient></defs><path fill="url(#p4fGeminiGradient)" d="M12 0C12 7 17 12 24 12 17 12 12 17 12 24 12 17 7 12 0 12 7 12 12 7 12 0Z"/></svg></span><strong>Google Gemini</strong><span id="ps-gemini-state" role="status">Shared API</span></div><div id="ps-gemini-form"><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get your Gemini API key ↗</a><label for="ps-personal-key">Personal API key</label><input type="password" id="ps-personal-key" placeholder="Paste key" autocomplete="off" spellcheck="false"><label class="ps-gemini-confirm"><input type="checkbox" id="ps-gemini-free"> My project is free tier (billing disabled).</label><button type="button" id="ps-gemini-connect">Connect</button></div><button type="button" id="ps-gemini-disconnect" hidden>Disconnect</button><small id="ps-gemini-message" role="status">Use your own Google AI Studio project quota. Key stays in this tab only.</small>';
+
+  const serviceStyle=document.createElement('style');
+  serviceStyle.textContent=`
+  #workspaceNav #ps-drive-panel#ps-drive-panel,#workspaceNav #ps-gemini-panel#ps-gemini-panel{background:white!important;color:#20172e!important;border:0!important;border-radius:12px!important;padding:10px!important;margin:8px 0!important;letter-spacing:0!important}
+  #workspaceNav .ps-drive-head,#workspaceNav .ps-integration-head{display:flex!important;align-items:center!important;gap:6px!important;margin-bottom:8px!important}
+  #workspaceNav .ps-drive-head h3,#workspaceNav .ps-integration-head strong{font-size:14px!important;color:#20172e!important;margin:0!important}
+  #workspaceNav #ps-drive-state,#workspaceNav #ps-gemini-state{margin-left:auto!important;font-size:10px!important;color:#655d70!important}
+  #workspaceNav .ps-drive-actions.ps-drive-actions{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important}
+  #workspaceNav #ps-drive-panel#ps-drive-panel button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%!important;min-width:0!important;padding:6px 1px!important;min-height:48px!important;font-size:9px!important;background:#f0eafa!important;color:#7135ce!important;border:0!important;border-radius:8px!important}
+  #workspaceNav #ps-drive-panel button[hidden],#workspaceNav #ps-gemini-panel [hidden]{display:none!important}
+  #workspaceNav #ps-drive-panel button::before,#workspaceNav #ps-gemini-panel button::before{content:none!important}
+  #workspaceNav .p4f-service-icon{width:19px;height:19px;flex:none;color:#7135ce;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  #workspaceNav #ps-drive-connected .ps-drive-info{display:flex!important;align-items:center;gap:5px;font-size:11px!important;margin:3px 0!important;overflow-wrap:anywhere}
+  #workspaceNav #ps-drive-folder{margin-right:auto!important}
+  #workspaceNav #ps-drive-message,#workspaceNav #ps-gemini-message{display:block;font-size:10px!important;line-height:1.3!important;letter-spacing:0!important;margin-top:5px!important;color:#655d70!important}
+  #workspaceNav #ps-gemini-form#ps-gemini-form:not([hidden]){display:grid!important;gap:5px!important}
+  #workspaceNav .p4f-gem-key{display:flex;align-items:center;gap:6px;border:1px solid #ddd5e8;border-radius:8px;padding:0 7px}
+  #workspaceNav #ps-personal-key#ps-personal-key{border:0!important;background:transparent!important;min-width:0;width:100%;margin:0!important;padding:7px 0!important;font-size:12px!important;color:#20172e!important}
+  #workspaceNav .p4f-gem-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;align-items:center}
+  #workspaceNav .p4f-gem-actions button,#workspaceNav .p4f-gem-actions a{display:flex!important;align-items:center;justify-content:center;gap:3px;padding:5px 0!important;font-size:10px!important;color:#7135ce!important;background:transparent!important;border:0!important;text-decoration:none!important;min-width:0!important;width:auto!important}
+  #workspaceNav .p4f-gem-actions button:disabled{opacity:.45}
+  #workspaceNav .ps-gemini-confirm{font-size:10px!important;letter-spacing:0!important}
+  `;
+  document.head.append(serviceStyle);
+  const serviceIcon=d=>'<svg class="p4f-service-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
+  const servicePaths={connect:'M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 13-4l2 3M19 15a8 8 0 0 1-13 4l-2-3',folder:'M3 6h7l2 3h9v11H3z',disconnect:'M8 16l-2 2a4 4 0 0 1-6-6l4-4m12 0 2-2a4 4 0 0 1 6 6l-4 4M9 9l6 6',setup:'M12 3v3m0 12v3M3 12h3m12 0h3M6 6l2 2m8 8 2 2M6 18l2-2m8-8 2-2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8',key:'M15 3a6 6 0 0 0-5 9L3 19v2h4l2-2v-2h2l3-3a6 6 0 1 0 1-11',external:'M13 3h8v8m0-8L10 14M10 5H4v15h15v-6',link:'M10 8l3-3a5 5 0 0 1 7 7l-3 3M14 16l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8'};
+  function serviceButton(b,key,label){b.innerHTML=serviceIcon(servicePaths[key])+'<span>'+label+'</span>';b.title=label;b.setAttribute('aria-label',label)}
+  const gf=geminiPanel.querySelector('#ps-gemini-form'),gkey=gf.querySelector('#ps-personal-key'),ga=gf.querySelector('a'),gc=gf.querySelector('#ps-gemini-connect'),gd=geminiPanel.querySelector('#ps-gemini-disconnect');
+  const keyWrap=document.createElement('div');keyWrap.className='p4f-gem-key';keyWrap.innerHTML=serviceIcon(servicePaths.key);keyWrap.append(gkey);gkey.placeholder='Personal API key';gf.querySelector('label[for="ps-personal-key"]').remove();gf.prepend(keyWrap);
+  const actions=document.createElement('div');actions.className='p4f-gem-actions';actions.append(gc,gd,ga);geminiPanel.insertBefore(actions,geminiPanel.querySelector('#ps-gemini-message'));serviceButton(gc,'link','Connect');serviceButton(gd,'disconnect','Disconnect');ga.innerHTML=serviceIcon(servicePaths.external)+'<span>API key</span>';ga.setAttribute('aria-label','Get Gemini API key');
+  const folderRow=drivePanel.querySelector('#ps-drive-folder').parentElement;folderRow.firstElementChild.innerHTML=serviceIcon(servicePaths.folder);
+  serviceButton(drivePanel.querySelector('#ps-drive-disconnect'),'disconnect','Disconnect');serviceButton(drivePanel.querySelector('#ps-drive-retry'),'setup','Setup');
   const gem=q=>geminiPanel.querySelector(q);
   let geminiAttempt=0;
   function syncGemini(message){
     gem('#ps-gemini-state').textContent=personalGeminiKey?'Connected':'Shared API';
     gem('#ps-gemini-form').hidden=!!personalGeminiKey;
-    gem('#ps-gemini-disconnect').hidden=!personalGeminiKey;
+    gem('#ps-gemini-disconnect').hidden=false;gem('#ps-gemini-disconnect').disabled=!personalGeminiKey;gem('#ps-gemini-connect').hidden=!!personalGeminiKey;
     gem('#ps-gemini-message').textContent=message||(personalGeminiKey?'Using your project quota. Key is kept only until page refresh, tab closure or sign-out.':'Use your own Google AI Studio project quota. Key stays in this tab only.');
   }
   gem('#ps-gemini-connect').onclick=async()=>{
@@ -379,10 +411,10 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
     driveEl('#ps-drive-folder').textContent=folder?.name||'No folder selected';
     const connect=driveEl('#ps-drive-connect'),choose=driveEl('#ps-drive-choose'),disconnect=driveEl('#ps-drive-disconnect'),retry=driveEl('#ps-drive-retry');
     connect.hidden=connected;connect.disabled=!['disconnected','remembered','expired'].includes(phase);
-    connect.textContent=remembered||phase==='expired'?'Reconnect':'Connect';connect.setAttribute('aria-label',remembered||phase==='expired'?'Reconnect Google Drive':'Connect Google Drive');
-    choose.hidden=!connected;choose.disabled=phase!=='connected';choose.textContent=folder?'Change folder':'Choose folder';
+    serviceButton(connect,'connect',remembered||phase==='expired'?'Reconnect':'Connect');connect.setAttribute('aria-label',remembered||phase==='expired'?'Reconnect Google Drive':'Connect Google Drive');
+    choose.hidden=false;choose.disabled=phase!=='connected';serviceButton(choose,'folder','Folder');
     disconnect.hidden=!connected&&!remembered&&phase!=='connecting';disconnect.disabled=['saving','connecting','loading','checking','choosing'].includes(phase);
-    retry.hidden=!['not-configured','unavailable'].includes(phase);
+    retry.hidden=false;retry.disabled=['saving','connecting','loading','checking','choosing'].includes(phase);
     driveMessage.textContent=error||(phase==='connected'?(folder?(linked?'Google Drive will reconnect automatically.':'Connected for this tab. Your account and folder are remembered.'):'Choose a destination folder for your exports.'):phase==='remembered'?'Your Google account and folder are saved. Tap Reconnect to renew access.':phase==='expired'?(linked?'Your saved Drive link will renew automatically when needed.':'Tap Reconnect to renew access to your saved account.'):phase==='disconnected'?'Connect your own account to save papers.':phase==='checking'||phase==='loading'?'Checking Google Drive availability…':'');
     if(!connected)driveLink.hidden=true;
   }
@@ -404,7 +436,7 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
   driveEl('#ps-drive-disconnect').onclick=()=>driveAction(async()=>{const result=await drive?.disconnect();driveMessage.textContent=result?.revoked===false?'Disconnected from Physics4Fun. You can also remove access in your Google Account.':'Disconnected from Physics4Fun.'});
   driveEl('#ps-drive-retry').onclick=refreshDrive;
   const onPageHide=()=>flush();window.addEventListener('pagehide',onPageHide);
-  root.disconnectDrive=()=>{window.removeEventListener('pagehide',onPageHide);clearTimeout(saveTimer);if(saveTimer&&activePaperId&&rows.length)saveCurrent();disposed=true;geminiAttempt++;personalGeminiKey='';gem('#ps-personal-key').value='';geminiPanel.remove();paperStore.dispose();drive?.dispose();drivePanel.remove();root.remove()};
+  root.disconnectDrive=()=>{serviceStyle.remove();window.removeEventListener('pagehide',onPageHide);clearTimeout(saveTimer);if(saveTimer&&activePaperId&&rows.length)saveCurrent();disposed=true;geminiAttempt++;personalGeminiKey='';gem('#ps-personal-key').value='';geminiPanel.remove();paperStore.dispose();drive?.dispose();drivePanel.remove();root.remove()};
 
   function refs(){return window.P4FReferences.payload(attachments,$('[name=source]').value,analysis)}
   function updateAttachments(){
