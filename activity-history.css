@@ -177,3 +177,18 @@ body.dark .p4f-history,.p4f-workspace-dark .p4f-history {
 .p4f-history .p4f-mock-horizontal span{background:linear-gradient(90deg,#a05af0,#6821c6)}
 .p4f-history .p4f-review-question{border:1px solid var(--ah-line);border-radius:14px;padding:12px}
 @media(max-width:380px){.p4f-history .p4f-mock-stats .p4f-stat{grid-template-columns:1fr}.p4f-history .p4f-mock-stats .p4f-stat>*{grid-column:1;grid-row:auto}.p4f-history .activityIdentity .p4f-avatar{display:none}}
+
+.p4f-history .activityExportBar{display:flex;align-items:center;justify-content:space-between;gap:8px}.activityExportBar>button:only-child{margin-left:auto}
+.p4f-history .activityPickerTrigger{width:100%;justify-content:flex-start;text-align:left;min-height:38px}
+dialog.activityPicker{position:fixed;inset:0;margin:auto;width:min(94vw,480px);max-height:85dvh;overflow:auto;padding:12px;border:1px solid var(--ah-line);border-radius:20px;background:var(--ah-bg);box-shadow:0 20px 70px #25104d55}
+dialog.activityPicker:not([open]){display:none}
+dialog.activityPicker::backdrop{background:#24143c88;backdrop-filter:blur(4px)}
+.activityPickerHead{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(120deg,#50209c,#943ce1);color:white;padding:14px;border-radius:12px}
+.activityPickerHead .p4f-section-title,.activityPickerHead .p4f-icon{color:white}
+.activityPickerList{display:grid;gap:5px;max-height:45dvh;overflow:auto}
+.activityPickerList button{justify-content:flex-start;text-align:left;min-height:44px}
+.activityPickerList button>span:last-child{flex:1;text-align:left}
+.activityPickerFoot{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.activityScoreRing{width:116px;aspect-ratio:1;border-radius:50%;background:conic-gradient(#7826d3 var(--score),var(--ah-line) 0);padding:11px;margin:4px auto;display:grid}
+.activityScoreRing>div{border-radius:50%;background:var(--ah-bg);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.activityScoreRing strong{font-size:23px!important;color:var(--ah-accent)!important}
