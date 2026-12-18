@@ -81,12 +81,14 @@
     body:{size:24,color:'202020',before:0,after:100},
     answer:{size:24,bold:true,color:'452578',before:65,after:65,keep:true}
   };
-  const TEXT_FONT='"Cambria", "Times New Roman", serif';
+  const allowedFonts=['Times New Roman','Arial','Cambria','Calibri','Comic Sans MS','Georgia','Verdana'];
+  const paperFont=f=>allowedFonts.includes(f.fontStyle)?f.fontStyle:'Times New Roman';
+  const canvasFont=f=>'"'+paperFont(f)+'", '+(['Arial','Calibri','Comic Sans MS','Verdana'].includes(paperFont(f))?'sans-serif':'serif');
   const HEADER_FONT='Arial, sans-serif';
   const isBody=k=>['question','options','body','answer'].includes(k);
   function docx(fields,rows,mode){
     function paragraph(b,text=b.text,cell=false){
-      const s=styles[b.kind]||styles.body,face=isBody(b.kind)?'Cambria':'Arial';
+      const s=styles[b.kind]||styles.body,face=paperFont(fields);
       const props='<w:rPr><w:rFonts w:ascii="'+face+'" w:hAnsi="'+face+'" w:eastAsia="'+face+'"/>'+(s.bold?'<w:b/>':'')+'<w:color w:val="'+s.color+'"/><w:sz w:val="'+s.size+'"/><w:szCs w:val="'+s.size+'"/></w:rPr>';
       const run=t=>'<w:r>'+props+t.split(/\r?\n/).map(x=>'<w:t xml:space="preserve">'+xml(x)+'</w:t>').join('<w:br/>')+'</w:r>';
       const math=global.P4FPaperMath;
@@ -168,7 +170,7 @@
       if(!encoded)throw Error('PDF page could not be rendered.');
       pages.push(Uint8Array.from(atob(encoded),c=>c.charCodeAt(0)));canvas.width=canvas.height=1;
     }
-    const fontFor=(s,k)=>(s.bold?'700 ':'400 ')+Math.round(s.size*1.04)+'px '+(isBody(k)?TEXT_FONT:HEADER_FONT);
+    const fontFor=(s,k)=>(s.bold?'700 ':'400 ')+Math.round(s.size*1.04)+'px '+canvasFont(fields);
     const all=blocks(fields,rows,mode);
     newPage();
     const lh=(l,s)=>Math.ceil(l.up+l.down+s.size*.18);
@@ -215,7 +217,7 @@
         for(let j=0;j<m.lines.length;j++){
           const line=m.lines[j],height=lh(line,s);
           if(y+height>BOTTOM){finish();newPage()}
-          if(j===0&&b.number!=null){ctx.fillStyle='#292044';ctx.font='700 25px '+TEXT_FONT;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(b.number+'.',M,y+line.up)}
+          if(j===0&&b.number!=null){ctx.fillStyle='#292044';ctx.font='700 25px '+canvasFont(fields);ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(b.number+'.',M,y+line.up)}
           drawLine(line,s.align==='center'?(W-line.w)/2:left,y,s);y+=height;
         }
         if(b.kind==='section'){ctx.fillStyle='#B8A7D4';ctx.fillRect(M,y+3,W-2*M,2)}
@@ -227,7 +229,7 @@
   function printLayout(doc,fields,rows,mode){
     const body=doc.body;body.className='p4f-print-paper';
     const style=doc.createElement('style');
-    style.textContent='@page{size:A4;margin:15mm 17mm}body.p4f-print-paper{font:12pt/1.45 Cambria,"Times New Roman",serif;color:#202020;margin:0} .p4f-print-paper h1,.p4f-print-paper h2,.p4f-print-paper .meta,.p4f-print-paper .subtitle{font-family:Arial,sans-serif}h1{font-size:20pt;text-align:center;margin:0 0 8pt;color:#292044}.meta,.subtitle{text-align:center;font-size:11pt;margin:2pt 0;color:#45404c}h2{font-size:13pt;color:#452578;border-bottom:1px solid #b8a7d4;padding-bottom:5pt;margin:16pt 0 9pt;break-after:avoid}.question-block{break-inside:avoid;margin:8pt 0 10pt}.question{display:grid;grid-template-columns:24pt 1fr;gap:2pt}.question p,.answer,.body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.options{display:grid;margin:3pt 0 0 26pt;gap:3pt 10pt}.answer,.body{margin:4pt 0 0 26pt}.answer{font-weight:bold;color:#452578}.p4f-math{display:inline-block;vertical-align:middle;white-space:normal}.p4f-math-display{display:block;margin:4pt 0}.pagebreak{break-after:page}';
+    style.textContent='@page{size:A4;margin:15mm 17mm}body.p4f-print-paper{font:12pt/1.45 '+canvasFont(fields)+';color:#202020;margin:0} .p4f-print-paper h1,.p4f-print-paper h2,.p4f-print-paper .meta,.p4f-print-paper .subtitle{font-family:'+canvasFont(fields)+'}h1{font-size:20pt;text-align:center;margin:0 0 8pt;color:#292044}.meta,.subtitle{text-align:center;font-size:11pt;margin:2pt 0;color:#45404c}h2{font-size:13pt;color:#452578;border-bottom:1px solid #b8a7d4;padding-bottom:5pt;margin:16pt 0 9pt;break-after:avoid}.question-block{break-inside:avoid;margin:8pt 0 10pt}.question{display:grid;grid-template-columns:24pt 1fr;gap:2pt}.question p,.answer,.body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.options{display:grid;margin:3pt 0 0 26pt;gap:3pt 10pt}.answer,.body{margin:4pt 0 0 26pt}.answer{font-weight:bold;color:#452578}.p4f-math{display:inline-block;vertical-align:middle;white-space:normal}.p4f-math-display{display:block;margin:4pt 0}.pagebreak{break-after:page}';
     body.append(style);
     let group=null;
     const make=(tag,cls,parent=body)=>{const el=doc.createElement(tag);el.className=cls;parent.append(el);return el};
