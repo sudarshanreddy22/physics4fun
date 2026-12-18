@@ -319,7 +319,7 @@ const backCss=document.createElement('style');backCss.textContent='html body #p4
 const backBar=document.createElement('div');backBar.className='p4f-section-backbar';const backTitle=document.createElement('strong');backBar.append(backButton,backTitle);
 function placeBack(target,id){
  backBar.hidden=backButton.hidden;
- backTitle.textContent=({learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Announcements',adminProfile:'Profile'}[id]||'');
+ backTitle.textContent=({learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Announcements',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings'}[id]||'');
  if(admin&&!backButton.hidden&&target===dash){
   const section=byId(id);
   const heading=section?.querySelector('.panel-header h2, h2');
@@ -343,7 +343,7 @@ function render() {
   if(id!==lastRoute){lastRoute=id;}
   const viewing = !panel.hidden;
   bar.hidden = dash.hidden;
-  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && ['adminProfile','studentAssignments'].includes(id)));
+  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity','settings','accountProfile'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && ['adminProfile','studentAssignments'].includes(id)));
   dash.classList.toggle('homeReplaced',!home.hidden);
   home.classList.toggle('studioHome',!home.hidden&&id==='aiStudio'&&(admin||teacher));
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
@@ -352,9 +352,12 @@ function render() {
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
-  if (home.hidden) {if(!dash.hidden)placeBack(viewing?panel:dash,id);else backBar.remove();return;}
+  if (home.hidden) {window.p4fTools?.parkSettings();if(!dash.hidden)placeBack(viewing?panel:dash,id);else backBar.remove();return;}
+  window.p4fTools?.parkSettings();
   home.replaceChildren();
-  if(id==='space'||id==='news'){
+  if(id==='settings')window.p4fTools?.settingsPage(home);
+  else if(id==='accountProfile')window.p4fTools?.profilePage(home);
+  else if(id==='space'||id==='news'){
     if(admin&&id==='space')manageTools();
     window.p4fTools?.page(id);
     if(id==='space'&&(admin||teacher))group('',home).append(button('Doubts inbox','doubts',()=>go('staffDoubts')));
