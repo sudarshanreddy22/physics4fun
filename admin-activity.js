@@ -229,7 +229,7 @@
       if(student)card(stats,attempts.length+(moreAttempts?'+':''),'Mock attempts loaded','chart');else card(stats,events.filter(x=>x.kind==='generation').length+(moreEvents?'+':''),'AI generations loaded','ai');root.append(stats);
       root.append(el('small',(profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
       if(errors.length)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
-      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const b=btn(t,()=>{filter=v;draw()},({learn:'book',assessment:'chart',all:'list',ai:'ai',signin:'login'})[v]);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}root.append(tabs);
+      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;draw()},({learn:'book',assessment:'chart',all:'list',ai:'ai',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}root.append(tabs);
       dateBounds(root,state,draw);
       const range=x=>inRange(x,state);
       if(filter==='assessment')renderMocks(root,attempts,moreAttempts,range,state,draw);
