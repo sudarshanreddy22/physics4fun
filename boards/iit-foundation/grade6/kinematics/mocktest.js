@@ -1000,6 +1000,1006 @@ window.mockTestData = {
           "difficulty": "Moderate"
         }
       ]
+    },
+    {
+      "title": "WS-3 · Set 1",
+      "questions": [
+        {
+          "topic": "Distance and displacement",
+          "question": "Which quantity has magnitude only?",
+          "options": {
+            "A": "Distance",
+            "B": "Displacement",
+            "C": "Velocity",
+            "D": "Force"
+          },
+          "answer": "A",
+          "explanation": "Distance is a scalar quantity.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A child walks 6 m east and then 2 m east. Find the distance.",
+          "options": {
+            "A": "4 m",
+            "B": "6 m",
+            "C": "2 m",
+            "D": "8 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 6 + 2 = 8 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Return journey",
+          "question": "A runner goes 6 m north and returns to the start. Find the displacement magnitude.",
+          "options": {
+            "A": "6 m",
+            "B": "12 m",
+            "C": "0 m",
+            "D": "7 m"
+          },
+          "answer": "C",
+          "explanation": "Initial and final positions coincide, so displacement = 0 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A cyclist travels 6 m east and then 2 m west. Find the displacement.",
+          "options": {
+            "A": "4 m west",
+            "B": "4 m east",
+            "C": "8 m east",
+            "D": "6 m west"
+          },
+          "answer": "B",
+          "explanation": "Displacement = 6 − 2 = 4 m east.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Square path",
+          "question": "A square garden has side 3 m. A student walks along three sides. Find the distance.",
+          "options": {
+            "A": "3 m",
+            "B": "9 m",
+            "C": "6 m",
+            "D": "12 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 3 × 3 = 9 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Triangle path",
+          "question": "An equilateral triangle has side 5 m. An ant walks along two sides. Find the displacement magnitude.",
+          "options": {
+            "A": "5 m",
+            "B": "10 m",
+            "C": "15 m",
+            "D": "0 m"
+          },
+          "answer": "A",
+          "explanation": "The start and end are joined by the third side.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A circular track has radius 7 m. Find the distance for one revolution (π = 22/7).",
+          "options": {
+            "A": "22 m",
+            "B": "14 m",
+            "C": "7 m",
+            "D": "44 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 2πr = 2 × 22/7 × 7 = 44 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A runner completes half a revolution on a circle of radius 7 m. Find displacement magnitude.",
+          "options": {
+            "A": "7 m",
+            "B": "22 m",
+            "C": "14 m",
+            "D": "0 m"
+          },
+          "answer": "C",
+          "explanation": "Displacement = diameter = 2 × 7 = 14 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Vertical motion",
+          "question": "A ball rises 16 m and returns to its launch point. Find total distance.",
+          "options": {
+            "A": "16 m",
+            "B": "0 m",
+            "C": "32 m",
+            "D": "48 m"
+          },
+          "answer": "C",
+          "explanation": "Distance = 16 + 16 = 32 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Rectangle path",
+          "question": "A child walks once around a rectangle of length 6 m and breadth 2 m. Find total distance.",
+          "options": {
+            "A": "8 m",
+            "B": "16 m",
+            "C": "13 m",
+            "D": "0 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 2(6 + 2) = 16 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Perpendicular paths",
+          "question": "A person walks 3 m east and 4 m north. Find distance and displacement magnitude respectively.",
+          "options": {
+            "A": "7 m, 5 m",
+            "B": "5 m, 7 m",
+            "C": "7 m, 7 m",
+            "D": "4 m, 3 m"
+          },
+          "answer": "A",
+          "explanation": "Distance = 3 + 4 = 7 m.<br>Displacement = √(3² + 4²) = 5 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A cyclist covers three-fourths of a circular track of radius 7 m (π = 22/7). Find distance.",
+          "options": {
+            "A": "44 m",
+            "B": "22 m",
+            "C": "11 m",
+            "D": "33 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = ¾ × 2πr = ¾ × 44 = 33 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Three-dimensional motion",
+          "question": "A climber walks 3 m east, 4 m north and climbs 12 m vertically. Find displacement magnitude.",
+          "options": {
+            "A": "19 m",
+            "B": "12 m",
+            "C": "5 m",
+            "D": "13 m"
+          },
+          "answer": "D",
+          "explanation": "Horizontal displacement = √(3² + 4²) = 5 m.<br>Net displacement = √(5² + 12²) = 13 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Distance and displacement ratio",
+          "question": "A runner completes half a revolution on a circular track of diameter 14 m. Find the ratio of displacement magnitude to distance (π = 22/7).",
+          "options": {
+            "A": "11:7",
+            "B": "1:2",
+            "C": "7:11",
+            "D": "1:1"
+          },
+          "answer": "C",
+          "explanation": "Displacement = 14 m; distance = 22 m.<br>Ratio = 14:22 = 7:11.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Square path",
+          "question": "A student walks along two adjacent sides of a square of side 4 m. Find displacement magnitude.",
+          "options": {
+            "A": "8 m",
+            "B": "4√2 m",
+            "C": "4 m",
+            "D": "0 m"
+          },
+          "answer": "B",
+          "explanation": "Displacement = diagonal = √(4² + 4²) = 4√2 m.",
+          "difficulty": "Moderate"
+        }
+      ]
+    },
+    {
+      "title": "WS-3 · Set 2",
+      "questions": [
+        {
+          "topic": "Distance and displacement",
+          "question": "Which quantity depends only on initial and final positions?",
+          "options": {
+            "A": "Distance travelled",
+            "B": "Path length",
+            "C": "Displacement",
+            "D": "Total distance"
+          },
+          "answer": "C",
+          "explanation": "Displacement joins the initial and final positions.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A child walks 8 m east and then 3 m east. Find the distance.",
+          "options": {
+            "A": "5 m",
+            "B": "11 m",
+            "C": "8 m",
+            "D": "3 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 8 + 3 = 11 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Return journey",
+          "question": "A runner goes 8 m north and returns to the start. Find the displacement magnitude.",
+          "options": {
+            "A": "0 m",
+            "B": "8 m",
+            "C": "16 m",
+            "D": "9 m"
+          },
+          "answer": "A",
+          "explanation": "Initial and final positions coincide, so displacement = 0 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A cyclist travels 8 m east and then 3 m west. Find the displacement.",
+          "options": {
+            "A": "5 m west",
+            "B": "11 m east",
+            "C": "8 m west",
+            "D": "5 m east"
+          },
+          "answer": "D",
+          "explanation": "Displacement = 8 − 3 = 5 m east.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Square path",
+          "question": "A square garden has side 4 m. A student walks along three sides. Find the distance.",
+          "options": {
+            "A": "4 m",
+            "B": "8 m",
+            "C": "16 m",
+            "D": "12 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 3 × 4 = 12 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Triangle path",
+          "question": "An equilateral triangle has side 6 m. An ant walks along two sides. Find the displacement magnitude.",
+          "options": {
+            "A": "12 m",
+            "B": "18 m",
+            "C": "6 m",
+            "D": "0 m"
+          },
+          "answer": "C",
+          "explanation": "The start and end are joined by the third side.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A circular track has radius 14 m. Find the distance for one revolution (π = 22/7).",
+          "options": {
+            "A": "44 m",
+            "B": "88 m",
+            "C": "28 m",
+            "D": "14 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 2πr = 2 × 22/7 × 14 = 88 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A runner completes half a revolution on a circle of radius 14 m. Find displacement magnitude.",
+          "options": {
+            "A": "28 m",
+            "B": "14 m",
+            "C": "44 m",
+            "D": "0 m"
+          },
+          "answer": "A",
+          "explanation": "Displacement = diameter = 2 × 14 = 28 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Vertical motion",
+          "question": "A ball rises 18 m and returns to its launch point. Find total distance.",
+          "options": {
+            "A": "36 m",
+            "B": "18 m",
+            "C": "0 m",
+            "D": "54 m"
+          },
+          "answer": "A",
+          "explanation": "Distance = 18 + 18 = 36 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Rectangle path",
+          "question": "A child walks once around a rectangle of length 8 m and breadth 3 m. Find total distance.",
+          "options": {
+            "A": "11 m",
+            "B": "25 m",
+            "C": "0 m",
+            "D": "22 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 2(8 + 3) = 22 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Perpendicular paths",
+          "question": "A person walks 6 m east and 8 m north. Find distance and displacement magnitude respectively.",
+          "options": {
+            "A": "10 m, 14 m",
+            "B": "14 m, 14 m",
+            "C": "14 m, 10 m",
+            "D": "8 m, 6 m"
+          },
+          "answer": "C",
+          "explanation": "Distance = 6 + 8 = 14 m.<br>Displacement = √(6² + 8²) = 10 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A cyclist covers three-fourths of a circular track of radius 14 m (π = 22/7). Find distance.",
+          "options": {
+            "A": "88 m",
+            "B": "66 m",
+            "C": "44 m",
+            "D": "22 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = ¾ × 2πr = ¾ × 88 = 66 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Three-dimensional motion",
+          "question": "A climber walks 6 m east, 8 m north and climbs 24 m vertically. Find displacement magnitude.",
+          "options": {
+            "A": "38 m",
+            "B": "26 m",
+            "C": "24 m",
+            "D": "10 m"
+          },
+          "answer": "B",
+          "explanation": "Horizontal displacement = √(6² + 8²) = 10 m.<br>Net displacement = √(10² + 24²) = 26 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Distance and displacement ratio",
+          "question": "A runner completes half a revolution on a circular track of diameter 28 m. Find the ratio of displacement magnitude to distance (π = 22/7).",
+          "options": {
+            "A": "7:11",
+            "B": "11:7",
+            "C": "1:2",
+            "D": "1:1"
+          },
+          "answer": "A",
+          "explanation": "Displacement = 28 m; distance = 44 m.<br>Ratio = 28:44 = 7:11.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Square path",
+          "question": "A student walks along two adjacent sides of a square of side 5 m. Find displacement magnitude.",
+          "options": {
+            "A": "10 m",
+            "B": "5 m",
+            "C": "0 m",
+            "D": "5√2 m"
+          },
+          "answer": "D",
+          "explanation": "Displacement = diagonal = √(5² + 5²) = 5√2 m.",
+          "difficulty": "Moderate"
+        }
+      ]
+    },
+    {
+      "title": "WS-3 · Set 3",
+      "questions": [
+        {
+          "topic": "Distance and displacement",
+          "question": "Which quantity can never be smaller than displacement magnitude?",
+          "options": {
+            "A": "Distance",
+            "B": "Time",
+            "C": "Mass",
+            "D": "Temperature"
+          },
+          "answer": "A",
+          "explanation": "The actual path cannot be shorter than the straight-line separation.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A child walks 10 m east and then 4 m east. Find the distance.",
+          "options": {
+            "A": "6 m",
+            "B": "10 m",
+            "C": "4 m",
+            "D": "14 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 10 + 4 = 14 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Return journey",
+          "question": "A runner goes 10 m north and returns to the start. Find the displacement magnitude.",
+          "options": {
+            "A": "10 m",
+            "B": "20 m",
+            "C": "0 m",
+            "D": "11 m"
+          },
+          "answer": "C",
+          "explanation": "Initial and final positions coincide, so displacement = 0 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A cyclist travels 10 m east and then 4 m west. Find the displacement.",
+          "options": {
+            "A": "6 m west",
+            "B": "6 m east",
+            "C": "14 m east",
+            "D": "10 m west"
+          },
+          "answer": "B",
+          "explanation": "Displacement = 10 − 4 = 6 m east.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Square path",
+          "question": "A square garden has side 5 m. A student walks along three sides. Find the distance.",
+          "options": {
+            "A": "5 m",
+            "B": "15 m",
+            "C": "10 m",
+            "D": "20 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 3 × 5 = 15 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Triangle path",
+          "question": "An equilateral triangle has side 7 m. An ant walks along two sides. Find the displacement magnitude.",
+          "options": {
+            "A": "7 m",
+            "B": "14 m",
+            "C": "21 m",
+            "D": "0 m"
+          },
+          "answer": "A",
+          "explanation": "The start and end are joined by the third side.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A circular track has radius 21 m. Find the distance for one revolution (π = 22/7).",
+          "options": {
+            "A": "66 m",
+            "B": "42 m",
+            "C": "21 m",
+            "D": "132 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 2πr = 2 × 22/7 × 21 = 132 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A runner completes half a revolution on a circle of radius 21 m. Find displacement magnitude.",
+          "options": {
+            "A": "21 m",
+            "B": "66 m",
+            "C": "42 m",
+            "D": "0 m"
+          },
+          "answer": "C",
+          "explanation": "Displacement = diameter = 2 × 21 = 42 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Vertical motion",
+          "question": "A ball rises 20 m and returns to its launch point. Find total distance.",
+          "options": {
+            "A": "20 m",
+            "B": "0 m",
+            "C": "40 m",
+            "D": "60 m"
+          },
+          "answer": "C",
+          "explanation": "Distance = 20 + 20 = 40 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Rectangle path",
+          "question": "A child walks once around a rectangle of length 10 m and breadth 4 m. Find total distance.",
+          "options": {
+            "A": "14 m",
+            "B": "28 m",
+            "C": "41 m",
+            "D": "0 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 2(10 + 4) = 28 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Perpendicular paths",
+          "question": "A person walks 9 m east and 12 m north. Find distance and displacement magnitude respectively.",
+          "options": {
+            "A": "21 m, 15 m",
+            "B": "15 m, 21 m",
+            "C": "21 m, 21 m",
+            "D": "12 m, 9 m"
+          },
+          "answer": "A",
+          "explanation": "Distance = 9 + 12 = 21 m.<br>Displacement = √(9² + 12²) = 15 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A cyclist covers three-fourths of a circular track of radius 21 m (π = 22/7). Find distance.",
+          "options": {
+            "A": "132 m",
+            "B": "66 m",
+            "C": "33 m",
+            "D": "99 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = ¾ × 2πr = ¾ × 132 = 99 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Three-dimensional motion",
+          "question": "A climber walks 9 m east, 12 m north and climbs 36 m vertically. Find displacement magnitude.",
+          "options": {
+            "A": "57 m",
+            "B": "36 m",
+            "C": "15 m",
+            "D": "39 m"
+          },
+          "answer": "D",
+          "explanation": "Horizontal displacement = √(9² + 12²) = 15 m.<br>Net displacement = √(15² + 36²) = 39 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Distance and displacement ratio",
+          "question": "A runner completes half a revolution on a circular track of diameter 42 m. Find the ratio of displacement magnitude to distance (π = 22/7).",
+          "options": {
+            "A": "11:7",
+            "B": "1:2",
+            "C": "7:11",
+            "D": "1:1"
+          },
+          "answer": "C",
+          "explanation": "Displacement = 42 m; distance = 66 m.<br>Ratio = 42:66 = 7:11.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Square path",
+          "question": "A student walks along two adjacent sides of a square of side 6 m. Find displacement magnitude.",
+          "options": {
+            "A": "12 m",
+            "B": "6√2 m",
+            "C": "6 m",
+            "D": "0 m"
+          },
+          "answer": "B",
+          "explanation": "Displacement = diagonal = √(6² + 6²) = 6√2 m.",
+          "difficulty": "Moderate"
+        }
+      ]
+    },
+    {
+      "title": "WS-3 · Set 4",
+      "questions": [
+        {
+          "topic": "Distance and displacement",
+          "question": "A moving object returns to its starting point. Which quantity is zero?",
+          "options": {
+            "A": "Distance travelled",
+            "B": "Total path length",
+            "C": "Displacement magnitude",
+            "D": "Elapsed time"
+          },
+          "answer": "C",
+          "explanation": "Initial and final positions coincide.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A child walks 12 m east and then 5 m east. Find the distance.",
+          "options": {
+            "A": "7 m",
+            "B": "17 m",
+            "C": "12 m",
+            "D": "5 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 12 + 5 = 17 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Return journey",
+          "question": "A runner goes 12 m north and returns to the start. Find the displacement magnitude.",
+          "options": {
+            "A": "0 m",
+            "B": "12 m",
+            "C": "24 m",
+            "D": "13 m"
+          },
+          "answer": "A",
+          "explanation": "Initial and final positions coincide, so displacement = 0 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A cyclist travels 12 m east and then 5 m west. Find the displacement.",
+          "options": {
+            "A": "7 m west",
+            "B": "17 m east",
+            "C": "12 m west",
+            "D": "7 m east"
+          },
+          "answer": "D",
+          "explanation": "Displacement = 12 − 5 = 7 m east.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Square path",
+          "question": "A square garden has side 6 m. A student walks along three sides. Find the distance.",
+          "options": {
+            "A": "6 m",
+            "B": "12 m",
+            "C": "24 m",
+            "D": "18 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 3 × 6 = 18 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Triangle path",
+          "question": "An equilateral triangle has side 8 m. An ant walks along two sides. Find the displacement magnitude.",
+          "options": {
+            "A": "16 m",
+            "B": "24 m",
+            "C": "8 m",
+            "D": "0 m"
+          },
+          "answer": "C",
+          "explanation": "The start and end are joined by the third side.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A circular track has radius 28 m. Find the distance for one revolution (π = 22/7).",
+          "options": {
+            "A": "88 m",
+            "B": "176 m",
+            "C": "56 m",
+            "D": "28 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 2πr = 2 × 22/7 × 28 = 176 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A runner completes half a revolution on a circle of radius 28 m. Find displacement magnitude.",
+          "options": {
+            "A": "56 m",
+            "B": "28 m",
+            "C": "88 m",
+            "D": "0 m"
+          },
+          "answer": "A",
+          "explanation": "Displacement = diameter = 2 × 28 = 56 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Vertical motion",
+          "question": "A ball rises 22 m and returns to its launch point. Find total distance.",
+          "options": {
+            "A": "44 m",
+            "B": "22 m",
+            "C": "0 m",
+            "D": "66 m"
+          },
+          "answer": "A",
+          "explanation": "Distance = 22 + 22 = 44 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Rectangle path",
+          "question": "A child walks once around a rectangle of length 12 m and breadth 5 m. Find total distance.",
+          "options": {
+            "A": "17 m",
+            "B": "61 m",
+            "C": "0 m",
+            "D": "34 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 2(12 + 5) = 34 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Perpendicular paths",
+          "question": "A person walks 12 m east and 16 m north. Find distance and displacement magnitude respectively.",
+          "options": {
+            "A": "20 m, 28 m",
+            "B": "28 m, 28 m",
+            "C": "28 m, 20 m",
+            "D": "16 m, 12 m"
+          },
+          "answer": "C",
+          "explanation": "Distance = 12 + 16 = 28 m.<br>Displacement = √(12² + 16²) = 20 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A cyclist covers three-fourths of a circular track of radius 28 m (π = 22/7). Find distance.",
+          "options": {
+            "A": "176 m",
+            "B": "132 m",
+            "C": "88 m",
+            "D": "44 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = ¾ × 2πr = ¾ × 176 = 132 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Three-dimensional motion",
+          "question": "A climber walks 12 m east, 16 m north and climbs 48 m vertically. Find displacement magnitude.",
+          "options": {
+            "A": "76 m",
+            "B": "52 m",
+            "C": "48 m",
+            "D": "20 m"
+          },
+          "answer": "B",
+          "explanation": "Horizontal displacement = √(12² + 16²) = 20 m.<br>Net displacement = √(20² + 48²) = 52 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Distance and displacement ratio",
+          "question": "A runner completes half a revolution on a circular track of diameter 56 m. Find the ratio of displacement magnitude to distance (π = 22/7).",
+          "options": {
+            "A": "7:11",
+            "B": "11:7",
+            "C": "1:2",
+            "D": "1:1"
+          },
+          "answer": "A",
+          "explanation": "Displacement = 56 m; distance = 88 m.<br>Ratio = 56:88 = 7:11.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Square path",
+          "question": "A student walks along two adjacent sides of a square of side 7 m. Find displacement magnitude.",
+          "options": {
+            "A": "14 m",
+            "B": "7 m",
+            "C": "0 m",
+            "D": "7√2 m"
+          },
+          "answer": "D",
+          "explanation": "Displacement = diagonal = √(7² + 7²) = 7√2 m.",
+          "difficulty": "Moderate"
+        }
+      ]
+    },
+    {
+      "title": "WS-3 · Set 5",
+      "questions": [
+        {
+          "topic": "Distance and displacement",
+          "question": "When does distance equal displacement magnitude?",
+          "options": {
+            "A": "Straight motion without reversal",
+            "B": "Every circular journey",
+            "C": "Every return journey",
+            "D": "Every curved journey"
+          },
+          "answer": "A",
+          "explanation": "A straight path without reversal is the shortest path.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A child walks 14 m east and then 6 m east. Find the distance.",
+          "options": {
+            "A": "8 m",
+            "B": "14 m",
+            "C": "6 m",
+            "D": "20 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 14 + 6 = 20 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Return journey",
+          "question": "A runner goes 14 m north and returns to the start. Find the displacement magnitude.",
+          "options": {
+            "A": "14 m",
+            "B": "28 m",
+            "C": "0 m",
+            "D": "15 m"
+          },
+          "answer": "C",
+          "explanation": "Initial and final positions coincide, so displacement = 0 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Straight path",
+          "question": "A cyclist travels 14 m east and then 6 m west. Find the displacement.",
+          "options": {
+            "A": "8 m west",
+            "B": "8 m east",
+            "C": "20 m east",
+            "D": "14 m west"
+          },
+          "answer": "B",
+          "explanation": "Displacement = 14 − 6 = 8 m east.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Square path",
+          "question": "A square garden has side 7 m. A student walks along three sides. Find the distance.",
+          "options": {
+            "A": "7 m",
+            "B": "21 m",
+            "C": "14 m",
+            "D": "28 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 3 × 7 = 21 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Triangle path",
+          "question": "An equilateral triangle has side 9 m. An ant walks along two sides. Find the displacement magnitude.",
+          "options": {
+            "A": "9 m",
+            "B": "18 m",
+            "C": "27 m",
+            "D": "0 m"
+          },
+          "answer": "A",
+          "explanation": "The start and end are joined by the third side.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A circular track has radius 35 m. Find the distance for one revolution (π = 22/7).",
+          "options": {
+            "A": "110 m",
+            "B": "70 m",
+            "C": "35 m",
+            "D": "220 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = 2πr = 2 × 22/7 × 35 = 220 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A runner completes half a revolution on a circle of radius 35 m. Find displacement magnitude.",
+          "options": {
+            "A": "35 m",
+            "B": "110 m",
+            "C": "70 m",
+            "D": "0 m"
+          },
+          "answer": "C",
+          "explanation": "Displacement = diameter = 2 × 35 = 70 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Vertical motion",
+          "question": "A ball rises 24 m and returns to its launch point. Find total distance.",
+          "options": {
+            "A": "24 m",
+            "B": "0 m",
+            "C": "48 m",
+            "D": "72 m"
+          },
+          "answer": "C",
+          "explanation": "Distance = 24 + 24 = 48 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Rectangle path",
+          "question": "A child walks once around a rectangle of length 14 m and breadth 6 m. Find total distance.",
+          "options": {
+            "A": "20 m",
+            "B": "40 m",
+            "C": "85 m",
+            "D": "0 m"
+          },
+          "answer": "B",
+          "explanation": "Distance = 2(14 + 6) = 40 m.",
+          "difficulty": "Easy"
+        },
+        {
+          "topic": "Perpendicular paths",
+          "question": "A person walks 15 m east and 20 m north. Find distance and displacement magnitude respectively.",
+          "options": {
+            "A": "35 m, 25 m",
+            "B": "25 m, 35 m",
+            "C": "35 m, 35 m",
+            "D": "20 m, 15 m"
+          },
+          "answer": "A",
+          "explanation": "Distance = 15 + 20 = 35 m.<br>Displacement = √(15² + 20²) = 25 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Circular path",
+          "question": "A cyclist covers three-fourths of a circular track of radius 35 m (π = 22/7). Find distance.",
+          "options": {
+            "A": "220 m",
+            "B": "110 m",
+            "C": "55 m",
+            "D": "165 m"
+          },
+          "answer": "D",
+          "explanation": "Distance = ¾ × 2πr = ¾ × 220 = 165 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Three-dimensional motion",
+          "question": "A climber walks 15 m east, 20 m north and climbs 60 m vertically. Find displacement magnitude.",
+          "options": {
+            "A": "95 m",
+            "B": "60 m",
+            "C": "25 m",
+            "D": "65 m"
+          },
+          "answer": "D",
+          "explanation": "Horizontal displacement = √(15² + 20²) = 25 m.<br>Net displacement = √(25² + 60²) = 65 m.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Distance and displacement ratio",
+          "question": "A runner completes half a revolution on a circular track of diameter 70 m. Find the ratio of displacement magnitude to distance (π = 22/7).",
+          "options": {
+            "A": "11:7",
+            "B": "1:2",
+            "C": "7:11",
+            "D": "1:1"
+          },
+          "answer": "C",
+          "explanation": "Displacement = 70 m; distance = 110 m.<br>Ratio = 70:110 = 7:11.",
+          "difficulty": "Moderate"
+        },
+        {
+          "topic": "Square path",
+          "question": "A student walks along two adjacent sides of a square of side 8 m. Find displacement magnitude.",
+          "options": {
+            "A": "16 m",
+            "B": "8√2 m",
+            "C": "8 m",
+            "D": "0 m"
+          },
+          "answer": "B",
+          "explanation": "Displacement = diagonal = √(8² + 8²) = 8√2 m.",
+          "difficulty": "Moderate"
+        }
+      ]
     }
   ]
 };
