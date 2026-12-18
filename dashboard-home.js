@@ -285,7 +285,7 @@ function render() {
   else if(id==='activity') window.p4fTools?.activityPage(home);
   else if(id==='studentAssignments'&&admin)window.p4fTools?.assignmentPage(home);
   else if(id==='aiStudio'&&(admin||teacher)) studioHome();
-  else if(id==='doubts'||id==='staffDoubts') window.p4fTools?.doubts(home);
+  else if(id==='doubts'||id==='staffDoubts') { window.p4fTools?.doubts(home); if(id==='doubts'&&!admin&&!teacher){const practice=document.createElement('a');practice.href='guided-practice.html';practice.target='_blank';practice.rel='noopener';practice.textContent='✦ Guided Practice · Hints & Mistake Book';practice.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid currentColor;border-radius:12px;text-align:center';home.append(practice);} }
   else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher)window.p4fTools?.publishedPapers(home);}
   else if (id==='overview') {window.p4fTools?.summary();progress();}
   else {
