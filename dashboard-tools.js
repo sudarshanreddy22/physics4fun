@@ -602,7 +602,34 @@ function bind(context){
     if(!ui.home.hidden && ui.route()==='overview')ui.render();
   });
 }
+
+const avatarChoices={default:'',atom:'⚛',rocket:'🚀',book:'📚',star:'⭐',planet:'🪐',bulb:'💡',robot:'🤖',leaf:'🌿'};
+let avatarDialog,avatarBadge,avatarState={kind:'avatar',value:'default'};
+function paintAvatar(target,state,session){
+ target.replaceChildren();
+ if(state.kind==='photo'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(state.value)){const img=el('img');img.src=state.value;img.alt='Profile photo';target.append(img)}
+ else target.textContent=avatarChoices[state.value]||String(session?.profile?.name||session?.account?.displayName||'P4F').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+}
+function mountAvatar(session){
+ const identity=document.querySelector('#accountMenu .p4f-menu-identity');if(!identity)return;
+ avatarBadge=action('',()=>editAvatar(session),'p4fAvatarBadge');avatarBadge.title='Edit profile picture';avatarBadge.setAttribute('aria-label','Edit profile picture');identity.prepend(avatarBadge);paintAvatar(avatarBadge,avatarState,session);
+}
+function editAvatar(session){
+ if(user!==session||!fs)return;
+ avatarDialog?.remove();const d=avatarDialog=el('dialog',undefined,'p4fAvatarDialog');let draft={...avatarState},busy=false;
+ const preview=el('div',undefined,'p4fAvatarPreview'),status=el('p');status.setAttribute('role','status');
+ const choices=el('div',undefined,'p4fAvatarChoices');const draw=()=>{paintAvatar(preview,draft,session);for(const b of choices.children)b.setAttribute('aria-pressed',String(draft.kind==='avatar'&&draft.value===b.dataset.avatar))};
+ for(const [key,symbol] of Object.entries(avatarChoices)){const b=action(symbol||'Aa',()=>{if(busy)return;draft={kind:'avatar',value:key};draw()});b.dataset.avatar=key;b.title=key;b.setAttribute('aria-label',key);choices.append(b)}
+ const file=el('input');file.type='file';file.accept='image/jpeg,image/png,image/webp';file.setAttribute('aria-label','Upload profile photo');
+ file.onchange=async()=>{const f=file.files?.[0];if(!f||busy)return;if(f.size>10*1024*1024||!['image/jpeg','image/png','image/webp'].includes(f.type)){status.textContent='Choose a JPG, PNG or WebP image under 10 MB.';return}busy=true;save.disabled=true;try{const img=await createImageBitmap(f);const side=Math.min(img.width,img.height),canvas=el('canvas');canvas.width=canvas.height=192;const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,192,192);ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,192,192);img.close();const value=canvas.toDataURL('image/jpeg',.78);if(value.length>100000)throw Error('Image too large');draft={kind:'photo',value};draw();status.textContent='Square centre crop ready.'}catch{status.textContent='Could not open this image.'}finally{busy=false;save.disabled=false}};
+ const save=action('Save',async()=>{if(busy||user!==session)return;busy=true;save.disabled=true;try{await fs.setDoc(fs.doc(session.db,'users',session.uid,'preferences','avatar'),{...draft,updatedAt:fs.serverTimestamp()});if(user!==session)return;avatarState={...draft};paintAvatar(avatarBadge,avatarState,session);d.close()}catch{status.textContent='Unable to save profile picture. Check connection or permissions.'}finally{busy=false;save.disabled=false}});
+ const header=el('div',undefined,'p4fAvatarHeader');header.append(el('strong','Profile picture'),action('×',()=>d.close()));const footer=el('div',undefined,'p4fAvatarFooter');footer.append(action('Cancel',()=>d.close()),save);
+ d.append(header,preview,el('p','Choose an avatar'),choices,el('p','Or upload a photo (optional)'),file,el('small','Your picture is private to your account.'),status,footer);document.body.append(d);draw();d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+}
+const avatarCSS=el('style');avatarCSS.textContent='.p4fAvatarBadge,.p4fAvatarPreview{display:grid!important;place-items:center;overflow:hidden;border-radius:50%!important;background:#ede9fe!important;color:#6d28d9!important;padding:0!important;font-weight:700;flex-shrink:0}.p4fAvatarBadge{width:44px!important;height:44px!important;min-height:44px!important;margin:0 0 5px!important}.p4fAvatarPreview{width:80px;height:80px;font-size:34px;margin:8px auto}.p4fAvatarBadge img,.p4fAvatarPreview img{width:100%;height:100%;object-fit:cover}.p4fAvatarDialog{box-sizing:border-box;width:min(92vw,390px);max-height:85vh;overflow:auto;background:white;color:#29203d;border:1px solid #ddd0fa;border-radius:14px;padding:14px;z-index:99999;font:13px system-ui}.p4fAvatarDialog::backdrop{background:#21133b88}.p4fAvatarHeader,.p4fAvatarFooter{display:flex;align-items:center;justify-content:space-between;gap:8px}.p4fAvatarChoices{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.p4fAvatarDialog button{background:#ede9fe!important;color:#6d28d9!important;border:1px solid #ddd0fa!important;border-radius:8px!important;padding:7px!important;min-height:34px!important}.p4fAvatarChoices button{font-size:22px!important}.p4fAvatarChoices button[aria-pressed=true],.p4fAvatarFooter button:last-child{background:#7135ce!important;color:white!important}.p4fAvatarDialog input{width:100%;font-size:12px}.p4fAvatarDialog p{margin:7px 0}.p4fAvatarDialog small{display:block;margin:6px 0}';document.head.append(avatarCSS);
+
 function stop(preserveStudio=false){
+ avatarDialog?.remove();avatarBadge?.remove();avatarBadge=null;avatarState={kind:'avatar',value:'default'};
   if(!preserveStudio){user?.studio?.disconnectDrive?.();assignmentTeacher=''}
   unsub.forEach(fn=>fn());unsub=[];clearInterval(clock);clearInterval(captureTimer);
   activity?.stop();activity=null;lastView='';lastHistory='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
@@ -616,6 +643,8 @@ async function start(db,uid,profile,account){
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
     if(user!==session)return;
+    mountAvatar(session);
+    fs.getDoc(fs.doc(db,'users',uid,'preferences','avatar')).then(s=>{if(user===session&&s.exists()){avatarState=s.data();if(avatarBadge)paintAvatar(avatarBadge,avatarState,session)}}).catch(()=>{});
     const signed=Date.parse(session.account?.metadata?.lastSignInTime||'');
     if(Number.isFinite(signed)){
       const event='sign-in-'+signed,marker='p4f-history:'+uid+':'+event;
