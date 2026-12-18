@@ -182,6 +182,19 @@ html body #paperStudio#paperStudio .ps-descriptive-card .ps-panel-title{margin:0
 html body #paperStudio#paperStudio .ps-radios input[type=radio]{width:13px!important;height:13px!important;min-width:13px!important;margin:0!important;accent-color:#7540cc}
 html body #paperStudio#paperStudio .ps-grade-picks input[type=radio]{width:100%!important;height:100%!important}
 html body #paperStudio#paperStudio .ps-radios label{min-height:23px!important;padding:2px 4px!important;gap:3px!important}
+
+html body #paperStudio#paperStudio .ps-desc-table-wrap{width:100%;overflow-x:auto;margin:4px 0}
+html body #paperStudio#paperStudio .ps-desc-table{width:100%;min-width:280px;table-layout:fixed;border-collapse:collapse;font-size:11px}
+html body #paperStudio#paperStudio .ps-desc-table :is(th,td){padding:4px 2px!important;text-align:center;vertical-align:middle;border-bottom:1px solid var(--ps-line)}
+html body #paperStudio#paperStudio .ps-desc-table th{font-size:10px;color:#6330bd;background:var(--ps-soft);white-space:nowrap}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(1){width:8%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(2){width:36%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(3),html body #paperStudio#paperStudio .ps-desc-table th:nth-child(4),html body #paperStudio#paperStudio .ps-desc-table th:nth-child(5){width:14%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(6){width:14%}
+html body #paperStudio#paperStudio .ps-desc-table :is(input,select){width:100%!important;min-width:0!important;height:28px!important;min-height:28px!important;padding:3px 2px!important;font-size:11px!important;margin:0!important;box-sizing:border-box!important}
+html body #paperStudio#paperStudio .ps-desc-names input{margin-bottom:3px!important}
+html body #paperStudio#paperStudio .ps-desc-table .ps-section-number{padding:3px!important;font-size:11px!important}
+html body #paperStudio#paperStudio .ps-desc-marks{margin:0!important;color:#6330bd;font-weight:750;font-size:12px}
 </style>
 <fieldset>
 <div id="ps-create-view">
@@ -424,23 +437,28 @@ html body #paperStudio#paperStudio .ps-radios label{min-height:23px!important;pa
     const count=number('#ps-section-count');
     if(!integer(count,0,MAX_SECTIONS))return;
     $('#ps-section-display').textContent=count;
+    if(!count)return;
+    const wrap=node(target,'div');wrap.className='ps-desc-table-wrap';
+    const table=node(wrap,'table');table.className='ps-desc-table';table.setAttribute('aria-label','Descriptive question sections');
+    const head=node(node(table,'thead'),'tr');
+    ['Sec.','Name / Type','Qty','M/Q','Parts','Marks'].forEach(t=>{const th=node(head,'th',t);th.scope='col'});
+    const body=node(table,'tbody');
     for(let i=0;i<count;i++){
       const s=sectionData[i]??{name:'Descriptive Questions',type:'Short answer',count:2,marks:2};
-      const card=node(target,'div');card.className='ps-panel ps-descriptive-card';
-      const top=node(card,'div');top.className='ps-panel-title';
-      const badge=node(top,'span',sectionLetter(i+1));badge.className='ps-section-number';
-      const sub=node(top,'strong');sub.setAttribute('aria-live','polite');
-      const grid=node(card,'div');grid.className='ps-section-grid';
-      const name=labeled(grid,'Name');Object.assign(name,{value:s.name,maxLength:60,required:true});
-      const type=labeled(grid,'Type','select');
+      const row=node(body,'tr');
+      const badge=node(node(row,'td'),'span',sectionLetter(i+1));badge.className='ps-section-number';
+      const label=(el,t)=>{el.setAttribute('aria-label','Section '+sectionLetter(i+1)+' '+t);return el};
+      const names=node(row,'td');names.className='ps-desc-names';
+      const name=label(node(names,'input'),'name');Object.assign(name,{value:s.name,maxLength:60,required:true});
+      const type=label(node(names,'select'),'question type');
       descTypes.forEach(t=>node(type,'option',t).value=t);type.value=descTypes.includes(s.type)?s.type:descTypes[0];
-      const line=node(grid,'div');line.className='ps-row ps-descriptive-fields';
-      const n=numeric(line,'Qty',s.count,1,LIMIT);
-      const marks=numeric(line,'Marks / Q',s.marks,1,10);
-      const subparts=labeled(line,'Subparts','select');
-      ['None','2','3','4','5'].forEach((t,i)=>node(subparts,'option',t).value=String(i+1));
+      const num=(title,value,min,max)=>{const el=label(node(node(row,'td'),'input'),title);Object.assign(el,{type:'number',value,min,max,required:true});return el};
+      const n=num('quantity',s.count,1,LIMIT),marks=num('marks per question',s.marks,1,10);
+      const subparts=label(node(node(row,'td'),'select'),'subparts per question');
+      ['—','2','3','4','5'].forEach((t,j)=>node(subparts,'option',t).value=String(j+1));
       subparts.value=String(integer(s.subparts,1,5)?s.subparts:1);
-      const subtotal=node(top,'output');subtotal.className='ps-section-subtotal';subtotal.hidden=true;
+      const cell=node(row,'td');const subtotal=node(cell,'output');subtotal.className='ps-desc-marks';subtotal.setAttribute('aria-live','polite');
+      const sub=node(cell,'span');sub.hidden=true;
       for(const field of [name,type,n,marks,subparts])field.addEventListener('input',total);
       descControls.push({name,type,count:n,marks,subparts,subtotal,sub,badge});
     }
@@ -518,7 +536,7 @@ html body #paperStudio#paperStudio .ps-radios label{min-height:23px!important;pa
     $('#ps-section-plus').disabled=number('#ps-section-count')>=MAX_SECTIONS;
     $('#ps-mcq-total').textContent=safeCount(number('#ps-mcq-count'))*safeMarks(number('#ps-mcq-marks'))+' marks';
     $('#ps-ar-total').textContent=safeCount(number('#ps-ar-count'))*safeMarks(number('#ps-ar-marks'))+' marks';
-    descControls.forEach((c,i)=>{c.badge.textContent=sectionLetter(i+1);c.subtotal.textContent=safeCount(c.count.value)*safeMarks(c.marks.value)+' marks';c.sub.textContent=safeCount(c.count.value)+' Q · '+safeCount(c.count.value)*safeMarks(c.marks.value)+' M';});
+    descControls.forEach((c,i)=>{c.badge.textContent=sectionLetter(i+1);c.subtotal.textContent=String(safeCount(c.count.value)*safeMarks(c.marks.value));c.sub.textContent=safeCount(c.count.value)+' Q · '+safeCount(c.count.value)*safeMarks(c.marks.value)+' M';});
     $('#ps-limit').textContent=plan.length>LIMIT?'Reduce the total to 30 questions or fewer.':'Maximum 30 questions per draft.';
   }
   const rawFields=()=>({board,...Object.fromEntries(inputs.filter(x=>x.name!=='source'&&(x.type!=='radio'||x.checked)).map(x=>[x.name,x.value]))});
