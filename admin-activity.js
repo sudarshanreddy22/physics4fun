@@ -61,13 +61,21 @@
   const formatPercent=v=>Number.isFinite(v)?v.toFixed(1).replace(/\.0$/,'')+'%':'—';
   const numeric=v=>v!==null&&v!==''&&v!==undefined&&Number.isFinite(Number(v))?Number(v):null;
   const fmtDuration=v=>Number.isFinite(v)&&v>=0?Math.floor(v/60)+'m '+Math.floor(v%60)+'s':'—';
+  const cleanTestTitle=t=>String(t).replace(/(?:\s*[·|–-]\s*)?\bGrade\s*0?\d+\b/gi,'').replace(/\s*[·|]\s*$/,'').trim();
+  function exportCsv(name,rows){const quote=v=>'"'+String(v??'').replace(/^[=+@\-]/,"'  function normalizeAttempt(doc){").replace(/"/g,'""')+'"';const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  function mockPicker(field){
+    const select=field.select,trigger=btn('',open,'file');trigger.classList.add('activityPickerTrigger');trigger.lastChild.textContent=select.selectedOptions[0]?.textContent||'All mock tests';select.hidden=true;select.style.display='none';field.wrap.append(trigger);
+    function open(){const d=el('dialog',null,'activityPicker p4f-history'),head=el('div',null,'activityPickerHead'),search=searchBox('Search mock test…','Search mock tests'),list=el('div',null,'activityPickerList'),foot=el('div',null,'activityPickerFoot');let value=select.value;
+      head.append(heading('Select Mock Test','check'),btn('×',()=>d.close()));const draw=()=>{list.replaceChildren();for(const o of select.options){if(!o.textContent.toLowerCase().includes(search.input.value.toLowerCase()))continue;const b=btn(o.textContent,()=>{value=o.value;draw()},'file');b.setAttribute('aria-pressed',String(value===o.value));list.append(b)}};search.input.oninput=draw;
+      const apply=btn('Apply',()=>{select.value=value;d.close();select.dispatchEvent(new Event('change'))},'check');apply.classList.add('p4f-primary');foot.append(btn('Cancel',()=>d.close()),apply);d.append(head,search.wrap,list,foot);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});draw();d.showModal();}
+  }
   function normalizeAttempt(doc){
     const data=doc.data(),x=unwrap(json(data))||{},items=Array.isArray(x.items)?x.items:[];
     const total=numeric(x.total)??(items.length||null),score=numeric(x.score)??(items.length?items.filter(q=>q?.correct===true).length:null);
     const usable=Number.isInteger(total)&&total>0&&Number.isInteger(score)&&score>=0&&score<=total;
     const attempted=usable&&items.length===total?items.filter(q=>q?.selected!==null&&q?.selected!==undefined&&q?.selected!=='').length:null;
     const counts=attempted!==null&&attempted>=score?{correct:score,incorrect:attempted-score,unanswered:total-attempted,attempted}:null;
-    const time=ms(data.date)||Date.parse(x.date)||0,title=x.title||'Assessment attempt';
+    const time=ms(data.date)||Date.parse(x.date)||0,title=cleanTestTitle(x.title||'Assessment attempt');
     const stats=Object.entries(x.stats||{}).filter(([k,v])=>k!=='undefined'&&k!=='null'&&v&&Number.isFinite(v.correct)&&Number.isFinite(v.total)&&v.total>0&&v.correct>=0&&v.correct<=v.total);
     return {id:doc.id,kind:'assessment',title,time,board:x.board||'',grade:x.grade||'',chapter:x.chapter||'',testKey:x.testKey||[x.board,x.grade,x.chapter,title].filter(Boolean).join('|'),score:usable?score:null,total:usable?total:null,percent:usable?100*score/total:null,counts,seconds:numeric(x.seconds),stats,items};
   }
@@ -193,10 +201,10 @@
     const chapters=[...new Map(attempts.filter(x=>x.chapter).map(x=>[JSON.stringify([x.board,x.grade,x.chapter]),x])).entries()];
     const chapterKey=x=>JSON.stringify([x.board,x.grade,x.chapter]);
     const chapter=pick('Chapter',[['','All chapters'],...chapters.map(([k,x])=>[k,[x.chapter,gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ')])]);
-    const exam=pick('Mock test / set',[['','All mock tests'],...[...exams].filter(([,x])=>!state.chapter||chapterKey(x)===state.chapter).map(([k,x])=>[k,[x.title,gradeName(x.grade)].filter(Boolean).join(' · ')])]);
+    const exam=pick('Mock test / set',[['','All mock tests'],...[...exams].filter(([,x])=>!state.chapter||chapterKey(x)===state.chapter).map(([k,x])=>[k,cleanTestTitle(x.title)])]);
     exam.select.setAttribute('aria-label','Filter mock tests');chapter.select.value=state.chapter;exam.select.value=state.exam;
     chapter.select.onchange=()=>{state.chapter=chapter.select.value;state.exam='';draw()};exam.select.onchange=()=>{state.exam=exam.select.value;draw()};
-    const controls=el('div',null,'p4f-filter-grid');controls.append(chapter.wrap,exam.wrap);root.append(controls);
+    const controls=el('div',null,'p4f-filter-grid');mockPicker(exam);controls.append(chapter.wrap,exam.wrap);root.append(controls);
     const records=attempts.filter(x=>(!state.chapter||chapterKey(x)===state.chapter)&&(!state.exam||x.testKey===state.exam)&&filter(x)).sort((a,b)=>b.time-a.time);
     const scored=records.filter(x=>Number.isFinite(x.percent)),stats=el('div',null,'p4f-history-stats p4f-mock-stats');
     const avg=list=>list.reduce((n,x)=>n+x.percent,0)/list.length;
@@ -204,7 +212,7 @@
     card(stats,formatPercent(avg(scored)),'Average score','chart');card(stats,formatPercent(scored.length?Math.max(...scored.map(x=>x.percent)):null),'Best score','award');card(stats,formatPercent(scored[0]?.percent),'Latest score','clock');
     const counted=records.filter(x=>x.counts),answered=counted.reduce((n,x)=>n+x.counts.attempted,0);
     card(stats,formatPercent(answered?100*counted.reduce((n,x)=>n+x.counts.correct,0)/answered:null),'Answer accuracy','check');
-    root.append(stats,el('small',more?'Showing loaded attempts. Load older records for more history.':'Summary uses recorded attempts matching these filters.'));
+    const exportBar=el('div',null,'activityExportBar');exportBar.append(btn('Export',()=>exportCsv('mock-performance',[['Test','Date','Score','Total','Percentage'],...records.map(x=>[x.title,date(x.time),x.score,x.total,x.percent])]),'download'));root.append(exportBar,stats,el('small',more?'Showing loaded attempts. Load older records for more history.':'Summary uses recorded attempts matching these filters.'));
     if(!records.length){root.append(el('p','No completed mock tests match these filters.','p4f-empty'));return}
     if(scored.length){
       chart(root,scored);
@@ -225,7 +233,7 @@
       const day=el('div',null,'p4f-activity-day'),head=el('div',null,'p4f-activity-day-head');head.append(icon('calendar'),el('strong',dayLabel(d)),el('small',items.length+' attempt'+(items.length===1?'':'s')));day.append(head);
       for(const x of items){
         const item=el('div',null,'p4f-mock-attempt'),top=el('div',null,'p4f-mock-attempt-head'),info=el('div');info.append(el('strong',x.title),el('small',[shortTime(x.time),boardName(x.board),gradeName(x.grade),x.chapter].filter(Boolean).join(' · ')));
-        top.append(info,el('strong',x.score===null?'—':x.score+'/'+x.total+' · '+formatPercent(x.percent),'p4f-mock-score'));item.append(top);
+        top.append(info,el('strong',x.score===null?'—':x.score+'/'+x.total+' · '+formatPercent(x.percent),'p4f-mock-score'));item.append(top);if(x.percent!==null){const ring=el('div',null,'activityScoreRing');ring.style.setProperty('--score',Math.max(0,Math.min(100,x.percent))+'%');const center=el('div');center.append(el('strong',formatPercent(x.percent)),el('small',x.score+'/'+x.total));ring.append(center);item.append(ring);}
         if(x.counts){
           const track=el('div',null,'p4f-mock-split'),legend=el('div',null,'p4f-mock-legend');
           for(const [key,value] of [['correct',x.counts.correct],['incorrect',x.counts.incorrect],['unanswered',x.counts.unanswered]]){const part=el('span',null,'p4f-mock-'+key);part.style.width=(100*value/x.total)+'%';track.append(part);const label=el('span',key[0].toUpperCase()+key.slice(1)+' '+value,key);legend.append(label)}
@@ -293,7 +301,7 @@
     let mode=role==='admin'||role==='teacher'?'students':'mine',revision=0;
     const directoryHeading=el('h2',role==='admin'?'Activity history':role==='teacher'?'Class activity':'My activity history','p4f-directory-title');
     const tabs=el('div',null,'p4f-history-tabs p4f-directory-tabs'),content=el('div',null,'p4f-history-content');
-    root.replaceChildren(tabs,content);
+    root.replaceChildren(directoryHeading,tabs,content);
     const nav=role==='admin'?[['students','Students','users'],['teachers','Teachers','book']]:role==='teacher'?[['students','My students','users'],['mine','My activity','clock']]:[];
     if(!nav.length)tabs.hidden=true;
     function listPeople(items,rev){
@@ -301,7 +309,7 @@
       content.replaceChildren();
       const list=el('div',null,'p4f-person-list'),info=el('small'),head=el('div',null,'activityColumns');
       let selected=null,sort='name',direction=1,selectionRevision=0;
-      const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});content.append(info,head,list);
+      const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});const toolbar=el('div',null,'activityExportBar');toolbar.append(info,btn('Export',()=>exportCsv(mode,[['Name','Grade','Board','Status'],...items.filter(matches).map(x=>[x.name,x.grade,x.board,x.status])]),'download'));content.append(toolbar,head,list);
       function drawPeople(){
         const token=++selectionRevision;head.replaceChildren();list.replaceChildren();
         for(const key of ['name','grade','board','status']){const button=btn(key[0].toUpperCase()+key.slice(1)+(sort===key?(direction===1?' ↑':' ↓'):' ↕'),()=>{direction=sort===key?-direction:1;sort=key;drawPeople()});head.append(button)}
