@@ -3,8 +3,8 @@
 const profile=document.createElement('div');
 profile.id='p4fIntegratedResources';
 profile.innerHTML='<a class="profileHeading" href="'+(document.getElementById('overviewPanel')?'#adminProfile':'#profileSummary')+'">Profile</a><div id="p4fLibraryMenu"></div>';
-dashboardNav.before(profile);
-profile.querySelector('a').onclick=()=>{
+dashboardNav.before(profile);const settings=document.createElement('a');settings.className='profileHeading';settings.href='#settings';settings.innerHTML='<span aria-hidden="true">⚙</span> Settings';profile.prepend(settings);settings.onclick=()=>{panel.hidden=true;dash.style.display='';if(document.documentElement.classList.contains('p4f-dashboard-open'))document.getElementById('p4fDashboardToggle')?.click()};
+profile.querySelector('a[href]:not([href="#settings"])').onclick=()=>{
   panel.hidden=true;
   dash.style.display='';
   if(document.documentElement.classList.contains('p4f-dashboard-open'))document.getElementById('p4fDashboardToggle')?.click();
