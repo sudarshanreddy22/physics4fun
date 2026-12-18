@@ -163,6 +163,25 @@ html body #paperStudio#paperStudio .ps-panel-title{margin-bottom:3px!important}
 html body #paperStudio#paperStudio .ps-totals-inline{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;align-items:center}
 html body #paperStudio#paperStudio .ps-totals-inline .ps-form-row{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;justify-content:space-between!important}
 html body #paperStudio#paperStudio .ps-totals-inline .ps-row-label{font-size:11px!important;white-space:normal!important}
+
+/* Shared compact field rhythm; override older dashboard form rules. */
+html body #paperStudio#paperStudio{--ps-field-h:30px;--ps-label-w:88px;--ps-gap:6px}
+html body #paperStudio#paperStudio .ps-form .ps-form-row,html body #paperStudio#paperStudio .ps-pattern-row{grid-template-columns:var(--ps-label-w) minmax(0,1fr)!important;column-gap:var(--ps-gap)!important;padding:3px 0!important;align-items:center!important}
+html body #paperStudio#paperStudio .ps-form .ps-form-row>*{min-width:0!important;margin:0!important}
+html body #paperStudio#paperStudio .ps-form .ps-grade-picks{grid-template-columns:repeat(5,26px)!important;gap:5px!important;justify-content:start!important}
+html body #paperStudio#paperStudio .ps-grade-picks label span{width:24px!important;height:24px!important;box-sizing:border-box!important;font-size:11px!important}
+html body #paperStudio#paperStudio .ps-grade-picks label{width:26px!important;height:26px!important;min-height:0!important}
+html body #paperStudio#paperStudio .ps-grade-picks details .ps-grade-picks{grid-template-columns:repeat(5,24px)!important}
+html body #paperStudio#paperStudio .ps-form :is(input:not([type=radio]),select),html body #paperStudio#paperStudio .ps-descriptive-card :is(input,select){height:var(--ps-field-h)!important;min-height:var(--ps-field-h)!important;padding:4px 6px!important;font-size:12px!important;box-sizing:border-box!important}
+html body #paperStudio#paperStudio .ps-descriptive-card{padding:6px!important;margin:4px 0!important}
+html body #paperStudio#paperStudio .ps-descriptive-card .ps-section-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;align-items:end!important}
+html body #paperStudio#paperStudio .ps-descriptive-card .ps-section-grid>label{display:grid!important;grid-template-columns:32px minmax(0,1fr)!important;align-items:center!important;gap:3px!important;margin:0!important;font-size:10px!important}
+html body #paperStudio#paperStudio .ps-descriptive-card .ps-descriptive-fields{display:grid!important;grid-column:1/-1!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important;margin:0!important;padding:0!important}
+html body #paperStudio#paperStudio .ps-descriptive-fields>label{display:flex!important;flex-direction:column!important;gap:2px!important;margin:0!important;font-size:10px!important}
+html body #paperStudio#paperStudio .ps-descriptive-card .ps-panel-title{margin:0 0 4px!important;min-height:22px!important}
+html body #paperStudio#paperStudio .ps-radios input[type=radio]{width:13px!important;height:13px!important;min-width:13px!important;margin:0!important;accent-color:#7540cc}
+html body #paperStudio#paperStudio .ps-grade-picks input[type=radio]{width:100%!important;height:100%!important}
+html body #paperStudio#paperStudio .ps-radios label{min-height:23px!important;padding:2px 4px!important;gap:3px!important}
 </style>
 <fieldset>
 <div id="ps-create-view">
@@ -412,13 +431,13 @@ html body #paperStudio#paperStudio .ps-totals-inline .ps-row-label{font-size:11p
       const badge=node(top,'span',sectionLetter(i+1));badge.className='ps-section-number';
       const sub=node(top,'strong');sub.setAttribute('aria-live','polite');
       const grid=node(card,'div');grid.className='ps-section-grid';
-      const name=labeled(grid,'Section name');Object.assign(name,{value:s.name,maxLength:60,required:true});
-      const type=labeled(grid,'Question type','select');
+      const name=labeled(grid,'Name');Object.assign(name,{value:s.name,maxLength:60,required:true});
+      const type=labeled(grid,'Type','select');
       descTypes.forEach(t=>node(type,'option',t).value=t);type.value=descTypes.includes(s.type)?s.type:descTypes[0];
       const line=node(grid,'div');line.className='ps-row ps-descriptive-fields';
-      const n=numeric(line,'Questions',s.count,1,LIMIT);
-      const marks=numeric(line,'Marks each',s.marks,1,10);
-      const subparts=labeled(line,'Subparts / Q','select');
+      const n=numeric(line,'Qty',s.count,1,LIMIT);
+      const marks=numeric(line,'Marks / Q',s.marks,1,10);
+      const subparts=labeled(line,'Subparts','select');
       ['None','2','3','4','5'].forEach((t,i)=>node(subparts,'option',t).value=String(i+1));
       subparts.value=String(integer(s.subparts,1,5)?s.subparts:1);
       const subtotal=node(top,'output');subtotal.className='ps-section-subtotal';subtotal.hidden=true;
