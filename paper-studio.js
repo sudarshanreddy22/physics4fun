@@ -205,6 +205,19 @@ html body #paperStudio#paperStudio .ps-exam-types{display:flex!important;gap:4px
 html body #paperStudio#paperStudio .ps-times-cell{position:relative;padding-right:12px!important}
 html body #paperStudio#paperStudio .ps-times-cell::after{content:'×';position:absolute;right:0;top:50%;transform:translateY(-50%)}
 html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:inherit}
+html body #paperStudio#paperStudio .ps-settings-summary{display:flex!important;align-items:center;gap:6px;color:#7540cc;cursor:pointer}
+html body #paperStudio#paperStudio .ps-totals-inline{display:block!important}
+html body #paperStudio#paperStudio .ps-totals-inline .ps-form-row{display:grid!important;grid-template-columns:var(--ps-label-w) minmax(0,1fr)!important;gap:var(--ps-gap)!important;align-items:center!important}
+html body #paperStudio#paperStudio #ps-total-count{width:100%!important}
+html body #paperStudio#paperStudio .ps-desc-table{min-width:300px}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(1){width:9%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(2){width:29%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(3){width:12%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(4){width:16%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(5),html body #paperStudio#paperStudio .ps-desc-table th:nth-child(7){width:4%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(6){width:15%}
+html body #paperStudio#paperStudio .ps-desc-table th:nth-child(8){width:11%}
+html body #paperStudio#paperStudio .ps-desc-table th{font-size:9px!important}
 </style>
 <fieldset>
 <div id="ps-create-view">
@@ -222,7 +235,7 @@ html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:in
 <div class="ps-form-row ps-full ps-grade-row"><span class="ps-row-label" id="ps-grade-label">Class</span><div class="ps-grade-picks" role="radiogroup" aria-labelledby="ps-grade-label"><label><input type="radio" name="grade" value="6"><span>6</span></label><label><input type="radio" name="grade" value="7"><span>7</span></label><label><input type="radio" name="grade" value="8"><span>8</span></label><label><input type="radio" name="grade" value="9" checked><span>9</span></label><label><input type="radio" name="grade" value="10"><span>10</span></label><label><input type="radio" name="grade" value="11"><span>11</span></label><label><input type="radio" name="grade" value="12"><span>12</span></label><details class="ps-extra"><summary>1–5</summary><div class="ps-grade-picks"><label><input type="radio" name="grade" value="1"><span>1</span></label><label><input type="radio" name="grade" value="2"><span>2</span></label><label><input type="radio" name="grade" value="3"><span>3</span></label><label><input type="radio" name="grade" value="4"><span>4</span></label><label><input type="radio" name="grade" value="5"><span>5</span></label></div></details></div></div>
 <label class="ps-form-row"><span class="ps-row-label">Subject</span><input name="subject" value="Physics" required maxlength="60"></label>
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-exam-label">Exam name</span><div class="ps-exam-controls"><select id="ps-exam-preset" aria-labelledby="ps-exam-label"></select><input name="exam" aria-label="Custom exam name" maxlength="80" required hidden></div></div>
-<details class="ps-extra ps-full"><summary>Additional settings</summary><label class="ps-form-row ps-full"><span class="ps-row-label">File name</span><input name="fileName" maxlength="100" placeholder="e.g. Grade 9 – Vectors Test"></label><small>Leave blank to use the automatic file name.</small><div id="ps-label-settings"><div class="ps-form-row ps-pattern-row" id="ps-section-style"><span class="ps-row-label" id="ps-section-style-label">Section labels</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-section-style-label"><label><input type="radio" name="sectionStyle" value="letters" checked>A, B, C, D</label><label><input type="radio" name="sectionStyle" value="roman">I, II, III, IV</label></div></div></div></details>
+<details class="ps-extra ps-full"><summary class="ps-settings-summary"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="white"/><circle cx="16" cy="12" r="2" fill="white"/><circle cx="10" cy="18" r="2" fill="white"/></svg> Additional settings</summary><label class="ps-form-row ps-full"><span class="ps-row-label">File name</span><input name="fileName" maxlength="100" placeholder="e.g. Grade 9 – Vectors Test"></label><small>Leave blank to use the automatic file name.</small><label class="ps-form-row ps-full"><span class="ps-row-label">Font style</span><select name="fontStyle"><option>Times New Roman</option><option>Arial</option><option>Cambria</option><option>Calibri</option><option>Comic Sans MS</option><option>Georgia</option><option>Verdana</option></select></label><div id="ps-label-settings"><div class="ps-form-row ps-pattern-row" id="ps-section-style"><span class="ps-row-label" id="ps-section-style-label">Section labels</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-section-style-label"><label><input type="radio" name="sectionStyle" value="letters" checked>A, B, C, D</label><label><input type="radio" name="sectionStyle" value="roman">I, II, III, IV</label></div></div></div></details>
 <label class="ps-form-row"><span class="ps-row-label">Chapter</span><input name="topics" placeholder="Motion in a Plane" required maxlength="300"></label>
 <label class="ps-form-row"><span class="ps-row-label">Subtopic</span><input name="subtopic" placeholder="Vectors, projectile motion" maxlength="200"></label>
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-level-label">Difficulty</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-level-label"><label><input type="radio" name="level" value="Easy">Easy</label><label><input type="radio" name="level" value="Moderate">Moderate</label><label><input type="radio" name="level" value="Difficult">Difficult</label><label><input type="radio" name="level" value="Mixed" checked>Mix</label></div></div>
@@ -453,7 +466,7 @@ html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:in
     const wrap=node(target,'div');wrap.className='ps-desc-table-wrap';
     const table=node(wrap,'table');table.className='ps-desc-table';table.setAttribute('aria-label','Descriptive question sections');
     const head=node(node(table,'thead'),'tr');
-    ['Section','Name / Type','Qty','M/Q','Parts','Marks'].forEach(t=>{const th=node(head,'th',t);th.scope='col'});
+    ['Section','Name / Type','Parts','Questions','×','Marks/Q','=','Total'].forEach(t=>{const th=node(head,'th',t);th.scope='col'});
     const body=node(table,'tbody');
     for(let i=0;i<count;i++){
       const s=sectionData[i]??{name:'Descriptive Questions',type:'Short answer',count:2,marks:2};
@@ -465,11 +478,12 @@ html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:in
       const type=label(node(names,'select'),'question type');
       descTypes.forEach(t=>node(type,'option',t).value=t);type.value=descTypes.includes(s.type)?s.type:descTypes[0];
       const num=(title,value,min,max)=>{const el=label(node(node(row,'td'),'input'),title);Object.assign(el,{type:'number',value,min,max,required:true});return el};
-      const n=num('quantity',s.count,1,LIMIT),marks=num('marks per question',s.marks,1,10);n.parentNode.className='ps-times-cell';
+      
       const subparts=label(node(node(row,'td'),'select'),'subparts per question');
       ['—','2','3','4','5'].forEach((t,j)=>node(subparts,'option',t).value=String(j+1));
       subparts.value=String(integer(s.subparts,1,5)?s.subparts:1);
-      const cell=node(row,'td');cell.className='ps-equals-cell';const subtotal=node(cell,'output');subtotal.className='ps-desc-marks';subtotal.setAttribute('aria-live','polite');
+      const n=num('quantity',s.count,1,LIMIT);node(row,'td','×');const marks=num('marks per question',s.marks,1,10);node(row,'td','=');
+      const cell=node(row,'td');const subtotal=node(cell,'output');subtotal.className='ps-desc-marks';subtotal.setAttribute('aria-live','polite');
       const sub=node(cell,'span');sub.hidden=true;
       for(const field of [name,type,n,marks,subparts])field.addEventListener('input',total);
       descControls.push({name,type,count:n,marks,subparts,subtotal,sub,badge});
@@ -550,7 +564,7 @@ html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:in
     }total();
   };
   function total(){
-    const marking=markingRows(), plan=marking.flatMap(({count,...slot})=>Array.from({length:count},()=>slot)), marks=marking.reduce((n,q)=>n+q.count*q.marks,0);
+    const marking=markingRows(), plan=slots(), marks=plan.reduce((n,q)=>n+Number(q.marks),0);
     $('#ps-question-total').textContent=plan.length;totalSelect.value=plan.length>=1&&plan.length<=LIMIT?String(plan.length):'';
     $('#ps-mark-total').textContent=String(marks);
     $('#ps-question-stat').classList.toggle('ps-over',plan.length>LIMIT||plan.length===0);
@@ -572,12 +586,12 @@ html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:in
   const showMath=(el,value,onEdit)=>window.P4FPaperMath?window.P4FPaperMath.render(el,value,onEdit):(el.textContent=value,el);
   const questionText=(value,type)=>window.P4FPaperMath?.questionText(value,type)??value;
   function blueprint(){
-    return {mcq:{count:$('#ps-mcq-count').value,marks:$('#ps-mcq-marks').value},ar:{count:$('#ps-ar-count').value,marks:$('#ps-ar-marks').value},sections:isIIT()?[]:sectionSettings()};
+    return {mcq:{count:hasObj()?$('#ps-mcq-count').value:0,marks:$('#ps-mcq-marks').value},ar:{count:hasObj()&&!isIIT()?$('#ps-ar-count').value:0,marks:$('#ps-ar-marks').value},sections:hasDesc()?sectionSettings():[]};
   }
   function normalize(list,f){
     let legacySection=0;const groups=new Map();
     return list.map(old=>{
-      const q={...old,question:questionText(old.question,old.type),answer:String(old.answer??'').replace(/\r\n?/g,'\n'),solution:String(old.solution??'').replace(/\r\n?/g,'\n')};
+      const q={...old,marks:Number(old.marks),question:questionText(old.question,old.type),answer:String(old.answer??'').replace(/\r\n?/g,'\n'),solution:String(old.solution??'').replace(/\r\n?/g,'\n')};
       if(f.board==='IIT Foundation')return {...q,section:'A',sectionName:'Multiple-choice questions'};
       if(q.section&&q.sectionName)return {...q};
       if(objectiveTypes.includes(q.type))return {...q,section:'A',sectionName:'Objective questions'};
@@ -648,11 +662,11 @@ html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:in
   }
   function restore(p){
     const f={...p.fields};if(!boardButtons.some(b=>b.dataset.board===f.board))f.board='CBSE';
-    const list=normalize(p.rows,f);
+    const list=normalize(p.rows,f);if(!f.examType)f.examType=list.some(q=>objectiveTypes.includes(q.type))?(list.some(q=>descTypes.includes(q.type))?'Mixed':'Objective'):'Descriptive';
     if(f.board==='IIT Foundation'&&list.some(q=>q.type!=='MCQ')){status.textContent='This older IIT draft contains non-MCQs. Reuse its MCQs from the question bank instead.';return}
-    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(['subtopic','fileName'].includes(x.name))x.value=f[x.name]||'';else if(x.type==='radio')x.checked=x.value===(f[x.name]??({kind:'Question paper',grade:'9',level:'Mixed',examType:'Mixed',optionStyle:'letters',sectionStyle:'letters',subpartStyle:'letters'}[x.name]));else if(f[x.name]!=null)x.value=f[x.name]});
+    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(['subtopic','fileName'].includes(x.name))x.value=f[x.name]||'';else if(x.type==='radio')x.checked=x.value===(f[x.name]??({kind:'Question paper',grade:'9',level:'Mixed',examType:'Mixed',optionStyle:'letters',sectionStyle:'letters',subpartStyle:'letters'}[x.name]));else if(x.name==='fontStyle')x.value=f.fontStyle||'Times New Roman';else if(f[x.name]!=null)x.value=f[x.name]});
     optionsForBoard(f.board);syncExam(f.exam);
-    const bp=p.blueprint??fromRows(list);
+    const bp=fromRows(list);
     $('#ps-mcq-count').value=bp.mcq.count;$('#ps-mcq-marks').value=bp.mcq.marks;
     if(!isIIT()){
       $('#ps-ar-count').value=bp.ar.count;$('#ps-ar-marks').value=bp.ar.marks;
