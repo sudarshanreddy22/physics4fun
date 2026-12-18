@@ -10,7 +10,7 @@
   const accent={vec:'→',overrightarrow:'→',overleftarrow:'←',hat:'^',widehat:'^',bar:'¯',overline:'¯',tilde:'~',widetilde:'~',dot:'˙',ddot:'¨',underline:'_'};
   const functions=new Set('sin cos tan cot sec csc arcsin arccos arctan sinh cosh tanh log ln exp lim max min det gcd mod'.split(' '));
   function parse(source){
-    const s=String(source).replace(/\\(?:begin|end)\{(?:aligned\*?|align\*?|gathered|gather\*?|split|equation\*?)\}/g,'').replace(/\r/g,'');
+    const s=String(source).replace(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+)/g,m=>'^{' + [...m].map(x=>'0123456789+-'['⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻'.indexOf(x)]).join('')+'}').replace(/([₀₁₂₃₄₅₆₇₈₉]+)/g,m=>'_{'+[...m].map(x=>'₀₁₂₃₄₅₆₇₈₉'.indexOf(x)).join('')+'}').replace(/\\(?:begin|end)\{(?:aligned\*?|align\*?|gathered|gather\*?|split|equation\*?)\}/g,'').replace(/\r/g,'');
     let i=0,depth=0;
     function spaces(){while(/\s/.test(s[i]||'')&&i<s.length)i++}
     function group(close){
@@ -68,8 +68,19 @@
   // Inline and display TeX, including \(...\) and \[...\], while preserving
   // any ordinary dollar amounts and the original line breaks.
   function plainSegments(s,out,offset=0){
+    // Recognize complete bare school equations, rather than rendering isolated scripts.
+    const equation=/^(\s*)([^\n]+?)(\s*)$/;
+    const match=equation.exec(s);
+    if(match){
+      const expr=match[2];
+      if(/^[\p{L}\d\\{}()[\].,+\-*/^_=<>|×÷±−√°≤≥≠\s]+$/u.test(expr)&&/[=≤≥≠]/.test(expr)&&!/[A-Za-z]{4,}\s+[A-Za-z]{3,}/.test(expr)&&!/[.!?]$/.test(expr)){
+        if(match[1])out.push({text:match[1]});
+        out.push({math:parse(expr),tex:expr,display:false,start:offset+match[1].length,end:offset+match[1].length+expr.length});
+        if(match[3])out.push({text:match[3]});return;
+      }
+    }
     const allowed=new Set([...Object.keys(symbols),...Object.keys(accent),...functions,'frac','dfrac','tfrac','cfrac','sqrt','mathrm','textrm','text','mathbf','boldsymbol','bm','mathit','operatorname','binom']);
-    const starter=/\\[A-Za-z]+|(?<![\p{L}\d.])[\p{L}\d.]+(?=[_^](?:\{|\\[A-Za-z]|[\p{L}\d+\-]))/gu;
+    const starter=/\\[A-Za-z]+|(?<![\p{L}\d.])[\p{L}\d.]+(?=(?:[_^](?:\{|\\[A-Za-z]|[\p{L}\d+\-])|[⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉]))/gu;
     let last=0;
     const commandAt=i=>/^\\([A-Za-z]+)/.exec(s.slice(i));
     function balanced(i,open,close){
@@ -97,6 +108,7 @@
       if(cmd&&!allowed.has(cmd[1]))continue;
       let j=cmd?atomEnd(i,cmd[1]):i+m[0].length;
       if(j<=i)continue;
+      while(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉]/.test(s[j]||''))j++;
       while(s[j]==='^'||s[j]==='_'){const next=arg(j+1);if(next<=j+1)break;j=next}
       if(i>last)out.push({text:s.slice(last,i)});
       const tex=s.slice(i,j);out.push({math:parse(tex),tex,display:false,start:offset+i,end:offset+j});last=j;
