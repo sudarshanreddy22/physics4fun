@@ -310,8 +310,23 @@ function studioHome(){
 function route() {
   return location.hash.slice(1) || 'overview';
 }
+const backTrail=[];
+let backRoute=route(), returning=false;
+const backButton=document.createElement('button');
+backButton.type='button';backButton.id='p4fSectionBack';backButton.setAttribute('aria-label','Back to previous section');
+backButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg><span>Back</span>';
+backButton.hidden=true;dash.before(backButton);
+const backCss=document.createElement('style');backCss.textContent='html body #p4fSectionBack{display:flex;align-items:center;justify-content:center;gap:5px;width:max-content;min-height:32px;margin:6px 12px;padding:4px 10px;border:1px solid #a78bfa88;border-radius:8px;background:transparent;color:inherit;font:600 12px system-ui;cursor:pointer}html body #p4fSectionBack[hidden]{display:none!important}#p4fSectionBack:focus-visible{outline:2px solid #9463df;outline-offset:2px}';document.head.append(backCss);
+backButton.onclick=()=>{
+ if(!panel.hidden){go(['learn','assessments'].includes(route())?route():'learn');return;}
+ if(route()==='aiStudio'&&studioMode!=='create'){document.getElementById('p4fStudioTab-create')?.click();return;}
+ const current=route();let target=backTrail.pop();while(target===current)target=backTrail.pop();
+ returning=true;go(target||({activity:'overview',staffDoubts:'space',studentAssignments:'space',userPanel:'space',adminProfile:'space'}[current]||'overview'));if(route()===backRoute)returning=false;
+};
 function render() {
   const id = route();
+  if(id!==backRoute){if(!returning){backTrail.push(backRoute);if(backTrail.length>40)backTrail.shift();}returning=false;backRoute=id;}
+  backButton.hidden=dash.hidden||(panel.hidden&&id==='overview');
   if(id!==lastRoute){lastRoute=id;}
   const viewing = !panel.hidden;
   bar.hidden = dash.hidden;
