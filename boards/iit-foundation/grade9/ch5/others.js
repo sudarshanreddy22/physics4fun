@@ -2149,9 +2149,9 @@ window.iitOthersData = {
           "marks": 1,
           "no": 20,
           "solutionSteps": [
-            "Let each perpendicular force be F.",
-            "\\(R^2=F^2+F^2=2F^2\\)",
-            "\\(F=14.14/\\sqrt2\\approx10\\,\\mathrm N\\)"
+            "<svg role=\"img\" aria-label=\"Vector diagram for question 20\" viewBox=\"0 0 250 125\" style=\"display:block;width:100%;max-width:340px;height:auto;margin:0 auto\"><defs><marker id=\"handvec20\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0 L6 3 L0 6Z\" fill=\"#7c3aed\"/></marker></defs><path d=\"M35 105 H120\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec20)\"/><path d=\"M120 105 V20\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec20)\"/><path d=\"M35 105 L120 20\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec20)\"/><path d=\"M108 105 v-12 h12\" fill=\"none\" stroke=\"currentColor\"/><text x=\"77.5\" y=\"120\" font-size=\"12\" fill=\"currentColor\">F</text><text x=\"128\" y=\"65\" font-size=\"12\" fill=\"currentColor\">F</text><text x=\"62.5\" y=\"53\" font-size=\"12\" fill=\"currentColor\">14.14 N</text></svg>",
+            "\\(R=\\sqrt2 F\\)",
+            "\\(\\begin{aligned}14.14&=\\sqrt2 F\\\\F&=\\frac{14.14}{1.414}\\\\&\\approx10\\,\\mathrm N\\end{aligned}\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Find each of two equal perpendicular forces; resultant 14.14 N.",
@@ -2171,8 +2171,11 @@ window.iitOthersData = {
           "marks": 1,
           "no": 21,
           "solutionSteps": [
+            "<svg role=\"img\" aria-label=\"Vector diagram for question 21\" viewBox=\"0 0 250 125\" style=\"display:block;width:100%;max-width:340px;height:auto;margin:0 auto\"><defs><marker id=\"handvec21\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0 L6 3 L0 6Z\" fill=\"#7c3aed\"/></marker></defs><path d=\"M35 105 H215\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec21)\"/><path d=\"M215 105 V52.5\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec21)\"/><path d=\"M35 105 L215 52.5\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec21)\"/><path d=\"M203 105 v-12 h12\" fill=\"none\" stroke=\"currentColor\"/><text x=\"125\" y=\"120\" font-size=\"12\" fill=\"currentColor\">24</text><text x=\"223\" y=\"65\" font-size=\"12\" fill=\"currentColor\">7</text><text x=\"110\" y=\"53\" font-size=\"12\" fill=\"currentColor\">25</text></svg>",
+            "\\(P=7,\\quad Q=24,\\quad R=25\\)",
             "\\(7^2+24^2=49+576=625=25^2\\)",
-            "The squared resultant equals the sum of the squares. The cosine term vanishes, so the angle is 90°."
+            "These form a Pythagorean triple.",
+            "\\(\\theta=90^\\circ\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Find the angle for magnitudes 7, 24 and resultant 25.",
@@ -2192,10 +2195,9 @@ window.iitOthersData = {
           "marks": 1,
           "no": 22,
           "solutionSteps": [
-            "Along u, the components cancel. The angle must be obtuse.",
-            "\\(u+v\\cos\\theta=0,\\quad v\\sin\\theta=v/2\\)",
-            "\\(\\sin\\theta=1/2\\Rightarrow\\theta=150^\\circ\\)",
-            "30° would add to u instead of cancelling it."
+            "<svg role=\"img\" aria-label=\"Vector diagram for question 22\" viewBox=\"0 0 300 125\" style=\"display:block;width:100%;max-width:340px;height:auto;margin:0 auto\"><defs><marker id=\"handvec22\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0 L6 3 L0 6Z\" fill=\"#7c3aed\"/></marker></defs><path d=\"M145 105 H249\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec22)\"/><path d=\"M145 105 L41 45\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec22)\"/><path d=\"M145 105 V45\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec22)\"/><path d=\"M145 93 h12 v12 M145 79 A26 26 0 0 0 122.5 92\" fill=\"none\" stroke=\"currentColor\"/><text x=\"252\" y=\"110\" font-size=\"12\" fill=\"currentColor\">u</text><text x=\"28\" y=\"39\" font-size=\"12\" fill=\"currentColor\">v</text><text x=\"151\" y=\"40\" font-size=\"12\" fill=\"currentColor\">R = v/2</text><text x=\"119\" y=\"78\" font-size=\"12\" fill=\"currentColor\">α</text><text x=\"163\" y=\"96\" font-size=\"12\" fill=\"currentColor\">90°</text></svg>",
+            "\\(\\begin{aligned}v\\cos\\alpha&=\\frac v2\\\\\\cos\\alpha&=\\frac12\\\\\\alpha&=60^\\circ\\end{aligned}\\)",
+            "Angle between vectors: \\(\\theta=90^\\circ+60^\\circ=150^\\circ\\)."
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Angle when the resultant is perpendicular to u and has magnitude v/2.",
@@ -2215,8 +2217,9 @@ window.iitOthersData = {
           "marks": 1,
           "no": 23,
           "solutionSteps": [
-            "\\(R=|A-B|\\)",
-            "\\(\\begin{aligned}(A-B)^2&=A^2+B^2+2AB\\cos\\theta\\\\ A^2+B^2-2AB&=A^2+B^2+2AB\\cos\\theta\\\\-2AB&=2AB\\cos\\theta\\\\\\cos\\theta&=-1\\\\\\theta&=180^\\circ\\end{aligned}\\)"
+            "\\(R=|P-Q|=R_{\\min}\\)",
+            "The resultant equals the minimum possible magnitude only when the vectors point in opposite directions.",
+            "\\(\\theta=180^\\circ\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Condition for the resultant to equal the difference of magnitudes.",
@@ -2236,9 +2239,10 @@ window.iitOthersData = {
           "marks": 1,
           "no": 24,
           "solutionSteps": [
-            "Let P be the greater force. \\(P+Q=23,\\quad P^2+Q^2=17^2=289\\).",
-            "\\(\\begin{aligned}(P+Q)^2&=P^2+Q^2+2PQ\\\\529&=289+2PQ\\\\PQ&=120\\\\(P-Q)^2&=289-240=49\\\\P-Q&=7\\end{aligned}\\)",
-            "Adding the sum and difference: \\(2P=30\\Rightarrow P=15\\,\\mathrm N\\)."
+            "<svg role=\"img\" aria-label=\"Vector diagram for question 24\" viewBox=\"0 0 250 125\" style=\"display:block;width:100%;max-width:340px;height:auto;margin:0 auto\"><defs><marker id=\"handvec24\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0 L6 3 L0 6Z\" fill=\"#7c3aed\"/></marker></defs><path d=\"M35 105 H155\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec24)\"/><path d=\"M155 105 V41\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec24)\"/><path d=\"M35 105 L155 41\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec24)\"/><path d=\"M143 105 v-12 h12\" fill=\"none\" stroke=\"currentColor\"/><text x=\"95\" y=\"120\" font-size=\"12\" fill=\"currentColor\">F₁</text><text x=\"163\" y=\"65\" font-size=\"12\" fill=\"currentColor\">F₂</text><text x=\"80\" y=\"53\" font-size=\"12\" fill=\"currentColor\">17 N</text></svg>",
+            "\\(F_1+F_2=23,\\quad F_1^2+F_2^2=17^2\\)",
+            "Identity: \\((a-b)^2=2(a^2+b^2)-(a+b)^2\\)",
+            "\\(\\begin{aligned}(F_1-F_2)^2&=2(17^2)-23^2\\\\&=578-529=49\\\\F_1-F_2&=7\\\\F_1+F_2&=23\\\\2F_1&=30\\\\F_1&=\\frac{30}{2}=15\\,\\mathrm N\\end{aligned}\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Greater force from perpendicular resultant 17 N and maximum 23 N.",
@@ -2258,8 +2262,8 @@ window.iitOthersData = {
           "marks": 1,
           "no": 25,
           "solutionSteps": [
-            "Let P and Q be the larger and smaller forces.",
-            "\\(\\begin{aligned}P+Q&=10\\\\P-Q&=4\\\\2P&=14\\\\P&=7\\,\\mathrm N\\end{aligned}\\)"
+            "\\(P+Q=10\\,\\mathrm N,\\quad P-Q=4\\,\\mathrm N\\)",
+            "Larger force: \\(P=\\frac{10+4}{2}=\\frac{14}{2}=7\\,\\mathrm N\\)."
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Larger force from maximum 10 N and minimum 4 N.",
@@ -2301,9 +2305,9 @@ window.iitOthersData = {
           "marks": 1,
           "no": 27,
           "solutionSteps": [
-            "\\(A=B=R=1\\).",
-            "\\(\\begin{aligned}1^2&=1^2+1^2+2\\cos\\theta\\\\\\cos\\theta&=-\\frac12\\\\\\theta&=120^\\circ\\end{aligned}\\)",
-            "\\(\\begin{aligned}D&=\\sqrt{1+1-2\\cos120^\\circ}\\\\&=\\sqrt{1+1+1}\\\\&=\\sqrt3\\end{aligned}\\)"
+            "\\(\\vec P+\\vec Q=\\vec R,\\quad P=Q=R=1\\)",
+            "When two equal vectors have a resultant of the same magnitude, the angle between them is 120°.",
+            "\\(\\begin{aligned}|\\vec P-\\vec Q|&=\\sqrt{P^2+Q^2-2PQ\\cos\\theta}\\\\&=\\sqrt{1^2+1^2-2(1)(1)(-\\frac12)}\\\\&=\\sqrt{1+1+1}\\\\&=\\sqrt3\\end{aligned}\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Difference of two unit vectors whose sum is a unit vector.",
@@ -2323,8 +2327,10 @@ window.iitOthersData = {
           "marks": 1,
           "no": 28,
           "solutionSteps": [
-            "The inclined arrow points inward. Translate it without turning it: \\(\\theta=180^\\circ-60^\\circ=120^\\circ\\).",
-            "\\(\\begin{aligned}R&=\\sqrt{F^2+F^2+2F^2\\cos120^\\circ}\\\\&=\\sqrt{2F^2-F^2}\\\\&=F\\end{aligned}\\)"
+            "<svg role=\"img\" aria-label=\"Vector diagram for question 28\" viewBox=\"0 0 310 130\" style=\"display:block;width:100%;max-width:340px;height:auto;margin:0 auto\"><defs><marker id=\"handvec28\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0 L6 3 L0 6Z\" fill=\"#7c3aed\"/></marker></defs><path d=\"M75 20 L35 89.28\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec28)\"/><path d=\"M35 89.28 H115\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec28)\"/><path d=\"M215 50 H295\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec28)\"/><path d=\"M215 50 L175 119.28\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec28)\"/><path d=\"M215 50 L255 -19.28\" stroke=\"currentColor\" stroke-dasharray=\"4 4\"/><path d=\"M55 89.28 A20 20 0 0 0 45 71.96 M235 50 A20 20 0 0 1 205 67.32\" fill=\"none\" stroke=\"currentColor\"/><text x=\"55\" y=\"30\" font-size=\"12\" fill=\"currentColor\">F</text><text x=\"78\" y=\"104\" font-size=\"12\" fill=\"currentColor\">F</text><text x=\"49\" y=\"76\" font-size=\"12\" fill=\"currentColor\">60°</text><text x=\"251\" y=\"43\" font-size=\"12\" fill=\"currentColor\">F</text><text x=\"178\" y=\"91\" font-size=\"12\" fill=\"currentColor\">F</text><text x=\"230\" y=\"76\" font-size=\"12\" fill=\"currentColor\">120°</text></svg>",
+            "Translate the inclined vector without turning it. \\(\\theta=180^\\circ-60^\\circ=120^\\circ\\).",
+            "Two equal vectors inclined at 120° have a resultant equal to either magnitude.",
+            "\\(|\\vec F_1+\\vec F_2|=F\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Resultant of two equal forces in the given directions.",
@@ -2344,10 +2350,9 @@ window.iitOthersData = {
           "marks": 1,
           "no": 29,
           "solutionSteps": [
-            "The eastward component cancels the 10 N westward force.",
-            "\\(\\begin{aligned}P\\sin30^\\circ&=10\\\\P/2&=10\\\\P&=20\\,\\mathrm N\\end{aligned}\\)",
-            "\\(\\begin{aligned}R&=P\\cos30^\\circ\\\\&=20\\times\\frac{\\sqrt3}{2}\\\\&=10\\sqrt3\\,\\mathrm N\\end{aligned}\\)",
-            "Direction: north."
+            "<svg role=\"img\" aria-label=\"Vector diagram for question 29\" viewBox=\"0 0 300 130\" style=\"display:block;width:100%;max-width:340px;height:auto;margin:0 auto\"><defs><marker id=\"handvec29\" markerWidth=\"7\" markerHeight=\"7\" refX=\"6\" refY=\"3\" orient=\"auto\"><path d=\"M0 0 L6 3 L0 6Z\" fill=\"#7c3aed\"/></marker></defs><path d=\"M145 105 H85\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec29)\"/><path d=\"M145 105 H205\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec29)\"/><path d=\"M145 105 L205 1.08\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec29)\"/><path d=\"M145 105 V1.08\" fill=\"none\" stroke=\"#7c3aed\" stroke-width=\"2\" marker-end=\"url(#handvec29)\"/><path d=\"M145 79 A26 26 0 0 1 158 82.48\" fill=\"none\" stroke=\"currentColor\"/><text x=\"87\" y=\"120\" font-size=\"12\" fill=\"currentColor\">10 N</text><text x=\"160\" y=\"120\" font-size=\"12\" fill=\"currentColor\">P sin 30°</text><text x=\"210\" y=\"15\" font-size=\"12\" fill=\"currentColor\">P</text><text x=\"5\" y=\"15\" font-size=\"12\" fill=\"currentColor\">R = P cos 30°</text><text x=\"152\" y=\"77\" font-size=\"12\" fill=\"currentColor\">30°</text></svg>",
+            "\\(\\begin{aligned}P\\sin30^\\circ&=10\\\\P\\times\\frac12&=10\\\\P&=20\\,\\mathrm N\\end{aligned}\\)",
+            "\\(\\begin{aligned}R&=P\\cos30^\\circ\\\\&=20\\times\\frac{\\sqrt3}{2}\\\\&=10\\sqrt3\\,\\mathrm N\\end{aligned}\\)"
           ],
           "vectorWorksheetLayout": true,
           "solutionSummary": "Northward resultant of a westward 10 N force and an oblique force.",
