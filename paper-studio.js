@@ -238,6 +238,10 @@ html body #paperStudio#paperStudio .ps-desc-table th:nth-child(4),html body #pap
 html body #paperStudio#paperStudio .ps-desc-table th:nth-child(5){width:20%}
 html body #paperStudio#paperStudio .ps-desc-table th:nth-child(7){width:14%}
 html body #paperStudio#paperStudio .ps-desc-table th:nth-child(8){width:auto}
+html body #paperStudio#paperStudio .p4f-math{display:inline-block;vertical-align:middle;max-width:100%;font-size:1.12em;line-height:normal;white-space:normal}
+html body #paperStudio#paperStudio .p4f-math math{font-family:"Cambria Math","STIX Two Math",math,serif;font-size:1em}
+html body #paperStudio#paperStudio .p4f-math-display{display:block;overflow-x:auto;text-align:center;margin:5px 0;padding:2px 0}
+html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overflow-wrap:break-word!important}
 </style>
 <fieldset>
 <div id="ps-create-view">
@@ -765,7 +769,7 @@ html body #paperStudio#paperStudio .ps-desc-table th:nth-child(8){width:auto}
   function generationDetails(f,plan){
     const base=heading(f);
     const groups=grouped(plan).map(g=>sectionLabel(g.section,f.sectionStyle)+': '+g.name+' ('+g.items.length+' Q)').join('; ');
-    return (base+' · '+groups).slice(0,1200);
+    return (base+' · '+groups+' · Use LaTeX math delimiters for every mathematical expression in questions, options, answers and solutions. Use \\( ... \\) inline and \\[ ... \\] for display equations. Use \\frac for fractions, \\sqrt for roots, braced powers and subscripts, \\vec for vectors, and aligned equations for derivations. Never output raw Markdown code fences or plain slash fractions.').slice(0,1200);
   }
   async function requestBatch(plan,f,payload,excludeQuestions=[]){
     try{
