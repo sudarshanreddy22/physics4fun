@@ -124,6 +124,28 @@ html body #paperStudio#paperStudio .ps-math-tools{display:flex;align-items:cente
 html body #paperStudio#paperStudio .ps-math-tools button{min-width:30px!important}
 html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!important}
 #paperStudio #ps-progress{font-size:12px;line-height:1.4}
+ 
+html body #paperStudio#paperStudio .ps-grade-picks{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;align-items:center}
+html body #paperStudio#paperStudio .ps-grade-picks label{position:relative;display:grid!important;place-items:center;gap:0!important;padding:0!important;background:transparent!important;border:0!important}
+html body #paperStudio#paperStudio .ps-grade-picks input{position:absolute!important;opacity:0;width:100%!important;height:100%!important;margin:0!important;cursor:pointer}
+html body #paperStudio#paperStudio .ps-grade-picks label span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #8b5cf6;border-radius:50%;color:#6d28d9;font-weight:750}
+html body #paperStudio#paperStudio .ps-grade-picks input:checked+span{background:#7540cc;color:white}
+html body #paperStudio#paperStudio .ps-grade-picks input:focus-visible+span{outline:2px solid #a78bfa;outline-offset:2px}
+html body #paperStudio#paperStudio .ps-grade-picks details{grid-column:span 3;margin:0!important}
+html body #paperStudio#paperStudio .ps-reference{display:block!important;padding:8px!important}
+html body #paperStudio#paperStudio .ps-reference-inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center}
+html body #paperStudio#paperStudio .ps-upload{min-height:34px!important;padding:5px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:center!important}
+html body #paperStudio#paperStudio .ps-upload small{display:none!important}
+html body #paperStudio#paperStudio .ps-reference-actions{margin:3px 0!important}
+html body #paperStudio#paperStudio .ps-radios label{min-height:25px!important;padding:3px 5px!important;gap:3px!important}
+html body #paperStudio#paperStudio .ps-form-row{padding-block:4px!important}
+html body #paperStudio#paperStudio .ps-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+html body #paperStudio#paperStudio .ps-full{grid-column:1/-1!important}
+html body #paperStudio#paperStudio #ps-question-stat,html body #paperStudio#paperStudio .ps-marks-row{display:flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;flex-wrap:wrap}
+html body #paperStudio#paperStudio #ps-total-count{width:60px!important}
+html body #paperStudio#paperStudio .ps-panel,html body #paperStudio#paperStudio .ps-section-card{padding:6px!important;margin-block:4px!important}
+html body #paperStudio#paperStudio .ps-section-grid{gap:4px!important}
+html body #paperStudio#paperStudio .ps-pattern-row{padding:4px!important}
 </style>
 <fieldset>
 <div id="ps-create-view">
@@ -138,10 +160,10 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
 <div class="ps-form">
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-kind-label">Paper type</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-kind-label"><label><input type="radio" name="kind" value="Question paper" checked>Question paper</label><label><input type="radio" name="kind" value="Worksheet">Worksheet</label></div></div>
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-board-label">Board</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-board-label"><label><input type="radio" name="board" data-board="CBSE" value="CBSE" checked>CBSE</label><label><input type="radio" name="board" data-board="IIT Foundation" value="IIT Foundation">IIT Foundation</label><label><input type="radio" name="board" data-board="ICSE" value="ICSE">ICSE</label><label><input type="radio" name="board" data-board="State Board" value="State Board">State Board</label></div></div>
-<label class="ps-form-row"><span class="ps-row-label">Class</span><select name="grade" required><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9" selected>9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option></select></label>
+<div class="ps-form-row ps-full ps-grade-row"><span class="ps-row-label" id="ps-grade-label">Class</span><div class="ps-grade-picks" role="radiogroup" aria-labelledby="ps-grade-label"><label><input type="radio" name="grade" value="6"><span>6</span></label><label><input type="radio" name="grade" value="7"><span>7</span></label><label><input type="radio" name="grade" value="8"><span>8</span></label><label><input type="radio" name="grade" value="9" checked><span>9</span></label><label><input type="radio" name="grade" value="10"><span>10</span></label><label><input type="radio" name="grade" value="11"><span>11</span></label><label><input type="radio" name="grade" value="12"><span>12</span></label><details class="ps-extra"><summary>1–5</summary><div class="ps-grade-picks"><label><input type="radio" name="grade" value="1"><span>1</span></label><label><input type="radio" name="grade" value="2"><span>2</span></label><label><input type="radio" name="grade" value="3"><span>3</span></label><label><input type="radio" name="grade" value="4"><span>4</span></label><label><input type="radio" name="grade" value="5"><span>5</span></label></div></details></div></div>
 <label class="ps-form-row"><span class="ps-row-label">Subject</span><input name="subject" value="Physics" required maxlength="60"></label>
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-exam-label">Exam name</span><div class="ps-exam-controls"><select id="ps-exam-preset" aria-labelledby="ps-exam-label"></select><input name="exam" aria-label="Custom exam name" maxlength="80" required hidden></div></div>
-<label class="ps-form-row ps-full"><span class="ps-row-label">File name</span><input name="fileName" maxlength="100" placeholder="e.g. Grade 9 – Vectors Test"></label>
+<details class="ps-extra ps-full"><summary>More settings · File name &amp; labels</summary><label class="ps-form-row ps-full"><span class="ps-row-label">File name</span><input name="fileName" maxlength="100" placeholder="e.g. Grade 9 – Vectors Test"></label><div id="ps-label-settings"></div></details>
 <label class="ps-form-row"><span class="ps-row-label">Chapter</span><input name="topics" placeholder="Motion in a Plane" required maxlength="300"></label>
 <label class="ps-form-row"><span class="ps-row-label">Subtopic</span><input name="subtopic" placeholder="Vectors, projectile motion" maxlength="200"></label>
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-level-label">Difficulty</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-level-label"><label><input type="radio" name="level" value="Easy">Easy</label><label><input type="radio" name="level" value="Moderate">Moderate</label><label><input type="radio" name="level" value="Difficult">Difficult</label><label><input type="radio" name="level" value="Mixed" checked>Mix</label></div></div>
@@ -160,8 +182,8 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
 <div class="ps-form-row ps-pattern-row"><span class="ps-row-label" id="ps-subparts-label">Subquestion labels</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-subparts-label"><label><input type="radio" name="subpartStyle" value="letters" checked>a, b, c, d</label><label><input type="radio" name="subpartStyle" value="roman">i, ii, iii, iv</label></div></div>
 <div id="ps-sections"></div></div>
 <p id="ps-limit" class="ps-muted">Maximum 30 questions per draft.</p></details>
-<div class="ps-reference"><div class="ps-reference-title"><strong>Reference files <small>(optional)</small></strong></div><label class="ps-upload"><span class="ps-upload-icon">＋</span><span><b>Attach files</b><small>PDF, DOCX, PPTX, XLSX, images &amp; text</small></span><input id="ps-attachments" type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml"></label><div id="ps-attachment-list"></div><div class="ps-reference-actions"><small id="ps-attachment-count">0 / 6 files · 2.5 MB total</small><button type="button" id="ps-analyze">Analyze</button></div><output id="ps-reference-report" hidden></output><details class="ps-extra"><summary>Add notes or syllabus</summary><textarea name="source" aria-label="Source notes" maxlength="16000" placeholder="Paste notes or excerpts; exclude personal information."></textarea></details></div>
-<div class="ps-actions"><button type="button" class="primary" data-do="generate">✦ Generate</button><button type="button" data-do="manual">Blank draft</button></div>
+<div class="ps-reference"><div class="ps-reference-title"><strong>Reference files <small>(optional)</small></strong></div><div class="ps-reference-inline"><label class="ps-upload"><span class="ps-upload-icon">＋</span><span><b>Attach files</b><small>PDF, DOCX, PPTX, XLSX, images &amp; text</small></span><input id="ps-attachments" type="file" multiple accept=".pdf,.docx,.pptx,.xlsx,.png,.jpg,.jpeg,.webp,.txt,.md,.csv,.tsv,.json,.html,.htm,.xml"></label><button type="button" id="ps-analyze">Analyze</button></div><div id="ps-attachment-list"></div><div class="ps-reference-actions"><small id="ps-attachment-count">0 / 6 files · 2.5 MB total</small></div><output id="ps-reference-report" hidden></output><details class="ps-extra"><summary>Add notes or syllabus</summary><textarea name="source" aria-label="Source notes" maxlength="16000" placeholder="Paste notes or excerpts; exclude personal information."></textarea></details></div>
+<div class="ps-actions"><button type="button" class="primary" data-do="generate">✦ Generate</button><button type="button" data-do="manual" title="Create an empty paper and enter questions yourself; no AI request">Create manually</button></div>
 <div class="ps-actions" id="ps-resume-controls" hidden><button type="button" id="ps-resume" class="primary">Resume generation</button><button type="button" id="ps-keep-draft">Keep current draft</button></div>
 <output id="ps-progress" role="status" aria-live="polite"></output>
 <p class="ps-muted">Review AI answers before printing. Never upload personal or confidential data. Free-tier shared quota applies.</p>
@@ -453,7 +475,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
   function total(){
     const plan=slots(), marks=plan.reduce((n,q)=>n+q.marks,0);
     $('#ps-question-total').textContent=plan.length;totalSelect.value=plan.length>=1&&plan.length<=LIMIT?String(plan.length):'';
-    $('#ps-mark-total').textContent=marks;
+    $('#ps-mark-total').textContent=String(marks);
     $('#ps-question-stat').classList.toggle('ps-over',plan.length>LIMIT||plan.length===0);
     $('#ps-objective-no').textContent=sectionLetter(0);
     $('#ps-section-display').textContent=number('#ps-section-count');
@@ -547,7 +569,7 @@ html body #paperStudio#paperStudio button.ps-insert-equation{margin-top:5px!impo
     const f={...p.fields};if(!boardButtons.some(b=>b.dataset.board===f.board))f.board='CBSE';
     const list=normalize(p.rows,f);
     if(f.board==='IIT Foundation'&&list.some(q=>q.type!=='MCQ')){status.textContent='This older IIT draft contains non-MCQs. Reuse its MCQs from the question bank instead.';return}
-    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(['subtopic','fileName'].includes(x.name))x.value=f[x.name]||'';else if(x.type==='radio')x.checked=x.value===(f[x.name]??({kind:'Question paper',level:'Mixed',optionStyle:'letters',sectionStyle:'letters',subpartStyle:'letters'}[x.name]));else if(f[x.name]!=null)x.value=f[x.name]});
+    inputs.forEach(x=>{if(x.name==='source')x.value='';else if(['subtopic','fileName'].includes(x.name))x.value=f[x.name]||'';else if(x.type==='radio')x.checked=x.value===(f[x.name]??({kind:'Question paper',grade:'9',level:'Mixed',optionStyle:'letters',sectionStyle:'letters',subpartStyle:'letters'}[x.name]));else if(f[x.name]!=null)x.value=f[x.name]});
     optionsForBoard(f.board);syncExam(f.exam);
     const bp=p.blueprint??fromRows(list);
     $('#ps-mcq-count').value=bp.mcq.count;$('#ps-mcq-marks').value=bp.mcq.marks;
