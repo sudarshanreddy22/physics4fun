@@ -237,6 +237,31 @@ function learn(assessing,parent=home,subtabs=false) {
 }
 
 // Keep the same studio instance mounted across its two views.
+
+const nextModules={
+ student:[['Mistake Book','Review incorrect answers and retry.','guided-practice.html'],['Smart Practice','Adaptive practice from weak concepts.'],['Ask P4F','Guided, age-appropriate doubt support.','guided-practice.html'],['Daily Challenge','Daily concept questions.'],['Formula Book','Chapter-wise formulas.'],['Chapter Mastery','Topic-level learning progress.'],['Learning Streaks','Consistent practice tracking.'],['Virtual Laboratory','Interactive experiments.','teaching-toolkit.html'],['Smart Revision','Spaced revision recommendations.'],['Voice Learning','Accessible spoken explanations.'],['Physics4Fun Shorts','Short animated lessons.'],['Offline Learning','Downloadable learning packs.'],['Smart Search','Search all learning resources.']],
+ teacher:[['AI Student Insights','Analyse assigned students only.'],['Remedial Worksheets','Practice based on learning gaps.'],['Lesson Planner','Daily and weekly teaching plans.'],['Student Comparison','Compare assigned student progress.'],['Question Difficulty Analysis','Identify challenging questions.'],['Automatic Remarks','Draft teacher-reviewed feedback.'],['Assignment Manager','Assign learning and assessments.'],['AI Teaching Assistant','Concept explanations and teaching ideas.'],['Student Activity History','Review assigned student activity.'],['IFP Teaching Mode','Full-screen interactive teaching.'],['What If? Experiments','Interactive physics and maths.','teaching-toolkit.html']],
+ admin:[['Announcements','Publish notices and updates.'],['User Management','Manage student and teacher accounts.'],['Assign Students','Teacher–student mapping.'],['Activity Monitor','Website usage and activity.'],['AI Control Centre','Provider settings, limits and usage.'],['School Analytics','School-wide learning performance.'],['Content Manager','Manage learning resources.'],['Security Centre','Access controls and audit logs.'],['Multi-AI Engine','Secure model routing and provider configuration.']],
+ create:[['Multiple Sets','Generate equivalent assessment versions.'],['Scan to Worksheet','Convert photographed questions into editable papers.'],['Remedial Paper','Target specific learning gaps.'],['Blueprint Generator','Design question and marks distribution.']],
+ library:[['Question Bank','Organise reusable questions.'],['Shared Papers','Share papers with authorised teachers.'],['Published Tests','Manage published assessments.']],
+ toolkit:[['PDF to Complete Chapter','Generate resources from a chapter.'],['Simulation Generator','Create reviewed interactive simulations.'],['PPT Generator','Generate classroom presentations.'],['Notes Generator','Create structured chapter notes.'],['Lesson Planner','Plan lessons and activities.'],['Equation Editor','Compose mathematical notation.'],['Diagram Generator','Create labelled teaching diagrams.'],['Formula Generator','Prepare formula summaries.'],['IFP Teaching Mode','Full-screen classroom teaching.'],['What If? Experiments','Vectors, motion, waves and geometry.','teaching-toolkit.html']]
+};
+function nextLevel(parent,key){
+ const section=document.createElement('section');section.className='p4f-next-level';
+ const h=document.createElement('h2');h.textContent=key==='create'||key==='library'||key==='toolkit'?'More tools':'Explore more';section.append(h);
+ const grid=document.createElement('div');grid.className='p4f-next-grid';section.append(grid);
+ const status=document.createElement('p');status.className='p4f-next-status';status.setAttribute('role','status');status.hidden=true;
+ for(const [name,desc,url] of nextModules[key]){
+  const b=document.createElement('button');b.type='button';b.className='p4f-next-tile';
+  const icon=document.createElement('span');icon.className='p4f-next-icon';icon.setAttribute('aria-hidden','true');icon.textContent=url?'↗':'✦';
+  const label=document.createElement('strong');label.textContent=name;
+  const badge=document.createElement('small');badge.textContent=url?'Open':'Coming soon';
+  b.append(icon,label,badge);b.onclick=()=>{if(url){location.href=url;return}status.hidden=false;status.textContent=name+' — '+desc+' This feature is planned and is not connected yet.';};grid.append(b);
+ }
+ section.append(status);parent.append(section);
+}
+const nextStyle=document.createElement('style');nextStyle.textContent='.p4f-next-level{margin:12px 0}.p4f-next-level h2{font-size:14px;margin:6px 0}.p4f-next-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}.p4f-next-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:76px;padding:6px;border:1px solid #9471e866;border-radius:10px;background:transparent;color:inherit;font:inherit;cursor:pointer}.p4f-next-tile strong{font-size:11px;text-align:center}.p4f-next-tile small{font-size:9px;opacity:.75}.p4f-next-icon{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:linear-gradient(145deg,#bca0ef,#7540cc);color:white;box-shadow:0 2px 0 #5b2ca4;font-size:16px}.p4f-next-status{font-size:12px;padding:8px;border:1px solid #9471e866;border-radius:8px}';document.head.append(nextStyle);
+
 let studioMode='create';
 let lastRoute='';
 function studioHome(){
@@ -257,6 +282,7 @@ function studioHome(){
       if(!toolkitFrame){toolkitFrame=document.createElement('iframe');toolkitFrame.className='studioToolkitFrame';toolkitFrame.title='Teaching Toolkit';toolkitFrame.src='teaching-toolkit.html?embedded=1';}
       if(toolkitFrame.parentNode!==pane)pane.replaceChildren(toolkitFrame);
     }else if(!window.p4fTools?.studio(pane,mode,show)){pane.textContent='AI Studio is loading…'}
+    home.querySelector('.p4f-next-level')?.remove();nextLevel(home,mode);
     if(changed)window.scrollTo(0,0);
   }
   home.append(switcher,pane);show(studioMode);
@@ -290,7 +316,7 @@ function render() {
   else if(id==='aiStudio'&&(admin||teacher)) studioHome();
   else if(id==='doubts'||id==='staffDoubts') { window.p4fTools?.doubts(home); if(id==='doubts'&&!admin&&!teacher){const practice=document.createElement('a');practice.href='guided-practice.html';practice.target='_blank';practice.rel='noopener';practice.textContent='✦ Guided Practice · Hints & Mistake Book';practice.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid currentColor;border-radius:12px;text-align:center';home.append(practice);} }
   else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher)window.p4fTools?.publishedPapers(home);}
-  else if (id==='overview') {window.p4fTools?.summary();progress();}
+  else if (id==='overview') {window.p4fTools?.summary();progress();nextLevel(home,admin?'admin':teacher?'teacher':'student');}
   else {
     const profile = group('Admin Profile');
     const name = document.createElement('p');
