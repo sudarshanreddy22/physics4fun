@@ -22,6 +22,8 @@
     award:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8"/>',
     list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>'
   };
+  Object.assign(icons,{layers:'<path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',star:'<path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',trophy:'<path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 5 4M17 5h4v3a4 4 0 0 1-5 4M12 15v5M7 21h10"/>',filter:'<path d="M3 4h18l-7 8v7l-4 2v-9Z"/>',cap:'<path d="m2 8 10-5 10 5-10 5ZM6 10v7q6 5 12 0v-7M22 8v8"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',pulse:'<path d="M2 12h5l3-8 4 16 3-8h5"/>'});
+  function art(kind){const n=el('span',null,'activityArt activityArt-'+kind);n.setAttribute('aria-hidden','true');const shapes={student:'<rect x="4" y="12" width="49" height="36" rx="5" fill="#e5d2ff" stroke="#8b42dc" stroke-width="3"/><path d="M12 39V30h6v9m5 0V24h6v15m5 0V18h6v21" stroke="#8b42dc" stroke-width="5"/><circle cx="77" cy="24" r="13" fill="#f5b78c"/><path d="M64 23Q58 5 78 7Q94 8 90 25L82 15Z" fill="#32145f"/><path d="M56 65V49Q77 30 96 49V65" fill="#7933ce"/><path d="M48 47h32l8 20H56Z" fill="#4b168e"/><circle cx="68" cy="56" r="3" fill="#fff"/>',picker:'<rect x="15" y="8" width="48" height="59" rx="6" fill="#eee1ff" stroke="#9856e7" stroke-width="3"/><rect x="29" y="3" width="20" height="10" rx="4" fill="#b98af0"/><path d="m24 25 4 4 7-8m-11 19 4 4 7-8M39 25h15M39 40h15" stroke="#7933ce" stroke-width="3" fill="none"/><circle cx="72" cy="49" r="21" fill="#c29af4"/><circle cx="72" cy="49" r="14" fill="#fff"/><circle cx="72" cy="49" r="7" fill="#7933ce"/><path d="m72 49 23-25" stroke="#f3ae32" stroke-width="4"/>',trophy:'<path d="M27 14h46v20Q50 67 27 34Z" fill="#ffc64c"/><path d="M27 20H13q0 27 23 25M73 20h14q0 27-23 25" fill="none" stroke="#eaa21e" stroke-width="5"/><path d="M50 48v13M35 63h30" stroke="#eaa21e" stroke-width="8"/><rect x="25" y="66" width="50" height="8" rx="3" fill="#7024c5"/><path d="m50 20 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#fff2c1"/>',books:'<rect x="16" y="54" width="70" height="15" rx="4" fill="#6321b9"/><rect x="22" y="38" width="65" height="14" rx="4" fill="#b383f0"/><path d="m8 20 42-16 42 16-42 16Z" fill="#7831cf"/><path d="M27 28v12q23 13 46 0V28" fill="#4e1798"/><path d="M90 20v25" stroke="#eab447" stroke-width="3"/>'};n.innerHTML='<svg viewBox="0 0 100 78">'+shapes[kind]+'</svg>';return n}
   const icon=name=>{const n=el('span',null,'p4f-icon');n.setAttribute('aria-hidden','true');n.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+(icons[name]||icons.list)+'</svg>';return n};
   const btn=(text,fn,symbol)=>{const b=el('button');b.type='button';b.onclick=fn;if(symbol)b.append(icon(symbol));b.append(el('span',text));return b};
   const initials=x=>String(x.name||'?').trim().split(/\s+/).slice(0,2).map(n=>n[0]||'').join('').toUpperCase();
@@ -62,11 +64,11 @@
   const numeric=v=>v!==null&&v!==''&&v!==undefined&&Number.isFinite(Number(v))?Number(v):null;
   const fmtDuration=v=>Number.isFinite(v)&&v>=0?Math.floor(v/60)+'m '+Math.floor(v%60)+'s':'—';
   const cleanTestTitle=t=>String(t).replace(/(?:\s*[·|–-]\s*)?\bGrade\s*0?\d+\b/gi,'').replace(/\s*[·|]\s*$/,'').trim();
-  function exportCsv(name,rows){const quote=v=>'"'+String(v??'').replace(/^[=+@\-]/,"'  function normalizeAttempt(doc){").replace(/"/g,'""')+'"';const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+  function exportCsv(name,rows){const quote=v=>'"'+String(v??'').replace(/^[=+@\-]/,m=>"'"+m).replace(/"/g,'""')+'"';const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(quote).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
   function mockPicker(field){
     const select=field.select,trigger=btn('',open,'file');trigger.classList.add('activityPickerTrigger');trigger.lastChild.textContent=select.selectedOptions[0]?.textContent||'All mock tests';select.hidden=true;select.style.display='none';field.wrap.append(trigger);
     function open(){const d=el('dialog',null,'activityPicker p4f-history'),head=el('div',null,'activityPickerHead'),search=searchBox('Search mock test…','Search mock tests'),list=el('div',null,'activityPickerList'),foot=el('div',null,'activityPickerFoot');let value=select.value;
-      head.append(heading('Select Mock Test','check'),btn('×',()=>d.close()));const draw=()=>{list.replaceChildren();for(const o of select.options){if(!o.textContent.toLowerCase().includes(search.input.value.toLowerCase()))continue;const b=btn(o.textContent,()=>{value=o.value;draw()},'file');b.setAttribute('aria-pressed',String(value===o.value));list.append(b)}};search.input.oninput=draw;
+      head.append(heading('Select Mock Test','check'),art('picker'),btn('×',()=>d.close()));const draw=()=>{list.replaceChildren();for(const o of select.options){if(!o.textContent.toLowerCase().includes(search.input.value.toLowerCase()))continue;const b=btn(o.textContent,()=>{value=o.value;draw()},'file');b.setAttribute('aria-pressed',String(value===o.value));list.append(b)}};search.input.oninput=draw;
       const apply=btn('Apply',()=>{select.value=value;d.close();select.dispatchEvent(new Event('change'))},'check');apply.classList.add('p4f-primary');foot.append(btn('Cancel',()=>d.close()),apply);d.append(head,search.wrap,list,foot);document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});draw();d.showModal();}
   }
   function normalizeAttempt(doc){
@@ -208,11 +210,11 @@
     const records=attempts.filter(x=>(!state.chapter||chapterKey(x)===state.chapter)&&(!state.exam||x.testKey===state.exam)&&filter(x)).sort((a,b)=>b.time-a.time);
     const scored=records.filter(x=>Number.isFinite(x.percent)),stats=el('div',null,'p4f-history-stats p4f-mock-stats');
     const avg=list=>list.reduce((n,x)=>n+x.percent,0)/list.length;
-    card(stats,records.length,'Attempts','check');card(stats,new Set(records.map(x=>x.testKey)).size,'Completed sets','book');
-    card(stats,formatPercent(avg(scored)),'Average score','chart');card(stats,formatPercent(scored.length?Math.max(...scored.map(x=>x.percent)):null),'Best score','award');card(stats,formatPercent(scored[0]?.percent),'Latest score','clock');
+    card(stats,records.length,'Attempts','check');card(stats,new Set(records.map(x=>x.testKey)).size,'Completed sets','layers');
+    card(stats,formatPercent(avg(scored)),'Average score','star');card(stats,formatPercent(scored.length?Math.max(...scored.map(x=>x.percent)):null),'Best score','trophy');card(stats,formatPercent(scored[0]?.percent),'Latest score','clock');
     const counted=records.filter(x=>x.counts),answered=counted.reduce((n,x)=>n+x.counts.attempted,0);
-    card(stats,formatPercent(answered?100*counted.reduce((n,x)=>n+x.counts.correct,0)/answered:null),'Answer accuracy','check');
-    const exportBar=el('div',null,'activityExportBar');exportBar.append(btn('Export',()=>exportCsv('mock-performance',[['Test','Date','Score','Total','Percentage'],...records.map(x=>[x.title,date(x.time),x.score,x.total,x.percent])]),'download'));root.append(exportBar,stats,el('small',more?'Showing loaded attempts. Load older records for more history.':'Summary uses recorded attempts matching these filters.'));
+    card(stats,formatPercent(answered?100*counted.reduce((n,x)=>n+x.counts.correct,0)/answered:null),'Answer accuracy','target');
+    const exportBar=el('div',null,'activityExportBar');exportBar.append(btn('Export',()=>exportCsv('mock-performance',[['Test','Date','Score','Total','Percentage'],...records.map(x=>[x.title,date(x.time),x.score,x.total,x.percent])]),'download'));controls.append(exportBar);root.append(stats,el('small',more?'Showing loaded attempts. Load older records for more history.':'Summary uses recorded attempts matching these filters.'));
     if(!records.length){root.append(el('p','No completed mock tests match these filters.','p4f-empty'));return}
     if(scored.length){
       chart(root,scored);
@@ -233,15 +235,18 @@
       const day=el('div',null,'p4f-activity-day'),head=el('div',null,'p4f-activity-day-head');head.append(icon('calendar'),el('strong',dayLabel(d)),el('small',items.length+' attempt'+(items.length===1?'':'s')));day.append(head);
       for(const x of items){
         const item=el('div',null,'p4f-mock-attempt'),top=el('div',null,'p4f-mock-attempt-head'),info=el('div');info.append(el('strong',x.title),el('small',[shortTime(x.time),boardName(x.board),gradeName(x.grade),x.chapter].filter(Boolean).join(' · ')));
-        top.append(info,el('strong',x.score===null?'—':x.score+'/'+x.total+' · '+formatPercent(x.percent),'p4f-mock-score'));item.append(top);if(x.percent!==null){const ring=el('div',null,'activityScoreRing');ring.style.setProperty('--score',Math.max(0,Math.min(100,x.percent))+'%');const center=el('div');center.append(el('strong',formatPercent(x.percent)),el('small',x.score+'/'+x.total));ring.append(center);item.append(ring);}
-        if(x.counts){
-          const track=el('div',null,'p4f-mock-split'),legend=el('div',null,'p4f-mock-legend');
-          for(const [key,value] of [['correct',x.counts.correct],['incorrect',x.counts.incorrect],['unanswered',x.counts.unanswered]]){const part=el('span',null,'p4f-mock-'+key);part.style.width=(100*value/x.total)+'%';track.append(part);const label=el('span',key[0].toUpperCase()+key.slice(1)+' '+value,key);legend.append(label)}
-          track.setAttribute('aria-label','Correct '+x.counts.correct+', incorrect '+x.counts.incorrect+', unanswered '+x.counts.unanswered);item.append(track,legend);
+        top.append(info,el('strong',formatPercent(x.percent),'p4f-mock-score'),btn('Review',openAnalysis,'next'));item.append(top);
+        function openAnalysis(){const d=el('dialog',null,'activityAnalysis p4f-history'),head=el('div',null,'activityAnalysisHead'),title=el('div',null,'activityAnalysisTitle'),summary=el('div',null,'activityAnalysisSummary'),ring=el('div',null,'activityScoreRing'),center=el('div'),counts=el('div',null,'activityAnswerCounts');
+          const exportOne=()=>exportCsv('mock-analysis',[['Test','Date','Score','Total','Percentage'],[x.title,date(x.time),x.score,x.total,x.percent]]);
+          head.append(btn('Back',()=>d.close(),'back'),el('strong','Mock Test Analysis'),btn('Export',exportOne,'download'));
+          if(navigator.share)head.append(btn('Share',()=>navigator.share({title:x.title,text:attemptDetail(x)}).catch(()=>{}),'share'));
+          title.append(icon('check'),info.cloneNode(true),el('small',date(x.time)));
+          ring.style.setProperty('--score',(x.percent??0)+'%');center.append(el('strong',formatPercent(x.percent)),el('small',x.score===null?'—':x.score+'/'+x.total));ring.append(center);
+          for(const [label,value,symbol] of [['Correct',x.counts?.correct,'check'],['Incorrect',x.counts?.incorrect,'target'],['Unanswered',x.counts?.unanswered,'list'],['Time taken',fmtDuration(x.seconds),'clock']]){const line=el('div');line.append(icon(symbol),el('span',label),el('b',String(value??'—')));counts.append(line)}
+          summary.append(ring,counts,art('trophy'));d.append(head,title,summary);
+          if(x.stats.length){const topics=el('section',null,'activityTopics');topics.append(heading('Topic-wise Performance','chart'));for(const [label,v] of x.stats){const row=el('div',null,'activityTopicLine');row.append(icon('layers'),el('strong',label),progressTrack(100*v.correct/v.total),el('b',formatPercent(100*v.correct/v.total)));topics.append(row)}topics.append(art('books'));d.append(topics)}
+          if(x.items.length)d.append(questionReview(x));else d.append(el('small','Question-level details not recorded.'));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
         }
-        item.append(el('small',[x.counts?.attempted>0?'Accuracy '+formatPercent(100*x.counts.correct/x.counts.attempted):'',Number.isFinite(x.seconds)&&x.seconds>=0?'Time '+fmtDuration(x.seconds):''].filter(Boolean).join(' · ')));
-        if(x.stats.length){const details=el('details');details.append(el('summary','Topic / difficulty breakdown'));for(const [label,v] of x.stats){const row=el('div',null,'p4f-topic-row');row.append(el('small',label+': '+v.correct+'/'+v.total+' · '+formatPercent(100*v.correct/v.total)),progressTrack(100*v.correct/v.total));details.append(row)}item.append(details)}
-        if(x.items.length)item.append(questionReview(x));else item.append(el('small','Question-level details not recorded.'));
         day.append(item);
       }root.append(day);
     }
@@ -271,14 +276,14 @@
     function draw(){
       if(!valid())return;
       root.replaceChildren();
-      const header=el('div',null,'p4f-history-heading'),identity=person({...profile,name:profile.name||'My activity'});if(profile.email)identity.children[1].append(el('small',profile.email));header.append(identity,btn('Refresh',()=>render(root,options),'refresh'));root.append(header);
+      const header=el('div',null,'p4f-history-heading'),identity=person({...profile,name:profile.name||'My activity'});if(profile.email)identity.children[1].append(el('small',profile.email));header.append(identity,btn('Refresh',()=>render(root,options),'refresh'));if(filter==='assessment'){const compact=el('details',null,'activityProfileFold');compact.append(el('summary',profile.name||'My activity'),header);root.append(compact)}else root.append(header);
       if(errors.length===initial.length-(student?0:1)){root.append(el('p','Activity history unavailable. Check access, Firebase rules and your connection.','p4f-history-error'));return}
       const stats=el('div',null,'p4f-history-stats'),last=events.find(x=>x.kind==='sign-in');
       card(stats,date(last?.time),'Latest recorded sign-in','login');card(stats,days.length,'Recorded learning days','calendar');
-      if(student)card(stats,attempts.length+(moreAttempts?'+':''),'Mock attempts loaded','chart');else card(stats,events.filter(x=>x.kind==='generation').length+(moreEvents?'+':''),'AI generations loaded','ai');root.append(stats);
-      root.append(el('small',(profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
+      if(student)card(stats,attempts.length+(moreAttempts?'+':''),'Mock attempts loaded','chart');else card(stats,events.filter(x=>x.kind==='generation').length+(moreEvents?'+':''),'AI generations loaded','ai');if(filter!=='assessment')root.append(stats);
+      if(filter!=='assessment')root.append(el('small',(profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
       if(errors.length)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
-      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;draw()},({learn:'book',assessment:'chart',all:'list',ai:'ai',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}root.append(tabs);
+      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}root.append(tabs);
       dateBounds(root,state,draw);
       const range=x=>inRange(x,state);
       if(filter==='assessment')renderMocks(root,attempts,moreAttempts,range,state,draw);
@@ -299,27 +304,27 @@
     const rosterRef=t=>fs.collection(db,'teachingAssignments',t,'students');
     const valid=()=>isCurrent()&&root.isConnected;
     let mode=role==='admin'||role==='teacher'?'students':'mine',revision=0;
-    const directoryHeading=el('h2',role==='admin'?'Activity history':role==='teacher'?'Class activity':'My activity history','p4f-directory-title');
+    const directoryHeading=el('div',null,'activityHero'),heroText=el('div');heroText.append(el('h2','Activity'),el('small','Users, mock tests and platform activity'));directoryHeading.append(icon('users'),heroText,art('student'));
     const tabs=el('div',null,'p4f-history-tabs p4f-directory-tabs'),content=el('div',null,'p4f-history-content');
     root.replaceChildren(directoryHeading,tabs,content);
-    const nav=role==='admin'?[['students','Students','users'],['teachers','Teachers','book']]:role==='teacher'?[['students','My students','users'],['mine','My activity','clock']]:[];
+    const nav=role==='admin'?[['students','Students','users'],['teachers','Teachers','cap']]:role==='teacher'?[['students','My students','users'],['mine','My activity','clock']]:[];
     if(!nav.length)tabs.hidden=true;
     function listPeople(items,rev){
       if(!valid()||revision!==rev)return;
       content.replaceChildren();
       const list=el('div',null,'p4f-person-list'),info=el('small'),head=el('div',null,'activityColumns');
-      let selected=null,sort='name',direction=1,selectionRevision=0;
-      const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});const toolbar=el('div',null,'activityExportBar');toolbar.append(info,btn('Export',()=>exportCsv(mode,[['Name','Grade','Board','Status'],...items.filter(matches).map(x=>[x.name,x.grade,x.board,x.status])]),'download'));content.append(toolbar,head,list);
+      let selected=null,sort='name',direction=1,selectionRevision=0;const checked=new Set();
+      const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});const toolbar=el('div',null,'activityExportBar');toolbar.append(info,btn('Export',()=>exportCsv(mode,[['Name','Grade','Board','Status'],...items.filter(x=>matches(x)&&(!checked.size||checked.has(x.uid))).map(x=>[x.name,x.grade,x.board,x.status])]),'download'));content.append(toolbar,head,list);
       function drawPeople(){
-        const token=++selectionRevision;head.replaceChildren();list.replaceChildren();
-        for(const key of ['name','grade','board','status']){const button=btn(key[0].toUpperCase()+key.slice(1)+(sort===key?(direction===1?' ↑':' ↓'):' ↕'),()=>{direction=sort===key?-direction:1;sort=key;drawPeople()});head.append(button)}
+        const token=++selectionRevision;head.replaceChildren();list.replaceChildren();const all=el('input');all.type='checkbox';all.setAttribute('aria-label','Select all visible users');all.checked=items.filter(matches).length>0&&items.filter(matches).every(x=>checked.has(x.uid));all.onchange=()=>{items.filter(matches).forEach(x=>all.checked?checked.add(x.uid):checked.delete(x.uid));drawPeople()};head.append(all);
+        for(const key of ['name','grade','board','status']){const button=btn(key[0].toUpperCase()+key.slice(1)+(sort===key?(direction===1?' ↑':' ↓'):' ↕'),()=>{direction=sort===key?-direction:1;sort=key;drawPeople()});head.append(button)}head.append(el('span','Activity'));
         const found=items.filter(matches).sort((a,b)=>direction*String(a[sort]||'').localeCompare(String(b[sort]||''),undefined,{numeric:true,sensitivity:'base'}));
         info.textContent=found.length+' of '+items.length+' '+(mode==='teachers'?'teachers':'students');
         if(!found.length)list.append(el('p',items.length?'No matching accounts.':role==='teacher'?'No students assigned.':'No accounts found.','p4f-empty'));
         for(const x of found){
           const wrap=el('div',null,'activityUser'),button=btn('',()=>{selected=selected===x.uid?null:x.uid;drawPeople()});
           button.className='activityUserRow';button.setAttribute('aria-expanded',String(selected===x.uid));
-          const identity=el('span',null,'activityIdentity');identity.append(avatar(x),el('strong',x.name||'Unnamed'));const status=el('span',x.status?x.status[0].toUpperCase()+x.status.slice(1):'—','activityStatus');status.dataset.status=x.status||'';button.replaceChildren(identity,el('span',x.grade||'—','activityGrade'),el('span',String(x.board||'—').replace('CBSE with IIT Foundation','CBSE + IIT')),status,icon('next'));wrap.append(button);list.append(wrap);
+          const identity=el('span',null,'activityIdentity');identity.append(avatar(x),el('strong',x.name||'Unnamed'));const status=el('span',x.status?x.status[0].toUpperCase()+x.status.slice(1):'—','activityStatus');status.dataset.status=x.status||'';button.replaceChildren(identity,el('span',x.grade||'—','activityGrade'),el('span',String(x.board||'—').replace('CBSE with IIT Foundation','CBSE + IIT')),status,icon('chart'));const check=el('input');check.type='checkbox';check.checked=checked.has(x.uid);check.setAttribute('aria-label','Select '+x.name);check.onchange=()=>{check.checked?checked.add(x.uid):checked.delete(x.uid);drawPeople()};wrap.append(check,button);list.append(wrap);
           if(selected===x.uid){const pane=el('div',null,'activityInline');content.replaceChildren(btn('Back to '+mode,()=>{selected=null;listPeople(items,rev)},'back'),pane);render(pane,{fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected});}
         }
       }drawPeople();
