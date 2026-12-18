@@ -91,7 +91,7 @@ function history(parent,kind='recent'){
       if(write('stars',saved?rest:[{...x,at:Date.now()},...rest])){parent.replaceChildren();history(parent,kind)}
     });
     star.setAttribute('aria-label',saved?'Remove favourite':'Save favourite');
-    line.append(action(caption(x),()=>resume(x)),star);parent.append(line);
+    if(ui.admin){line.classList.add('hubRecentRow');const open=action('',()=>resume(x),'hubRecentOpen');const icon=el('span','', 'hubRecentIcon');icon.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h6l2 2h8v14H4zM8 11h8M8 15h6"/></svg>';const info=el('span');const parts=caption(x).split(' · ');info.append(el('strong',parts[1]||parts[0]),el('small',[parts[0],...parts.slice(2)].join(' · ')));open.append(icon,info);star.classList.add('hubMiniAction');line.append(open,star)}else line.append(action(caption(x),()=>resume(x)),star);parent.append(line);
   }
 }
 function mistakes(parent){
@@ -181,7 +181,7 @@ function showPosts(parent){
   const seen=new Set(read('seen'));parent.replaceChildren();
   if(error)parent.append(el('p',error));
   const posts=activePosts();
-  if(!posts.length&&!error)parent.append(el('p','No current announcements.'));
+  if(!posts.length&&!error){const empty=el('div',undefined,'hubEmptyNews');empty.append(el('strong','No announcements'),el('small','New notices will appear here.'));parent.append(empty);}
   if(posts.some(x=>!seen.has(postKey(x)))){
     const header=el('div',undefined,'p4f-history-heading');header.append(el('strong',posts.filter(x=>!seen.has(postKey(x))).length+' unread'),action('Mark all read',()=>{write('seen',[...new Set([...posts.map(postKey),...read('seen')])].slice(0,500));updateOnly()}));parent.append(header);
   }
@@ -432,18 +432,21 @@ function availability(parent){
   parent.prepend(start);
 }
 function health(parent){
-  const rows=[...checks.values()].filter(x=>x.done).map(x=>x.result).sort((a,b)=>Number(a.status==='Available')-Number(b.status==='Available')||b.ms-a.ms);
-  parent.append(el('p','This session · '+rows.length+' file checks · '+rows.filter(x=>x.status==='Missing').length+' missing. Times measure file header requests on this device.'));
-  const assets=frame()?.performance?.getEntriesByType('resource')?.filter(x=>x.name.startsWith(location.origin+'/boards/'))||[];
-  const timing=frame()?.performance?.getEntriesByType('navigation')?.[0];
-  if(timing?.loadEventEnd)parent.append(el('p','Learning page loaded in '+Math.round(timing.loadEventEnd)+' ms on this device.'));
-  if(assets.length){
-    const latest=box('Recent chapter downloads',parent);
-    for(const asset of assets.slice(-12).reverse())latest.append(el('p',Math.round(asset.duration)+' ms · '+new URL(asset.name).pathname));
-  }
-  if(!rows.length)parent.append(el('p','Open Learn or run Content availability to check files.'));
-  for(const r of rows)parent.append(el('p',r.status+' · '+r.ms+' ms · '+r.url.replace('/boards/','')));
-  parent.prepend(action('Refresh results',()=>{parent.replaceChildren();health(parent)}));
+ const rows=[...checks.values()].filter(x=>x.done).map(x=>x.result);
+ const assets=frame()?.performance?.getEntriesByType('resource')?.filter(x=>x.name.startsWith(location.origin+'/boards/'))||[];
+ const timing=frame()?.performance?.getEntriesByType('navigation')?.[0];
+ const metrics=el('div',undefined,'hubHealthMetrics');
+ for(const [label,value] of [['Files checked',rows.length],['Missing',rows.filter(x=>x.status==='Missing').length],['Page load',timing?.loadEventEnd?Math.round(timing.loadEventEnd)+' ms':'—']]){
+ const card=el('div');card.append(el('small',label),el('strong',String(value)));metrics.append(card)}
+ parent.append(metrics);
+ const refresh=action('↻',()=>{parent.replaceChildren();health(parent)},'hubMiniAction');refresh.title='Refresh results';refresh.setAttribute('aria-label','Refresh results');
+ const header=el('div',undefined,'hubCompactHeading');header.append(el('strong','Recent chapter downloads'),refresh);parent.append(header);
+ for(const asset of assets.slice(-12).reverse()){
+ const path=new URL(asset.name).pathname,parts=path.split('/').filter(Boolean),line=el('div',undefined,'hubHealthRow'),info=el('div');
+ info.append(el('strong',parts.at(-1)),el('small',parts.slice(1,-1).join(' / ')));line.append(info,el('span',Math.round(asset.duration)+' ms'));line.title=path;parent.append(line)}
+ for(const r of rows){const line=el('div',undefined,'hubHealthRow');line.append(el('small',r.url.replace('/boards/','')),el('span',r.status+' · '+r.ms+' ms'));parent.append(line)}
+ if(!rows.length&&!assets.length)parent.append(el('small','Open Learn or run Content availability to check files.'));
+ parent.append(el('small','Session measurements on this device.'));
 }
 function whatsNew(parent){
   parent.replaceChildren();
@@ -496,11 +499,11 @@ function page(id){
     return;
   }
   const grid=ui.group(ui.admin?'Platform tools':ui.teacher?'Classroom':'My Space');
-  const target=box('');
+  const target=box('');target.hidden=true;
   const tool=(name,icon,fn)=>grid.append(ui.button(name,icon,()=>{
-    target.replaceChildren();const body=el('div');
+    target.hidden=false;target.replaceChildren();const body=el('div');
     if(ui.admin){
-      const header=el('div');header.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px';
+      const header=el('div',undefined,'hubCompactHeading');
       const back=action('←',()=>ui.render());back.title='Back to Manage';back.setAttribute('aria-label','Back to Manage');back.style.cssText='width:32px;min-height:32px;padding:0;border-radius:9px;background:#ede9fe;color:#6327bd;font-size:20px';
       const title=el('h2',name);title.style.margin='0';header.append(back,title);target.append(header,body);
       for(const child of [...ui.home.children])if(child!==target){child.hidden=true;child.style.display='none';}
@@ -524,7 +527,7 @@ function page(id){
   else tool('My mistakes',8,mistakes);
   tool('Recently viewed',6,p=>history(p));
   tool('Favourites','bookmark',p=>history(p,'stars'));
-  grid.append(ui.button('What’s new','bell',()=>ui.go('news')));
+  grid.append(ui.button('What’s new','bell',()=>{newsMode='updates';ui.go('news')}));
   if(!ui.admin)grid.append(ui.button('Bookmarks',2,()=>ui.go('bookmarksPanel')));
   const state=el('small',syncStatus);
   state.id='hubSyncState';
