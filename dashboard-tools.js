@@ -157,18 +157,23 @@ function updateOnly(){
   const banner=ui.home.querySelector('[data-banner]');
   if(banner)intro(banner);
 }
+let newsMode='announcements';
 function intro(parent){
-  const latest=activePosts()[0];parent.replaceChildren();
-  if(latest)parent.append(action(latest.title+'  →',()=>ui.go('news'),'hubBanner'));
-  else parent.append(action('Announcements & what’s new →',()=>ui.go('news')));
+ const latest=activePosts()[0];parent.replaceChildren();parent.className='hubNewsQuick';
+ for(const [mode,title,detail,path] of [['announcements','Announcements',latest?latest.title:'Notices','M3 11l13-5v12L3 13z M7 14l2 6h3l-2-5 M19 8l2-2 M19 16l2 2'],['updates','What’s new','Resource updates','M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z']]){
+ const button=action('',()=>{newsMode=mode;ui.go('news')},'hubNewsTile');
+ const icon=el('span');icon.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="'+path+'"/></svg>';
+ const info=el('span');info.append(el('strong',title),el('small',detail));button.append(icon,info);parent.append(button);
+ }
 }
+const newsStyle=el('style');newsStyle.textContent='#roleHome .hubNewsQuick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}html body #roleHome .hubNewsTile{display:flex!important;align-items:center!important;gap:7px!important;min-height:44px!important;padding:6px!important;margin:0!important;text-align:left!important;border-radius:10px!important;background:var(--wash)!important;color:var(--ink)!important}#roleHome .hubNewsTile>span:first-child{display:grid;place-items:center;flex:0 0 30px;height:30px;background:#ede9fe;color:#6d28d9;border-radius:8px}#roleHome .hubNewsTile>span:last-child{min-width:0;display:flex;flex-direction:column}#roleHome .hubNewsTile strong{font-size:12px}#roleHome .hubNewsTile small{font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}';document.head.append(newsStyle);
 function summary(){
   if(!user)return;
   const row=el('div',undefined,'hubStart'),latest=read('recent')[0];
   const top=el('div');top.dataset.banner='';intro(top);
   const lead=action('',()=>resume(latest),'hubResume');
   lead.append(el('strong',latest?(ui.teacher?'Continue teaching':'Continue learning'):'Open learning resources'),el('small',latest?caption(latest):'Choose a chapter in Learn'));
-  row.append(lead,top);
+  if(ui.admin)row.append(top);else row.append(lead,top);
   if(!ui.admin&&!ui.teacher)row.append(el('strong',streak()+' day learning streak','hubStreak'));
   ui.home.append(row);
 }
@@ -486,9 +491,8 @@ async function assignmentPage(parent){
 function page(id){
   if(!user)return;
   if(id==='news'){
-    const news=box('Announcements');news.dataset.news='';showPosts(news);
-    if(!ui.teacher)ui.home.append(action(ui.admin?'Registration and change notifications':'Account notifications',()=>ui.go('notificationsPanel')));
-    const latest=box('What’s new');latest.dataset.updates='';whatsNew(latest);
+    if(newsMode==='updates'){const latest=box('What’s new');latest.dataset.updates='';whatsNew(latest);}
+    else {const news=box('Announcements');news.dataset.news='';showPosts(news);if(!ui.teacher)ui.home.append(action(ui.admin?'Registration and change notifications':'Account notifications',()=>ui.go('notificationsPanel')));}
     return;
   }
   const grid=ui.group(ui.admin?'Platform tools':ui.teacher?'Classroom':'My Space');
