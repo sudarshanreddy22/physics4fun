@@ -501,23 +501,29 @@ html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:in
   function changeSections(delta){
     const count=number('#ps-section-count'),next=count+delta;
     if(next<minSections()||next>MAX_SECTIONS)return;
-    const target=slots().length;
     syncSections();
     if(delta<0)sectionData.splice(next);
     else sectionData[count]={name:'Descriptive Questions',type:'Short answer',count:1,marks:2,subparts:1};
     $('#ps-section-count').value=next;renderSections();total();
-    if(target>=next+minSections()&&target<=LIMIT){totalSelect.value=String(target);totalSelect.onchange()}
+    // Preserve entered quantities when adding or removing a section; totals follow the actual rows.
   }
   $('#ps-section-minus').onclick=()=>changeSections(-1);
   $('#ps-section-plus').onclick=()=>changeSections(1);
   root.querySelectorAll('[name=examType]').forEach(x=>x.addEventListener('change',refreshBoard));
   root.querySelectorAll('[name=sectionStyle],[name=kind]').forEach(x=>x.addEventListener('change',total));
   ['#ps-mcq-count','#ps-mcq-marks','#ps-ar-count','#ps-ar-marks'].forEach(id=>$(id).addEventListener('input',total));
+  function markingRows(){
+    const result=[];
+    const add=(type,count,marks,section,sectionName,subparts=1)=>result.push({type,count:safeCount(count),marks:safeMarks(marks),section,sectionName,subparts});
+    if(hasObj()){
+      add('MCQ',number('#ps-mcq-count'),number('#ps-mcq-marks'),'A',isIIT()?'Multiple-choice questions':'Objective questions');
+      if(!isIIT())add('Assertion–reason',number('#ps-ar-count'),number('#ps-ar-marks'),'A','Objective questions');
+    }
+    if(hasDesc())sectionSettings().forEach((s,i)=>add(s.type,s.count,s.marks,String.fromCharCode((hasObj()?66:65)+i),s.name.trim(),s.subparts));
+    return result;
+  }
   function slots(){
-    const add=(type,count,marks,section,sectionName,subparts=1)=>Array.from({length:safeCount(count)},()=>({type,marks:safeMarks(marks),section,sectionName,subparts}));
-    const objective=add('MCQ',number('#ps-mcq-count'),number('#ps-mcq-marks'),'A',isIIT()?'Multiple-choice questions':'Objective questions');
-    if(isIIT())return objective;
-    return [...(hasObj()?[...objective,...add('Assertion–reason',number('#ps-ar-count'),number('#ps-ar-marks'),'A','Objective questions')]:[]),...(hasDesc()?sectionSettings().flatMap((s,i)=>add(s.type,s.count,s.marks,String.fromCharCode((hasObj()?66:65)+i),s.name.trim(),s.subparts)):[])];
+    return markingRows().flatMap(({count,...slot})=>Array.from({length:count},()=>({...slot})));
   }
   function summary(list){return list.length+' questions · '+list.reduce((n,q)=>n+Number(q.marks||0),0)+' marks';}
   const totalSelect=$('#ps-total-count');
@@ -544,7 +550,7 @@ html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:in
     }total();
   };
   function total(){
-    const plan=slots(), marks=plan.reduce((n,q)=>n+q.marks,0);
+    const marking=markingRows(), plan=marking.flatMap(({count,...slot})=>Array.from({length:count},()=>slot)), marks=marking.reduce((n,q)=>n+q.count*q.marks,0);
     $('#ps-question-total').textContent=plan.length;totalSelect.value=plan.length>=1&&plan.length<=LIMIT?String(plan.length):'';
     $('#ps-mark-total').textContent=String(marks);
     $('#ps-question-stat').classList.toggle('ps-over',plan.length>LIMIT||plan.length===0);
@@ -552,8 +558,8 @@ html body #paperStudio#paperStudio .ps-equals-cell::before{content:'= ';color:in
     $('#ps-section-display').textContent=number('#ps-section-count');
     $('#ps-section-minus').disabled=number('#ps-section-count')<=minSections();
     $('#ps-section-plus').disabled=number('#ps-section-count')>=MAX_SECTIONS;
-    $('#ps-mcq-total').textContent=safeCount(number('#ps-mcq-count'))*safeMarks(number('#ps-mcq-marks'))+' marks';
-    $('#ps-ar-total').textContent=safeCount(number('#ps-ar-count'))*safeMarks(number('#ps-ar-marks'))+' marks';
+    $('#ps-mcq-total').textContent=(marking.find(q=>q.type==='MCQ')?.count*marking.find(q=>q.type==='MCQ')?.marks||0)+' marks';
+    $('#ps-ar-total').textContent=(marking.find(q=>q.type==='Assertion–reason')?.count*marking.find(q=>q.type==='Assertion–reason')?.marks||0)+' marks';
     descControls.forEach((c,i)=>{c.badge.textContent=sectionLetter(i+(hasObj()?1:0)).replace(/^Section /,'');c.subtotal.textContent=String(safeCount(c.count.value)*safeMarks(c.marks.value));c.sub.textContent=safeCount(c.count.value)+' Q · '+safeCount(c.count.value)*safeMarks(c.marks.value)+' M';});
     $('#ps-limit').textContent=plan.length>LIMIT?'Reduce the total to 30 questions or fewer.':'Maximum 30 questions per draft.';
   }
