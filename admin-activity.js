@@ -127,6 +127,25 @@
   }
   const plain=v=>String(v??'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/?[a-z][a-z0-9]*(?:\s+[^>]*)?>/gi,'').trim();
   function answerText(q,key){if(key===null||key===undefined||key==='')return 'Not answered';const opts=q.options;const value=Array.isArray(opts)?opts[/^\d+$/.test(String(key))?Number(key):'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(String(key).toUpperCase())]:opts?.[key];return plain(value==null?key:typeof value==='object'?value.text??value.label??key:value)}
+  let mathQueue=Promise.resolve(),mathLoad;
+  function queueMath(node){
+    mathQueue=mathQueue.catch(()=>{}).then(async()=>{
+      if(!node.isConnected)return;
+      if(!g.MathJax?.typesetPromise){
+        if(!mathLoad)mathLoad=(async()=>{
+          const existing=document.querySelector('script[src*="mathjax"][src*="tex-"]');
+          if(existing){if(!g.MathJax?.startup?.promise)await new Promise((resolve,reject)=>{existing.addEventListener('load',resolve,{once:true});existing.addEventListener('error',reject,{once:true});setTimeout(resolve,5000)});}
+          else{
+            g.MathJax=g.MathJax||{options:{enableMenu:false}};
+            await new Promise((resolve,reject)=>{const script=el('script');script.src='https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js';script.onload=resolve;script.onerror=reject;document.head.append(script)});
+          }
+          await g.MathJax?.startup?.promise;
+        })().catch(e=>{mathLoad=null;throw e});
+        await mathLoad;
+      }
+      if(node.isConnected)await g.MathJax?.typesetPromise?.([node]);
+    }).catch(e=>console.warn('Activity math rendering unavailable',e));
+  }
   function questionReview(x){
     const details=el('details',null,'p4f-question-review'),body=el('div',null,'p4f-review-body');details.append(el('summary','Question-by-question review'),body);
     let initialized=false;
@@ -134,17 +153,39 @@
       if(!details.open||initialized)return;initialized=true;
       const questions=x.items.map((q,i)=>({q:q||{},i,status:q?.selected===null||q?.selected===undefined||q?.selected===''?'unanswered':q.correct===true?'correct':q.correct===false?'incorrect':'unknown'}));
       if(!questions.some(({q})=>q.question)){body.append(el('p','Question-level details were not recorded for this attempt.','p4f-empty'));return}
-      const filter=pick('Questions',[['','All questions'],['incorrect','Incorrect'],['unanswered','Unanswered'],['correct','Correct']]),list=el('div',null,'p4f-question-list');body.append(filter.wrap,list);
-      function draw(){list.replaceChildren();for(const {q,i,status} of questions.filter(x=>!filter.select.value||x.status===filter.select.value)){
-        const row=el('div',null,'p4f-review-question'),head=el('div',null,'p4f-review-head');
+      const tabs=el('div',null,'p4f-history-tabs'),matrix=el('div'),list=el('div',null,'p4f-question-list');
+      matrix.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin:8px 0';
+      body.append(tabs,matrix,list);
+      let filter='',selected=0;
+      function draw(){
+        const visible=questions.filter(x=>!filter||x.status===filter);
+        if(!visible.some(x=>x.i===selected))selected=visible[0]?.i;
+        tabs.replaceChildren();matrix.replaceChildren();list.replaceChildren();
+        for(const [key,label] of [['','All'],['correct','Correct'],['incorrect','Incorrect'],['unanswered','Skipped']]){
+          const button=btn(label,()=>{filter=key;draw()});button.setAttribute('aria-pressed',String(filter===key));button.style.cssText='min-width:0;padding:5px;font-size:12px';tabs.append(button);
+        }
+        for(const item of visible){
+          const button=btn(String(item.i+1),()=>{selected=item.i;draw()});
+          button.style.cssText='min-width:32px;padding:5px;border-radius:7px;background:'+(item.status==='correct'?'#dcf4e8':item.status==='incorrect'?'#fce3e6':'#eeeaf5')+';color:'+(item.status==='correct'?'#166534':item.status==='incorrect'?'#991b1b':'#55446e')+';outline:'+(selected===item.i?'2px solid #854ce2':'none');
+          button.setAttribute('aria-pressed',String(selected===item.i));button.setAttribute('aria-label','Question '+(item.i+1)+' '+item.status);matrix.append(button);
+        }
+        const item=visible.find(x=>x.i===selected);
+        if(!item){list.append(el('p','No questions match this filter.','p4f-empty'));return}
+        const {q,i,status}=item,row=el('div',null,'p4f-review-question'),head=el('div',null,'p4f-review-head');
         head.append(el('b','Q'+(i+1)),el('span',({correct:'Correct',incorrect:'Incorrect',unanswered:'Unanswered',unknown:'Not recorded'})[status],'p4f-status '+status));
         row.append(head,el('strong',plain(q.question)||'Question text not recorded'));
         if(q.topic||q.difficulty)row.append(el('small',[q.topic,q.difficulty].filter(Boolean).join(' · ')));
-        row.append(el('p','Student answer: '+answerText(q,q.selected),'p4f-answer '+status));
-        if(q.answer!==undefined&&q.answer!==null&&q.answer!=='')row.append(el('p','Correct answer: '+answerText(q,q.answer),'p4f-answer correct'));
-        if(q.explanation)row.append(el('small',plain(q.explanation)));list.append(row);
-      }if(!list.children.length)list.append(el('p','No questions match this filter.','p4f-empty'))}
-      filter.select.onchange=draw;draw();
+        const answers=el('div');answers.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';
+        answers.append(el('p','Student answer: '+answerText(q,q.selected),'p4f-answer '+status));
+        if(q.answer!==undefined&&q.answer!==null&&q.answer!=='')answers.append(el('p','Correct answer: '+answerText(q,q.answer),'p4f-answer correct'));
+        row.append(answers);
+        if(q.explanation)row.append(el('small',plain(q.explanation)));
+        const nav=el('div',null,'p4f-history-tabs'),pos=visible.indexOf(item);
+        const prev=btn('Previous',()=>{selected=visible[pos-1].i;draw()},'back'),next=btn('Next',()=>{selected=visible[pos+1].i;draw()},'next');
+        prev.disabled=pos===0;next.disabled=pos===visible.length-1;nav.append(prev,next);row.append(nav);list.append(row);
+        queueMath(row);
+      }
+      draw();
     };return details;
   }
   function renderMocks(root,attempts,more,filter,state,draw){
