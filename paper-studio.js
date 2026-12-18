@@ -146,6 +146,23 @@ html body #paperStudio#paperStudio #ps-total-count{width:60px!important}
 html body #paperStudio#paperStudio .ps-panel,html body #paperStudio#paperStudio .ps-section-card{padding:6px!important;margin-block:4px!important}
 html body #paperStudio#paperStudio .ps-section-grid{gap:4px!important}
 html body #paperStudio#paperStudio .ps-pattern-row{padding:4px!important}
+
+html body #paperStudio#paperStudio .ps-form{grid-template-columns:minmax(0,1fr)!important;gap:0!important}
+html body #paperStudio#paperStudio .ps-form .ps-form-row,html body #paperStudio#paperStudio .ps-pattern-row{display:grid!important;grid-template-columns:92px minmax(0,1fr)!important;align-items:center!important;gap:7px!important;min-width:0!important;padding:4px 0!important}
+html body #paperStudio#paperStudio .ps-form-row[hidden]{display:none!important}
+html body #paperStudio#paperStudio .ps-form-row>.ps-row-label{margin:0!important;align-self:center!important;text-align:left!important}
+html body #paperStudio#paperStudio .ps-form-row :is(input:not([type=radio]),select){min-height:30px!important;padding:4px 7px!important}
+html body #paperStudio#paperStudio .ps-form .ps-radios{display:flex!important;flex-wrap:wrap!important;gap:3px!important;align-items:center!important}
+html body #paperStudio#paperStudio .ps-form .ps-radios label{white-space:nowrap!important;font-size:11px!important;min-height:24px!important;padding:2px 4px!important}
+html body #paperStudio#paperStudio .ps-form .ps-grade-picks{max-width:245px}
+html body #paperStudio#paperStudio .ps-section-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:end!important}
+html body #paperStudio#paperStudio .ps-section-grid .ps-descriptive-fields{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+html body #paperStudio#paperStudio .ps-section-grid label{gap:2px!important}
+html body #paperStudio#paperStudio .ps-section-grid :is(input,select){min-height:30px!important;height:30px!important;padding:4px 6px!important}
+html body #paperStudio#paperStudio .ps-panel-title{margin-bottom:3px!important}
+html body #paperStudio#paperStudio .ps-totals-inline{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;align-items:center}
+html body #paperStudio#paperStudio .ps-totals-inline .ps-form-row{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;justify-content:space-between!important}
+html body #paperStudio#paperStudio .ps-totals-inline .ps-row-label{font-size:11px!important;white-space:normal!important}
 </style>
 <fieldset>
 <div id="ps-create-view">
@@ -163,15 +180,14 @@ html body #paperStudio#paperStudio .ps-pattern-row{padding:4px!important}
 <div class="ps-form-row ps-full ps-grade-row"><span class="ps-row-label" id="ps-grade-label">Class</span><div class="ps-grade-picks" role="radiogroup" aria-labelledby="ps-grade-label"><label><input type="radio" name="grade" value="6"><span>6</span></label><label><input type="radio" name="grade" value="7"><span>7</span></label><label><input type="radio" name="grade" value="8"><span>8</span></label><label><input type="radio" name="grade" value="9" checked><span>9</span></label><label><input type="radio" name="grade" value="10"><span>10</span></label><label><input type="radio" name="grade" value="11"><span>11</span></label><label><input type="radio" name="grade" value="12"><span>12</span></label><details class="ps-extra"><summary>1–5</summary><div class="ps-grade-picks"><label><input type="radio" name="grade" value="1"><span>1</span></label><label><input type="radio" name="grade" value="2"><span>2</span></label><label><input type="radio" name="grade" value="3"><span>3</span></label><label><input type="radio" name="grade" value="4"><span>4</span></label><label><input type="radio" name="grade" value="5"><span>5</span></label></div></details></div></div>
 <label class="ps-form-row"><span class="ps-row-label">Subject</span><input name="subject" value="Physics" required maxlength="60"></label>
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-exam-label">Exam name</span><div class="ps-exam-controls"><select id="ps-exam-preset" aria-labelledby="ps-exam-label"></select><input name="exam" aria-label="Custom exam name" maxlength="80" required hidden></div></div>
-<details class="ps-extra ps-full"><summary>More settings · File name &amp; labels</summary><label class="ps-form-row ps-full"><span class="ps-row-label">File name</span><input name="fileName" maxlength="100" placeholder="e.g. Grade 9 – Vectors Test"></label><div id="ps-label-settings"></div></details>
+<details class="ps-extra ps-full"><summary>Additional settings</summary><label class="ps-form-row ps-full"><span class="ps-row-label">File name</span><input name="fileName" maxlength="100" placeholder="e.g. Grade 9 – Vectors Test"></label><small>Leave blank to use the automatic file name.</small><div id="ps-label-settings"><div class="ps-form-row ps-pattern-row" id="ps-section-style"><span class="ps-row-label" id="ps-section-style-label">Section labels</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-section-style-label"><label><input type="radio" name="sectionStyle" value="letters" checked>A, B, C, D</label><label><input type="radio" name="sectionStyle" value="roman">I, II, III, IV</label></div></div></div></details>
 <label class="ps-form-row"><span class="ps-row-label">Chapter</span><input name="topics" placeholder="Motion in a Plane" required maxlength="300"></label>
 <label class="ps-form-row"><span class="ps-row-label">Subtopic</span><input name="subtopic" placeholder="Vectors, projectile motion" maxlength="200"></label>
 <div class="ps-form-row ps-full"><span class="ps-row-label" id="ps-level-label">Difficulty</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-level-label"><label><input type="radio" name="level" value="Easy">Easy</label><label><input type="radio" name="level" value="Moderate">Moderate</label><label><input type="radio" name="level" value="Difficult">Difficult</label><label><input type="radio" name="level" value="Mixed" checked>Mix</label></div></div>
-<div class="ps-form-row" id="ps-question-stat"><label class="ps-row-label" for="ps-total-count">No. of questions</label><select id="ps-total-count" aria-label="Total number of questions"><option value="">Choose</option></select><strong id="ps-question-total" hidden>0</strong></div>
-<div class="ps-form-row ps-marks-row"><span class="ps-row-label">Total marks</span><strong id="ps-mark-total" aria-live="polite">0</strong></div>
+<div class="ps-totals-inline ps-full"><div class="ps-form-row" id="ps-question-stat"><label class="ps-row-label" for="ps-total-count">No. of questions</label><select id="ps-total-count" aria-label="Total number of questions"><option value="">Choose</option></select><strong id="ps-question-total" hidden>0</strong></div><div class="ps-form-row ps-marks-row"><span class="ps-row-label">Total marks</span><strong id="ps-mark-total" aria-live="polite">0</strong></div></div>
 </div>
 <details class="ps-pattern" id="ps-pattern"><summary><span>Question types &amp; marks</span><small id="ps-mode" class="ps-mode"></small></summary>
-<div class="ps-form-row ps-pattern-row" id="ps-section-style"><span class="ps-row-label" id="ps-section-style-label">Section labels</span><div class="ps-radios" role="radiogroup" aria-labelledby="ps-section-style-label"><label><input type="radio" name="sectionStyle" value="letters" checked>A, B, C, D</label><label><input type="radio" name="sectionStyle" value="roman">I, II, III, IV</label></div></div>
+
 <div class="ps-panel" id="ps-objective">
 <div class="ps-panel-title"><span class="ps-section-number" id="ps-objective-no">Section A</span><strong>Objective questions</strong></div>
 <div class="ps-choice-labels" role="group" aria-label="MCQ option labels"><span>Option labels</span><label><input type="radio" name="optionStyle" value="letters" checked> A B C D</label><label><input type="radio" name="optionStyle" value="numbers"> 1 2 3 4</label></div>
@@ -486,7 +502,11 @@ html body #paperStudio#paperStudio .ps-pattern-row{padding:4px!important}
     descControls.forEach((c,i)=>{c.badge.textContent=sectionLetter(i+1);c.subtotal.textContent=safeCount(c.count.value)*safeMarks(c.marks.value)+' marks';c.sub.textContent=safeCount(c.count.value)+' Q · '+safeCount(c.count.value)*safeMarks(c.marks.value)+' M';});
     $('#ps-limit').textContent=plan.length>LIMIT?'Reduce the total to 30 questions or fewer.':'Maximum 30 questions per draft.';
   }
-  const fields=()=>({board,...Object.fromEntries(inputs.filter(x=>x.name!=='source'&&(x.type!=='radio'||x.checked)).map(x=>[x.name,x.value]))});
+  const rawFields=()=>({board,...Object.fromEntries(inputs.filter(x=>x.name!=='source'&&(x.type!=='radio'||x.checked)).map(x=>[x.name,x.value]))});
+  const defaultName=f=>[String(f.grade||9).padStart(2,'0'),f.board,f.subject,f.topics,f.exam||f.kind].filter(Boolean).join('-').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/-+/g,'-').replace(/^-|-$/g,'').slice(0,100);
+  const fields=()=>{const f=rawFields();f.fileName=f.fileName.trim()||defaultName(f);return f};
+  function updateFilename(){const el=$('[name=fileName]');el.placeholder=defaultName(rawFields());}
+  root.addEventListener('input',updateFilename);root.addEventListener('change',updateFilename);
   const heading=f=>[f.kind,f.exam,f.board,'Class '+f.grade,f.subject,f.topics,f.subtopic?'Subtopic: '+f.subtopic:'',f.level].filter(Boolean).join(' · ');
   const showMath=(el,value,onEdit)=>window.P4FPaperMath?window.P4FPaperMath.render(el,value,onEdit):(el.textContent=value,el);
   const questionText=(value,type)=>window.P4FPaperMath?.questionText(value,type)??value;
@@ -578,7 +598,7 @@ html body #paperStudio#paperStudio .ps-pattern-row{padding:4px!important}
       sectionData=(bp.sections??[]).slice(0,MAX_SECTIONS);
       $('#ps-section-count').value=sectionData.length;renderSections();
     }
-    refreshBoard();
+    refreshBoard();updateFilename();
     clearPending();rows=structuredClone(list);draftFields=f;activePaperId=p.id;render();
   }
   function reuse(q){
@@ -926,7 +946,7 @@ html body #paperStudio#paperStudio .ps-pattern-row{padding:4px!important}
     render();scheduleSave();
   }));
   for(const [selector,name] of [['[data-do=generate]','spark'],['[data-do=manual]','file'],['#ps-analyze','spark']]){const b=$(selector);if(b){b.textContent=b.textContent.replace('✦ ','');const art=icon(b,name);b.prepend(art);b.classList.add('ps-generation-icon')}}
-  syncExam();renderSections();refreshBoard();library();paperStore.sync();refreshDrive();
+  syncExam();renderSections();refreshBoard();updateFilename();library();paperStore.sync();refreshDrive();
   return root;
 };
 
