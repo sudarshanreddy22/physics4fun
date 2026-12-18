@@ -318,7 +318,17 @@ backButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none
 backButton.hidden=true;backButton.title='Back';
 const backCss=document.createElement('style');backCss.textContent='html body #p4fSectionBack{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 32px;width:32px!important;height:32px!important;min-height:32px!important;margin:0 8px 0 0!important;padding:0!important;border:1px solid #a78bfa88!important;border-radius:10px!important;background:linear-gradient(145deg,#f0e8ff,#ddd0ff)!important;color:#6327bd!important;box-shadow:0 2px 0 #a78bfa55!important;cursor:pointer}html body #p4fSectionBack[hidden]{display:none!important}#p4fSectionBack:focus-visible{outline:2px solid #9463df;outline-offset:2px}.p4f-section-backbar{display:flex;align-items:center;min-height:34px;margin:0 0 6px;order:-1;width:100%;box-sizing:border-box}.p4f-section-backbar[hidden]{display:none!important}.p4f-section-backbar strong{font:650 13px system-ui;color:inherit}';document.head.append(backCss);
 const backBar=document.createElement('div');backBar.className='p4f-section-backbar';const backTitle=document.createElement('strong');backBar.append(backButton,backTitle);
-function placeBack(target,id){backBar.hidden=backButton.hidden;backTitle.textContent=({learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',news:'Announcements',adminProfile:'Profile'}[id]||'');target.prepend(backBar);}
+function placeBack(target,id){
+ backBar.hidden=backButton.hidden;
+ backTitle.textContent=({learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Announcements',adminProfile:'Profile'}[id]||'');
+ if(admin&&!backButton.hidden&&target===dash){
+  const section=byId(id);
+  const heading=section?.querySelector('.panel-header h2, h2');
+  if(heading){heading.prepend(backButton);backBar.remove();return;}
+ }
+ if(backButton.parentNode!==backBar)backBar.prepend(backButton);
+ target.prepend(backBar);
+}
 backButton.onclick=()=>{
  if(!panel.hidden){go(admin?adminParent: ['learn','assessments'].includes(route())?route():'learn');return;}
  if(admin){go(adminParent);return;}
