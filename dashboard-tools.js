@@ -494,7 +494,13 @@ function page(id){
   const grid=ui.group(ui.admin?'Platform tools':ui.teacher?'Classroom':'My Space');
   const target=box('');
   const tool=(name,icon,fn)=>grid.append(ui.button(name,icon,()=>{
-    target.replaceChildren(el('h2',name));const body=el('div');target.append(body);
+    target.replaceChildren();const body=el('div');
+    if(ui.admin){
+      const header=el('div');header.style.cssText='display:flex;align-items:center;gap:8px;margin-bottom:8px';
+      const back=action('←',()=>ui.render());back.title='Back to Manage';back.setAttribute('aria-label','Back to Manage');back.style.cssText='width:32px;min-height:32px;padding:0;border-radius:9px;background:#ede9fe;color:#6327bd;font-size:20px';
+      const title=el('h2',name);title.style.margin='0';header.append(back,title);target.append(header,body);
+      for(const child of [...ui.home.children])if(child!==target){child.hidden=true;child.style.display='none';}
+    }else{target.append(el('h2',name),body);}
     fn(body);target.scrollIntoView({block:'nearest'});
   }));
   if(ui.admin){
