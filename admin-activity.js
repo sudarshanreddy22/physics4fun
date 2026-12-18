@@ -30,7 +30,7 @@
   function person(x){const n=el('div',null,'p4f-person-identity'),body=el('div');body.append(el('strong',x.name||'Unnamed account'));if(profileMeta(x))body.append(el('small',profileMeta(x)));n.append(avatar(x),body);return n}
   function heading(text,name){const n=el('h3',null,'p4f-section-title');n.append(icon(name),el('span',text));return n}
   function searchBox(placeholder,label){const wrap=el('div',null,'p4f-search'),input=el('input');input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',label);wrap.append(icon('search'),input);return {wrap,input}}
-  function pick(label,items){const wrap=el('label',null,'p4f-activity-field'),select=el('select');select.setAttribute('aria-label',label);for(const [value,text] of items){const o=el('option',text);o.value=value;select.append(o)}wrap.append(el('span',label),select);return {wrap,select}}
+  function pick(label,items){const wrap=el('label',null,'p4f-activity-field'),select=el('select');select.setAttribute('aria-label',label);for(const [value,text] of items){const o=el('option',text);o.value=value;select.append(o)}const caption=el('span',null,'activityFieldLabel');caption.append(icon(label==='Grade'?'users':label==='Board'||label==='Chapter'?'book':'file'),el('span',label));wrap.append(caption,select);return {wrap,select}}
   function peopleFilters(parent,items,draw){
     const search=searchBox('Search by name or class','Search accounts'),grid=el('div',null,'p4f-filter-grid');
     const values=(key,display)=>[...new Set(items.map(x=>String(x[key]||'')).filter(Boolean))].sort((a,b)=>display(a).localeCompare(display(b),undefined,{numeric:true})).map(v=>[v,display(v)]);
@@ -120,9 +120,9 @@
   function chart(root,scored){
     const recent=scored.slice(0,10).reverse(),wrap=el('div',null,'p4f-mock-chart'),w=Math.max(310,recent.length*66+44),h=170;
     const points=recent.map((x,i)=>[recent.length===1?w/2:40+i*(w-68)/(recent.length-1),136-x.percent*1.08]);
-    const grid=[0,50,100].map(n=>'<line x1="32" x2="'+(w-16)+'" y1="'+(136-n*1.08)+'" y2="'+(136-n*1.08)+'" stroke="currentColor" opacity=".15"/><text x="25" y="'+(140-n*1.08)+'" text-anchor="end" font-size="10" fill="currentColor">'+n+'%</text>').join('');
+    const grid=[0,25,50,75,100].map(n=>'<line x1="32" x2="'+(w-16)+'" y1="'+(136-n*1.08)+'" y2="'+(136-n*1.08)+'" stroke="currentColor" opacity=".15"/><text x="25" y="'+(140-n*1.08)+'" text-anchor="end" font-size="10" fill="currentColor">'+n+'%</text>').join('');
     const marks=points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#8b5cf6" stroke="white" stroke-width="1.5"/><text x="'+x+'" y="'+(y-10)+'" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">'+formatPercent(recent[i].percent)+'</text><text x="'+x+'" y="155" font-size="10" text-anchor="middle" fill="currentColor">'+dateKey(recent[i].time).slice(5)+'</text>').join('');
-    wrap.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="min-width:'+w+'px" role="img" aria-label="Recent mock test score progression">'+grid+'<polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+marks+'</svg>';
+    wrap.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="min-width:'+w+'px" role="img" aria-label="Recent mock test score progression">'+grid+'<polygon points="'+points[0][0]+',136 '+points.map(p=>p.join(',')).join(' ')+' '+points.at(-1)[0]+',136" fill="#8b5cf6" opacity=".12"/><polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+marks+'</svg>';
     root.append(heading('Score progression','chart'),wrap,el('small','Last '+recent.length+' scored attempt'+(recent.length===1?'':'s')+' · oldest to newest'));
   }
   const plain=v=>String(v??'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/?[a-z][a-z0-9]*(?:\s+[^>]*)?>/gi,'').trim();
@@ -287,7 +287,7 @@
   const entries=snap=>snap.docs.map(d=>({...d.data(),uid:d.id})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
   async function directory(root,{fs,db,uid,profile={},role,isCurrent=()=>root.isConnected}){
     root.classList.add('p4f-history','p4f-activity-directory');
-    if(!document.getElementById('activity-inline-style')){const style=el('style');style.id='activity-inline-style';style.textContent='.p4f-activity-directory .activityColumns,.p4f-activity-directory .activityUserRow{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(30px,.5fr) minmax(0,1.2fr) minmax(48px,.7fr);gap:4px;align-items:center;width:100%;text-align:left}.p4f-activity-directory .activityColumns button,.p4f-activity-directory .activityUserRow{font-size:11px;padding:6px 3px;min-height:34px;overflow-wrap:anywhere}.activityColumns button{background:transparent!important;box-shadow:none!important}.activityUser{border:1px solid var(--border,#ddd);border-radius:7px;margin:3px 0}.activityUserRow{border:0!important;box-shadow:none!important;background:transparent!important;color:inherit!important}.activityInline{padding:5px;min-width:0;border-top:1px solid var(--border,#ddd)}.activityInline .p4f-history-heading>*:first-child{display:none}.activityInline .p4f-history-heading{justify-content:flex-end;padding:0!important}.activityInline .p4f-history-heading button{font-size:0!important;width:30px;min-height:30px;padding:4px}.activityInline .p4f-history-stats:not(.p4f-mock-stats){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px}.activityInline .p4f-stat{grid-column:auto!important;padding:5px!important;min-width:0}.activityInline .p4f-detail-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px}.activityInline .p4f-detail-tabs button{font-size:10px!important;padding:4px 1px!important;min-width:0;flex-direction:column}.activityInline .p4f-history-heading button svg{width:18px;height:18px}';document.head.append(style);}
+
     const rosterRef=t=>fs.collection(db,'teachingAssignments',t,'students');
     const valid=()=>isCurrent()&&root.isConnected;
     let mode=role==='admin'||role==='teacher'?'students':'mine',revision=0;
@@ -311,8 +311,8 @@
         for(const x of found){
           const wrap=el('div',null,'activityUser'),button=btn('',()=>{selected=selected===x.uid?null:x.uid;drawPeople()});
           button.className='activityUserRow';button.setAttribute('aria-expanded',String(selected===x.uid));
-          button.replaceChildren(el('strong',x.name||'Unnamed'),el('span',x.grade||'—'),el('span',x.board||'—'),el('span',x.status?x.status[0].toUpperCase()+x.status.slice(1):'—','activityStatus'));wrap.append(button);list.append(wrap);
-          if(selected===x.uid){const pane=el('div',null,'activityInline');wrap.append(pane);render(pane,{fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected});}
+          const identity=el('span',null,'activityIdentity');identity.append(avatar(x),el('strong',x.name||'Unnamed'));const status=el('span',x.status?x.status[0].toUpperCase()+x.status.slice(1):'—','activityStatus');status.dataset.status=x.status||'';button.replaceChildren(identity,el('span',x.grade||'—','activityGrade'),el('span',String(x.board||'—').replace('CBSE with IIT Foundation','CBSE + IIT')),status,icon('next'));wrap.append(button);list.append(wrap);
+          if(selected===x.uid){const pane=el('div',null,'activityInline');content.replaceChildren(btn('Back to '+mode,()=>{selected=null;listPeople(items,rev)},'back'),pane);render(pane,{fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected});}
         }
       }drawPeople();
     }
