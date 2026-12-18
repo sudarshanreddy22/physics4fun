@@ -246,38 +246,34 @@
   const entries=snap=>snap.docs.map(d=>({...d.data(),uid:d.id})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
   async function directory(root,{fs,db,uid,profile={},role,isCurrent=()=>root.isConnected}){
     root.classList.add('p4f-history','p4f-activity-directory');
+    if(!document.getElementById('activity-inline-style')){const style=el('style');style.id='activity-inline-style';style.textContent='.p4f-activity-directory .activityColumns,.p4f-activity-directory .activityUserRow{display:grid!important;grid-template-columns:minmax(0,1.4fr) minmax(30px,.5fr) minmax(0,1.2fr) minmax(48px,.7fr);gap:4px;align-items:center;width:100%;text-align:left}.p4f-activity-directory .activityColumns button,.p4f-activity-directory .activityUserRow{font-size:11px;padding:6px 3px;min-height:34px;overflow-wrap:anywhere}.activityColumns button{background:transparent!important;box-shadow:none!important}.activityUser{border:1px solid var(--border,#ddd);border-radius:7px;margin:3px 0}.activityUserRow{border:0!important;box-shadow:none!important;background:transparent!important;color:inherit!important}.activityInline{padding:5px;min-width:0;border-top:1px solid var(--border,#ddd)}.activityInline .p4f-history-heading>*:first-child{display:none}.activityInline .p4f-history-heading{justify-content:flex-end;padding:0!important}.activityInline .p4f-history-heading button{font-size:0!important;width:30px;min-height:30px;padding:4px}.activityInline .p4f-history-stats:not(.p4f-mock-stats){grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:3px}.activityInline .p4f-stat{grid-column:auto!important;padding:5px!important;min-width:0}.activityInline .p4f-detail-tabs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:3px}.activityInline .p4f-detail-tabs button{font-size:10px!important;padding:4px 1px!important;min-width:0;flex-direction:column}.activityInline .p4f-history-heading button svg{width:18px;height:18px}';document.head.append(style);}
     const rosterRef=t=>fs.collection(db,'teachingAssignments',t,'students');
     const valid=()=>isCurrent()&&root.isConnected;
     let mode=role==='admin'||role==='teacher'?'students':'mine',revision=0;
     const directoryHeading=el('h2',role==='admin'?'Activity history':role==='teacher'?'Class activity':'My activity history','p4f-directory-title');
     const tabs=el('div',null,'p4f-history-tabs p4f-directory-tabs'),content=el('div',null,'p4f-history-content');
-    root.replaceChildren(directoryHeading,tabs,content);
-    const nav=role==='admin'?[['students','Student activity','users'],['teachers','Teacher activity','book']]:role==='teacher'?[['students','My students','users'],['mine','My activity','clock']]:[];
+    root.replaceChildren(tabs,content);
+    const nav=role==='admin'?[['students','Students','users'],['teachers','Teachers','book']]:role==='teacher'?[['students','My students','users'],['mine','My activity','clock']]:[];
     if(!nav.length)tabs.hidden=true;
     function listPeople(items,rev){
       if(!valid()||revision!==rev)return;
       content.replaceChildren();
-      const split=el('div',null,'p4f-directory-split'),left=el('div',null,'p4f-directory-list'),history=el('div',null,'p4f-directory-detail'),list=el('div',null,'p4f-person-list'),info=el('small');
-      const matches=peopleFilters(left,items,()=>drawPeople());left.append(info,list);split.append(left,history);content.append(split);
-      let selected=null;
-      function close(){selected=null;root.classList.remove('has-selection');split.classList.remove('has-selection');history.replaceChildren(el('p','Select an account to view activity.','p4f-empty'));drawPeople()}
+      const list=el('div',null,'p4f-person-list'),info=el('small'),head=el('div',null,'activityColumns');
+      let selected=null,sort='name',direction=1,selectionRevision=0;
+      const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});content.append(info,head,list);
       function drawPeople(){
-        list.replaceChildren();const found=items.filter(matches);info.textContent=found.length+' of '+items.length+' '+(mode==='teachers'?'teachers':'students');
-        if(!found.length)list.append(el('p',items.length?'No matching accounts.':role==='teacher'?'No students assigned. Ask your administrator to assign your students.':'No accounts found.','p4f-empty'));
+        const token=++selectionRevision;head.replaceChildren();list.replaceChildren();
+        for(const key of ['name','grade','board','status']){const button=btn(key[0].toUpperCase()+key.slice(1)+(sort===key?(direction===1?' ↑':' ↓'):' ↕'),()=>{direction=sort===key?-direction:1;sort=key;drawPeople()});head.append(button)}
+        const found=items.filter(matches).sort((a,b)=>direction*String(a[sort]||'').localeCompare(String(b[sort]||''),undefined,{numeric:true,sensitivity:'base'}));
+        info.textContent=found.length+' of '+items.length+' '+(mode==='teachers'?'teachers':'students');
+        if(!found.length)list.append(el('p',items.length?'No matching accounts.':role==='teacher'?'No students assigned.':'No accounts found.','p4f-empty'));
         for(const x of found){
-          const b=btn('',()=>{
-            selected=x.uid;root.classList.add('has-selection');split.classList.add('has-selection');drawPeople();
-            const pane=el('div'),back=btn('Back to '+(mode==='teachers'?'teachers':'students'),close,'back');back.className='p4f-back';history.replaceChildren(back,pane);
-            if(role==='admin'&&mode==='teachers'&&typeof fs.getCountFromServer==='function'){
-              const count=el('small','','p4f-assigned-count');history.replaceChildren(back,count,pane);
-              fs.getCountFromServer(rosterRef(x.uid)).then(s=>{if(valid()&&selected===x.uid&&count.isConnected)count.textContent=s.data().count+' assigned students'}).catch(()=>{});
-            }
-            render(pane,{fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selected===x.uid&&pane.isConnected});
-            if(typeof matchMedia==='function'&&matchMedia('(max-width: 900px)').matches)history.scrollIntoView({block:'start'});
-          });
-          b.replaceChildren(person(x),icon('next'));b.className='p4f-person-card';b.setAttribute('aria-pressed',String(selected===x.uid));list.append(b);
+          const wrap=el('div',null,'activityUser'),button=btn('',()=>{selected=selected===x.uid?null:x.uid;drawPeople()});
+          button.className='activityUserRow';button.setAttribute('aria-expanded',String(selected===x.uid));
+          button.replaceChildren(el('strong',x.name||'Unnamed'),el('span',x.grade||'—'),el('span',x.board||'—'),el('span',x.status?x.status[0].toUpperCase()+x.status.slice(1):'—','activityStatus'));wrap.append(button);list.append(wrap);
+          if(selected===x.uid){const pane=el('div',null,'activityInline');wrap.append(pane);render(pane,{fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected});}
         }
-      }close();
+      }drawPeople();
     }
     async function show(){
       const rev=++revision;root.classList.remove('has-selection');tabs.replaceChildren();
