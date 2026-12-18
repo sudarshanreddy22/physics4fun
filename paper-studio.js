@@ -218,6 +218,19 @@ html body #paperStudio#paperStudio .ps-desc-table th:nth-child(5),html body #pap
 html body #paperStudio#paperStudio .ps-desc-table th:nth-child(6){width:15%}
 html body #paperStudio#paperStudio .ps-desc-table th:nth-child(8){width:11%}
 html body #paperStudio#paperStudio .ps-desc-table th{font-size:9px!important}
+html body #paperStudio#paperStudio .ps-library-card{padding:8px!important;min-width:0!important}
+html body #paperStudio#paperStudio .ps-lib-title{min-width:0!important;gap:5px!important}
+html body #paperStudio#paperStudio .ps-lib-title h4{min-width:0!important;overflow-wrap:anywhere;font-size:13px!important;margin:0!important}
+html body #paperStudio#paperStudio .ps-lib-meta{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important;max-width:100%!important;font-size:10px!important;margin:2px 0!important}
+html body #paperStudio#paperStudio .ps-lib-date{font-size:10px!important}
+html body #paperStudio#paperStudio .ps-lib-options{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important;align-items:center!important}
+html body #paperStudio#paperStudio .ps-lib-formats{display:flex!important;gap:4px!important;align-items:center!important}
+html body #paperStudio#paperStudio .ps-lib-formats .ps-format-pick{display:flex!important;align-items:center!important;gap:3px!important;padding:3px 5px!important;border:1px solid #d9c9ee!important;border-radius:6px!important;background:transparent!important;color:inherit!important;min-height:30px!important;font-size:10px!important}
+html body #paperStudio#paperStudio .ps-lib-formats .ps-format-pick[aria-pressed=true]{border-color:#7540cc!important;background:#ede4ff!important;color:#5426a0!important;box-shadow:inset 0 0 0 1px #7540cc}
+html body #paperStudio#paperStudio .ps-lib-formats .ps-control-icon{width:20px!important;height:20px!important}
+html body #paperStudio#paperStudio .ps-lib-actions{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:3px!important}
+html body #paperStudio#paperStudio .ps-lib-actions .ps-tool{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;padding:4px 1px!important;font-size:9px!important;min-width:0!important;min-height:38px!important}
+html body #paperStudio#paperStudio .ps-lib-actions .ps-control-icon{width:20px!important;height:20px!important}
 </style>
 <fieldset>
 <div id="ps-create-view">
@@ -632,6 +645,7 @@ html body #paperStudio#paperStudio .ps-desc-table th{font-size:9px!important}
     }
     return plan;
   }
+  const libraryFormats=new Map();
   const paperStore=window.P4FPaperLibrary.create(account.uid,services.paperCloud,(papers,info)=>{saved=papers;library();syncLabel(info)});
   saved=paperStore.list();
   function syncLabel(info){
@@ -709,20 +723,26 @@ html body #paperStudio#paperStudio .ps-desc-table th{font-size:9px!important}
       const card=node(box,'article');card.className='ps-library-card';
       const row=node(card,'div');row.className='ps-lib-title';node(row,'h4',name(p));
       tool(row,'star',p.favorite?'Remove favourite':'Add favourite',()=>paperStore.save({...p,favorite:!p.favorite}),p.favorite?'ps-favorite':'');
-      node(card,'p',[p.fields.kind,p.fields.board,'Class '+p.fields.grade,p.fields.subject,summary(p.rows)].filter(Boolean).join(' · ')).className='ps-lib-meta';
+      const meta=node(card,'p',[p.fields.board,'Class '+p.fields.grade,p.fields.subject,p.rows.length+' Q',p.rows.reduce((n,q)=>n+Number(q.marks||0),0)+' M'].filter(Boolean).join(' · '));meta.className='ps-lib-meta';meta.title=meta.textContent;
       node(card,'small',p.createdAt?new Date(p.createdAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',dateStyle:'medium',timeStyle:'short'})+' IST':'Date unavailable').className='ps-lib-date';
       if(p.published)node(card,'small','Published').className='ps-lib-published';
       const options=node(card,'div');options.className='ps-lib-options';
       const scope=node(options,'select');scope.setAttribute('aria-label','Export content');[['paper','Paper only'],['solutions','Solutions'],['both','Paper + solutions']].forEach(([v,t])=>node(scope,'option',t).value=v);
-      const fmt=node(options,'select');fmt.setAttribute('aria-label','File format');['pdf','docx'].forEach(v=>node(fmt,'option',v.toUpperCase()).value=v);
+      const fmt={value:libraryFormats.get(p.id)||'docx'};
+      const formats=node(options,'div');formats.className='ps-lib-formats';formats.setAttribute('role','group');formats.setAttribute('aria-label','File format');
+      const formatButtons=[];
+      for(const v of ['docx','pdf']){
+        const b=tool(formats,v,v.toUpperCase(),()=>{fmt.value=v;libraryFormats.set(p.id,v);formatButtons.forEach(([key,el])=>el.setAttribute('aria-pressed',String(key===v)))},'ps-format-pick',v.toUpperCase());
+        b.setAttribute('aria-pressed',String(fmt.value===v));formatButtons.push([v,b]);
+      }
       const actions=node(card,'div');actions.className='ps-lib-actions';
       tool(actions,'edit','Edit paper',()=>{if(activePaperId!==p.id&&rows.length&&!confirm('Open this saved paper?'))return;flush();restore(saved.find(x=>x.id===p.id)||p);librarySwitch?.('create')},'','Edit');
-      tool(actions,'file','Download file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'download',p.rows)),'','Download');
+      tool(actions,'download','Download file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'download',p.rows)),'','Download');
       tool(actions,'drive','Save to Drive',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'drive',p.rows)),'','Drive');
       tool(actions,'share','Share to WhatsApp',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'whatsapp',p.rows)),'','WhatsApp');
+      tool(actions,'send','Share file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'share',p.rows)),'','Share');
       const more=node(card,'details');more.className='ps-lib-more';node(more,'summary','More actions');const extra=node(more,'div');extra.className='ps-lib-actions';
       tool(extra,'copy','Duplicate paper',()=>{paperStore.save({...p,id:undefined,createdAt:Date.now(),published:false,favorite:false,fields:{...p.fields,fileName:name(p)+' – Copy'}});status.textContent='Copy added to your library.'},'','Copy');
-      tool(extra,'send','Share file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'share',p.rows)),'','Share');
       tool(extra,'print','Print paper',()=>run(()=>printPaper(scope.value,p.fields,p.rows)),'','Print');
       tool(extra,'publish',p.published?'Update published paper':'Publish to students',()=>run(async()=>{
         validate(p.rows,p.fields);if(!confirm('Publish the questions (without answers) to '+p.fields.board+' Class '+p.fields.grade+' students?'))return;
@@ -806,6 +826,7 @@ html body #paperStudio#paperStudio .ps-desc-table th{font-size:9px!important}
     chevron:'<path d="m6 9 6 6 6-6"/>',
     eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
     save:'<path d="M5 3h12l4 4v14H3V3h2Zm2 0v7h10V3M7 21v-7h10v7"/>',
+    download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
     file:'<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h7"/>',
     share:'<path d="M20 11.5a8.5 8.5 0 0 1-12.8 7.4L3 20l1.1-4.1A8.5 8.5 0 1 1 20 11.5Z"/><path d="M9 8c.5 3 2 4.5 5 5l1-1 2 1c0 2-1 3-3 2-4-1-7-4-7-7 0-1 1-2 2-2l1 2-1 1"/>',
     drive:'<path d="M9 3h6l7 12-3 6H5l-3-6L9 3Zm0 0 7 12m6 0H8M5 21l4-6"/>',
