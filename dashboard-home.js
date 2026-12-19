@@ -329,6 +329,18 @@ function placeBack(target,id){
  const section=byId(id);
  const controls=[['Search','M21 21l-5-5 M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14',section?.querySelector('input[type=search],#userSearch')],['Filters','M4 6h16M7 12h10M10 18h4',section?.querySelector('select')],['Refresh','M20 8a8 8 0 1 0 0 8M20 3v5h-5',section?.querySelector('button[id^=refresh]')]];
  for(const [label,path,source] of controls){if(!source)continue;const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=()=>{if(source.matches('button'))source.click();else{source.scrollIntoView({block:'center'});source.focus();if(source.matches('select'))try{source.showPicker?.()}catch{}}};headerActions.append(b);}
+ // Suppress only headings that repeat the current title; retain meaningful subsections and controls.
+ const normalizeTitle=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const aliases={overview:['overview','progress','my progress'],learn:['learn','learning resources'],assessments:['assessments'],space:[titleMap.space],activity:['activity','student activity','activity history'],aiStudio:['ai studio'],news:['notifications'],staffDoubts:['doubts','doubts inbox','student doubts'],doubts:['doubts'],accountProfile:['edit profile'],adminProfile:['profile','admin profile'],resourcePanel:['content hub'],studentAssignments:['assign students']};
+ const titles=new Set([titleMap[id],...(aliases[id]||[])].map(normalizeTitle));
+ const scope=target===dash?(byId(id)||dash):target;
+ for(const heading of scope.querySelectorAll('h1,h2,h3,[role="heading"]')){
+   const copy=heading.cloneNode(true);copy.querySelectorAll('svg,button,[aria-hidden="true"]').forEach(n=>n.remove());
+   const duplicate=titles.has(normalizeTitle(copy.textContent));
+   heading.classList.toggle('p4f-repeated-title',duplicate);
+   const wrapper=heading.parentElement;
+   if(wrapper?.matches('.panel-header,.panel-title,.hubCompactHeading')&&duplicate&&!wrapper.querySelector('button,a,input,select,[role="button"]')&&!wrapper.querySelector('p,small'))wrapper.classList.add('p4f-empty-title-row');
+ }
  header?.classList.toggle('p4f-viewing-resource',!panel.hidden);
 }
 backButton.onclick=()=>{
@@ -426,3 +438,4 @@ html body #p4fDashboardShade:not([hidden]){display:block!important;position:fixe
 html body #workspaceNav #p4fDrawerClose{position:absolute!important;top:8px!important;right:8px!important;width:36px!important;height:36px!important;min-height:36px!important;margin:0!important;padding:6px!important;display:grid!important;place-items:center!important;background:transparent!important;color:white!important;border:0!important}
 html body>header #p4fSectionBack[hidden]{display:none!important}
 `;document.head.append(s);})();
+;(()=>{const style=document.createElement('style');style.textContent='html body .p4f-repeated-title,html body .p4f-empty-title-row{display:none!important;margin:0!important;padding:0!important;min-height:0!important}html body .panel-header:has(.p4f-repeated-title):not(.p4f-empty-title-row){min-height:0!important;padding-block:3px!important;justify-content:flex-end!important}';document.head.append(style)})();
