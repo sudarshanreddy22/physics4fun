@@ -389,6 +389,7 @@ function render() {
   bar.hidden = dash.hidden;
   home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity','settings','accountProfile'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && ['adminProfile','studentAssignments'].includes(id)));
   dash.classList.toggle('homeReplaced',!home.hidden);
+  if(admin){const legacyOverview=byId('overviewPanel');if(legacyOverview){legacyOverview.hidden=true;legacyOverview.classList.add('p4f-route-hidden');}}
   home.classList.toggle('studioHome',!home.hidden&&id==='aiStudio'&&(admin||teacher));
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
@@ -396,7 +397,7 @@ function render() {
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
-  if (home.hidden) {if(!viewing&&!dash.hidden){const destination=byId(id);if(destination&&dash.contains(destination)){for(const child of dash.children){if(child===destination||child.contains(destination)){child.hidden=false;child.classList.remove('p4f-route-hidden');}else if(child.matches('section')){child.hidden=true;child.classList.add('p4f-route-hidden');}}destination.hidden=false;destination.classList.remove('p4f-route-hidden');}}if(!dash.hidden)placeBack(viewing?panel:dash,id);else {backBar.remove();backButton.hidden=true;}return;}
+  if (home.hidden) {if(!viewing&&!dash.hidden){const destination=byId(id);if(destination&&dash.contains(destination)){for(const child of dash.children){if(child===destination||child.contains(destination)){child.hidden=false;child.classList.remove('p4f-route-hidden');}else if(child.matches('section,#overviewPanel')){child.hidden=true;child.classList.add('p4f-route-hidden');}}destination.hidden=false;destination.classList.remove('p4f-route-hidden');}}if(!dash.hidden)placeBack(viewing?panel:dash,id);else {backBar.remove();backButton.hidden=true;}return;}
   window.p4fTools?.parkSettings();
   home.replaceChildren();
   if(id==='settings')window.p4fTools?.settingsPage(home);
@@ -508,3 +509,5 @@ html body .panel-header:has(.p4f-repeated-title){padding-block:4px!important;min
 
 ;(()=>{const s=document.createElement('style');s.textContent='html body>header.p4f-hide-resource-bell #hubBell{display:none!important}';document.head.append(s)})();
 ;(()=>{const drawer=document.getElementById('workspaceNav'),shade=document.getElementById('p4fDashboardShade');if(!drawer||!shade)return;drawer.style.setProperty('z-index','2147483001','important');shade.style.setProperty('z-index','2147483000','important');drawer.style.setProperty('isolation','isolate','important');const s=document.createElement('style');s.textContent='html.p4f-dashboard-open body #workspaceNav#workspaceNav{pointer-events:auto!important}html.p4f-dashboard-open body #workspaceNav :is(a,button,select,summary){pointer-events:auto!important;touch-action:manipulation}';document.head.append(s)})();
+
+;(()=>{const s=document.createElement('style');s.textContent='html body #dashboard #overviewPanel.p4f-route-hidden{display:none!important}';document.head.append(s)})();
