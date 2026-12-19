@@ -37,7 +37,7 @@
     const search=searchBox('Search by name or class','Search accounts'),grid=el('div',null,'p4f-filter-grid');
     const values=(key,display)=>[...new Set(items.map(x=>String(x[key]||'')).filter(Boolean))].sort((a,b)=>display(a).localeCompare(display(b),undefined,{numeric:true})).map(v=>[v,display(v)]);
     const grade=pick('Grade',[['','All grades'],...values('grade',gradeName)]),board=pick('Board',[['','All boards'],...values('board',boardName)]);
-    grid.append(grade.wrap,board.wrap);parent.append(search.wrap,grid);
+    grid.classList.add('activityCompactFilters');grid.append(grade.wrap,board.wrap);const toggle=btn('',()=>{search.wrap.hidden=!search.wrap.hidden;toggle.setAttribute('aria-expanded',String(!search.wrap.hidden));if(!search.wrap.hidden)search.input.focus()},'search');toggle.title='Search accounts';toggle.setAttribute('aria-label','Search accounts');toggle.setAttribute('aria-expanded','false');grid.append(toggle);search.wrap.hidden=true;parent.append(grid,search.wrap);
     search.input.oninput=grade.select.onchange=board.select.onchange=draw;
     return x=>[x.name,x.email,profileMeta(x)].filter(Boolean).join(' ').toLowerCase().includes(search.input.value.trim().toLowerCase())&&(!grade.select.value||String(x.grade||'')===grade.select.value)&&(!board.select.value||String(x.board||'')===board.select.value);
   }
@@ -303,7 +303,7 @@
     let mode=role==='admin'||role==='teacher'?'students':'mine',revision=0;
     const directoryHeading=el('div',null,'activityHero'),heroText=el('div');heroText.append(el('h2','Activity'),el('small','Users, mock tests and platform activity'));directoryHeading.append(icon('users'),heroText,art('student'));
     const tabs=el('div',null,'p4f-history-tabs p4f-directory-tabs'),content=el('div',null,'p4f-history-content');
-    root.replaceChildren(directoryHeading,tabs,content);
+    root.replaceChildren(tabs,content);
     const nav=role==='admin'?[['students','Students','users'],['teachers','Teachers','cap']]:role==='teacher'?[['students','My students','users'],['mine','My activity','clock']]:[];
     if(!nav.length)tabs.hidden=true;
     function listPeople(items,rev){
@@ -311,7 +311,7 @@
       content.replaceChildren();
       const list=el('div',null,'p4f-person-list'),info=el('small'),head=el('div',null,'activityColumns');
       let selected=null,sort='name',direction=1,selectionRevision=0;const checked=new Set();
-      const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});const toolbar=el('div',null,'activityExportBar');toolbar.append(info,btn('Export',()=>exportCsv(mode,[['Name','Grade','Board','Status'],...items.filter(x=>matches(x)&&(!checked.size||checked.has(x.uid))).map(x=>[x.name,x.grade,x.board,x.status])]),'download'));content.append(toolbar,head,list);
+      const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});const toolbar=el('div',null,'activityExportBar');toolbar.append(info);const exportButton=btn('',()=>exportCsv(mode,[['Name','Grade','Board','Status'],...items.filter(x=>matches(x)&&(!checked.size||checked.has(x.uid))).map(x=>[x.name,x.grade,x.board,x.status])]),'download');exportButton.title='Export';exportButton.setAttribute('aria-label','Export');content.querySelector('.activityCompactFilters').append(exportButton);content.append(toolbar,head,list);
       function drawPeople(){
         const token=++selectionRevision;head.replaceChildren();list.replaceChildren();const all=el('input');all.type='checkbox';all.setAttribute('aria-label','Select all visible users');all.checked=items.filter(matches).length>0&&items.filter(matches).every(x=>checked.has(x.uid));all.onchange=()=>{items.filter(matches).forEach(x=>all.checked?checked.add(x.uid):checked.delete(x.uid));drawPeople()};head.append(all);
         for(const key of ['name','grade','board','status']){const button=btn(key[0].toUpperCase()+key.slice(1)+(sort===key?(direction===1?' ↑':' ↓'):' ↕'),()=>{direction=sort===key?-direction:1;sort=key;drawPeople()});head.append(button)}head.append(el('span','Activity'));
@@ -437,3 +437,13 @@
   g.P4FAdminActivity={render,notifications,directory,assignments};
 })(globalThis);
 
+
+;(()=>{const s=document.createElement('style');s.textContent=`
+html body .activityCompactFilters{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 36px 36px!important;gap:5px!important;align-items:center!important;margin:4px 0!important}
+html body .activityCompactFilters .activityFieldLabel{display:none!important}
+html body .activityCompactFilters .p4f-activity-field{min-width:0!important;margin:0!important;padding:0!important}
+html body .activityCompactFilters select,html body .activityCompactFilters button{height:36px!important;min-height:36px!important;width:100%!important;margin:0!important;padding:4px!important;font-size:12px!important}
+html body .activityCompactFilters button{display:grid!important;place-items:center!important}
+html body .activityCompactFilters + .p4f-search[hidden]{display:none!important}
+html body .activityCompactFilters ~ .activityExportBar{min-height:0!important;padding:0!important;margin:4px 0!important}
+`;document.head.append(s)})();
