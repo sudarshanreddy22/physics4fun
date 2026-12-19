@@ -516,3 +516,19 @@ html body .panel-header:has(.p4f-repeated-title){padding-block:4px!important;min
 ;(()=>{const drawer=document.getElementById('workspaceNav'),shade=document.getElementById('p4fDashboardShade');if(!drawer||!shade)return;drawer.style.setProperty('z-index','2147483001','important');shade.style.setProperty('z-index','2147483000','important');drawer.style.setProperty('isolation','isolate','important');const s=document.createElement('style');s.textContent='html.p4f-dashboard-open body #workspaceNav#workspaceNav{pointer-events:auto!important}html.p4f-dashboard-open body #workspaceNav :is(a,button,select,summary){pointer-events:auto!important;touch-action:manipulation}';document.head.append(s)})();
 
 ;(()=>{const s=document.createElement('style');s.textContent='html body #dashboard #overviewPanel.p4f-route-hidden{display:none!important}';document.head.append(s)})();
+
+;(()=>{const s=document.createElement('style');s.textContent=`
+html body #workspaceNav#workspaceNav{--drawer-bg:#faf8ff;--drawer-ink:#35284b;--drawer-muted:#76658d;--drawer-accent:#7138c4;--drawer-selected:#e9dfff;--drawer-line:#e5dcf2;background:var(--drawer-bg)!important;color:var(--drawer-ink)!important;border-left:1px solid var(--drawer-line)!important;box-shadow:-12px 0 36px #24104426!important}
+html[data-theme=dark] body #workspaceNav#workspaceNav,html body.dark #workspaceNav#workspaceNav,html.dark body #workspaceNav#workspaceNav,body[data-theme=dark] #workspaceNav#workspaceNav{--drawer-bg:#211a32;--drawer-ink:#eee8fa;--drawer-muted:#b9aacd;--drawer-accent:#c4a5ff;--drawer-selected:#392653;--drawer-line:#443653}
+html body #workspaceNav#workspaceNav .workspaceBrand{background:linear-gradient(120deg,#48208e,#7134c6)!important;color:white!important;border:0!important;border-radius:10px!important;padding:10px!important;box-shadow:none!important}
+html body #workspaceNav#workspaceNav>small,html body #workspaceNav#workspaceNav .accountText small{color:var(--drawer-muted)!important}
+html body #workspaceNav#workspaceNav #accountMenu{background:var(--drawer-selected)!important;color:var(--drawer-ink)!important;border:1px solid var(--drawer-line)!important;border-radius:12px!important;box-shadow:none!important}
+html body #workspaceNav#workspaceNav .accountText strong{color:var(--drawer-ink)!important}
+html body #workspaceNav#workspaceNav :is(nav,.workspaceBottom){background:transparent!important;border-color:var(--drawer-line)!important;box-shadow:none!important}
+html body #workspaceNav#workspaceNav :is(nav a,nav button,.workspaceBottom button,#accountMenu a,#accountMenu button){background:transparent!important;color:var(--drawer-ink)!important;border:1px solid transparent!important;border-radius:9px!important;box-shadow:none!important;text-shadow:none!important;min-height:36px!important;padding:6px 9px!important}
+html body #workspaceNav#workspaceNav :is(nav a,nav button,.workspaceBottom button,#accountMenu a,#accountMenu button):is(:hover,:focus-visible,.selected,[aria-current=page]){background:var(--drawer-selected)!important;color:var(--drawer-accent)!important;border-color:var(--drawer-line)!important}
+html body #workspaceNav#workspaceNav :is(nav,.workspaceBottom,#accountMenu) .p4f-vicon{background:transparent!important;color:var(--drawer-accent)!important;box-shadow:none!important;border:0!important;filter:none!important}
+html body #workspaceNav#workspaceNav :is(nav,.workspaceBottom,#accountMenu) .p4f-vicon svg{stroke:currentColor!important;filter:none!important}
+html body #workspaceNav#workspaceNav #p4fDrawerClose{color:var(--drawer-accent)!important;background:var(--drawer-selected)!important;border-radius:9px!important}
+html body #workspaceNav#workspaceNav :is(#adminLogout,#teacherLogout,#studentLogout){color:#b44250!important}
+`;document.head.append(s)})();
