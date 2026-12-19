@@ -1357,7 +1357,7 @@ async function loadPlayLearn(){
     window.simulationData=undefined;
     await new Promise(resolve=>{
       const script=document.createElement('script');
-      script.src='boards/'+board+'/grade'+grade+'/'+slug+'/simulation.js'+(board==='iit-foundation'&&String(grade)==='6'&&slug==='exponents-and-powers'?'?v=20261219.2':'');
+      script.src='boards/'+board+'/grade'+grade+'/'+slug+'/simulation.js'+(board==='iit-foundation'&&String(grade)==='6'&&slug==='exponents-and-powers'?'?v=20261219.3':'');
       script.onload=()=>{script.remove();resolve();};
       script.onerror=()=>{script.remove();resolve();};
       document.head.appendChild(script);
