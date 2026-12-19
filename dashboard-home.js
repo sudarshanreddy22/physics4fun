@@ -481,3 +481,4 @@ html body #roleHome .hubSubsection :is(h2,h3,p){margin-block:4px!important}
 html body .panel-header:has(.p4f-repeated-title):not(:has(button:not([hidden]),input,select,a)){display:none!important}
 html body .panel-header:has(.p4f-repeated-title){padding-block:4px!important;min-height:0!important}
 `;document.head.append(s)})();
+;(()=>{const s=document.createElement('style');s.textContent='@media(max-width:767px){html body>header.p4f-right-shell.p4f-right-shell{height:48px!important;min-height:48px!important;max-height:48px!important;padding-block:0!important}html body>header.p4f-right-shell :is(#p4fSectionBack,#p4fDashboardToggle){height:40px!important;min-height:40px!important}}';document.head.append(s)})();
