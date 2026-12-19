@@ -42,7 +42,7 @@
     function remember(){rememberPreference();try{if(cacheKey&&accessToken&&config&&!linked)sessionStorage.setItem(cacheKey,JSON.stringify({clientId:config.clientId,accessToken,expiresAt,account,folder}));else if(cacheKey)sessionStorage.removeItem(cacheKey)}catch{}}
     function forget(){try{if(cacheKey)sessionStorage.removeItem(cacheKey)}catch{}}
     function forgetPreference(){try{if(preferenceKey)localStorage.removeItem(preferenceKey)}catch{}}
-    function scheduleExpiry(){clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>clearToken('expired',linked?'Google Drive access will renew automatically when you save or reconnect.':'Google access expired. Reconnect your saved account to continue.'),Math.max(0,Math.min(expiresAt-Date.now(),2147483647)))}
+    function scheduleExpiry(){clearTimeout(expiryTimer);expiryTimer=setTimeout(()=>{if(linked&&config?.persistent&&phase==='connected'){const attempt=version;restorePersistent(attempt).catch(()=>{if(attempt===version)clearToken('expired','Automatic renewal temporarily unavailable. Retry shortly.')});}else clearToken('expired','Google access expired. Reconnect your saved account to continue.')},Math.max(1000,Math.min(expiresAt-Date.now()-(linked?60000:0),2147483647)))}
     let config=null,phase='checking',error='',accessToken=null,expiresAt=0,account=null,folder=null,linked=false,expiryTimer=null,version=0,activePicker=null,connecting=null,picking=null;
     const listeners=new Set();
     const state=()=>({phase,error,connected:!!accessToken&&expiresAt>Date.now(),linked,remembered:!!account,account:account?{...account}:null,folder:folder?{...folder}:null,expiresAt});
@@ -88,13 +88,13 @@
       const persistent=!!(value.persistent&&server);
       const changed=!config||config.clientId!==value.clientId||config.apiKey!==value.apiKey||String(config.projectNumber)!==String(value.projectNumber)||config.persistent!==persistent;
       const prior=cached();
-      if(!changed&&['disconnected','remembered','connected','connecting','expired','choosing','saving'].includes(phase))return;
+      if(!changed&&['connected','connecting','choosing','saving'].includes(phase))return;
       config={clientId:value.clientId,apiKey:value.apiKey,projectNumber:String(value.projectNumber),persistent};
       if(changed)clearToken('loading','',true);
       phase='loading';error='';const attempt=version;emit();
       try{
+        if(persistent){await restorePersistent(attempt);await loadLibraries();return}
         await loadLibraries();if(attempt!==version)return;
-        if(persistent){await restorePersistent(attempt);return}
         if(prior?.clientId===config.clientId&&typeof prior.accessToken==='string'&&prior.expiresAt>Date.now()){
           const response=await fetch('https://www.googleapis.com/drive/v3/about?fields=user(displayName,emailAddress)',{headers:{Authorization:'Bearer '+prior.accessToken},signal:AbortSignal.timeout(15000)});
           if(attempt!==version)return;
