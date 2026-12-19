@@ -193,7 +193,7 @@ function learn(assessing,parent=home,subtabs=false) {
     picker.onclick=()=>byId('p4fDashboardToggle')?.click();
     parent.append(picker);
   }
-  const grid = group(assessing?(subtabs?'':'Assessments'):teacher?'Teaching Resources':'Learning Resources',parent);
+  const grid = group('',parent);
   for (const src of menu.querySelectorAll(':scope > button[data-section]')) {
     const key = src.dataset.section.replace(/^btn-(iit-)?/,'');
     const mock = ['mock','practice'].includes(key) || /mock test/i.test(src.textContent);
@@ -439,3 +439,16 @@ html body #workspaceNav #p4fDrawerClose{position:absolute!important;top:8px!impo
 html body>header #p4fSectionBack[hidden]{display:none!important}
 `;document.head.append(s);})();
 ;(()=>{const style=document.createElement('style');style.textContent='html body .p4f-repeated-title,html body .p4f-empty-title-row{display:none!important;margin:0!important;padding:0!important;min-height:0!important}html body .panel-header:has(.p4f-repeated-title):not(.p4f-empty-title-row){min-height:0!important;padding-block:3px!important;justify-content:flex-end!important}';document.head.append(style)})();
+
+;(()=>{const s=document.createElement('style');s.textContent=`
+html body>header.p4f-right-shell.p4f-right-shell{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:4px!important}
+html body>header.p4f-right-shell.p4f-right-shell :is(.top-inner,.p4f-left-header-controls,.p4f-header-download,.p4f-shared-brand,.brand){display:none!important}
+html body>header.p4f-right-shell.p4f-right-shell>:is(#p4fSectionBack,#p4fSectionTitle,#p4fSectionActions,#p4fWorkspaceDisplay,#p4fDashboardToggle){position:static!important;inset:auto!important;transform:none!important;translate:none!important;float:none!important;grid-area:auto!important;margin:0!important}
+html body>header.p4f-right-shell.p4f-right-shell>#p4fSectionBack{order:0!important;flex:0 0 36px!important;width:36px!important;height:40px!important;padding:0!important;display:grid!important;place-items:center!important}
+html body>header.p4f-right-shell.p4f-right-shell>#p4fSectionBack[hidden]{display:none!important}
+html body>header.p4f-right-shell.p4f-right-shell>#p4fSectionTitle{order:1!important;flex:1 1 0!important;min-width:0!important}
+html body>header.p4f-right-shell.p4f-right-shell>#p4fSectionActions{order:2!important;flex:0 0 auto!important}
+html body>header.p4f-right-shell.p4f-right-shell>#p4fWorkspaceDisplay{order:3!important;flex:0 0 auto!important;width:auto!important;display:flex!important;gap:2px!important}
+html body>header.p4f-right-shell.p4f-right-shell>#p4fDashboardToggle{order:4!important;flex:0 0 36px!important;width:36px!important;min-width:36px!important;height:40px!important;display:grid!important;place-items:center!important}
+html body>header.p4f-right-shell.p4f-right-shell #hubBell{position:relative!important;inset:auto!important;transform:none!important;margin:0!important;flex:none!important;width:36px!important}
+`;document.head.append(s);const header=document.querySelector('body>header.p4f-right-shell');if(!header)return;const reconcile=()=>{for(const id of ['p4fSectionBack','p4fSectionTitle','p4fSectionActions','p4fWorkspaceDisplay','p4fDashboardToggle']){const el=document.getElementById(id);if(el&&el.parentElement!==header)header.append(el)}};reconcile();new MutationObserver(reconcile).observe(header,{childList:true,subtree:true});})();
