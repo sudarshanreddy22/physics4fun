@@ -104,7 +104,7 @@ function manageTools() {
  const accounts=group('Accounts & access');
  accounts.append(button('Users','users',()=>go('activity')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
  const content=group('Content & communication');
- for(const [label,id,icon] of [['Content Hub','resourcePanel',2],['Bookmarks','bookmarksPanel','bookmark'],['Notifications','news','bell'],['Question Reports','reportsPanel',5]])content.append(button(label,icon,()=>go(id)));
+ for(const [label,id,icon] of [['Content Hub','resourcePanel',2],['Bookmarks','bookmarksPanel','bookmark'],['Question Reports','reportsPanel',5]])content.append(button(label,icon,()=>go(id)));
 }
 function progress() {
   if (admin) {overview();return;}
