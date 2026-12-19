@@ -376,6 +376,17 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
   const gf=geminiPanel.querySelector('#ps-gemini-form'),gkey=gf.querySelector('#ps-personal-key'),ga=gf.querySelector('a'),gc=gf.querySelector('#ps-gemini-connect'),gd=geminiPanel.querySelector('#ps-gemini-disconnect');
   const keyWrap=document.createElement('div');keyWrap.className='p4f-gem-key';keyWrap.innerHTML=serviceIcon(servicePaths.key);keyWrap.append(gkey);gkey.placeholder='Personal API key';gf.querySelector('label[for="ps-personal-key"]').remove();gf.prepend(keyWrap);
   const actions=document.createElement('div');actions.className='p4f-gem-actions';actions.append(gc,gd,ga);geminiPanel.insertBefore(actions,geminiPanel.querySelector('#ps-gemini-message'));serviceButton(gc,'link','Connect');serviceButton(gd,'disconnect','Disconnect');ga.innerHTML=serviceIcon(servicePaths.external)+'<span>API key</span>';ga.setAttribute('aria-label','Get Gemini API key');
+  serviceStyle.textContent+=`
+#p4fSettingsServices #ps-drive-panel #ps-drive-state{color:#655278!important;font-size:11px!important}
+#p4fSettingsServices #ps-drive-connected{display:grid!important;gap:4px!important;margin:8px 0!important}
+#p4fSettingsServices #ps-drive-connected[hidden]{display:none!important}
+#p4fSettingsServices #ps-drive-panel .ps-drive-info{display:flex!important;align-items:center!important;gap:6px!important;min-height:0!important;padding:0!important;margin:0!important;color:#35254c!important;font-size:12px!important}
+#p4fSettingsServices #ps-drive-panel .ps-drive-info strong{color:#35254c!important;font-size:12px!important;overflow-wrap:anywhere!important}
+#p4fSettingsServices :is(#ps-drive-message,#ps-gemini-message){color:#655278!important;font-size:12px!important;line-height:1.4!important;margin:6px 0 0!important}
+#p4fSettingsServices :is(.ps-drive-actions,.p4f-gem-actions) :is(button,a){min-height:40px!important;padding:5px 2px!important;margin:0!important}
+#p4fSettingsServices :is(.ps-drive-head,.ps-integration-head){margin:0 0 6px!important;min-height:0!important}
+#p4fSettingsServices :is(#ps-drive-panel,#ps-gemini-panel){padding:10px!important}
+`;
   const folderRow=drivePanel.querySelector('#ps-drive-folder').parentElement;folderRow.firstElementChild.innerHTML=serviceIcon(servicePaths.folder);
   serviceButton(drivePanel.querySelector('#ps-drive-disconnect'),'disconnect','Disconnect');serviceButton(drivePanel.querySelector('#ps-drive-retry'),'setup','Setup');
   const gem=q=>geminiPanel.querySelector(q);
