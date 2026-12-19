@@ -92,7 +92,7 @@ function manageTools() {
  const accounts=group('Accounts & access');
  accounts.append(button('User Management','users',()=>go('userPanel')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
  const content=group('Content & communication');
- for(const [label,id,icon] of [['Content Hub','resourcePanel',2],['Bookmarks','bookmarksPanel','bookmark'],['Notifications','notificationsPanel','bell'],['Question Reports','reportsPanel',5]])content.append(button(label,icon,()=>go(id)));
+ for(const [label,id,icon] of [['Content Hub','resourcePanel',2],['Bookmarks','bookmarksPanel','bookmark'],['Notifications','news','bell'],['Question Reports','reportsPanel',5]])content.append(button(label,icon,()=>go(id)));
 }
 function progress() {
   if (admin) {overview(); group('Activity').append(button('Student & teacher activity',9,()=>go('activity')));return;}
@@ -356,8 +356,9 @@ backButton.onclick=()=>{
  returning=true;go(({activity:'overview',staffDoubts:'space',studentAssignments:'space',userPanel:'space',adminProfile:'space',settings:'space',accountProfile:'space',resourcePanel:'space',reportsPanel:'space',bookmarksPanel:'space',requestsPanel:'space',practiceResults:'overview'}[current]||target||'overview'));if(route()===backRoute)returning=false;
 };
 function render() {
+  const legacy=document.getElementById('notifications'),legacyPanel=document.getElementById('notificationsPanel');if(legacy&&legacyPanel&&legacy.parentElement!==legacyPanel)legacyPanel.append(legacy);
   subsection=null;pendingHeaderActions=[];
-  const id = route();
+  const id = route()==='notificationsPanel'?'news':route();
   if(id!==backRoute){if(!returning){backTrail.push(backRoute);if(backTrail.length>40)backTrail.shift();}returning=false;backRoute=id;}
   if(admin&&adminMainRoutes.includes(id)&&panel.hidden)adminParent=id;
   backButton.hidden=dash.hidden||(panel.hidden&&(admin?adminMainRoutes.includes(id):id==='overview'));
@@ -469,4 +470,14 @@ html body #roleHome .hubSubsection p{font-size:13px!important;margin:5px 0!impor
 html body #roleHome .hubSubsection button{min-height:34px!important;padding:6px 9px!important;font-size:13px!important}
 html body #roleHome:has(.hubSubsection:not([hidden])){padding-top:4px!important}
 html body #roleHome .hubSubsection input,html body #roleHome .hubSubsection select{min-height:34px!important;font-size:13px!important}
+`;document.head.append(s)})();
+;(()=>{const s=document.createElement('style');s.textContent=`
+html body #roleHome .hubUnifiedFeed #notifications .panel-header{display:none!important}
+html body #roleHome .hubUnifiedFeed #notifications{min-height:0!important}
+html body #roleHome .hubUnifiedFeed #notifications>div{margin-top:0!important}
+html body #roleHome .hubSubsection{padding:6px!important}
+html body #roleHome .hubSubsection :is(section,article){margin-block:5px!important}
+html body #roleHome .hubSubsection :is(h2,h3,p){margin-block:4px!important}
+html body .panel-header:has(.p4f-repeated-title):not(:has(button:not([hidden]),input,select,a)){display:none!important}
+html body .panel-header:has(.p4f-repeated-title){padding-block:4px!important;min-height:0!important}
 `;document.head.append(s)})();
