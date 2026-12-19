@@ -59,8 +59,8 @@ function go(hash) {
   window.scrollTo(0,0);
   panel.hidden = true;
   dash.style.display = '';
-  if (location.hash !== '#'+hash) location.hash = hash;
-  else {render();requestAnimationFrame(render);}
+  if (location.hash !== '#'+hash) history.pushState(null,'','#'+hash);
+  render();
 }
 const tabs = [
   ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin||teacher?'AI Studio':'Doubts',admin||teacher?'✦':'doubts',admin||teacher?'aiStudio':'doubts'], [admin?'Overview':'Progress',9,'overview'],
@@ -72,12 +72,11 @@ function closeRightDrawer(){document.documentElement.classList.remove('p4f-dashb
 rightDrawer?.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
  if(!link||!rightDrawer.contains(link)||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
- const id=link.getAttribute('href').slice(1);
- if(!id)return;
+ const id=link.hash.slice(1);if(!id)return;
  event.preventDefault();event.stopImmediatePropagation();
- closeRightDrawer();
  go(id==='notificationsPanel'?'news':id==='profileSummary'||id==='adminProfile'?'accountProfile':id);
 },true);
+
 
 function group(title,parent=home) {
   const grid = document.createElement('div');
@@ -378,6 +377,7 @@ function render() {
   backButton.hidden=dash.hidden||(panel.hidden&&(admin?adminMainRoutes.includes(id):id==='overview'));
   if(id!==lastRoute){lastRoute=id;}
   const viewing = !panel.hidden;
+  for(const a of rightDrawer?.querySelectorAll('a[href^="#"]')||[]){const key=a.hash.slice(1);const active=key===id||(id==='news'&&key==='notificationsPanel')||(id==='accountProfile'&&['adminProfile','profileSummary'].includes(key));a.classList.toggle('selected',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
   bar.hidden = dash.hidden;
   home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity','settings','accountProfile'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && ['adminProfile','studentAssignments'].includes(id)));
   dash.classList.toggle('homeReplaced',!home.hidden);
@@ -388,7 +388,7 @@ function render() {
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
-  if (home.hidden) {if(!viewing&&!dash.hidden){const destination=byId(id);if(destination&&dash.contains(destination)){for(const child of dash.children){if(child===destination||child.contains(destination)){child.hidden=false;child.classList.remove('p4f-route-hidden');}else if(child.matches('section')){child.hidden=true;child.classList.add('p4f-route-hidden');}}destination.hidden=false;destination.classList.remove('p4f-route-hidden');}}window.p4fTools?.parkSettings();if(!dash.hidden)placeBack(viewing?panel:dash,id);else {backBar.remove();backButton.hidden=true;}return;}
+  if (home.hidden) {if(!viewing&&!dash.hidden){const destination=byId(id);if(destination&&dash.contains(destination)){for(const child of dash.children){if(child===destination||child.contains(destination)){child.hidden=false;child.classList.remove('p4f-route-hidden');}else if(child.matches('section')){child.hidden=true;child.classList.add('p4f-route-hidden');}}destination.hidden=false;destination.classList.remove('p4f-route-hidden');}}if(!dash.hidden)placeBack(viewing?panel:dash,id);else {backBar.remove();backButton.hidden=true;}return;}
   window.p4fTools?.parkSettings();
   home.replaceChildren();
   if(id==='settings')window.p4fTools?.settingsPage(home);
@@ -414,7 +414,8 @@ function render() {
   placeBack(home,id);
 }
 window.p4fTools?.bind({home,bar,go,render,group,button,panel,menu,admin,teacher,route,openSubsection,headerAction});
-window.addEventListener('hashchange',()=>{render();requestAnimationFrame(render);});
+window.p4fSharedRouting=true;
+window.addEventListener('hashchange',()=>{panel.hidden=true;dash.style.display='';render();});
 for (const target of [dash,panel]) new MutationObserver(render).observe(target,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{
   // Filters may refresh in the background; do not disturb a teacher's AI draft or focus.
