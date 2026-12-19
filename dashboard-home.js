@@ -317,20 +317,23 @@ backButton.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none
 backButton.hidden=true;backButton.title='Back';
 const backCss=document.createElement('style');backCss.textContent='html body #p4fSectionBack{display:inline-flex!important;align-items:center;justify-content:center;flex:0 0 32px;width:32px!important;height:32px!important;min-height:32px!important;margin:0 8px 0 0!important;padding:0!important;border:1px solid #a78bfa88!important;border-radius:10px!important;background:linear-gradient(145deg,#f0e8ff,#ddd0ff)!important;color:#6327bd!important;box-shadow:0 2px 0 #a78bfa55!important;cursor:pointer}html body #p4fSectionBack[hidden]{display:none!important}#p4fSectionBack:focus-visible{outline:2px solid #9463df;outline-offset:2px}.p4f-section-backbar{display:flex;align-items:center;min-height:34px;margin:0 0 6px;order:-1;width:100%;box-sizing:border-box}.p4f-section-backbar[hidden]{display:none!important}.p4f-section-backbar strong{font:650 13px system-ui;color:inherit}';document.head.append(backCss);
 const backBar=document.createElement('div');backBar.className='p4f-section-backbar';const backTitle=document.createElement('strong');backBar.append(backButton,backTitle);
+const header=document.querySelector('body>header'), headerTools=byId('p4fWorkspaceDisplay'), menuToggle=byId('p4fDashboardToggle');
+const headerTitle=document.createElement('strong');headerTitle.id='p4fSectionTitle';
+const headerActions=document.createElement('div');headerActions.id='p4fSectionActions';
+if(header&&headerTools&&menuToggle){header.append(backButton,headerTitle,headerActions,headerTools,menuToggle);header.classList.add('p4f-right-shell');}
+const titleMap={overview:admin?'Overview':'Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results'};
 function placeBack(target,id){
- backBar.hidden=backButton.hidden;
- backTitle.textContent=({learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Announcements',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings'}[id]||'');
- if(admin&&!backButton.hidden&&target===dash){
-  const section=byId(id);
-  const heading=section?.querySelector('.panel-header h2, h2');
-  if(heading){heading.prepend(backButton);backBar.remove();return;}
- }
- if(backButton.parentNode!==backBar)backBar.prepend(backButton);
- target.prepend(backBar);
+ backBar.remove();headerTitle.textContent=titleMap[id]||'Physics4Fun';
+ backButton.hidden=false;backButton.disabled=id==='overview'&&panel.hidden;
+ headerActions.replaceChildren();
+ const section=byId(id);
+ const controls=[['Search','M21 21l-5-5 M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14',section?.querySelector('input[type=search],#userSearch')],['Filters','M4 6h16M7 12h10M10 18h4',section?.querySelector('select')],['Refresh','M20 8a8 8 0 1 0 0 8M20 3v5h-5',section?.querySelector('button[id^=refresh]')]];
+ for(const [label,path,source] of controls){if(!source)continue;const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=()=>{if(source.matches('button'))source.click();else{source.scrollIntoView({block:'center'});source.focus();if(source.matches('select'))try{source.showPicker?.()}catch{}}};headerActions.append(b);}
+ header?.classList.toggle('p4f-viewing-resource',!panel.hidden);
 }
 backButton.onclick=()=>{
  if(!panel.hidden){go(admin?adminParent: ['learn','assessments'].includes(route())?route():'learn');return;}
- if(admin){go(adminParent);return;}
+ if(admin&&!adminMainRoutes.includes(route())){go(adminParent);return;}
  if(route()==='aiStudio'&&studioMode!=='create'){document.getElementById('p4fStudioTab-create')?.click();return;}
  const current=route();let target=backTrail.pop();while(target===current)target=backTrail.pop();
  returning=true;go(target||({activity:'overview',staffDoubts:'space',studentAssignments:'space',userPanel:'space',adminProfile:'space'}[current]||'overview'));if(route()===backRoute)returning=false;
@@ -352,7 +355,7 @@ function render() {
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
-  if (home.hidden) {window.p4fTools?.parkSettings();if(!dash.hidden)placeBack(viewing?panel:dash,id);else backBar.remove();return;}
+  if (home.hidden) {window.p4fTools?.parkSettings();if(!dash.hidden)placeBack(viewing?panel:dash,id);else {backBar.remove();backButton.hidden=true;}return;}
   window.p4fTools?.parkSettings();
   home.replaceChildren();
   if(id==='settings')window.p4fTools?.settingsPage(home);
@@ -394,3 +397,22 @@ render();
 })();
 
 
+
+;(()=>{const s=document.createElement('style');s.textContent=`
+html body #workspaceNav{left:auto!important;right:0!important;inset:0 0 0 auto!important;transform:translateX(105%)!important;visibility:hidden!important;pointer-events:none!important;transition:transform .2s,visibility .2s!important}
+html.p4f-dashboard-open body #workspaceNav{transform:translateX(0)!important;visibility:visible!important;pointer-events:auto!important}
+html body>main{margin-left:0!important;margin-right:0!important;width:100%!important;max-width:none!important}
+html body>header.p4f-right-shell{display:flex!important;align-items:center!important;gap:4px!important;height:56px!important;padding:0 8px!important}
+html body>header.p4f-right-shell>:is(.top-inner,.p4f-left-header-controls,.p4f-shared-brand,.brand,.accountWrap,.admin-account){display:none!important}
+html body>header.p4f-right-shell #p4fSectionBack{order:0!important;background:transparent!important;color:white!important;border:0!important;box-shadow:none!important;margin:0!important}
+#p4fSectionBack:disabled{opacity:.35}
+#p4fSectionTitle{order:1;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:white;font:650 15px system-ui}
+#p4fSectionActions{order:2;display:flex;align-items:center}
+html body>header.p4f-right-shell #p4fWorkspaceDisplay{position:static!important;inset:auto!important;order:3!important;width:auto!important;flex:0 0 auto!important;margin:0!important}
+html body>header.p4f-right-shell #p4fDashboardToggle{order:4!important;position:static!important;inset:auto!important;flex:0 0 34px!important;width:34px!important;margin:0!important}
+#p4fSectionActions button{display:grid;place-items:center;background:transparent;color:white;border:0;padding:5px;width:32px;height:36px}
+#p4fSectionActions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+header.p4f-right-shell:not(.p4f-viewing-resource) #p4fWorkspaceDisplay button:not(#hubBell){display:none!important}
+header.p4f-right-shell.p4f-viewing-resource #p4fSectionActions{display:none}
+@media(max-width:480px){#p4fSectionTitle{font-size:12px}header.p4f-viewing-resource #p4fWorkspaceDisplay button{width:26px!important}header.p4f-viewing-resource #p4fWorkspaceDisplay #teachButton{display:none!important}}
+`;document.head.append(s);})();
