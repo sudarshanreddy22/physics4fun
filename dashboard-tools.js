@@ -514,8 +514,8 @@ function page(id){
  if(id==='news'){
  const nav=el('div',undefined,'hubNoticeTabs'), feed=el('div',undefined,'hubUnifiedFeed');ui.home.append(nav,feed);
  const legacy=document.getElementById('notifications');const alerts=el('div');alerts.dataset.actionAlerts='';const posts=el('div');posts.dataset.news='';const changes=el('div');changes.dataset.updates='';feed.append(alerts,posts,changes);if(legacy)feed.append(legacy);
- const tabs=[];function select(mode){for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===mode));alerts.hidden=mode==='updates'||mode==='accounts';posts.hidden=mode==='accounts'||mode==='unread';changes.hidden=mode!=='updates';if(legacy)legacy.hidden=mode==='updates';if(mode==='unread')alerts.dataset.unread='1';else delete alerts.dataset.unread;showActionAlerts(alerts);showPosts(posts);whatsNew(changes);}
- for(const [key,label] of [['all','All'],['unread','Unread'],...(legacy?[['accounts','Accounts']]:[]),['updates','Updates']]){const b=action(label,()=>select(key));tabs.push([key,b]);nav.append(b)}
+ const tabs=[];function select(mode){for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===mode));alerts.hidden=mode==='updates'||mode==='accounts'||mode==='requests';posts.hidden=mode==='accounts'||mode==='requests'||mode==='unread';changes.hidden=mode!=='updates';if(legacy){legacy.hidden=mode==='updates';const buttons=legacy.querySelectorAll('.noticeTabs button');const wanted=mode==='unread'?'unread':mode==='accounts'?'registrations':mode==='requests'?'requests':'all';[...buttons].find(b=>b.textContent.trim().toLowerCase().startsWith(wanted))?.click();}if(mode==='unread')alerts.dataset.unread='1';else delete alerts.dataset.unread;showActionAlerts(alerts);showPosts(posts);whatsNew(changes);}
+ for(const [key,label] of [['all','All'],['unread','Unread'],...(legacy?[['accounts','Accounts'],['requests','Requests']]:[]),['updates','Updates']]){const b=action(label,()=>select(key));tabs.push([key,b]);nav.append(b)}
  select(newsMode==='updates'?'updates':'all');
  ui.headerAction?.('Mark all read','M3 12l4 4L17 6M11 16l2 2L23 8',()=>{write('seen',[...new Set([...actionAlerts.map(x=>x.key),...activePosts().map(postKey),...read('seen')])].slice(0,500));legacy?.querySelector('button[title*="read" i],button[aria-label*="read" i]')?.click();updateOnly()});
  return;
@@ -732,3 +732,18 @@ html body #roleHome .hubAlertRow{display:flex!important;align-items:center!impor
 #roleHome .hubEmptyNews strong{font-size:14px!important}
 `;document.head.append(s)})();
 ;(()=>{const s=document.createElement('style');s.textContent='#roleHome .hubUnifiedFeed{display:grid;gap:5px}#roleHome .hubUnifiedFeed [hidden]{display:none!important}#roleHome .hubUnifiedFeed #notifications{padding:0!important;margin:0!important}#roleHome .hubUnifiedFeed [data-action-alerts],#roleHome .hubUnifiedFeed [data-news],#roleHome .hubUnifiedFeed [data-updates]{padding:0!important;margin:0!important}#roleHome .hubUnifiedFeed .hubQuiet,#roleHome .hubUnifiedFeed .hubEmptyNews{display:none!important}#roleHome .hubUnifiedFeed .hubAlertRow{background:var(--wash)!important}';document.head.append(s)})();
+;(()=>{const s=document.createElement('style');s.textContent=`
+html body #roleHome .hubUnifiedFeed #notifications .noticeTabs,html body #roleHome .hubUnifiedFeed #notifications .noticeMarkAll{display:none!important}
+html body #roleHome .hubUnifiedFeed #notifications .p4f-notice{display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:8px!important;padding:7px!important;margin:0 0 4px!important;border-radius:9px!important;min-height:0!important;text-align:left!important}
+html body #roleHome .hubUnifiedFeed #notifications .noticeBody{flex:1 1 0!important;min-width:0!important;text-align:left!important;margin:0!important}
+html body #roleHome .hubUnifiedFeed #notifications .noticeName{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:4px!important;justify-content:flex-start!important}
+html body #roleHome .hubUnifiedFeed #notifications .noticeName strong{font-size:13px!important;line-height:1.3!important}
+html body #roleHome .hubUnifiedFeed #notifications .noticeBody small{display:block!important;font-size:11px!important;line-height:1.35!important;margin:2px 0 0!important}
+html body #roleHome .hubUnifiedFeed #notifications .noticeTag{display:inline-block!important;font-size:10px!important;padding:2px 5px!important;border-radius:5px!important;background:#ede9fe;color:#5b21b6}
+html body #roleHome .hubUnifiedFeed #notifications .noticeTag[data-kind=approved]{background:#dcfce7;color:#166534}
+html body #roleHome .hubUnifiedFeed #notifications .noticeTag[data-kind=rejected]{background:#fee2e2;color:#991b1b}
+html body #roleHome .hubUnifiedFeed #notifications .p4f-notice-symbol{display:grid!important;place-items:center!important;width:30px!important;height:30px!important;flex:0 0 30px!important;background:#ede9fe!important;color:#7135ce!important;border-radius:8px!important}
+html body #roleHome .hubUnifiedFeed #notifications .p4f-notice-symbol svg{width:17px!important;height:17px!important}
+html body #roleHome .hubNoticeTabs{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px!important}
+html body #roleHome .hubNoticeTabs button{text-align:center!important;justify-content:center!important;padding:5px 2px!important;font-size:11px!important;border-radius:8px!important}
+`;document.head.append(s)})();
