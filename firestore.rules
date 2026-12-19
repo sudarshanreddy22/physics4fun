@@ -25,7 +25,7 @@ match /subscriptions/{uid} {
  allow create: if request.auth != null && request.auth.uid == uid
  && request.resource.data.keys().hasOnly(['status','startedAt','trialDays'])
  && request.resource.data.status == 'trial' && request.resource.data.startedAt == request.time
- && request.resource.data.trialDays in [3,7]
+ && request.resource.data.trialDays == 7
  && (exists(/databases/$(database)/documents/users/$(uid)) && get(/databases/$(database)/documents/users/$(uid)).data.status == 'active' || exists(/databases/$(database)/documents/schools/$(uid)) && get(/databases/$(database)/documents/schools/$(uid)).data.status == 'active');
  allow update, delete: if false;
 }
