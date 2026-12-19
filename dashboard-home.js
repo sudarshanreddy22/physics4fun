@@ -54,6 +54,7 @@ function button(label, icon, action) {
   return el;
 }
 function go(hash) {
+  closeRightDrawer();
   window.p4fTools?.capture();
   window.scrollTo(0,0);
   panel.hidden = true;
@@ -66,6 +67,18 @@ const tabs = [
   [admin?'Manage':teacher?'Classroom':'My Space',admin?'users':teacher?'teacher':'bookmark','space']
 ];
 for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
+const rightDrawer=byId('workspaceNav');
+function closeRightDrawer(){document.documentElement.classList.remove('p4f-dashboard-open');const shade=byId('p4fDashboardShade');if(shade)shade.hidden=true;byId('p4fDashboardToggle')?.setAttribute('aria-expanded','false');}
+rightDrawer?.addEventListener('click',event=>{
+ const link=event.target.closest('a[href^="#"]');
+ if(!link||!rightDrawer.contains(link)||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+ const id=link.getAttribute('href').slice(1);
+ if(!id)return;
+ event.preventDefault();event.stopImmediatePropagation();
+ closeRightDrawer();
+ go(id==='notificationsPanel'?'news':id);
+},true);
+
 function group(title,parent=home) {
   const grid = document.createElement('div');
   grid.className = 'homeGrid';
