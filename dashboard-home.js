@@ -102,7 +102,7 @@ function overview() {
 }
 function manageTools() {
  const accounts=group('Accounts & access');
- accounts.append(button('Users','users',()=>go('activity')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
+ accounts.append(button('Schools','users',()=>{home.replaceChildren();openSubsection('Schools',()=>render());window.p4fSchools?.(home)}),button('Users','users',()=>go('activity')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
  const content=group('Content & communication');
  for(const [label,id,icon] of [['Content Hub','resourcePanel',2],['Bookmarks','bookmarksPanel','bookmark'],['Question Reports','reportsPanel',5]])content.append(button(label,icon,()=>go(id)));
 }
