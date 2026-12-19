@@ -322,10 +322,14 @@ const headerTitle=document.createElement('strong');headerTitle.id='p4fSectionTit
 const headerActions=document.createElement('div');headerActions.id='p4fSectionActions';
 if(header&&headerTools&&menuToggle){header.append(backButton,headerTitle,headerActions,headerTools,menuToggle);header.classList.add('p4f-right-shell');const drawer=byId('workspaceNav');const close=document.createElement('button');close.id='p4fDrawerClose';close.type='button';close.setAttribute('aria-label','Close menu');close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.onclick=()=>{if(document.documentElement.classList.contains('p4f-dashboard-open'))menuToggle.click()};drawer?.prepend(close);menuToggle.setAttribute('aria-label','Open right-side menu');}
 const titleMap={overview:admin?'Overview':'Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results'};
+let subsection=null;let pendingHeaderActions=[];
+function openSubsection(name,back){subsection={name,back};headerTitle.textContent=name;backButton.hidden=false;}
+function headerAction(label,path,fn){pendingHeaderActions.push({label,path,fn});}
 function placeBack(target,id){
  backBar.remove();headerTitle.textContent=titleMap[id]||'Physics4Fun';
  backButton.hidden=panel.hidden&&tabs.some(t=>t[2]===id)&&!(id==='userPanel'&&document.querySelector('#users details[open]'));backButton.disabled=false;
  headerActions.replaceChildren();
+ for(const {label,path,fn} of pendingHeaderActions){const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=fn;headerActions.append(b);}
  const section=byId(id);
  const controls=[['Search','M21 21l-5-5 M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14',section?.querySelector('input[type=search],#userSearch')],['Filters','M4 6h16M7 12h10M10 18h4',section?.querySelector('select')],['Refresh','M20 8a8 8 0 1 0 0 8M20 3v5h-5',section?.querySelector('button[id^=refresh]')]];
  for(const [label,path,source] of controls){if(!source)continue;const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=()=>{if(source.matches('button'))source.click();else{source.scrollIntoView({block:'center'});source.focus();if(source.matches('select'))try{source.showPicker?.()}catch{}}};headerActions.append(b);}
@@ -341,15 +345,18 @@ function placeBack(target,id){
    const wrapper=heading.parentElement;
    if(wrapper?.matches('.panel-header,.panel-title,.hubCompactHeading')&&duplicate&&!wrapper.querySelector('button,a,input,select,[role="button"]')&&!wrapper.querySelector('p,small'))wrapper.classList.add('p4f-empty-title-row');
  }
+ if(subsection){headerTitle.textContent=subsection.name;backButton.hidden=false;}
  header?.classList.toggle('p4f-viewing-resource',!panel.hidden);
 }
 backButton.onclick=()=>{
+ if(subsection){const back=subsection.back;subsection=null;back();return;}
  if(!panel.hidden){go(['learn','assessments'].includes(route())?route():'learn');return;}
  if(route()==='aiStudio'&&studioMode!=='create'){document.getElementById('p4fStudioTab-create')?.click();return;}
  const current=route();const expanded=document.querySelector('#users details[open]');if(current==='userPanel'&&expanded){expanded.open=false;return;}let target=backTrail.pop();while(target===current)target=backTrail.pop();
  returning=true;go(({activity:'overview',staffDoubts:'space',studentAssignments:'space',userPanel:'space',adminProfile:'space',settings:'space',accountProfile:'space',resourcePanel:'space',reportsPanel:'space',bookmarksPanel:'space',requestsPanel:'space',practiceResults:'overview'}[current]||target||'overview'));if(route()===backRoute)returning=false;
 };
 function render() {
+  subsection=null;pendingHeaderActions=[];
   const id = route();
   if(id!==backRoute){if(!returning){backTrail.push(backRoute);if(backTrail.length>40)backTrail.shift();}returning=false;backRoute=id;}
   if(admin&&adminMainRoutes.includes(id)&&panel.hidden)adminParent=id;
@@ -391,7 +398,7 @@ function render() {
   if(id!=='overview'&&['learn','assessments','space','doubts'].includes(id))nextLevel(home,admin?'admin':teacher?'teacher':'student',id);
   placeBack(home,id);
 }
-window.p4fTools?.bind({home,bar,go,render,group,button,panel,menu,admin,teacher,route});
+window.p4fTools?.bind({home,bar,go,render,group,button,panel,menu,admin,teacher,route,openSubsection,headerAction});
 window.addEventListener('hashchange',render);
 for (const target of [dash,panel]) new MutationObserver(render).observe(target,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{
@@ -454,3 +461,12 @@ html body>header.p4f-right-shell.p4f-right-shell #hubBell{position:relative!impo
 `;document.head.append(s);const header=document.querySelector('body>header.p4f-right-shell');if(!header)return;const reconcile=()=>{for(const id of ['p4fSectionBack','p4fSectionTitle','p4fSectionActions','p4fWorkspaceDisplay','p4fDashboardToggle']){const el=document.getElementById(id);if(el&&el.parentElement!==header)header.append(el)}};reconcile();new MutationObserver(reconcile).observe(header,{childList:true,subtree:true});})();
 
 ;(()=>{const header=document.querySelector('body>header.p4f-right-shell');if(!header)return;const pin=(el,props)=>{if(el)for(const [k,v] of Object.entries(props))el.style.setProperty(k,v,'important')};const tools=document.getElementById('p4fWorkspaceDisplay'),menu=document.getElementById('p4fDashboardToggle'),back=document.getElementById('p4fSectionBack');pin(header,{display:'flex',position:'fixed','flex-direction':'row','align-items':'center',gap:'3px'});for(const [el,order] of [[back,0],[document.getElementById('p4fSectionTitle'),1],[document.getElementById('p4fSectionActions'),2],[tools,3],[menu,4]])pin(el,{position:'static',inset:'auto',transform:'none',translate:'none',margin:'0',order:String(order),'grid-area':'auto'});pin(tools,{width:'auto','flex':'0 0 auto','justify-content':'flex-end','z-index':'auto'});pin(menu,{width:'34px','min-width':'34px',flex:'0 0 34px',display:'grid','place-items':'center',padding:'0'});menu.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';const left=header.querySelector('.p4f-left-header-controls');pin(left,{display:'none'});const style=document.createElement('style');style.textContent='html body>header.p4f-right-shell #p4fWorkspaceDisplay #hubBell{position:relative!important;inset:auto!important;transform:none!important;flex:0 0 34px!important;width:34px!important}html body>header.p4f-right-shell #p4fDashboardToggle:before,html body>header.p4f-right-shell #p4fDashboardToggle:after{content:none!important}html body>header.p4f-right-shell #p4fSectionActions button{width:28px!important;padding:3px!important} @media(max-width:480px){html body>header.p4f-right-shell.p4f-viewing-resource #p4fWorkspaceDisplay button:disabled{display:none!important}}';document.head.append(style)})();
+
+;(()=>{const s=document.createElement('style');s.textContent=`
+html body #roleHome .hubCompactHeading{gap:5px!important;margin:0 0 6px!important}
+html body #roleHome .hubSubsection h2,html body #roleHome .hubSubsection h3{font-size:15px!important;margin:6px 0!important}
+html body #roleHome .hubSubsection p{font-size:13px!important;margin:5px 0!important}
+html body #roleHome .hubSubsection button{min-height:34px!important;padding:6px 9px!important;font-size:13px!important}
+html body #roleHome:has(.hubSubsection:not([hidden])){padding-top:4px!important}
+html body #roleHome .hubSubsection input,html body #roleHome .hubSubsection select{min-height:34px!important;font-size:13px!important}
+`;document.head.append(s)})();
