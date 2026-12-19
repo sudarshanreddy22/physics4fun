@@ -102,12 +102,12 @@ function overview() {
 }
 function manageTools() {
  const accounts=group('Accounts & access');
- accounts.append(button('User Management','users',()=>go('userPanel')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
+ accounts.append(button('Users','users',()=>go('activity')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
  const content=group('Content & communication');
  for(const [label,id,icon] of [['Content Hub','resourcePanel',2],['Bookmarks','bookmarksPanel','bookmark'],['Notifications','news','bell'],['Question Reports','reportsPanel',5]])content.append(button(label,icon,()=>go(id)));
 }
 function progress() {
-  if (admin) {overview(); group('Activity').append(button('Student & teacher activity',9,()=>go('activity')));return;}
+  if (admin) {overview();return;}
   if (teacher) {
     const grid = group('Teaching progress');
     for (const [label,metric,icon] of [
@@ -260,7 +260,7 @@ function nextLevel(parent,key,routeFilter){
  const grid=document.createElement('div');grid.className='p4f-next-grid';section.append(grid);
  const status=document.createElement('p');status.className='p4f-next-status';status.setAttribute('role','status');status.hidden=true;
  const placements={student:{learn:['Formula Book','Virtual Laboratory','Smart Revision','Voice Learning','Physics4Fun Shorts','Offline Learning','Smart Search','Public Tools'],assessments:['Mistake Book','Smart Practice','Daily Challenge'],doubts:['Ask P4F'],overview:['Chapter Mastery','Learning Streaks']},teacher:{overview:['AI Student Insights','Student Comparison','Question Difficulty Analysis','Student Activity History'],space:['Lesson Planner','Automatic Remarks','Assignment Manager','AI Teaching Assistant'],assessments:['Remedial Worksheets'],learn:['IFP Teaching Mode','What If? Experiments']},admin:{overview:['School Analytics','Activity Monitor'],space:['Announcements','User Management','Assign Students','AI Control Centre','Content Manager','Security Centre','Multi-AI Engine']}};
- const modules=(routeFilter?nextModules[key].filter(x=>placements[key]?.[routeFilter]?.includes(x[0])):nextModules[key]).filter(x=>key!=='admin'||!['User Management','Assign Students','Content Manager','Activity Monitor'].includes(x[0]));if(!modules.length)return;
+ const modules=(routeFilter?nextModules[key].filter(x=>placements[key]?.[routeFilter]?.includes(x[0])):nextModules[key]).filter(x=>key!=='admin'||!['User Management','Assign Students','Content Manager','Activity Monitor','Announcements'].includes(x[0]));if(!modules.length)return;
  function tile(item,index,target){const [name,desc,url]=item;
   const existing=key==='admin'?({'Announcements':'news','User Management':'userPanel','Assign Students':'studentAssignments','Activity Monitor':'activity','Content Manager':'resourcePanel'}[name]):key==='teacher'?({'Student Activity History':'activity'}[name]):null;
   const ready=Boolean(url||existing);
@@ -333,7 +333,7 @@ const header=document.querySelector('body>header'), headerTools=byId('p4fWorkspa
 const headerTitle=document.createElement('strong');headerTitle.id='p4fSectionTitle';
 const headerActions=document.createElement('div');headerActions.id='p4fSectionActions';
 if(header&&headerTools&&menuToggle){header.append(backButton,headerTitle,headerActions,headerTools,menuToggle);header.classList.add('p4f-right-shell');const drawer=byId('workspaceNav');const close=document.createElement('button');close.id='p4fDrawerClose';close.type='button';close.setAttribute('aria-label','Close menu');close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.onclick=()=>{if(document.documentElement.classList.contains('p4f-dashboard-open'))menuToggle.click()};drawer?.prepend(close);menuToggle.setAttribute('aria-label','Open right-side menu');}
-const titleMap={overview:admin?'Overview':'Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results'};
+const titleMap={overview:admin?'Overview':'Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results'};
 let subsection=null;let pendingHeaderActions=[];
 function openSubsection(name,back){subsection={name,back};headerTitle.textContent=name;backButton.hidden=false;}
 function headerAction(label,path,fn){pendingHeaderActions.push({label,path,fn});}
