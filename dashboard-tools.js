@@ -747,3 +747,10 @@ html body #roleHome .hubUnifiedFeed #notifications .p4f-notice-symbol svg{width:
 html body #roleHome .hubNoticeTabs{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px!important}
 html body #roleHome .hubNoticeTabs button{text-align:center!important;justify-content:center!important;padding:5px 2px!important;font-size:11px!important;border-radius:8px!important}
 `;document.head.append(s)})();
+;(()=>{const s=document.createElement('style');s.textContent=`
+html body #roleHome .hubUnifiedFeed #notifications .noticeBody{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:3px 6px!important;align-items:center!important}
+html body #roleHome .hubUnifiedFeed #notifications .noticeName{display:contents!important}
+html body #roleHome .hubUnifiedFeed #notifications .noticeName strong{grid-column:1/-1!important;grid-row:1!important}
+html body #roleHome .hubUnifiedFeed #notifications .noticeBody small{grid-column:1!important;grid-row:2!important;margin:0!important}
+html body #roleHome .hubUnifiedFeed #notifications .noticeTag{grid-column:2!important;grid-row:2!important;justify-self:end!important;white-space:nowrap!important}
+`;document.head.append(s)})();
