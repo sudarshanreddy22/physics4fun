@@ -29,7 +29,7 @@
   const initials=x=>String(x.name||'?').trim().split(/\s+/).slice(0,2).map(n=>n[0]||'').join('').toUpperCase();
   const avatar=x=>{const n=el('span',null,'p4f-avatar');n.style.cssText='overflow:hidden;border-radius:50%;padding:0';const im=document.createElement('img');im.alt='';im.style.cssText='width:100%;height:100%;object-fit:cover;display:block';let h=0;for(const c of String(x.uid||x.email||x.name||''))h=(Math.imul(h,31)+c.charCodeAt(0))>>>0;const i=Number.isInteger(x.avatarIndex)&&x.avatarIndex>=0&&x.avatarIndex<20?x.avatarIndex:h%20;const fallback='/avatars/character-'+(i+1)+'.svg';const photo=x.photoURL||x.photoUrl||x.profileImageUrl||x.profileImage;im.onerror=()=>{im.onerror=null;im.src=fallback};im.src=typeof photo==='string'&&/^(https?:|data:image\/|\/)/.test(photo)?photo:fallback;n.append(im);return n};
   const profileMeta=x=>[gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ');
-  function person(x){const n=el('div',null,'p4f-person-identity'),body=el('div');body.append(el('strong',x.name||'Unnamed account'));if(profileMeta(x))body.append(el('small',profileMeta(x)));n.append(avatar(x),body);return n}
+  function person(x){const n=el('div',null,'p4f-person-identity'),body=el('div');body.append(el('strong',x.name||'Unnamed account'));if(profileMeta(x))body.append(el('small',profileMeta(x)));n.append(avatar(x),body);if(x.uid){body.tabIndex=0;body.setAttribute('role','button');body.onclick=e=>{e.preventDefault();e.stopPropagation();window.p4fTools?.openUser(x.uid)};body.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();body.click()}}}return n}
   function heading(text,name){const n=el('h3',null,'p4f-section-title');n.append(icon(name),el('span',text));return n}
   function searchBox(placeholder,label){const wrap=el('div',null,'p4f-search'),input=el('input');input.type='search';input.placeholder=placeholder;input.setAttribute('aria-label',label);wrap.append(icon('search'),input);return {wrap,input}}
   function pick(label,items){const wrap=el('label',null,'p4f-activity-field'),select=el('select');select.setAttribute('aria-label',label);for(const [value,text] of items){const o=el('option',text);o.value=value;select.append(o)}const caption=el('span',null,'activityFieldLabel');caption.append(icon(label==='Grade'?'users':label==='Board'||label==='Chapter'?'book':'file'),el('span',label));wrap.append(caption,select);return {wrap,select}}
@@ -295,7 +295,7 @@
     }draw();
   }
   const entries=snap=>snap.docs.map(d=>({...d.data(),uid:d.id})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
-  async function directory(root,{fs,db,uid,profile={},role,isCurrent=()=>root.isConnected}){
+  async function directory(root,{fs,db,uid,profile={},role,selectedUid='',isCurrent=()=>root.isConnected}){
     root.classList.add('p4f-history','p4f-activity-directory');
 
     const rosterRef=t=>fs.collection(db,'teachingAssignments',t,'students');
@@ -310,7 +310,7 @@
       if(!valid()||revision!==rev)return;
       content.replaceChildren();
       const list=el('div',null,'p4f-person-list'),info=el('small'),head=el('div',null,'activityColumns');
-      let selected=null,sort='name',direction=1,selectionRevision=0;const checked=new Set();
+      let selected=items.some(x=>x.uid===selectedUid)?selectedUid:null,sort='name',direction=1,selectionRevision=0;const checked=new Set();
       const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});const toolbar=el('div',null,'activityExportBar');toolbar.append(info);const exportButton=btn('',()=>exportCsv(mode,[['Name','Grade','Board','Status'],...items.filter(x=>matches(x)&&(!checked.size||checked.has(x.uid))).map(x=>[x.name,x.grade,x.board,x.status])]),'download');exportButton.title='Export';exportButton.setAttribute('aria-label','Export');content.querySelector('.activityCompactFilters').append(exportButton);content.append(toolbar,head,list);
       function drawPeople(){
         const token=++selectionRevision;head.replaceChildren();list.replaceChildren();const all=el('input');all.type='checkbox';all.setAttribute('aria-label','Select all visible users');all.checked=items.filter(matches).length>0&&items.filter(matches).every(x=>checked.has(x.uid));all.onchange=()=>{items.filter(matches).forEach(x=>all.checked?checked.add(x.uid):checked.delete(x.uid));drawPeople()};head.append(all);
@@ -322,7 +322,7 @@
           const wrap=el('div',null,'activityUser'),button=btn('',()=>{selected=selected===x.uid?null:x.uid;drawPeople()});
           button.className='activityUserRow';button.setAttribute('aria-expanded',String(selected===x.uid));
           const identity=el('span',null,'activityIdentity');identity.append(avatar(x),el('strong',x.name||'Unnamed'));const status=el('span',x.status?x.status[0].toUpperCase()+x.status.slice(1):'—','activityStatus');status.dataset.status=x.status||'';button.replaceChildren(identity,el('span',x.grade||'—','activityGrade'),el('span',String(x.board||'—').replace('CBSE with IIT Foundation','CBSE + IIT')),status,icon('chart'));const check=el('input');check.type='checkbox';check.checked=checked.has(x.uid);check.setAttribute('aria-label','Select '+x.name);check.onchange=()=>{check.checked?checked.add(x.uid):checked.delete(x.uid);drawPeople()};wrap.append(check,button);list.append(wrap);
-          if(selected===x.uid){const pane=el('div',null,'activityInline');content.replaceChildren(btn('Back to '+mode,()=>{selected=null;listPeople(items,rev)},'back'),pane);render(pane,{fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected});}
+          if(selected===x.uid){selectedUid='';const pane=el('div',null,'activityInline'),detailTabs=el('div',null,'p4f-history-tabs'),identity=person(x);content.replaceChildren(btn('Back to '+mode,()=>{selected=null;listPeople(items,rev)},'back'),identity,detailTabs,pane);const options={fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected};let tabVersion=0;async function detail(key){const v=++tabVersion;for(const b of detailTabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===key));pane.replaceChildren();if(key==='activity'){render(pane,options);return}pane.activityStamp=Symbol();if(key==='profile'){for(const [label,value] of [['Name',x.name],['Email',x.email],['Role',options.profile.role],['Grade',x.grade],['Board',x.board],['Status',x.status]])if(value)pane.append(el('p',label+' · '+value));return}if(key==='access'&&role==='admin'){pane.append(el('p','Loading account controls…'));try{const controls=await window.p4fAccountControls?.(x.uid);if(v!==tabVersion||!options.isCurrent())return;pane.replaceChildren();if(controls){controls.hidden=false;pane.append(controls)}else pane.append(el('p','Account controls unavailable.'))}catch(e){if(v===tabVersion)pane.replaceChildren(el('p',errorText(e)))}return}if(key==='assignments'&&role==='admin')window.p4fTools?.openAssignments(x.uid)}for(const [key,label] of [['profile','Profile'],['activity','Activity & mocks'],...(role==='admin'?[['access','Access'],...(mode==='teachers'?[['assignments','Assignments']]:[])]:[])]){const b=btn(label,()=>detail(key));b.dataset.tab=key;detailTabs.append(b)}detail('profile');return;}
         }
       }drawPeople();
     }
@@ -339,7 +339,7 @@
         }
         if(role!=='admin')return;
         const users=entries(await fs.getDocsFromServer(fs.collection(db,'users')));
-        if(valid()&&revision===rev)listPeople(users.filter(x=>x.role===(mode==='teachers'?'teacher':'student')),rev);
+        if(selectedUid&&users.some(x=>x.uid===selectedUid&&x.role==='teacher')){mode='teachers';for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent.trim()==='Teachers'))}if(valid()&&revision===rev)listPeople(users.filter(x=>x.role===(mode==='teachers'?'teacher':'student')),rev);
       }catch(e){if(valid()&&revision===rev)content.replaceChildren(el('p',errorText(e),'p4f-history-error'),btn('Retry',show,'refresh'))}
     }await show();
   }
@@ -427,7 +427,7 @@
         const line=el('div',null,'noticeName');line.append(el('strong',name));
         if(tag){const badge=el('span',tag.replace(/^./,s=>s.toUpperCase()),'noticeTag');badge.dataset.kind=tag.toLowerCase();line.append(badge)}
         title.append(line,el('small',(x.kind==='registration'?'Registration':'Curriculum request')+' · '+date(x.time)));
-        const symbol=el('span',null,'p4f-notice-symbol');symbol.append(icon(x.kind==='registration'?'users':'file'));row.append(symbol,title);
+        const symbol=el('span',null,'p4f-notice-symbol');symbol.append(icon(x.kind==='registration'?'users':'file'));row.append(symbol,title);if(x.uid){title.tabIndex=0;title.setAttribute('role','button');title.onclick=()=>window.p4fTools?.openUser(x.uid);title.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();title.click()}}}
         if(fresh){const read=btn('',()=>{seen.add(id(x));save();draw()},'check');read.className='noticeRead';read.title='Mark read';read.setAttribute('aria-label','Mark read');row.append(read)}
         root.append(row);
       }
