@@ -99,6 +99,12 @@ function overview() {
     tile.lastChild.append(count);
     grid.append(tile);
   }
+  const schoolCounts=[];
+  for(const label of ['Registered Schools','Active Schools','Pending Schools']){
+    const tile=button(label,'users',()=>{go('space');home.replaceChildren();openSubsection('Schools',()=>render());window.p4fSchools?.(home)});
+    const count=document.createElement('strong');count.textContent='—';tile.lastChild.append(count);grid.append(tile);schoolCounts.push(count);
+  }
+  window.p4fSchoolMetrics?.().then(values=>schoolCounts.forEach((n,i)=>n.textContent=String(values[i]))).catch(()=>{});
 }
 function manageTools() {
  const accounts=group('Accounts & access');
@@ -335,16 +341,18 @@ const headerActions=document.createElement('div');headerActions.id='p4fSectionAc
 if(header&&headerTools&&menuToggle){header.append(backButton,headerTitle,headerActions,headerTools,menuToggle);header.classList.add('p4f-right-shell');const drawer=byId('workspaceNav');const close=document.createElement('button');close.id='p4fDrawerClose';close.type='button';close.setAttribute('aria-label','Close menu');close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.onclick=()=>{if(document.documentElement.classList.contains('p4f-dashboard-open'))menuToggle.click()};drawer?.prepend(close);menuToggle.setAttribute('aria-label','Open right-side menu');}
 const titleMap={overview:admin?'Overview':'Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results'};
 let subsection=null;let pendingHeaderActions=[];
-function openSubsection(name,back){subsection={name,back};headerTitle.textContent=name;backButton.hidden=false;}
+function openSubsection(name,back){subsection={name,back};headerTitle.textContent=name;backButton.hidden=false;headerActions.replaceChildren();}
 function headerAction(label,path,fn){pendingHeaderActions.push({label,path,fn});}
 function placeBack(target,id){
  backBar.remove();headerTitle.textContent=titleMap[id]||'Physics4Fun';
+ const titlePaths={learn:'M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3z M12 7v14',assessments:'M8 3h8M12 3v3M12 10v5l3 2M21 14a9 9 0 1 1-18 0 9 9 0 0 1 18 0',aiStudio:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',overview:'M3 20h18M6 16v-4M12 16V8M18 16V4',space:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M22 21v-2a4 4 0 0 0-3-4M17 3a4 4 0 0 1 0 8'};
+ if(titlePaths[id]){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.style.cssText='width:18px;height:18px;vertical-align:middle;margin-right:7px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round';const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',titlePaths[id]);svg.append(p);headerTitle.prepend(svg);}
  backButton.hidden=panel.hidden&&tabs.some(t=>t[2]===id)&&!(id==='userPanel'&&document.querySelector('#users details[open]'));backButton.disabled=false;
  headerActions.replaceChildren();
  for(const {label,path,fn} of pendingHeaderActions){const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=fn;headerActions.append(b);}
  const section=byId(id);
  const controls=[['Search','M21 21l-5-5 M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14',section?.querySelector('input[type=search],#userSearch')],['Filters','M4 6h16M7 12h10M10 18h4',section?.querySelector('select')],['Refresh','M20 8a8 8 0 1 0 0 8M20 3v5h-5',section?.querySelector('button[id^=refresh]')]];
- for(const [label,path,source] of controls){if(!source)continue;const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=()=>{if(source.matches('button'))source.click();else{source.scrollIntoView({block:'center'});source.focus();if(source.matches('select'))try{source.showPicker?.()}catch{}}};headerActions.append(b);}
+ for(const [label,path,source] of controls){if(!source)continue;if(id==='requestsPanel'&&label==='Refresh'){source.style.display='none';const wrap=source.parentElement;if(wrap&&wrap.children.length===1)wrap.style.display='none';}const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=()=>{if(source.matches('button'))source.click();else{source.scrollIntoView({block:'center'});source.focus();if(source.matches('select'))try{source.showPicker?.()}catch{}}};headerActions.append(b);}
  // Suppress only headings that repeat the current title; retain meaningful subsections and controls.
  const normalizeTitle=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
  const aliases={overview:['overview','progress','my progress'],learn:['learn','learning resources'],assessments:['assessments'],space:[titleMap.space],activity:['activity','student activity','activity history'],aiStudio:['ai studio'],news:['notifications'],staffDoubts:['doubts','doubts inbox','student doubts'],doubts:['doubts'],accountProfile:['edit profile'],adminProfile:['profile','admin profile'],resourcePanel:['content hub'],studentAssignments:['assign students']};
