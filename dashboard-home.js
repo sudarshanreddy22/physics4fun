@@ -55,7 +55,7 @@ function button(label, icon, action) {
 }
 function go(hash) {
   closeRightDrawer();
-  window.p4fTools?.capture();
+  try{window.p4fTools?.capture();}catch(e){console.warn('Activity capture skipped during navigation',e);}
   window.scrollTo(0,0);
   panel.hidden = true;
   dash.style.display = '';
@@ -498,3 +498,4 @@ html body .panel-header:has(.p4f-repeated-title){padding-block:4px!important;min
 ;(()=>{const s=document.createElement('style');s.textContent='@media(max-width:767px){html body>header.p4f-right-shell.p4f-right-shell{height:48px!important;min-height:48px!important;max-height:48px!important;padding-block:0!important}html body>header.p4f-right-shell :is(#p4fSectionBack,#p4fDashboardToggle){height:40px!important;min-height:40px!important}}';document.head.append(s)})();
 
 ;(()=>{const s=document.createElement('style');s.textContent='html body>header.p4f-hide-resource-bell #hubBell{display:none!important}';document.head.append(s)})();
+;(()=>{const drawer=document.getElementById('workspaceNav'),shade=document.getElementById('p4fDashboardShade');if(!drawer||!shade)return;drawer.style.setProperty('z-index','2147483001','important');shade.style.setProperty('z-index','2147483000','important');drawer.style.setProperty('isolation','isolate','important');const s=document.createElement('style');s.textContent='html.p4f-dashboard-open body #workspaceNav#workspaceNav{pointer-events:auto!important}html.p4f-dashboard-open body #workspaceNav :is(a,button,select,summary){pointer-events:auto!important;touch-action:manipulation}';document.head.append(s)})();
