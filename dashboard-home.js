@@ -347,6 +347,7 @@ function placeBack(target,id){
  }
  if(subsection){headerTitle.textContent=subsection.name;backButton.hidden=false;}
  header?.classList.toggle('p4f-viewing-resource',!panel.hidden);
+ const selectedResource=menu.querySelector('[data-section].selected');const resourceKey=selectedResource?.dataset.section||'';header?.classList.toggle('p4f-hide-resource-bell',!panel.hidden&&/worksheet|objective|descriptive|(?:^|-)desc(?:-|$)/i.test(resourceKey));
 }
 backButton.onclick=()=>{
  if(subsection){const back=subsection.back;subsection=null;back();return;}
@@ -482,3 +483,5 @@ html body .panel-header:has(.p4f-repeated-title):not(:has(button:not([hidden]),i
 html body .panel-header:has(.p4f-repeated-title){padding-block:4px!important;min-height:0!important}
 `;document.head.append(s)})();
 ;(()=>{const s=document.createElement('style');s.textContent='@media(max-width:767px){html body>header.p4f-right-shell.p4f-right-shell{height:48px!important;min-height:48px!important;max-height:48px!important;padding-block:0!important}html body>header.p4f-right-shell :is(#p4fSectionBack,#p4fDashboardToggle){height:40px!important;min-height:40px!important}}';document.head.append(s)})();
+
+;(()=>{const s=document.createElement('style');s.textContent='html body>header.p4f-hide-resource-bell #hubBell{display:none!important}';document.head.append(s)})();
