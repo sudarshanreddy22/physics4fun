@@ -175,7 +175,7 @@ function summary(){
   const top=el('div');top.dataset.banner='';intro(top);
   const lead=action('',()=>resume(latest),'hubResume');
   lead.append(el('strong',latest?(ui.teacher?'Continue teaching':'Continue learning'):'Open learning resources'),el('small',latest?caption(latest):'Choose a chapter in Learn'));
-  if(ui.admin)row.append(top);else row.append(lead,top);
+  if(ui.admin)return;else row.append(lead);
   if(!ui.admin&&!ui.teacher)row.append(el('strong',streak()+' day learning streak','hubStreak'));
   ui.home.append(row);
 }
@@ -204,7 +204,7 @@ async function publish(record,id,remove=false){
 function centre(parent,edit={}){
   parent.replaceChildren();
   if(error||!fs){parent.append(el('p',error||'Connecting to Firestore…'),action('Refresh',()=>centre(parent)));return}
-  const form=el('form');
+  const form=el('form',undefined,'p4f-notice-form');
   const title=field(form,'title','Title','text',edit.title||'');title.required=true;title.maxLength=120;
   const body=field(form,'body','Message','textarea',edit.body||'');body.required=true;body.maxLength=3000;
   const audience=field(form,'audience','Audience','select',edit.audience||'all',[['all','Everyone'],['teacher','Teachers'],['student','Students']]);
@@ -222,7 +222,7 @@ function centre(parent,edit={}){
     save.disabled=true;msg.textContent='Saving…';
     try{await publish(record,edit.id);centre(parent);notice('Announcement saved.')}catch(e){msg.textContent=e.message;save.disabled=false}
   };
-  parent.append(form,el('h3','All announcements'));
+  parent.append(form,el('h3','All announcements'));if(!inbox.length)parent.append(el('p','No announcements yet.'));
   for(const x of [...inbox].sort((a,b)=>b.start-a.start)){
     const n=box('',parent),status=x.start>Date.now()?'Scheduled':x.end&&x.end<=Date.now()?'Expired':'Published';
     n.append(el('strong',x.title),el('p',status+' · '+x.audience+' · '+x.grade+' · '+fmt(x.start)),action('Edit',()=>centre(parent,x)),action('Delete',async()=>{
@@ -454,7 +454,7 @@ function health(parent){
  for(const asset of assets.slice(-12).reverse()){
  const path=new URL(asset.name).pathname,parts=path.split('/').filter(Boolean),line=el('div',undefined,'hubHealthRow'),info=el('div');
  info.append(el('strong',parts.at(-1)),el('small',parts.slice(1,-1).join(' / ')));line.append(info,el('span',Math.round(asset.duration)+' ms'));line.title=path;parent.append(line)}
- for(const r of rows){const line=el('div',undefined,'hubHealthRow');line.append(el('small',r.url.replace('/boards/','')),el('span',r.status+' · '+r.ms+' ms'));parent.append(line)}
+ for(const r of rows){const line=el('div',undefined,'hubHealthRow');line.append(el('small',r.url.replace('/boards/','')),el('span',r.status+' · '+r.ms+' ms',r.status==='Missing'?'p4f-health-missing':'p4f-health-ok'));parent.append(line)}
  if(!rows.length&&!assets.length)parent.append(el('small','Open Learn or run Content availability to check files.'));
  parent.append(el('small','Session measurements on this device.'));
 }
@@ -758,3 +758,4 @@ html body #roleHome .hubUnifiedFeed #notifications .noticeName strong{grid-colum
 html body #roleHome .hubUnifiedFeed #notifications .noticeBody small{grid-column:1!important;grid-row:2!important;margin:0!important}
 html body #roleHome .hubUnifiedFeed #notifications .noticeTag{grid-column:2!important;grid-row:2!important;justify-self:end!important;white-space:nowrap!important}
 `;document.head.append(s)})();
+;(()=>{const s=document.createElement('style');s.textContent='#roleHome .p4f-notice-form{display:grid;gap:6px;padding:12px;border:1px solid #dcd4ef;border-radius:12px;background:var(--card,#fff)}#roleHome .p4f-notice-form label{display:block;font-size:12px;font-weight:600}#roleHome .p4f-notice-form input,#roleHome .p4f-notice-form textarea,#roleHome .p4f-notice-form select{display:block;width:100%;box-sizing:border-box;min-width:0;padding:8px;border:1px solid #cfc4e7;border-radius:8px;background:var(--card,#fff);color:var(--ink,#241744);font:inherit}#roleHome .p4f-notice-form textarea{min-height:90px;resize:vertical}#roleHome .p4f-notice-form button[type=submit]{background:#6d28d9!important;color:white!important;min-height:36px;border-radius:8px}#roleHome .p4f-notice-form p:empty{display:none}#roleHome .hubHealthRow{gap:8px;align-items:center}#roleHome .hubHealthRow small{overflow-wrap:anywhere;min-width:0}#roleHome .hubHealthRow>span{flex-shrink:0;font-size:11px}#roleHome .p4f-health-missing{color:#b45309}#roleHome .p4f-health-ok{color:#15803d}';document.head.append(s)})();
