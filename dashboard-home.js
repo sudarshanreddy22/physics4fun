@@ -60,7 +60,7 @@ function go(hash) {
   panel.hidden = true;
   dash.style.display = '';
   if (location.hash !== '#'+hash) location.hash = hash;
-  else render();
+  else {render();requestAnimationFrame(render);}
 }
 const tabs = [
   ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin||teacher?'AI Studio':'Doubts',admin||teacher?'✦':'doubts',admin||teacher?'aiStudio':'doubts'], [admin?'Overview':'Progress',9,'overview'],
@@ -76,7 +76,7 @@ rightDrawer?.addEventListener('click',event=>{
  if(!id)return;
  event.preventDefault();event.stopImmediatePropagation();
  closeRightDrawer();
- go(id==='notificationsPanel'?'news':id);
+ go(id==='notificationsPanel'?'news':id==='profileSummary'||id==='adminProfile'?'accountProfile':id);
 },true);
 
 function group(title,parent=home) {
@@ -388,7 +388,7 @@ function render() {
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
-  if (home.hidden) {window.p4fTools?.parkSettings();if(!dash.hidden)placeBack(viewing?panel:dash,id);else {backBar.remove();backButton.hidden=true;}return;}
+  if (home.hidden) {if(!viewing&&!dash.hidden){const destination=byId(id);if(destination&&dash.contains(destination)){for(const child of dash.children){if(child===destination||child.contains(destination)){child.hidden=false;child.classList.remove('p4f-route-hidden');}else if(child.matches('section')){child.hidden=true;child.classList.add('p4f-route-hidden');}}destination.hidden=false;destination.classList.remove('p4f-route-hidden');}}window.p4fTools?.parkSettings();if(!dash.hidden)placeBack(viewing?panel:dash,id);else {backBar.remove();backButton.hidden=true;}return;}
   window.p4fTools?.parkSettings();
   home.replaceChildren();
   if(id==='settings')window.p4fTools?.settingsPage(home);
@@ -414,7 +414,7 @@ function render() {
   placeBack(home,id);
 }
 window.p4fTools?.bind({home,bar,go,render,group,button,panel,menu,admin,teacher,route,openSubsection,headerAction});
-window.addEventListener('hashchange',render);
+window.addEventListener('hashchange',()=>{render();requestAnimationFrame(render);});
 for (const target of [dash,panel]) new MutationObserver(render).observe(target,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{
   // Filters may refresh in the background; do not disturb a teacher's AI draft or focus.
