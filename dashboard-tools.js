@@ -160,7 +160,7 @@ function updateOnly(){
   if(banner)intro(banner);
 }
 let newsMode='announcements';
-function intro(parent){
+function intro(parent){parent.replaceChildren();parent.hidden=true;return;
  const latest=activePosts()[0];parent.replaceChildren();parent.className='hubNewsQuick';
  for(const [mode,title,detail,path] of [['announcements','Announcements',latest?latest.title:'Notices','M3 11l13-5v12L3 13z M7 14l2 6h3l-2-5 M19 8l2-2 M19 16l2 2'],['updates','What’s new','Resource updates','M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z']]){
  const button=action('',()=>{newsMode=mode;ui.go('news')},'hubNewsTile');
@@ -478,6 +478,8 @@ function resources(docs){
   }).filter(x=>x.time).sort((a,b)=>b.time-a.time);
   const target=ui.home.querySelector('[data-updates]');if(target)whatsNew(target);
 }
+let selectedUser='';
+function openUser(uid){if(!user||!uid||(!ui.admin&&!ui.teacher&&uid!==user.uid))return;selectedUser=String(uid);ui.go('activity')}
 async function activityPage(parent){
   const root=el('div',undefined,'p4f-activity-shell'),session=user;parent.append(root);
   root.append(el('p','Loading activity…'));
@@ -485,7 +487,8 @@ async function activityPage(parent){
   try{
     const {f,db}=await firestoreFor(session.uid);
     if(!root.isConnected||user!==session)return;
-    await window.P4FAdminActivity.directory(root,{fs:f,db,uid:session.uid,profile:session.profile,role:role(),isCurrent:()=>user===session&&root.isConnected});
+    const target=selectedUser;selectedUser='';
+    await window.P4FAdminActivity.directory(root,{fs:f,db,uid:session.uid,profile:session.profile,role:role(),selectedUid:target,isCurrent:()=>user===session&&root.isConnected});
   }catch(e){if(root.isConnected&&user===session)root.replaceChildren(el('p','Activity unavailable. Check your connection and Firebase rules.'))}
 }
 let assignmentTeacher='';
@@ -514,9 +517,10 @@ function page(id){
  if(id==='news'){
  const nav=el('div',undefined,'hubNoticeTabs'), feed=el('div',undefined,'hubUnifiedFeed');ui.home.append(nav,feed);
  const legacy=document.getElementById('notifications');const alerts=el('div');alerts.dataset.actionAlerts='';const posts=el('div');posts.dataset.news='';const changes=el('div');changes.dataset.updates='';feed.append(alerts,posts,changes);if(legacy)feed.append(legacy);
- const tabs=[];function select(mode){for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===mode));alerts.hidden=mode==='updates'||mode==='accounts'||mode==='requests';posts.hidden=mode==='accounts'||mode==='requests'||mode==='unread';changes.hidden=mode!=='updates';if(legacy){legacy.hidden=mode==='updates';const buttons=legacy.querySelectorAll('.noticeTabs button');const wanted=mode==='unread'?'unread':mode==='accounts'?'registrations':mode==='requests'?'requests':'all';[...buttons].find(b=>b.textContent.trim().toLowerCase().startsWith(wanted))?.click();}if(mode==='unread')alerts.dataset.unread='1';else delete alerts.dataset.unread;showActionAlerts(alerts);showPosts(posts);whatsNew(changes);}
- for(const [key,label] of [['all','All'],['unread','Unread'],...(legacy?[['accounts','Accounts'],['requests','Requests']]:[]),['updates','Updates']]){const b=action(label,()=>select(key));tabs.push([key,b]);nav.append(b)}
+ const tabs=[];function select(mode){for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===mode));alerts.hidden=mode==='updates'||mode==='accounts'||mode==='requests';posts.hidden=!['all','notices','unread'].includes(mode);changes.hidden=!['all','updates'].includes(mode);if(legacy){legacy.hidden=mode==='updates'||mode==='notices';const buttons=legacy.querySelectorAll('.noticeTabs button');const wanted=mode==='unread'?'unread':mode==='accounts'?'registrations':mode==='requests'?'requests':'all';[...buttons].find(b=>b.textContent.trim().toLowerCase().startsWith(wanted))?.click();}if(mode==='unread')alerts.dataset.unread='1';else delete alerts.dataset.unread;showActionAlerts(alerts);showPosts(posts);whatsNew(changes);}
+ for(const [key,label] of [['all','All'],['unread','Unread'],['notices','Notices'],...(legacy?[['accounts','Accounts'],['requests','Requests']]:[]),['updates','Updates']]){const b=action(label,()=>select(key));tabs.push([key,b]);nav.append(b)}
  select(newsMode==='updates'?'updates':'all');
+ if(ui.admin)ui.headerAction?.('Publish notice','M12 5v14M5 12h14',()=>{ui.home.replaceChildren();ui.openSubsection?.('Publish notice',()=>ui.render());centre(ui.home)});
  ui.headerAction?.('Mark all read','M3 12l4 4L17 6M11 16l2 2L23 8',()=>{write('seen',[...new Set([...actionAlerts.map(x=>x.key),...activePosts().map(postKey),...read('seen')])].slice(0,500));legacy?.querySelector('button[title*="read" i],button[aria-label*="read" i]')?.click();updateOnly()});
  return;
  }
@@ -530,9 +534,9 @@ function page(id){
     fn(body);window.scrollTo(0,0);
   }));
   if(ui.admin){
-    tool('Announcement centre','bell',centre);
+
     tool('Website health',9,health);
-    tool('Update history',5,p=>{audit(p);const latest=box('Latest resource changes',p);whatsNew(latest)});
+
   }
   if(ui.teacher){
     grid.append(ui.button('Start teaching',3,()=>{
@@ -546,7 +550,7 @@ function page(id){
   else tool('My mistakes',8,mistakes);
   tool('Recently viewed',6,p=>history(p));
   tool('Favourites','bookmark',p=>history(p,'stars'));
-  grid.append(ui.button('What’s new','bell',()=>{newsMode='updates';ui.go('news')}));
+
   if(!ui.admin)grid.append(ui.button('Bookmarks',2,()=>ui.go('bookmarksPanel')));
   const state=el('small',syncStatus);
   state.id='hubSyncState';
@@ -708,7 +712,7 @@ async function start(db,uid,profile,account){
     },e=>{if(user===session){error='Announcements unavailable · '+e.code;updateOnly()}}));
   }catch(e){if(user===session){error='Announcements unavailable. Check the connection.';updateOnly()}}
 }
-window.p4fTools={start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
+window.p4fTools={openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
 })();
 
 
