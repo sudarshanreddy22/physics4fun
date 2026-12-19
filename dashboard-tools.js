@@ -142,18 +142,20 @@ function activePosts(){
   return inbox.filter(x=>x.start<=t&&(!x.end||x.end>t)).sort((a,b)=>b.start-a.start);
 }
 const postKey=x=>x.id+'@'+x.version;
+let actionAlerts=[];
 function badge(){
   if(!bell)return;
   const seen=new Set(read('seen'));
-  const total=activePosts().filter(x=>!seen.has(postKey(x))).length;
-  bell.lastChild.textContent=total||'';bell.hidden=!user;
-  bell.setAttribute('aria-label','Announcements · '+total+' unread');
+  const total=activePosts().filter(x=>!seen.has(postKey(x))).length+actionAlerts.filter(x=>!seen.has(x.key)).length;
+  bell.lastChild.textContent=total?'•':'';bell.hidden=!user;
+  bell.setAttribute('aria-label','Notifications · '+total+' unread');
 }
 function updateOnly(){
   badge();
   if(!user||ui.home.hidden)return;
   const list=ui.home.querySelector('[data-news]');
   if(list)showPosts(list);
+  const alerts=ui.home.querySelector('[data-action-alerts]');if(alerts)showActionAlerts(alerts);
   const banner=ui.home.querySelector('[data-banner]');
   if(banner)intro(banner);
 }
@@ -499,11 +501,17 @@ async function assignmentPage(parent){
     await window.P4FAdminActivity.assignments(root,{fs:f,db,role:role(),teacherUid:selected,isCurrent:()=>user===session&&root.isConnected});
   }catch(e){if(root.isConnected&&user===session)root.replaceChildren(el('p','Assignments unavailable. Check your connection and Firebase rules.'))}
 }
+function showActionAlerts(parent){
+ parent.replaceChildren();const seen=new Set(read('seen'));
+ if(!actionAlerts.length){parent.append(el('p','No action notifications.'));return;}
+ for(const item of actionAlerts){const row=box('',parent);row.append(el('strong',(seen.has(item.key)?'':'● ')+item.title),action('Open',()=>{write('seen',[...new Set([item.key,...read('seen')])].slice(0,500));updateOnly();ui.go(item.route)}));}
+ parent.append(action('Mark all actions read',()=>{write('seen',[...new Set([...actionAlerts.map(x=>x.key),...read('seen')])].slice(0,500));updateOnly()}));
+}
 function page(id){
   if(!user)return;
   if(id==='news'){
     if(newsMode==='updates'){const latest=box('What’s new');latest.dataset.updates='';whatsNew(latest);}
-    else {const news=box('Announcements');news.dataset.news='';showPosts(news);if(!ui.teacher)ui.home.append(action(ui.admin?'Registration and change notifications':'Account notifications',()=>ui.go('notificationsPanel')));}
+    else {const alerts=box('Action notifications');alerts.dataset.actionAlerts='';showActionAlerts(alerts);const news=box('Announcements');news.dataset.news='';showPosts(news);if(!ui.teacher)ui.home.append(action(ui.admin?'Registration and change notifications':'Account notifications',()=>ui.go('notificationsPanel')));}
     return;
   }
   const grid=ui.group(ui.admin?'Platform tools':ui.teacher?'Classroom':'My Space');
@@ -581,7 +589,7 @@ function enterClass(){
 function bind(context){
   ui=context;
   ensureStudio();
-  bell=action('',()=>ui.go('news'));bell.id='hubBell';bell.hidden=true;
+  bell=action('',()=>ui.go('news'));bell.id='hubBell';bell.hidden=true;bell.title='Notifications';
   bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4M12 1v2"/></svg><small></small>';
   document.getElementById('p4fWorkspaceDisplay')?.prepend(bell);
   if(ui.teacher){
@@ -642,7 +650,7 @@ function stop(preserveStudio=false){
  avatarDialog?.remove();avatarBadge?.remove();avatarBadge=null;avatarState={kind:'avatar',value:'default'};
   if(!preserveStudio){user?.studio?.disconnectDrive?.();assignmentTeacher=''}
   unsub.forEach(fn=>fn());unsub=[];clearInterval(clock);clearInterval(captureTimer);
-  activity?.stop();activity=null;lastView='';lastHistory='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];error='';if(bell)bell.hidden=true;
+  activity?.stop();activity=null;lastView='';lastHistory='';syncStatus='Saved on this device';stage?.close();user=null;inbox=[];updates=[];actionAlerts=[];error='';if(bell)bell.hidden=true;
 }
 async function start(db,uid,profile,account){
   const previous=user?.uid===uid?user:null;
@@ -676,6 +684,19 @@ async function start(db,uid,profile,account){
         if(ui.route()==='overview'&&!ui.home.hidden)ui.render();
       }
     });
+    const feeds=new Map();
+    function watch(name,ref,convert){unsub.push(fs.onSnapshot(ref,s=>{if(user!==session)return;feeds.set(name,(s.docs||[s]).filter(d=>d.exists()).flatMap(d=>convert(d.data(),d.id)));actionAlerts=[...feeds.values()].flat();updateOnly()},()=>{if(user===session){feeds.delete(name);actionAlerts=[...feeds.values()].flat();updateOnly()}}));}
+    const stamp=x=>x?.toMillis?.()||0;
+    if(ui.admin){
+      watch('requests',fs.collection(db,'userRequests'),(x,id)=>x.status==='pending'?[{key:'request:'+id+':'+stamp(x.updatedAt),title:'New student curriculum request',route:'requestsPanel'}]:[]);
+      watch('teachers',fs.query(fs.collection(db,'users'),fs.where('status','==','pending')),(x,id)=>x.role==='teacher'?[{key:'teacher:'+id,title:'Teacher approval request',route:'userPanel'}]:[]);
+    }else if(!ui.teacher){
+      watch('request',fs.doc(db,'userRequests',uid),(x,id)=>['approved','rejected'].includes(x.status)?[{key:'decision:'+id+':'+stamp(x.decidedAt),title:'Your curriculum request was '+x.status,route:'news'}]:[]);
+      watch('answers',fs.query(fs.collection(db,'learningDoubts'),fs.where('uid','==',uid)),(x,id)=>x.status==='answered'?[{key:'answer:'+id+':'+stamp(x.answeredAt),title:'Your doubt has been answered',route:'doubts'}]:[]);
+      if(profile.board)watch('papers',fs.query(fs.collection(db,'publishedPapers'),fs.where('board','in',studentBoards(profile.board)),fs.where('grade','==',String(profile.grade))),(x,id)=>[{key:'paper:'+id+':'+stamp(x.updatedAt),title:'New assessment: '+(x.title||'Published paper'),route:'assessments'}]);
+    }
+    if(ui.admin)watch('doubts',fs.collection(db,'learningDoubts'),(x,id)=>x.status==='open'?[{key:'doubt:'+id,title:'New student doubt',route:'staffDoubts'}]:[]);
+    if(ui.teacher){watch('assignment',fs.doc(db,'teachingAssignments',uid),(x,id)=>[{key:'assignment:'+id+':'+JSON.stringify([x.board,x.grade,x.subject]),title:'Teaching assignment: '+x.grade+' · '+x.subject,route:'space'}]);}
     const ref=fs.collection(db,'announcements');
     const q=ui.admin?ref:fs.query(ref,fs.where('audience','in',['all',role()]),fs.where('grade','in',ui.teacher?['all']:['all',String(profile.grade)]));
     unsub.push(fs.onSnapshot(q,s=>{
@@ -691,3 +712,5 @@ window.p4fTools={start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},
 
 
 
+
+;(()=>{const s=document.createElement('style');s.textContent='html body #hubBell{position:relative!important}html body #hubBell small:not(:empty){position:absolute!important;top:4px!important;right:3px!important;width:9px!important;height:9px!important;border-radius:50%!important;background:#ef4444!important;color:transparent!important;padding:0!important}html body #hubBell small:empty{display:none!important}';document.head.append(s)})();
