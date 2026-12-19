@@ -508,13 +508,18 @@ function showActionAlerts(parent){
  for(const item of items){const row=action('',()=>{write('seen',[...new Set([item.key,...read('seen')])].slice(0,500));updateOnly();ui.go(item.route)},'hubAlertRow');const glyph=el('span',undefined,'hubAlertGlyph');glyph.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v13H8l-4 4zM8 9h8M8 13h5"/></svg>';row.append(glyph,el('strong',item.title),el('span',seen.has(item.key)?'›':'●  ›','hubAlertEnd'));parent.append(row);}
 }
 
+function parkNotifications(){const legacy=document.getElementById('notifications');const panel=document.getElementById('notificationsPanel');if(legacy&&panel&&legacy.parentElement!==panel)panel.append(legacy);}
 function page(id){
-  if(!user)return;
-  if(id==='news'){
-    if(newsMode==='updates'){const latest=box('');latest.dataset.updates='';whatsNew(latest);ui.openSubsection?.('What’s new',()=>{newsMode='announcements';ui.render()});}
-    else {const nav=el('div',undefined,'hubNoticeTabs');const alerts=box('');alerts.dataset.actionAlerts='';const news=box('');news.dataset.news='';const all=action('All',()=>{delete alerts.dataset.unread;showActionAlerts(alerts);all.setAttribute('aria-pressed','true');unread.setAttribute('aria-pressed','false')});const unread=action('Unread actions',()=>{alerts.dataset.unread='1';showActionAlerts(alerts);all.setAttribute('aria-pressed','false');unread.setAttribute('aria-pressed','true')});all.setAttribute('aria-pressed','true');nav.append(all,unread,action('Updates',()=>{newsMode='updates';ui.render()}));ui.home.prepend(nav);showActionAlerts(alerts);showPosts(news);ui.headerAction?.('Mark all read','M3 12l4 4L17 6M11 16l2 2L23 8',()=>{write('seen',[...new Set([...actionAlerts.map(x=>x.key),...activePosts().map(postKey),...read('seen')])].slice(0,500));updateOnly()});if(!ui.teacher)ui.home.append(action(ui.admin?'Registration and change history ›':'Account notifications ›',()=>ui.go('notificationsPanel'),'hubAlertRow'));}
-    return;
-  }
+ if(!user)return;
+ if(id==='news'){
+ const nav=el('div',undefined,'hubNoticeTabs'), feed=el('div',undefined,'hubUnifiedFeed');ui.home.append(nav,feed);
+ const legacy=document.getElementById('notifications');const alerts=el('div');alerts.dataset.actionAlerts='';const posts=el('div');posts.dataset.news='';const changes=el('div');changes.dataset.updates='';feed.append(alerts,posts,changes);if(legacy)feed.append(legacy);
+ const tabs=[];function select(mode){for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===mode));alerts.hidden=mode==='updates'||mode==='accounts';posts.hidden=mode==='accounts'||mode==='unread';changes.hidden=mode!=='updates';if(legacy)legacy.hidden=mode==='updates';if(mode==='unread')alerts.dataset.unread='1';else delete alerts.dataset.unread;showActionAlerts(alerts);showPosts(posts);whatsNew(changes);}
+ for(const [key,label] of [['all','All'],['unread','Unread'],...(legacy?[['accounts','Accounts']]:[]),['updates','Updates']]){const b=action(label,()=>select(key));tabs.push([key,b]);nav.append(b)}
+ select(newsMode==='updates'?'updates':'all');
+ ui.headerAction?.('Mark all read','M3 12l4 4L17 6M11 16l2 2L23 8',()=>{write('seen',[...new Set([...actionAlerts.map(x=>x.key),...activePosts().map(postKey),...read('seen')])].slice(0,500));legacy?.querySelector('button[title*="read" i],button[aria-label*="read" i]')?.click();updateOnly()});
+ return;
+ }
   const grid=ui.group(ui.admin?'Platform tools':ui.teacher?'Classroom':'My Space');
   const target=box('');target.hidden=true;
   const tool=(name,icon,fn)=>grid.append(ui.button(name,icon,()=>{
@@ -584,7 +589,7 @@ function enterClass(){
     if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
   }};
 }
-function bind(context){
+function bind(context){context.parkNotifications=parkNotifications;
   ui=context;
   ensureStudio();
   bell=action('',()=>{newsMode='announcements';ui.go('news');ui.render()});bell.id='hubBell';bell.hidden=true;bell.title='Notifications';
@@ -726,3 +731,4 @@ html body #roleHome .hubAlertRow{display:flex!important;align-items:center!impor
 #roleHome .hubQuiet,#roleHome .hubEmptyNews{padding:7px!important;margin:0!important;font-size:12px!important}
 #roleHome .hubEmptyNews strong{font-size:14px!important}
 `;document.head.append(s)})();
+;(()=>{const s=document.createElement('style');s.textContent='#roleHome .hubUnifiedFeed{display:grid;gap:5px}#roleHome .hubUnifiedFeed [hidden]{display:none!important}#roleHome .hubUnifiedFeed #notifications{padding:0!important;margin:0!important}#roleHome .hubUnifiedFeed [data-action-alerts],#roleHome .hubUnifiedFeed [data-news],#roleHome .hubUnifiedFeed [data-updates]{padding:0!important;margin:0!important}#roleHome .hubUnifiedFeed .hubQuiet,#roleHome .hubUnifiedFeed .hubEmptyNews{display:none!important}#roleHome .hubUnifiedFeed .hubAlertRow{background:var(--wash)!important}';document.head.append(s)})();
