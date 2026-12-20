@@ -54,7 +54,13 @@ const uniqueArt={
 'pending teachers':'<path d="M35 19h58v12H35zM35 89h58v12H35z" fill="url(#p4f0D)"/><path d="M42 31h44q0 18-22 29 22 11 22 29H42q0-18 22-29-22-11-22-29" fill="url(#p4f0W)" stroke="#8b5cf6" stroke-width="3"/><path d="M49 40h30L64 54zM49 83l15-16 15 16z" fill="url(#p4f0V)"/>'
 };
 function originalStyleArt(label){const key=String(label).trim().toLowerCase();let body=uniqueArt[key];if(!body&&/^(registered|active|pending) schools$/.test(key)){body=uniqueArt.schools;const mark=key.startsWith('active')?'✓':key.startsWith('pending')?'…':'#';body+='<circle cx="100" cy="85" r="18" fill="url(#p4f0D)" stroke="#fff" stroke-width="2"/><text x="100" y="92" text-anchor="middle" font-size="22" font-weight="bold" fill="#fff">'+mark+'</text>'}if(!body)return null;return art[0].slice(0,art[0].indexOf('<path'))+body+'</svg>'}
+function sharedVioletPalette(){
+ if(document.getElementById('p4fSharedVioletArt'))return;
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
+ svg.innerHTML='<defs><filter id="p4fSharedVioletArt" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope=".70" intercept=".30"/><feFuncG type="linear" slope=".89" intercept=".11"/><feFuncB type="linear" slope=".42" intercept=".58"/></feComponentTransfer></filter></defs>';document.documentElement.append(svg);
+}
 function button(label, icon, action) {
+  sharedVioletPalette();
   const el = document.createElement('button');
   el.type = 'button';
   const image = document.createElement('span');
