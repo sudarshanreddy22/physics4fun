@@ -95,15 +95,20 @@ function history(parent,kind='recent'){
   }
 }
 function mistakes(parent){
- const items=read('practice').flatMap(r=>(r.items||[]).filter(q=>!q.correct).map(q=>({...q,test:r.title})));
- if(!items.length){parent.append(el('p','No incorrect or unanswered questions saved yet.'));return}
- let i=0;
+ const records=read('practice');const storageKey='p4f-review-corrected:'+user.uid;let corrected=new Set();try{corrected=new Set(JSON.parse(localStorage.getItem(storageKey)||'[]'))}catch{}
+ const all=records.flatMap((r,j)=>(r.items||[]).map((q,k)=>({...q,test:r.title,attempt:String(j),reviewKey:JSON.stringify([r.title,r.date,k])})).filter(q=>!q.correct));
+ parent.classList.add('student-mistake');if(!records.length){parent.append(el('p','No attempted tests yet.'));return}
+ const controls=el('div',undefined,'review-controls'),label=el('label','Select test'),select=el('select');select.setAttribute('aria-label','Select attempted test');select.add(new Option('All attempted tests','all'));records.forEach((r,j)=>select.add(new Option(r.title+(r.date?' · '+new Date(r.date).toLocaleDateString('en-IN'):''),String(j))));label.append(select);
+ const summary=el('div',undefined,'review-summary'),filter=el('select');filter.setAttribute('aria-label','Question type');[['all','All questions to review'],['wrong','Incorrect'],['skip','Unanswered']].forEach(([v,t])=>filter.add(new Option(t,v)));const start=action('Start review →',()=>{items=filtered();i=0;if(items.length)draw();else review.replaceChildren(el('p','No questions in this selection.'))});const review=el('div',undefined,'review-content');controls.append(label,summary,filter,start);parent.replaceChildren(controls,review);
+ const unanswered=q=>q.selected===null||q.selected===undefined||q.selected==='';const selected=()=>all.filter(q=>select.value==='all'||q.attempt===select.value);const filtered=()=>selected().filter(q=>filter.value==='all'||(filter.value==='skip'?unanswered(q):!unanswered(q)));let items=[],i=0;
+ function updateSummary(){const list=selected();summary.replaceChildren(...[['Incorrect',list.filter(q=>!unanswered(q)).length],['Unanswered',list.filter(unanswered).length],['Corrected',list.filter(q=>corrected.has(q.reviewKey)).length]].map(([t,n])=>{const cell=el('div');cell.append(el('small',t),el('strong',String(n)));return cell}));start.textContent='Start review · '+filtered().length+' →';start.disabled=!filtered().length}
+ function reset(){review.replaceChildren();updateSummary()}select.onchange=reset;filter.onchange=reset;updateSummary();
  function draw(){
- const q=items[i];parent.classList.add('student-mistake');const title=el('div',undefined,'mistake-head');title.append(el('small',q.test),el('strong',(i+1)+' / '+items.length));const progress=el('progress');progress.max=items.length;progress.value=i+1;parent.replaceChildren(title,progress,el('p',q.question,'mistake-question'));
+ const q=items[i];parent.classList.add('student-mistake');const title=el('div',undefined,'mistake-head');title.append(el('small',q.test),el('strong',(i+1)+' / '+items.length));const progress=el('progress');progress.max=items.length;progress.value=i+1;review.replaceChildren(title,progress,el('p',q.question,'mistake-question'));
  const hint=el('p',q.selected?'Previous answer: '+(q.options?.[q.selected]||q.selected):'Previously unanswered','mistake-hint');const feedback=el('p','','mistake-feedback');feedback.setAttribute('role','status');const choices=el('div',undefined,'hubChoices');
- for(const [letter,text] of Object.entries(q.options||{})){const btn=action(letter+' · '+text,()=>{for(const x of choices.children)x.classList.remove('retry-correct','retry-wrong');const ok=letter===String(q.answer);btn.classList.add(ok?'retry-correct':'retry-wrong');feedback.textContent=ok?'Correct!':'Try again.'});if(letter===String(q.selected))btn.classList.add('previous-choice');choices.append(btn)}
- const solution=el('details',undefined,'mistake-solution');solution.append(el('summary','View solution'),el('p','Answer: '+(q.options?.[q.answer]||q.answer)),el('p',q.explanation||''));const steps=el('div',undefined,'mistake-nav');const prev=action('← Previous',()=>{i--;draw()}),next=action('Next →',()=>{i++;draw()});prev.disabled=i===0;next.disabled=i===items.length-1;steps.append(prev,next);parent.append(choices,hint,feedback,solution,steps);
- }draw();
+ for(const [letter,text] of Object.entries(q.options||{})){const btn=action(letter+' · '+text,()=>{for(const x of choices.children)x.classList.remove('retry-correct','retry-wrong');const ok=letter===String(q.answer);btn.classList.add(ok?'retry-correct':'retry-wrong');feedback.textContent=ok?'Correct!':'Try again.';if(ok){corrected.add(q.reviewKey);try{localStorage.setItem(storageKey,JSON.stringify([...corrected]))}catch{}updateSummary()}});if(letter===String(q.selected))btn.classList.add('previous-choice');choices.append(btn)}
+ const solution=el('details',undefined,'mistake-solution');solution.append(el('summary','View solution'),el('p','Answer: '+(q.options?.[q.answer]||q.answer)),el('p',q.explanation||''));const steps=el('div',undefined,'mistake-nav');const prev=action('← Previous',()=>{i--;draw()}),next=action('Next →',()=>{i++;draw()});prev.disabled=i===0;next.disabled=i===items.length-1;steps.append(prev,next);review.append(choices,hint,feedback,solution,steps);
+ }
 }
 function field(form,name,title,type='text',value='',options=[]){
   const label=el('label',title);
@@ -540,7 +545,7 @@ function page(id){
     tool('Teaching diary',5,diary);
   }
   if(ui.teacher||ui.admin)tool('Content availability',7,availability);
-  else tool('My mistakes',8,mistakes);
+  else tool('Review & Improve',8,mistakes);
   tool('Recently viewed',6,p=>history(p));
   tool('Favourites','bookmark',p=>history(p,'stars'));
 
