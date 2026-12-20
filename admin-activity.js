@@ -77,7 +77,17 @@
     const usable=Number.isInteger(total)&&total>0&&Number.isInteger(score)&&score>=0&&score<=total;
     const attempted=usable&&items.length===total?items.filter(q=>q?.selected!==null&&q?.selected!==undefined&&q?.selected!=='').length:null;
     const counts=attempted!==null&&attempted>=score?{correct:score,incorrect:attempted-score,unanswered:total-attempted,attempted}:null;
-    const time=ms(data.date)||Date.parse(x.date)||0,title=cleanTestTitle(x.title||'Assessment attempt').replace(/\bWS\s*-?\s*\d+\s+Practice Tests\s*[·•|–-]\s*/gi,'').replace(/\bWS\s*-?\s*(\d+)\s*[·•|]\s*WS\s*-?\s*\1\b/gi,'WS-$1');
+    const time=ms(data.date)||Date.parse(x.date)||0;let title=cleanTestTitle(x.title||'Assessment attempt').replace(/\bWS\s*-?\s*\d+\s+Practice Tests\s*[·•|–-]\s*/gi,'').replace(/\bWS\s*-?\s*(\d+)\s*[·•|]\s*WS\s*-?\s*\1\b/gi,'WS-$1');
+    const wsPattern=/\bWS\s*-?\s*(\d+)\b/gi;
+    const titleSheets=[...title.matchAll(wsPattern)].map(m=>m[1]);
+    if(titleSheets.length>1){
+      const explicit=[x.worksheet,x.sheet,x.worksheetName,x.worksheetId].map(v=>String(v??'').match(/^\s*(?:WS\s*-?\s*)?(\d+)\s*$/i)?.[1]).filter(Boolean);
+      const keySheets=[...String(x.testKey||'').matchAll(wsPattern)].map(m=>m[1]);
+      const chosen=explicit[0]||(new Set(keySheets).size===1?keySheets[0]:null);
+      const base=title.replace(wsPattern,'').split(/\s*[·•|]\s*/).map(v=>v.trim()).filter(Boolean);
+      if(chosen)base.splice(Math.max(0,base.length-1),0,'WS-'+chosen);
+      title=base.join(' · ');
+    }
     const stats=Object.entries(x.stats||{}).filter(([k,v])=>k!=='undefined'&&k!=='null'&&v&&Number.isFinite(v.correct)&&Number.isFinite(v.total)&&v.total>0&&v.correct>=0&&v.correct<=v.total);
     return {id:doc.id,kind:'assessment',title,time,board:x.board||'',grade:x.grade||'',chapter:x.chapter||'',testKey:x.testKey||[x.board,x.grade,x.chapter,title].filter(Boolean).join('|'),score:usable?score:null,total:usable?total:null,percent:usable?100*score/total:null,counts,seconds:numeric(x.seconds),stats,items};
   }
@@ -245,7 +255,7 @@
       const day=el('div',null,'p4f-activity-day'),head=el('div',null,'p4f-activity-day-head');head.append(icon('calendar'),el('strong',dayLabel(d)),el('small',items.length+' attempt'+(items.length===1?'':'s')));day.append(head);
       for(const x of items){
         const item=el('div',null,'p4f-mock-attempt'),top=el('div',null,'p4f-mock-attempt-head'),info=el('div');info.append(el('strong',x.title),el('small',[shortTime(x.time),...(!detailOnly?[boardName(x.board),gradeName(x.grade)]:[]),x.chapter].filter(Boolean).join(' · ')));
-        const toggle=btn(detailOnly?'▶':'Review',openAnalysis,detailOnly?undefined:'next');toggle.setAttribute('aria-label','Review '+x.title);if(detailOnly){toggle.setAttribute('aria-expanded','false');toggle.textContent='▶';toggle.style.cssText='border:0;background:transparent;box-shadow:none;color:#7c3aed;padding:4px;min-width:24px';item.style.cssText='border:0;box-shadow:none;padding:0;width:100%;box-sizing:border-box';}top.append(info,el('strong',formatPercent(x.percent),'p4f-mock-score'),toggle);item.append(top);
+        const toggle=btn(detailOnly?'▶':'Review',openAnalysis,detailOnly?undefined:'next');toggle.setAttribute('aria-label','Review '+x.title);if(detailOnly){toggle.setAttribute('aria-expanded','false');toggle.textContent='▶';toggle.style.cssText='border:0;background:transparent;box-shadow:none;color:#7c3aed;padding:4px;min-width:24px';item.style.cssText='border:0;box-shadow:none;padding:0;width:100%;box-sizing:border-box';}top.append(info,el('strong',formatPercent(x.percent),'p4f-mock-score'),toggle);item.append(top);if(detailOnly){top.style.cursor='pointer';top.addEventListener('click',e=>{if(!toggle.contains(e.target))openAnalysis()});}
         function openAnalysis(){if(detailOnly){const existing=item.querySelector('.inlineMockAnalysis');if(existing){existing.remove();toggle.setAttribute('aria-expanded','false');toggle.textContent='▶';return}for(const other of root.querySelectorAll('.inlineMockAnalysis')){const previous=other.parentElement.querySelector('[aria-expanded=true]');if(previous){previous.setAttribute('aria-expanded','false');previous.textContent='▶'}other.remove()}toggle.setAttribute('aria-expanded','true');toggle.textContent='▼'}const d=el(detailOnly?'section':'dialog',null,detailOnly?'inlineMockAnalysis p4f-history':'activityAnalysis p4f-history'),head=el('div',null,'activityAnalysisHead'),title=el('div',null,'activityAnalysisTitle'),summary=el('div',null,'activityAnalysisSummary'),ring=el('div',null,'activityScoreRing'),center=el('div'),counts=el('div',null,'activityAnswerCounts');
           const exportOne=()=>exportCsv('mock-analysis',[['Test','Date','Score','Total','Percentage'],[x.title,date(x.time),x.score,x.total,x.percent]]);
           if(!detailOnly)head.append(btn('Back',()=>d.close(),'back'));head.append(el('strong','Mock Test Analysis'),btn('Export',exportOne,'download'));
