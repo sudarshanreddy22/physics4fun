@@ -825,7 +825,7 @@ html body #roleHome .progressMini{display:flex!important;flex-direction:column!i
 html body #roleHome .progressHighlights .progressMini{background:transparent!important;min-height:50px!important;padding:0!important}
 #roleHome .progressMini .progressMetricIcon{width:25px!important;flex:0 0 25px!important;height:25px!important}#roleHome .progressMini svg{width:25px!important;height:25px!important}#roleHome .progressMini strong{font-size:18px;line-height:1.1}#roleHome .progressMini small{font-size:11px;line-height:1.2}
 #roleHome .progressChartHead{display:flex;justify-content:space-between;align-items:center}#roleHome .progressChartHead h3{margin:0;font-size:14px}#roleHome .progressLegend{display:flex;justify-content:center;gap:12px;margin-top:8px;flex-wrap:wrap}#roleHome .progressLegend span{display:flex;align-items:center;gap:4px}#roleHome .progressLegend i{width:9px;height:9px;border-radius:2px;background:#7c3aed}#roleHome .progressLegend i.worksheet{background:#c4b5fd}
-html body #roleHome .studentProgressSections button{border:0!important;box-shadow:none!important;background:#f5f4f8!important;border-radius:10px!important;padding:7px!important;min-height:48px!important;gap:6px!important;text-align:left!important}#roleHome .studentProgressSections button svg{width:32px!important;height:32px!important}#roleHome .studentProgressSections button span:last-child{font-size:12px!important;line-height:1.2}#roleHome .studentProgressSections button:after{content:'›';margin-left:auto;color:#8b5cf6}
+html body #roleHome .studentProgressSections button{border:0!important;box-shadow:none!important;background:#f5f4f8!important;border-radius:10px!important;padding:7px!important;min-height:48px!important;gap:6px!important;text-align:left!important}#roleHome .studentProgressSections button svg{width:32px!important;height:32px!important}#roleHome .studentProgressSections button span:last-child{font-size:12px!important;line-height:1.2}
 html.p4f-workspace-dark body #roleHome .progressHero,body.dark #roleHome .progressHero{background:#29213d;color:#e9d5ff}html.p4f-workspace-dark body #roleHome .progressHeroLead strong,body.dark #roleHome .progressHeroLead strong{color:#ddd6fe}html.p4f-workspace-dark body #roleHome .progressLearningGrid button,html.p4f-workspace-dark body #roleHome .studentProgressSections button,body.dark #roleHome .progressLearningGrid button,body.dark #roleHome .studentProgressSections button{background:#29243a!important}
 `;document.head.append(st)})();
 ;(()=>{const st=document.createElement('style');st.textContent='.progressVioletArt svg,#roleHome .studentProgressSections button>span:first-child svg{filter:url(#p4fProgressVioletPalette);}.progressVioletArt svg{overflow:visible}';document.head.append(st)})();
@@ -843,4 +843,23 @@ html body #roleHome .progressMiniInfo small{font-size:11px!important;line-height
 html body #roleHome .progressMini .progressMetricIcon{width:30px!important;height:30px!important;flex:0 0 30px!important}html body #roleHome .progressMini .progressMetricIcon svg{width:30px!important;height:30px!important}
 html body #roleHome .studentProgressSections button{border:1px solid #ddd6fe!important;background:transparent!important;border-radius:11px!important}
 @media(max-width:360px){html body #roleHome .progressMini{gap:3px!important;padding:4px!important}html body #roleHome .progressMini .progressMetricIcon{width:24px!important;height:24px!important;flex-basis:24px!important}html body #roleHome .progressMini .progressMetricIcon svg{width:24px!important;height:24px!important}}
+`;document.head.append(st)})();
+;(()=>{const st=document.createElement('style');st.textContent=`
+html body #roleHome .studentProgressSections button::after{content:none!important;display:none!important}
+html body #roleHome .studentProgressSections{gap:5px!important;margin:0!important;padding:0!important}
+html body #roleHome .studentProgressSections button{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;padding:5px 7px!important;min-height:44px!important;text-align:left!important}
+html body #roleHome .studentProgressSections button>span:first-child{display:flex!important;align-items:center;justify-content:center;flex:0 0 36px!important;width:36px!important;height:36px!important}
+html body #roleHome .studentProgressSections button>span:first-child svg{width:36px!important;height:36px!important}
+html body #roleHome .studentProgressSections button>span:last-child{flex:1;min-width:0;line-height:1.2!important}
+html body #roleHome .progressHero{padding:8px 10px!important;margin:0 0 5px!important}
+html body #roleHome .progressHighlights{padding-top:5px!important;margin-top:5px!important;gap:5px!important}
+html body #roleHome .progressLearningGrid{gap:5px!important;margin:0!important}
+html body #roleHome .progressMini{min-height:46px!important;padding:4px 5px!important}
+html body #roleHome .studentChapterChart{padding:5px 0!important;margin:4px 0!important}
+html body #roleHome .studentChapterPlot{gap:5px!important;margin-top:14px!important;grid-template-columns:repeat(auto-fit,minmax(76px,1fr))!important}
+html body #roleHome .studentChapterBars{height:88px!important;gap:4px!important;background:none!important;border-bottom:1px solid #ddd6fe!important}
+html body #roleHome .studentChapterBar{width:18px!important;border-radius:3px 3px 0 0!important}
+html body #roleHome .studentChapterCol small{margin-top:3px!important;line-height:1.15!important}
+html body #roleHome .progressLegend{margin-top:5px!important;gap:8px!important}
+html body #roleHome .progressChartHead h3{font-size:13px!important;margin:0!important}
 `;document.head.append(st)})();
