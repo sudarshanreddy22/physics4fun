@@ -150,7 +150,7 @@ function studentProgress(parent){
 }
 function studentReview(parent){
  if(!user)return;
- const shell=el('section',undefined,'studentReviewShell reviewUnified'),body=el('div',undefined,'reviewBody');const analysis=el('div',undefined,'p4f-activity-shell'),session=user;shell.append(analysis,body);parent.append(shell);mistakes(body);analysis.append(el('p','Loading mock analysis…'));firestoreFor(session.uid).then(({f,db})=>{if(analysis.isConnected&&user===session)return window.P4FAdminActivity.render(analysis,{fs:f,db,uid:session.uid,profile:session.profile,hideIdentity:true,view:'mocks',isCurrent:()=>analysis.isConnected&&user===session})}).catch(()=>{if(analysis.isConnected)analysis.replaceChildren(el('p','Mock analysis unavailable. Check your connection.'))});
+ const shell=el('section',undefined,'studentReviewShell reviewUnified'),body=el('div',undefined,'reviewBody');const analysis=el('div',undefined,'p4f-activity-shell'),session=user;shell.append(analysis);parent.append(shell);analysis.append(el('p','Loading mock analysis…'));firestoreFor(session.uid).then(({f,db})=>{if(analysis.isConnected&&user===session)return window.P4FAdminActivity.render(analysis,{fs:f,db,uid:session.uid,profile:session.profile,hideIdentity:true,view:'mocks',isCurrent:()=>analysis.isConnected&&user===session})}).catch(()=>{if(analysis.isConnected)analysis.replaceChildren(el('p','Mock analysis unavailable. Check your connection.'))});
 }
 function reviewMath(root){
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
