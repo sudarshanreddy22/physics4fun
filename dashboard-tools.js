@@ -63,6 +63,7 @@ function capture(){
   // Keep the section label in the existing event format field.
   if(fs&&lastHistory!==historyKey){lastHistory=historyKey;recordActivity('learn',{title:visitCaption(x),format:x.label,board:x.board,grade:x.grade});}
   if(lastView===view)return;
+  if(!ui.admin&&!ui.teacher){const visits=read('student-visits');if(!visits.some(v=>key(v)===key(x)))saveLocal('student-visits',[{...x,at:Date.now()},...visits].slice(0,2000));}
   lastView=view;
   write('recent',[{...x,day:today,at:Date.now()},...recent.filter(v=>key(v)!==key(x))].slice(0,15));
   const days=read('days');if(!days.includes(today))write('days',[today,...days].slice(0,730));
@@ -116,6 +117,13 @@ function accelerationReview(q,parent){
  }
  for(const input of [u,a,time])input.oninput=()=>{stop();t=Number(time.value);draw()};details.addEventListener('toggle',()=>{if(!details.open)stop()});draw();
 }
+function studentProgress(parent){
+ if(!user)return;
+ const recent=read('recent'), visits=read('student-visits'), completed=read('student-completed'), all=[...visits,...recent], sheets=new Map(all.filter(x=>x.sheet).map(x=>[key(x),x])), chapters=new Map(all.filter(x=>x.slug).map(x=>[[x.board,x.grade,x.slug].join('|'),x]));
+ const grid=ui.group('',parent);for(const [label,value,icon] of [['Worksheets visited',sheets.size,2],['Worksheets completed',completed.length,8],['Chapters visited',chapters.size,0],['Learning days',read('days').length,6]]){const b=ui.button(label,icon,()=>ui.go('activity'));b.lastChild.append(el('strong',String(value)));grid.append(b)}
+ const list=el('section');list.append(el('h3','Worksheet progress'));for(const [k,x] of [...sheets].slice(0,12)){const row=el('div',undefined,'hubLine');const done=completed.some(y=>key(y)===k);row.append(action(caption(x),()=>resume(x)),action(done?'Completed ✓':'Mark complete',()=>{const old=read('student-completed');if(saveLocal('student-completed',done?old.filter(y=>key(y)!==k):[x,...old]))ui.render()}));list.append(row)}if(!sheets.size)list.append(el('p','Visit a worksheet to begin tracking progress.'));list.append(el('small','Worksheet completion is marked by you; visiting alone does not count.'));parent.append(list);
+}
+function studentReview(parent){if(!user)return;const nav=el('div',undefined,'hubNoticeTabs'),body=el('div');parent.append(nav,body);const buttons=[];function show(mode){buttons.forEach(([k,b])=>b.setAttribute('aria-pressed',String(k===mode)));body.replaceChildren();if(mode==='review'){mistakes(body);return}const records=read('practice');const chapter=el('select');chapter.add(new Option('All chapters','all'));for(const c of new Set(records.map(r=>r.chapter||'Other')))chapter.add(new Option(c,c));body.append(chapter);const list=el('div');body.append(list);function draw(){list.replaceChildren();const rows=records.filter(r=>chapter.value==='all'||(r.chapter||'Other')===chapter.value);for(const r of rows){const card=el('div',undefined,'review-summary');for(const [k,v] of [['Test',r.title],['Score',r.score+'/'+r.total],['Percentage',r.total?Math.round(100*r.score/r.total)+'%':'—']]){const cell=el('div');cell.append(el('small',k),el('strong',String(v)));card.append(cell)}list.append(card,action('Review answers',()=>{show('review');const select=body.querySelector('select[aria-label="Select attempted test"]');if(select){select.value=String(records.indexOf(r));select.onchange?.()}}))}if(!rows.length)list.append(el('p','No submitted tests.'))}chapter.onchange=draw;draw()}for(const [k,label] of [['summary','Summary'],['review','Review & Improve']]){const b=action(label,()=>show(k));buttons.push([k,b]);nav.append(b)}show('summary')}
 function mistakes(parent){
  const records=read('practice');const storageKey='p4f-review-corrected:'+user.uid;let corrected=new Set();try{corrected=new Set(JSON.parse(localStorage.getItem(storageKey)||'[]'))}catch{}
  const all=records.flatMap((r,j)=>(r.items||[]).map((q,k)=>({...q,test:r.title,attempt:String(j),reviewKey:JSON.stringify([r.title,r.date,k])})).filter(q=>!q.correct));
@@ -567,11 +575,11 @@ function page(id){
     tool('Teaching diary',5,diary);
   }
   if(ui.teacher||ui.admin)tool('Content availability',7,availability);
-  else tool('Review & Improve',8,mistakes);
-  tool('Recently viewed',6,p=>history(p));
-  tool('Favourites','bookmark',p=>history(p,'stars'));
+  else grid.append(ui.button('My Doubts','doubts',()=>ui.go('doubts')));
+  if(ui.admin||ui.teacher)tool('Recently viewed',6,p=>history(p));
+  tool(ui.admin||ui.teacher?'Favourites':'Saved Resources','bookmark',p=>{history(p,'stars');if(!ui.admin&&!ui.teacher)p.append(action('Bookmarks',()=>ui.go('bookmarksPanel')))});
 
-  if(!ui.admin)grid.append(ui.button('Bookmarks',2,()=>ui.go('bookmarksPanel')));
+  if(ui.teacher)grid.append(ui.button('Bookmarks',2,()=>ui.go('bookmarksPanel')));
   const state=el('small',syncStatus);
   state.id='hubSyncState';
   const refresh=action(ui.admin?'':'Refresh sync',()=>{if(user)start(user.db,user.uid,user.profile,user.account)});
@@ -732,7 +740,7 @@ async function start(db,uid,profile,account){
     },e=>{if(user===session){error='Announcements unavailable · '+e.code;updateOnly()}}));
   }catch(e){if(user===session){error='Announcements unavailable. Check the connection.';updateOnly()}}
 }
-window.p4fTools={openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
+window.p4fTools={studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
 })();
 
 
