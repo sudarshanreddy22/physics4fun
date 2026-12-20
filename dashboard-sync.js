@@ -1,9 +1,9 @@
 // Private per-account activity. Small categories share one document each.
 // Test attempts use separate documents so a long history never becomes one large write.
 (() => {
-  const limits={recent:15,days:730,seen:500,stars:500,diary:1000,practice:100};
+  const limits={recent:15,days:730,seen:500,stars:500,diary:1000,practice:100,'student-visits':2000,'student-completed':2000};
   function identity(kind,x){
-    if(kind==='recent'||kind==='stars')return [x.board,x.grade,x.slug,x.section,x.group,x.sheet,x.level].join('|');
+    if(kind==='recent'||kind==='stars'||kind==='student-visits'||kind==='student-completed')return [x.board,x.grade,x.slug,x.section,x.group,x.sheet,x.level].join('|');
     if(kind==='practice')return x.date+'|'+x.title;
     if(kind==='diary')return x.id||JSON.stringify([x.date,x.topic,x.notes]);
     return x;
@@ -25,7 +25,7 @@
     const stops=[],timers={},ready=new Set(),pending=new Set(),cloud=new Map();
     const kinds=['recent','days','seen','stars'];
     if(role==='teacher')kinds.push('diary');
-    if(role==='student')kinds.push('practice');
+    if(role==='student')kinds.push('practice','student-visits','student-completed');
     const activity=fs.collection(db,'users',uid,'dashboardActivity');
     const tests=fs.collection(db,'users',uid,'dashboardAttempts');
     const deleted=kind=>'removed-'+kind;
@@ -47,7 +47,7 @@
       const insert=row=>{
         if(!row||!Number.isFinite(row.at)||typeof row.id!=='string'||(!row.removed&&!valid(kind,row.value)))return;
         const old=merged.get(row.id);
-        if(!old||row.at>old.at)merged.set(row.id,row);
+        if(!old||row.at>old.at||(row.at===old.at&&row.removed&&!old.removed))merged.set(row.id,row);
       };
       server.forEach(insert);
       local.forEach((value,i)=>{
@@ -57,7 +57,7 @@
         const at=value.at||date||local.length-i;
         insert({id,at,value});
       });
-      if(kind==='stars'||kind==='diary')read(deleted(kind)).forEach(insert);
+      if(kind==='stars'||kind==='diary'||kind==='student-completed')read(deleted(kind)).forEach(insert);
       const rows=[...merged.values()].sort((a,b)=>b.at-a.at||a.id.localeCompare(b.id));
       const all=rows.filter(r=>!r.removed);
       if((kind==='diary'||kind==='stars')&&all.length>limits[kind])return fail();
@@ -69,7 +69,7 @@
         if(!save(kind,values))return fail();
         refresh(kind);
       }
-      if(kind==='stars'||kind==='diary')save(deleted(kind),removed);
+      if(kind==='stars'||kind==='diary'||kind==='student-completed')save(deleted(kind),removed);
       if(kind==='practice'){
         const known=new Set(server.map(v=>v.id));
         for(const row of live)if(!known.has(row.id)){
@@ -100,7 +100,7 @@
     }
     function changed(kind,old,items){
       if(!kinds.includes(kind)||closed)return;
-      if(kind==='stars'||kind==='diary'){
+      if(kind==='stars'||kind==='diary'||kind==='student-completed'){
         const ids=new Set(items.map(x=>identity(kind,x)));
         const gone=old.filter(x=>!ids.has(identity(kind,x))).map(x=>({id:identity(kind,x),at:Date.now(),removed:true}));
         if(gone.length)save(deleted(kind),[...gone,...read(deleted(kind))].slice(0,500));
