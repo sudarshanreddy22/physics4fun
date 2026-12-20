@@ -83,6 +83,7 @@ const tabs = [
   ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin||teacher?'AI Studio':'Doubts',admin||teacher?'✦':'doubts',admin||teacher?'aiStudio':'doubts'], [admin?'Overview':'Progress',9,'overview'],
   [admin?'Manage':teacher?'Classroom':'My Space',admin?'users':teacher?'teacher':'bookmark','space']
 ];
+if(!admin&&!teacher){tabs.splice(2,1);tabs[2][0]='My Progress';bar.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';}
 for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
 const rightDrawer=byId('workspaceNav');
 function closeRightDrawer(){document.documentElement.classList.remove('p4f-dashboard-open');const shade=byId('p4fDashboardShade');if(shade)shade.hidden=true;byId('p4fDashboardToggle')?.setAttribute('aria-expanded','false');}
@@ -150,7 +151,8 @@ function progress() {
   } else {
     const summary = byId('practiceHistory').querySelector('.exam-overview');
     if (summary) home.append(summary.cloneNode(true));
-    group('Practice history').append(button('View results',9,()=>go('practiceResults')),button('My activity history',6,()=>go('activity')));
+    window.p4fTools?.studentProgress(home);
+    group('').append(button('Review & Improve',8,()=>go('studentReview')),button('Learning History',6,()=>go('activity')));
   }
 }
 
@@ -356,7 +358,7 @@ const header=document.querySelector('body>header'), headerTools=byId('p4fWorkspa
 const headerTitle=document.createElement('strong');headerTitle.id='p4fSectionTitle';
 const headerActions=document.createElement('div');headerActions.id='p4fSectionActions';
 if(header&&headerTools&&menuToggle){header.append(backButton,headerTitle,headerActions,headerTools,menuToggle);header.classList.add('p4f-right-shell');const drawer=byId('workspaceNav');const close=document.createElement('button');close.id='p4fDrawerClose';close.type='button';close.setAttribute('aria-label','Close menu');close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.onclick=()=>{if(document.documentElement.classList.contains('p4f-dashboard-open'))menuToggle.click()};drawer?.prepend(close);menuToggle.setAttribute('aria-label','Open right-side menu');}
-const titleMap={overview:admin?'Overview':'Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results'};
+const titleMap={overview:admin?'Overview':teacher?'Progress':'My Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':'Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results',studentReview:'Review & Improve'};
 let subsection=null;let pendingHeaderActions=[];
 function setSectionTitle(name,id=''){
  headerTitle.textContent=name;
@@ -404,18 +406,18 @@ function render() {
   const id = route()==='notificationsPanel'?'news':route();
   if(id!==backRoute){if(!returning){backTrail.push(backRoute);if(backTrail.length>40)backTrail.shift();}returning=false;backRoute=id;}
   if(admin&&adminMainRoutes.includes(id)&&panel.hidden)adminParent=id;
-  backButton.hidden=dash.hidden||(panel.hidden&&(admin?adminMainRoutes.includes(id):id==='overview'));
+  backButton.hidden=dash.hidden||(panel.hidden&&(admin?adminMainRoutes.includes(id):(teacher?id==='overview':['overview','learn','assessments','space'].includes(id))));
   if(id!==lastRoute){lastRoute=id;}
   const viewing = !panel.hidden;
   for(const a of rightDrawer?.querySelectorAll('a[href^="#"]')||[]){const key=a.hash.slice(1);const active=key===id||(id==='news'&&key==='notificationsPanel')||(id==='accountProfile'&&['adminProfile','profileSummary'].includes(key));a.classList.toggle('selected',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
   bar.hidden = dash.hidden;
-  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity','settings','accountProfile'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):id==='doubts'))||(admin && ['adminProfile','studentAssignments'].includes(id)));
+  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity','settings','accountProfile'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):['doubts','studentReview'].includes(id)))||(admin && ['adminProfile','studentAssignments'].includes(id)));
   dash.classList.toggle('homeReplaced',!home.hidden);
   if(admin){const legacyOverview=byId('overviewPanel');if(legacyOverview){legacyOverview.hidden=true;legacyOverview.classList.add('p4f-route-hidden');}}
   home.classList.toggle('studioHome',!home.hidden&&id==='aiStudio'&&(admin||teacher));
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
-    const active = admin&&!viewing&&!adminMainRoutes.includes(id)?tabs[i][2]===adminParent:id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':['staffDoubts','studentAssignments','userPanel'].includes(id)?'space':id)===tabs[i][2];
+    const active = admin&&!viewing&&!adminMainRoutes.includes(id)?tabs[i][2]===adminParent:id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':['staffDoubts','studentAssignments','userPanel','doubts'].includes(id)?'space':id==='studentReview'?'overview':id)===tabs[i][2];
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
@@ -429,11 +431,12 @@ function render() {
     window.p4fTools?.page(id);
     if(id==='space'&&(admin||teacher))group('',home).append(button('Doubts inbox','doubts',()=>go('staffDoubts')));
   }
+  else if(id==='studentReview'&&!admin&&!teacher)window.p4fTools?.studentReview(home);
   else if(id==='activity') window.p4fTools?.activityPage(home);
   else if(id==='studentAssignments'&&admin)window.p4fTools?.assignmentPage(home);
   else if(id==='aiStudio'&&(admin||teacher)) studioHome();
   else if(id==='doubts'||id==='staffDoubts') { window.p4fTools?.doubts(home); if(id==='doubts'&&!admin&&!teacher){const practice=document.createElement('a');practice.href='guided-practice.html';practice.target='_blank';practice.rel='noopener';practice.textContent='✦ Guided Practice · Hints & Mistake Book';practice.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid currentColor;border-radius:12px;text-align:center';home.append(practice);} }
-  else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher)window.p4fTools?.publishedPapers(home);}
+  else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher){group('').append(button('Review & Improve',8,()=>go('studentReview')));window.p4fTools?.publishedPapers(home);}}
   else if (id==='overview') {window.p4fTools?.summary();progress();nextLevel(home,admin?'admin':teacher?'teacher':'student',id);}
   else {
     const profile = group('Admin Profile');
