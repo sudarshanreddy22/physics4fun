@@ -251,7 +251,7 @@
       }root.append(day);
     }
   }
-  async function render(root,{fs,db,uid,profile={},isCurrent=()=>root.isConnected}){
+  async function render(root,{fs,db,uid,profile={},hideIdentity=false,isCurrent=()=>root.isConnected}){
     const stamp=Symbol();root.activityStamp=stamp;
     const valid=()=>isCurrent()&&root.activityStamp===stamp;
     root.classList.add('p4f-history');root.replaceChildren(el('p','Loading activity history…'));
@@ -272,13 +272,13 @@
     // A recent-resource fallback never suppresses repeat visits recorded on other days.
     const fallback=()=>learned().filter(x=>!events.some(e=>e.kind==='learn'&&dateKey(e.time)===dateKey(x.time)&&normalizedTitle(e.title)===normalizedTitle(x.title)&&String(e.board||'')===String(x.board||'')&&String(e.grade||'')===String(x.grade||'')));
     const filters=student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio',signin:'Sign-ins'};
-    const options={fs,db,uid,profile,isCurrent};
+    const options={fs,db,uid,profile,hideIdentity,isCurrent};
     function draw(){
       if(!valid())return;
       root.replaceChildren();
-      const header=el('div',null,'p4f-history-heading'),identity=person({...profile,name:profile.name||'My activity'});if(profile.email)identity.children[1].append(el('small',profile.email));header.append(identity,btn('Refresh',()=>render(root,options),'refresh'));if(filter==='assessment'){const compact=el('details',null,'activityProfileFold');compact.append(el('summary',profile.name||'My activity'),header);root.append(compact)}else root.append(header);
+      if(!hideIdentity){const header=el('div',null,'p4f-history-heading'),identity=person({...profile,name:profile.name||'My activity'});if(profile.email)identity.children[1].append(el('small',profile.email));header.append(identity,btn('Refresh',()=>render(root,options),'refresh'));if(filter==='assessment'){const compact=el('details',null,'activityProfileFold');compact.append(el('summary',profile.name||'My activity'),header);root.append(compact)}else root.append(header);}
       if(errors.length===initial.length-(student?0:1)){root.append(el('p','Activity history unavailable. Check access, Firebase rules and your connection.','p4f-history-error'));return}
-      if(filter!=='assessment')root.append(el('small',(profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
+      if(filter!=='assessment')root.append(el('small',(!hideIdentity&&profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
       if(errors.length)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
       const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}root.append(tabs);
       dateBounds(root,state,draw);
@@ -331,7 +331,7 @@
       for(const [key,title,symbol] of nav){const b=btn(title,()=>{mode=key;show()},symbol);b.setAttribute('aria-pressed',String(mode===key));tabs.append(b)}
       content.replaceChildren(el('p','Loading…','p4f-empty'));
       try{
-        if(mode==='mine'){const pane=el('div');content.replaceChildren(pane);return render(pane,{fs,db,uid,profile:{...profile,role},isCurrent:()=>valid()&&revision===rev&&pane.isConnected})}
+        if(mode==='mine'){const pane=el('div');content.replaceChildren(pane);return render(pane,{fs,db,uid,profile:{...profile,role},hideIdentity:role==='student',isCurrent:()=>valid()&&revision===rev&&pane.isConnected})}
         if(role==='teacher'){
           // Teachers NEVER query the global account directory.
           const students=entries(await fs.getDocsFromServer(rosterRef(uid)));
