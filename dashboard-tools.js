@@ -387,7 +387,7 @@ function doubts(parent){
   }
   section.append(notice);
   const header=el('div',undefined,'hub-doubt-header'),filter=el('select');filter.setAttribute('aria-label','Doubt status');['All','Open','Answered'].forEach(v=>filter.append(el('option',v)));
-  const refresh=action('↻',()=>load());refresh.title='Refresh doubts';refresh.setAttribute('aria-label','Refresh doubts');header.append(el('h3',isStaff?'Student doubts':'My doubts'),filter,refresh);section.append(header);
+  const refresh=action('↻',()=>load());refresh.title='Refresh doubts';refresh.setAttribute('aria-label','Refresh doubts');header.append(el('h3',isStaff?'Student doubts':'My doubts'),filter);if(ui.admin){refresh.id='p4fDoubtsRefresh';refresh.hidden=true;section.append(refresh);}else header.append(refresh);section.append(header);
   const list=el('div');section.append(list);let data=[];
   function display(){
     list.replaceChildren();const visible=data.filter(d=>filter.value==='All'||d.status===filter.value.toLowerCase());if(!visible.length)list.append(el('p','No matching doubts.'));
