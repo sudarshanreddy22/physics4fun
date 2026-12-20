@@ -154,3 +154,18 @@ html body #roleHome .homeGrid>button:not(.homeSheets)>span:first-child{width:40p
 #roleHome .p4f-next-tile{padding:6px 8px;min-height:54px;gap:8px;border-radius:11px}
 @media(min-width:960px){#roleHome .homeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html body #roleHome .homeGrid>button:not(.homeSheets){min-height:60px;font-size:15px;padding:8px 12px}html body #roleHome .homeGrid>button:not(.homeSheets)>span:first-child{width:44px;height:44px;flex-basis:44px}}
 @media(max-width:360px){html body #roleHome .homeGrid>button:not(.homeSheets){gap:5px;padding:5px;font-size:12px}html body #roleHome .homeGrid>button:not(.homeSheets)>span:first-child{width:34px;height:34px;flex-basis:34px}}
+
+/* Single dimensional standard for navigation tiles, including secondary tools. */
+html body #roleHome{--tile-icon:40px;--tile-height:56px;--tile-gap:8px;--tile-pad:7px;--tile-font:13px;--tile-radius:11px}
+html body #roleHome :is(.homeGrid,.p4f-next-grid,.studentProgressSections){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--tile-gap)!important;margin:0 0 8px!important;padding:0!important;align-items:stretch!important}
+html body #roleHome :is(.homeGrid,.p4f-next-grid,.studentProgressSections)>button:not(.homeSheets):not(.chapterPicker){box-sizing:border-box!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:var(--tile-gap)!important;min-height:var(--tile-height)!important;height:100%!important;padding:var(--tile-pad)!important;margin:0!important;border:1px solid var(--rim)!important;border-radius:var(--tile-radius)!important;background:var(--paper)!important;color:var(--ink)!important;box-shadow:none!important;font:650 var(--tile-font)/1.2 Inter,system-ui,sans-serif!important;text-align:left!important}
+html body #roleHome :is(.homeGrid,.p4f-next-grid,.studentProgressSections)>button:not(.homeSheets):not(.chapterPicker)>span:first-child{display:grid!important;place-items:center!important;width:var(--tile-icon)!important;height:var(--tile-icon)!important;flex:0 0 var(--tile-icon)!important}
+html body #roleHome :is(.homeGrid,.p4f-next-grid,.studentProgressSections)>button:not(.homeSheets)>span:last-child{flex:1!important;min-width:0!important;font-size:var(--tile-font)!important;line-height:1.2!important;overflow-wrap:anywhere}
+html body #roleHome :is(.homeGrid,.studentProgressSections)>button:not(.homeSheets)>span:first-child svg{width:var(--tile-icon)!important;height:var(--tile-icon)!important}
+html body #roleHome .p4f-next-icon svg{width:24px!important;height:24px!important;filter:none!important}
+html body #roleHome .p4f-next-tile strong{font-size:var(--tile-font)!important;color:inherit!important}
+html body #roleHome .p4f-next-level{margin:8px 0!important;padding:0!important;border:0!important;background:transparent!important}
+html body #roleHome h2,html body #roleHome .p4f-next-level h2{font-size:16px!important;line-height:1.25;margin:10px 0 6px!important}
+html body #roleHome :is(.homeGrid,.p4f-next-grid,.studentProgressSections)>button:not(.homeSheets):hover{background:var(--wash)!important;border-color:#a78bfa!important}
+@media(min-width:960px){html body #roleHome{--tile-icon:44px;--tile-height:64px;--tile-font:15px;--tile-pad:9px}html body #roleHome :is(.homeGrid,.p4f-next-grid,.studentProgressSections){grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+@media(max-width:360px){html body #roleHome{--tile-icon:34px;--tile-gap:6px;--tile-pad:6px;--tile-font:12px;--tile-height:52px}}
