@@ -182,12 +182,12 @@
         if(!visible.some(x=>x.i===selected))selected=visible[0]?.i;
         tabs.replaceChildren();matrix.replaceChildren();list.replaceChildren();arrows.replaceChildren();
         for(const [key,label] of [['','All'],['correct','Correct'],['incorrect','Incorrect'],['unanswered','Unattempted']]){
-          const button=btn(label,()=>{filter=key;draw()});button.setAttribute('aria-pressed',String(filter===key));button.style.cssText='min-width:0;padding:5px;font-size:12px';tabs.append(button);
+          const button=btn(label,()=>{filter=key;draw()});button.setAttribute('aria-pressed',String(filter===key));button.style.cssText=detailOnly?'min-width:0;min-height:0!important;height:26px!important;padding:2px 6px!important;font-size:11px;line-height:1.1;white-space:nowrap;flex:1':'min-width:0;padding:5px;font-size:12px';tabs.append(button);
         }
         for(const item of visible){
           const button=btn(String(item.i+1),()=>{selected=item.i;draw()});
           button.style.cssText='width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;background:'+(item.status==='correct'?'#dcf4e8':item.status==='incorrect'?'#fce3e6':'#eeeaf5')+';color:'+(item.status==='correct'?'#166534':item.status==='incorrect'?'#991b1b':'#55446e')+';outline:'+(selected===item.i?'2px solid #854ce2':'none');
-          if(detailOnly){button.style.flex='0 0 34px';button.style.width='34px';button.style.height='34px';button.style.fontWeight='700';button.style.border='1px solid '+(item.status==='correct'?'#86efac':item.status==='incorrect'?'#fca5a5':'#c4b5fd');button.style.boxShadow=selected===item.i?'0 0 0 2px #7c3aed':'none';button.style.outline='none';}button.setAttribute('aria-pressed',String(selected===item.i));button.setAttribute('aria-label','Question '+(item.i+1)+' '+item.status);matrix.append(button);
+          if(detailOnly){button.style.cssText='display:grid;place-items:center;flex:0 0 28px;width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;max-width:28px;padding:0!important;border-radius:50%!important;box-sizing:border-box;background:'+(selected===item.i?'#4c1d95':'#7c3aed')+'!important;color:#fff!important;font-size:12px;font-weight:700;line-height:1;border:0!important;outline:none;box-shadow:'+(selected===item.i?'0 0 0 2px #c4b5fd':'none');}button.setAttribute('aria-pressed',String(selected===item.i));button.setAttribute('aria-label','Question '+(item.i+1)+' '+item.status);matrix.append(button);
         }
         const item=visible.find(x=>x.i===selected);
         if(!item){list.append(el('p','No questions match this filter.','p4f-empty'));return}
@@ -212,7 +212,7 @@
         if(q.explanation)row.append(el('small',plain(q.explanation)));
         const nav=el('div',null,'p4f-history-tabs'),pos=visible.indexOf(item);
         const prev=btn('Previous',()=>{selected=visible[pos-1].i;draw()},'back'),next=btn('Next',()=>{selected=visible[pos+1].i;draw()},'next');
-        prev.disabled=pos===0;next.disabled=pos===visible.length-1;if(detailOnly){for(const [b,label,glyph] of [[prev,'Previous question','‹'],[next,'Next question','›']]){b.textContent=glyph;b.setAttribute('aria-label',label);b.style.cssText='background:#7c3aed;color:white;border:0;border-radius:8px;width:32px;height:34px;min-width:32px;padding:0;font-size:23px;opacity:'+(b.disabled?'.45':'1');arrows.append(b)}const active=matrix.querySelector('[aria-pressed=true]');if(active)matrix.scrollLeft=Math.max(0,active.offsetLeft-matrix.offsetLeft-matrix.clientWidth/2)}else{nav.append(prev,next);row.append(nav)}list.append(row);
+        prev.disabled=pos===0;next.disabled=pos===visible.length-1;if(detailOnly){for(const [b,label,glyph] of [[prev,'Previous question','‹'],[next,'Next question','›']]){b.textContent=glyph;b.setAttribute('aria-label',label);b.style.cssText='background:#7c3aed;color:white;border:0;border-radius:8px;width:28px;height:28px;min-width:28px;min-height:0;padding:0;font-size:20px;opacity:'+(b.disabled?'.45':'1');arrows.append(b)}const active=matrix.querySelector('[aria-pressed=true]');if(active)matrix.scrollLeft=Math.max(0,active.offsetLeft-matrix.offsetLeft-matrix.clientWidth/2)}else{nav.append(prev,next);row.append(nav)}list.append(row);
         queueMath(row);
       }
       draw();
