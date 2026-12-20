@@ -925,3 +925,28 @@ html.p4f-workspace-dark body #roleHome .studentProgressSections .progressSection
 #roleHome .reviewEmpty{padding:12px;text-align:center;font-size:13px}
 html.p4f-workspace-dark body #roleHome .reviewTestCard,body.dark #roleHome .reviewTestCard{background:#29243d;border-color:#59437a}
 `;document.head.append(st)})();
+
+;(()=>{const st=document.createElement('style');st.textContent=`
+html body #roleHome .studentReviewShell{gap:5px!important;margin:0!important;padding:0!important}
+html body #roleHome .studentReviewShell .reviewTopTabs{margin:0!important;padding:2px!important;gap:3px!important}
+html body #roleHome .studentReviewShell .reviewTopTabs button{min-height:30px!important;padding:4px 6px!important;margin:0!important}
+html body #roleHome .studentReviewShell .reviewBody,html body #roleHome .studentReviewShell .reviewTestList{gap:5px!important;margin:0!important;padding:0!important}
+html body #roleHome .studentReviewShell .reviewTestCard{gap:4px!important;padding:6px 8px!important;margin:0!important}
+html body #roleHome .studentReviewShell .reviewTestHead{gap:6px!important}
+html body #roleHome .studentReviewShell .reviewTestHead>div{gap:1px!important}
+html body #roleHome .studentReviewShell .reviewTestGlyph{width:30px!important;height:30px!important;flex-basis:30px!important}
+html body #roleHome .studentReviewShell .reviewTestGlyph svg{width:30px!important;height:30px!important}
+html body #roleHome .studentReviewShell label{gap:2px!important;margin:0!important}
+html body #roleHome .studentReviewShell select{min-height:30px!important;height:auto!important;margin:0!important;padding:3px 6px!important}
+html body #roleHome .studentReviewShell .review-controls{gap:5px!important;padding:5px!important;margin:0!important}
+html body #roleHome .studentReviewShell .reviewFilterRow{gap:5px!important}
+html body #roleHome .studentReviewShell .review-summary{gap:4px!important;margin:0!important;padding:0!important}
+html body #roleHome .studentReviewShell .review-summary>div{padding:4px!important;min-height:0!important;margin:0!important}
+html body #roleHome .studentReviewShell .reviewOpen,html body #roleHome .studentReviewShell .review-controls>button{min-height:30px!important;padding:4px 9px!important;margin:0!important}
+html body #roleHome .studentReviewShell .review-content{padding:5px!important;margin:0!important}
+html body #roleHome .studentReviewShell .mistake-head,html body #roleHome .studentReviewShell .mistake-question,html body #roleHome .studentReviewShell .mistake-hint,html body #roleHome .studentReviewShell .mistake-solution,html body #roleHome .studentReviewShell .mistake-nav{margin:4px 0!important}
+html body #roleHome .studentReviewShell .mistake-feedback:empty{display:none!important}
+html body #roleHome .studentReviewShell .hubChoices{gap:5px!important;margin:4px 0!important}
+html body #roleHome .studentReviewShell .hubChoices button{margin:0!important;padding:7px!important;min-height:36px!important}
+html body #roleHome .studentReviewShell .reviewEmpty{margin:0!important;padding:8px!important}
+`;document.head.append(st)})();
