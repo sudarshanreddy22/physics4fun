@@ -77,7 +77,7 @@
     const usable=Number.isInteger(total)&&total>0&&Number.isInteger(score)&&score>=0&&score<=total;
     const attempted=usable&&items.length===total?items.filter(q=>q?.selected!==null&&q?.selected!==undefined&&q?.selected!=='').length:null;
     const counts=attempted!==null&&attempted>=score?{correct:score,incorrect:attempted-score,unanswered:total-attempted,attempted}:null;
-    const time=ms(data.date)||Date.parse(x.date)||0,title=cleanTestTitle(x.title||'Assessment attempt');
+    const time=ms(data.date)||Date.parse(x.date)||0,title=cleanTestTitle(x.title||'Assessment attempt').replace(/\bWS\s*-?\s*\d+\s+Practice Tests\s*[·•|–-]\s*/gi,'').replace(/\bWS\s*-?\s*(\d+)\s*[·•|]\s*WS\s*-?\s*\1\b/gi,'WS-$1');
     const stats=Object.entries(x.stats||{}).filter(([k,v])=>k!=='undefined'&&k!=='null'&&v&&Number.isFinite(v.correct)&&Number.isFinite(v.total)&&v.total>0&&v.correct>=0&&v.correct<=v.total);
     return {id:doc.id,kind:'assessment',title,time,board:x.board||'',grade:x.grade||'',chapter:x.chapter||'',testKey:x.testKey||[x.board,x.grade,x.chapter,title].filter(Boolean).join('|'),score:usable?score:null,total:usable?total:null,percent:usable?100*score/total:null,counts,seconds:numeric(x.seconds),stats,items};
   }
@@ -216,7 +216,7 @@
     const exam=pick('Mock test / set',[['','All mock tests'],...[...exams].filter(([,x])=>!state.chapter||chapterKey(x)===state.chapter).map(([k,x])=>[k,cleanTestTitle(x.title)])]);
     exam.select.setAttribute('aria-label','Filter mock tests');chapter.select.value=state.chapter;exam.select.value=state.exam;
     chapter.select.onchange=()=>{state.chapter=chapter.select.value;state.exam='';draw()};exam.select.onchange=()=>{state.exam=exam.select.value;draw()};
-    const controls=el('div',null,'p4f-filter-grid');mockPicker(exam);controls.append(chapter.wrap,exam.wrap);root.append(controls);
+    const controls=el('div',null,'p4f-filter-grid');if(detailOnly){for(const field of [chapter,exam]){const label=field.wrap.querySelector('label,span');if(label&&label!==field.select&&!label.contains(field.select))label.hidden=true;}}mockPicker(exam);controls.append(chapter.wrap,exam.wrap);root.append(controls);
     const records=attempts.filter(x=>(!state.chapter||chapterKey(x)===state.chapter)&&(!state.exam||x.testKey===state.exam)&&filter(x)).sort((a,b)=>b.time-a.time);
     const scored=records.filter(x=>Number.isFinite(x.percent)),stats=el('div',null,'p4f-history-stats p4f-mock-stats');
     const avg=list=>list.reduce((n,x)=>n+x.percent,0)/list.length;
