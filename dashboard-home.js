@@ -57,7 +57,7 @@ function originalStyleArt(label){const key=String(label).trim().toLowerCase();le
 function sharedVioletPalette(){
  if(document.getElementById('p4fSharedVioletArt'))return;
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
- svg.innerHTML='<defs><filter id="p4fSharedVioletArt" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope=".70" intercept=".30"/><feFuncG type="linear" slope=".89" intercept=".11"/><feFuncB type="linear" slope=".42" intercept=".58"/></feComponentTransfer></filter></defs>';document.documentElement.append(svg);
+ svg.innerHTML='<defs><filter id="p4fSharedVioletArt" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope=".76" intercept=".24"/><feFuncG type="linear" slope=".96" intercept=".04"/><feFuncB type="linear" slope=".32" intercept=".68"/></feComponentTransfer></filter></defs>';document.documentElement.append(svg);
 }
 function button(label, icon, action) {
   sharedVioletPalette();
