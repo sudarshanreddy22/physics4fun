@@ -95,22 +95,15 @@ function history(parent,kind='recent'){
   }
 }
 function mistakes(parent){
-  const items=read('practice').flatMap(r=>(r.items||[]).filter(q=>!q.correct).map(q=>({...q,test:r.title})));
-  if(!items.length){parent.append(el('p','No incorrect or unanswered questions saved yet.'));return}
-  let i=0;
-  function draw(){
-    const q=items[i];parent.replaceChildren(el('small',q.test+' · '+(i+1)+' of '+items.length),el('p',q.question));
-    const hint=el('p',q.selected?'Previous answer · '+(q.options?.[q.selected]||q.selected):'Previously unanswered');
-    const choices=el('div',undefined,'hubChoices');
-    for(const [letter,text] of Object.entries(q.options||{}))choices.append(action(letter+' · '+text,()=>{
-      hint.textContent=(letter===String(q.answer)?'Correct. ':'Try again. ')+(letter===String(q.answer)?q.explanation||'':'');
-    }));
-    const steps=el('div',undefined,'hubLine');
-    steps.append(action('Solution',()=>hint.textContent='Answer · '+(q.options?.[q.answer]||q.answer)+'  '+(q.explanation||'')));
-    if(items.length>1)steps.append(action('Next →',()=>{i=(i+1)%items.length;draw()}));
-    parent.append(choices,hint,steps);
-  }
-  draw();
+ const items=read('practice').flatMap(r=>(r.items||[]).filter(q=>!q.correct).map(q=>({...q,test:r.title})));
+ if(!items.length){parent.append(el('p','No incorrect or unanswered questions saved yet.'));return}
+ let i=0;
+ function draw(){
+ const q=items[i];parent.classList.add('student-mistake');const title=el('div',undefined,'mistake-head');title.append(el('small',q.test),el('strong',(i+1)+' / '+items.length));const progress=el('progress');progress.max=items.length;progress.value=i+1;parent.replaceChildren(title,progress,el('p',q.question,'mistake-question'));
+ const hint=el('p',q.selected?'Previous answer: '+(q.options?.[q.selected]||q.selected):'Previously unanswered','mistake-hint');const feedback=el('p','','mistake-feedback');feedback.setAttribute('role','status');const choices=el('div',undefined,'hubChoices');
+ for(const [letter,text] of Object.entries(q.options||{})){const btn=action(letter+' · '+text,()=>{for(const x of choices.children)x.classList.remove('retry-correct','retry-wrong');const ok=letter===String(q.answer);btn.classList.add(ok?'retry-correct':'retry-wrong');feedback.textContent=ok?'Correct!':'Try again.'});if(letter===String(q.selected))btn.classList.add('previous-choice');choices.append(btn)}
+ const solution=el('details',undefined,'mistake-solution');solution.append(el('summary','View solution'),el('p','Answer: '+(q.options?.[q.answer]||q.answer)),el('p',q.explanation||''));const steps=el('div',undefined,'mistake-nav');const prev=action('← Previous',()=>{i--;draw()}),next=action('Next →',()=>{i++;draw()});prev.disabled=i===0;next.disabled=i===items.length-1;steps.append(prev,next);parent.append(choices,hint,feedback,solution,steps);
+ }draw();
 }
 function field(form,name,title,type='text',value='',options=[]){
   const label=el('label',title);
@@ -338,7 +331,7 @@ function doubts(parent){
   }
   section.append(notice);
   const header=el('div',undefined,'hub-doubt-header'),filter=el('select');filter.setAttribute('aria-label','Doubt status');['All','Open','Answered'].forEach(v=>filter.append(el('option',v)));
-  header.append(el('h3',isStaff?'Student doubts':'My doubts'),filter,action('Refresh',()=>load()));section.append(header);
+  const refresh=action('↻',()=>load());refresh.title='Refresh doubts';refresh.setAttribute('aria-label','Refresh doubts');header.append(el('h3',isStaff?'Student doubts':'My doubts'),filter,refresh);section.append(header);
   const list=el('div');section.append(list);let data=[];
   function display(){
     list.replaceChildren();const visible=data.filter(d=>filter.value==='All'||d.status===filter.value.toLowerCase());if(!visible.length)list.append(el('p','No matching doubts.'));
