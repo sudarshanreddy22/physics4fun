@@ -156,7 +156,7 @@
       if(node.isConnected)await g.MathJax?.typesetPromise?.([node]);
     }).catch(e=>console.warn('Activity math rendering unavailable',e));
   }
-  function questionReview(x){
+  function questionReview(x,detailOnly=false){
     const details=el('details',null,'p4f-question-review'),body=el('div',null,'p4f-review-body');details.append(el('summary','Question-by-question review'),body);
     let initialized=false;
     details.ontoggle=()=>{
@@ -171,12 +171,12 @@
         const visible=questions.filter(x=>!filter||x.status===filter);
         if(!visible.some(x=>x.i===selected))selected=visible[0]?.i;
         tabs.replaceChildren();matrix.replaceChildren();list.replaceChildren();
-        for(const [key,label] of [['','All'],['correct','Correct'],['incorrect','Incorrect'],['unanswered','Skipped']]){
+        for(const [key,label] of [['','All'],['correct','Correct'],['incorrect','Incorrect'],['unanswered','Unattempted']]){
           const button=btn(label,()=>{filter=key;draw()});button.setAttribute('aria-pressed',String(filter===key));button.style.cssText='min-width:0;padding:5px;font-size:12px';tabs.append(button);
         }
         for(const item of visible){
           const button=btn(String(item.i+1),()=>{selected=item.i;draw()});
-          button.style.cssText='min-width:32px;padding:5px;border-radius:7px;background:'+(item.status==='correct'?'#dcf4e8':item.status==='incorrect'?'#fce3e6':'#eeeaf5')+';color:'+(item.status==='correct'?'#166534':item.status==='incorrect'?'#991b1b':'#55446e')+';outline:'+(selected===item.i?'2px solid #854ce2':'none');
+          button.style.cssText='width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;background:'+(item.status==='correct'?'#dcf4e8':item.status==='incorrect'?'#fce3e6':'#eeeaf5')+';color:'+(item.status==='correct'?'#166534':item.status==='incorrect'?'#991b1b':'#55446e')+';outline:'+(selected===item.i?'2px solid #854ce2':'none');
           button.setAttribute('aria-pressed',String(selected===item.i));button.setAttribute('aria-label','Question '+(item.i+1)+' '+item.status);matrix.append(button);
         }
         const item=visible.find(x=>x.i===selected);
@@ -188,7 +188,17 @@
         const answers=el('div');answers.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';
         answers.append(el('p','Student answer: '+answerText(q,q.selected),'p4f-answer '+status));
         if(q.answer!==undefined&&q.answer!==null&&q.answer!=='')answers.append(el('p','Correct answer: '+answerText(q,q.answer),'p4f-answer correct'));
-        row.append(answers);
+        if(detailOnly&&q.options&&Object.keys(q.options).length){
+          const opts=el('div');opts.style.cssText='display:grid;gap:6px;margin:8px 0';
+          const index=k=>/^\d+$/.test(String(k))?Number(k):'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(String(k).toUpperCase());
+          for(const [k,v] of Object.entries(q.options)){
+            const i=index(k),matches=a=>a!==null&&a!==undefined&&a!==''&&(String(a)===k||(Array.isArray(q.options)&&index(a)===i));
+            const correct=matches(q.answer),chosen=matches(q.selected),line=el('div'),badge=el('b',i>=0&&i<26?'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[i]:k),copy=el('span',plain(typeof v==='object'&&v!==null?v.text??v.label??'':v));
+            line.style.cssText='display:flex;align-items:center;gap:9px;padding:7px;border-radius:9px;border:1px solid '+(correct?'#86efac':chosen?'#fca5a5':'#c4b5fd')+';'+(correct?'background:#dcfce7;color:#166534;':chosen?'background:#fee2e2;color:#991b1b;':'');
+            badge.style.cssText='display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:7px;color:white;background:'+(correct?'#15803d':chosen?'#dc2626':'#7c3aed');
+            line.append(badge,copy);if(correct||chosen)line.append(el('small',correct?(chosen?'Correct · Selected':'Correct answer'):'Selected answer'));opts.append(line);
+          }row.append(opts);
+        }else row.append(answers);
         if(q.explanation)row.append(el('small',plain(q.explanation)));
         const nav=el('div',null,'p4f-history-tabs'),pos=visible.indexOf(item);
         const prev=btn('Previous',()=>{selected=visible[pos-1].i;draw()},'back'),next=btn('Next',()=>{selected=visible[pos+1].i;draw()},'next');
@@ -196,7 +206,7 @@
         queueMath(row);
       }
       draw();
-    };return details;
+    };if(detailOnly)details.open=true;return details;
   }
   function renderMocks(root,attempts,more,filter,state,draw,detailOnly=false){
     const exams=new Map();for(const x of attempts)if(!exams.has(x.testKey))exams.set(x.testKey,x);
@@ -244,8 +254,8 @@
           ring.style.setProperty('--score',(x.percent??0)+'%');center.append(el('strong',formatPercent(x.percent)),el('small',x.score===null?'—':x.score+'/'+x.total));ring.append(center);
           for(const [label,value,symbol] of [['Correct',x.counts?.correct,'check'],['Incorrect',x.counts?.incorrect,'target'],['Unanswered',x.counts?.unanswered,'list'],['Time taken',fmtDuration(x.seconds),'clock']]){const line=el('div');line.append(icon(symbol),el('span',label),el('b',String(value??'—')));counts.append(line)}
           summary.append(ring,counts,art('trophy'));d.append(head,title,summary);
-          if(x.stats.length){const topics=el('section',null,'activityTopics');topics.append(heading('Topic-wise Performance','chart'));for(const [label,v] of x.stats){const row=el('div',null,'activityTopicLine');row.append(icon('layers'),el('strong',label),progressTrack(100*v.correct/v.total),el('b',formatPercent(100*v.correct/v.total)));topics.append(row)}topics.append(art('books'));d.append(topics)}
-          if(x.items.length)d.append(questionReview(x));else d.append(el('small','Question-level details not recorded.'));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
+          if(!detailOnly&&x.stats.length){const topics=el('section',null,'activityTopics');topics.append(heading('Topic-wise Performance','chart'));for(const [label,v] of x.stats){const row=el('div',null,'activityTopicLine');row.append(icon('layers'),el('strong',label),progressTrack(100*v.correct/v.total),el('b',formatPercent(100*v.correct/v.total)));topics.append(row)}topics.append(art('books'));d.append(topics)}
+          if(x.items.length)d.append(questionReview(x,detailOnly));else d.append(el('small','Question-level details not recorded.'));document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
         }
         day.append(item);
       }root.append(day);
@@ -280,7 +290,7 @@
       if(errors.length===initial.length-(student?0:1)){root.append(el('p','Activity history unavailable. Check access, Firebase rules and your connection.','p4f-history-error'));return}
       if(filter!=='assessment'&&!hideIdentity)root.append(el('small',(!hideIdentity&&profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
       if(errors.length)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
-      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}root.append(tabs);
+      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}if(view!=='mocks')root.append(tabs);
       dateBounds(root,state,draw);
       const range=x=>inRange(x,state);
       if(filter==='assessment')renderMocks(root,attempts,moreAttempts,range,state,draw,view==='mocks');
