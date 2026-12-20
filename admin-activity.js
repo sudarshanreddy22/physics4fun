@@ -198,11 +198,11 @@
       draw();
     };return details;
   }
-  function renderMocks(root,attempts,more,filter,state,draw){
+  function renderMocks(root,attempts,more,filter,state,draw,detailOnly=false){
     const exams=new Map();for(const x of attempts)if(!exams.has(x.testKey))exams.set(x.testKey,x);
     const chapters=[...new Map(attempts.filter(x=>x.chapter).map(x=>[JSON.stringify([x.board,x.grade,x.chapter]),x])).entries()];
     const chapterKey=x=>JSON.stringify([x.board,x.grade,x.chapter]);
-    const chapter=pick('Chapter',[['','All chapters'],...chapters.map(([k,x])=>[k,[x.chapter,gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ')])]);
+    const chapter=pick('Chapter',[['','All chapters'],...chapters.map(([k,x])=>[k,(detailOnly?x.chapter:[x.chapter,gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · '))])]);
     const exam=pick('Mock test / set',[['','All mock tests'],...[...exams].filter(([,x])=>!state.chapter||chapterKey(x)===state.chapter).map(([k,x])=>[k,cleanTestTitle(x.title)])]);
     exam.select.setAttribute('aria-label','Filter mock tests');chapter.select.value=state.chapter;exam.select.value=state.exam;
     chapter.select.onchange=()=>{state.chapter=chapter.select.value;state.exam='';draw()};exam.select.onchange=()=>{state.exam=exam.select.value;draw()};
@@ -214,13 +214,13 @@
     card(stats,formatPercent(avg(scored)),'Average score','star');card(stats,formatPercent(scored.length?Math.max(...scored.map(x=>x.percent)):null),'Best score','trophy');card(stats,formatPercent(scored[0]?.percent),'Latest score','clock');
     const counted=records.filter(x=>x.counts),answered=counted.reduce((n,x)=>n+x.counts.attempted,0);
     card(stats,formatPercent(answered?100*counted.reduce((n,x)=>n+x.counts.correct,0)/answered:null),'Answer accuracy','target');
-    const exportBar=el('div',null,'activityExportBar');exportBar.append(btn('Export',()=>exportCsv('mock-performance',[['Test','Date','Score','Total','Percentage'],...records.map(x=>[x.title,date(x.time),x.score,x.total,x.percent])]),'download'));controls.append(exportBar);root.append(stats,el('small',more?'Showing loaded attempts. Load older records for more history.':'Summary uses recorded attempts matching these filters.'));
+    const exportBar=el('div',null,'activityExportBar');exportBar.append(btn('Export',()=>exportCsv('mock-performance',[['Test','Date','Score','Total','Percentage'],...records.map(x=>[x.title,date(x.time),x.score,x.total,x.percent])]),'download'));controls.append(exportBar);if(!detailOnly)root.append(stats,el('small',more?'Showing loaded attempts. Load older records for more history.':'Summary uses recorded attempts matching these filters.'));
     if(!records.length){root.append(el('p','No completed mock tests match these filters.','p4f-empty'));return}
     if(scored.length){
       chart(root,scored);
       const same=scored.filter(x=>x.testKey===scored[0].testKey);
-      if(same.length>1){const delta=same[0].percent-same[1].percent;root.append(el('p','Latest repeat of '+same[0].title+': '+(delta>0?'+':'')+delta.toFixed(1)+' percentage points vs previous attempt.','p4f-mock-insight'))}
-      for(const [title,key,label] of [['Chapter-wise performance',chapterKey,x=>[x.chapter||'Chapter not recorded',gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ')],['Mock-test-wise performance',x=>x.testKey,x=>x.title]]){
+      if(!detailOnly&&same.length>1){const delta=same[0].percent-same[1].percent;root.append(el('p','Latest repeat of '+same[0].title+': '+(delta>0?'+':'')+delta.toFixed(1)+' percentage points vs previous attempt.','p4f-mock-insight'))}
+      if(!detailOnly)for(const [title,key,label] of [['Chapter-wise performance',chapterKey,x=>[x.chapter||'Chapter not recorded',gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ')],['Mock-test-wise performance',x=>x.testKey,x=>x.title]]){
         const groups=new Map();for(const x of scored){const k=key(x);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
         const section=el('details',null,'p4f-mock-breakdown');section.open=title.startsWith('Mock');section.append(el('summary',title));
         for(const list of groups.values()){
@@ -234,7 +234,7 @@
     for(const [d,items] of groupByDay(records)){
       const day=el('div',null,'p4f-activity-day'),head=el('div',null,'p4f-activity-day-head');head.append(icon('calendar'),el('strong',dayLabel(d)),el('small',items.length+' attempt'+(items.length===1?'':'s')));day.append(head);
       for(const x of items){
-        const item=el('div',null,'p4f-mock-attempt'),top=el('div',null,'p4f-mock-attempt-head'),info=el('div');info.append(el('strong',x.title),el('small',[shortTime(x.time),boardName(x.board),gradeName(x.grade),x.chapter].filter(Boolean).join(' · ')));
+        const item=el('div',null,'p4f-mock-attempt'),top=el('div',null,'p4f-mock-attempt-head'),info=el('div');info.append(el('strong',x.title),el('small',[shortTime(x.time),...(!detailOnly?[boardName(x.board),gradeName(x.grade)]:[]),x.chapter].filter(Boolean).join(' · ')));
         top.append(info,el('strong',formatPercent(x.percent),'p4f-mock-score'),btn('Review',openAnalysis,'next'));item.append(top);
         function openAnalysis(){const d=el('dialog',null,'activityAnalysis p4f-history'),head=el('div',null,'activityAnalysisHead'),title=el('div',null,'activityAnalysisTitle'),summary=el('div',null,'activityAnalysisSummary'),ring=el('div',null,'activityScoreRing'),center=el('div'),counts=el('div',null,'activityAnswerCounts');
           const exportOne=()=>exportCsv('mock-analysis',[['Test','Date','Score','Total','Percentage'],[x.title,date(x.time),x.score,x.total,x.percent]]);
@@ -283,7 +283,7 @@
       const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}root.append(tabs);
       dateBounds(root,state,draw);
       const range=x=>inRange(x,state);
-      if(filter==='assessment')renderMocks(root,attempts,moreAttempts,range,state,draw);
+      if(filter==='assessment')renderMocks(root,attempts,moreAttempts,range,state,draw,view==='mocks');
       else{
         const ai=['generation','analysis','export','share','drive'];
         const list=[...events,...attempts,...fallback()].filter(x=>range(x)&&(filter==='all'||filter==='ai'&&ai.includes(x.kind)||filter==='signin'&&x.kind==='sign-in'||x.kind===filter)).sort((a,b)=>b.time-a.time);
