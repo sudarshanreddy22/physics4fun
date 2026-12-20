@@ -164,27 +164,27 @@
       const questions=x.items.map((q,i)=>({q:q||{},i,status:q?.selected===null||q?.selected===undefined||q?.selected===''?'unanswered':q.correct===true?'correct':q.correct===false?'incorrect':'unknown'}));
       if(!questions.some(({q})=>q.question)){body.append(el('p','Question-level details were not recorded for this attempt.','p4f-empty'));return}
       const tabs=el('div',null,'p4f-history-tabs'),matrix=el('div'),list=el('div',null,'p4f-question-list');
-      matrix.style.cssText='display:flex;flex-wrap:wrap;gap:5px;margin:8px 0';
-      body.append(tabs,matrix,list);
+      matrix.style.cssText=detailOnly?'display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:5px 3px;margin:0;min-width:0;flex:1;scrollbar-width:thin':'display:flex;flex-wrap:wrap;gap:5px;margin:8px 0';
+      const navigation=el('div'),arrows=el('div');if(detailOnly){navigation.style.cssText='display:flex;align-items:center;gap:6px;min-width:0;margin:6px 0';arrows.style.cssText='display:flex;gap:4px;flex:none';navigation.append(arrows,matrix);body.append(tabs,navigation,list)}else body.append(tabs,matrix,list);
       let filter='',selected=0;
       function draw(){
         const visible=questions.filter(x=>!filter||x.status===filter);
         if(!visible.some(x=>x.i===selected))selected=visible[0]?.i;
-        tabs.replaceChildren();matrix.replaceChildren();list.replaceChildren();
+        tabs.replaceChildren();matrix.replaceChildren();list.replaceChildren();arrows.replaceChildren();
         for(const [key,label] of [['','All'],['correct','Correct'],['incorrect','Incorrect'],['unanswered','Unattempted']]){
           const button=btn(label,()=>{filter=key;draw()});button.setAttribute('aria-pressed',String(filter===key));button.style.cssText='min-width:0;padding:5px;font-size:12px';tabs.append(button);
         }
         for(const item of visible){
           const button=btn(String(item.i+1),()=>{selected=item.i;draw()});
           button.style.cssText='width:32px;height:32px;min-width:32px;padding:0;border-radius:50%;background:'+(item.status==='correct'?'#dcf4e8':item.status==='incorrect'?'#fce3e6':'#eeeaf5')+';color:'+(item.status==='correct'?'#166534':item.status==='incorrect'?'#991b1b':'#55446e')+';outline:'+(selected===item.i?'2px solid #854ce2':'none');
-          button.setAttribute('aria-pressed',String(selected===item.i));button.setAttribute('aria-label','Question '+(item.i+1)+' '+item.status);matrix.append(button);
+          if(detailOnly){button.style.flex='0 0 34px';button.style.width='34px';button.style.height='34px';button.style.fontWeight='700';button.style.border='1px solid '+(item.status==='correct'?'#86efac':item.status==='incorrect'?'#fca5a5':'#c4b5fd');button.style.boxShadow=selected===item.i?'0 0 0 2px #7c3aed':'none';button.style.outline='none';}button.setAttribute('aria-pressed',String(selected===item.i));button.setAttribute('aria-label','Question '+(item.i+1)+' '+item.status);matrix.append(button);
         }
         const item=visible.find(x=>x.i===selected);
         if(!item){list.append(el('p','No questions match this filter.','p4f-empty'));return}
         const {q,i,status}=item,row=el('div',null,'p4f-review-question'),head=el('div',null,'p4f-review-head');
         head.append(el('b','Q'+(i+1)),el('span',({correct:'Correct',incorrect:'Incorrect',unanswered:'Unanswered',unknown:'Not recorded'})[status],'p4f-status '+status));
-        row.append(head,el('strong',plain(q.question)||'Question text not recorded'));
-        if(q.topic||q.difficulty)row.append(el('small',[q.topic,q.difficulty].filter(Boolean).join(' · ')));
+        if(!detailOnly)row.append(head);row.append(el('strong',plain(q.question)||'Question text not recorded'));
+        if(!detailOnly&&(q.topic||q.difficulty))row.append(el('small',[q.topic,q.difficulty].filter(Boolean).join(' · ')));
         const answers=el('div');answers.style.cssText='display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px';
         answers.append(el('p','Student answer: '+answerText(q,q.selected),'p4f-answer '+status));
         if(q.answer!==undefined&&q.answer!==null&&q.answer!=='')answers.append(el('p','Correct answer: '+answerText(q,q.answer),'p4f-answer correct'));
@@ -202,7 +202,7 @@
         if(q.explanation)row.append(el('small',plain(q.explanation)));
         const nav=el('div',null,'p4f-history-tabs'),pos=visible.indexOf(item);
         const prev=btn('Previous',()=>{selected=visible[pos-1].i;draw()},'back'),next=btn('Next',()=>{selected=visible[pos+1].i;draw()},'next');
-        prev.disabled=pos===0;next.disabled=pos===visible.length-1;nav.append(prev,next);row.append(nav);list.append(row);
+        prev.disabled=pos===0;next.disabled=pos===visible.length-1;if(detailOnly){for(const [b,label,glyph] of [[prev,'Previous question','‹'],[next,'Next question','›']]){b.textContent=glyph;b.setAttribute('aria-label',label);b.style.cssText='background:#7c3aed;color:white;border:0;border-radius:8px;width:32px;height:34px;min-width:32px;padding:0;font-size:23px;opacity:'+(b.disabled?'.45':'1');arrows.append(b)}const active=matrix.querySelector('[aria-pressed=true]');if(active)matrix.scrollLeft=Math.max(0,active.offsetLeft-matrix.offsetLeft-matrix.clientWidth/2)}else{nav.append(prev,next);row.append(nav)}list.append(row);
         queueMath(row);
       }
       draw();
@@ -253,7 +253,7 @@
           title.append(icon('check'),info.cloneNode(true),el('small',date(x.time)));
           ring.style.setProperty('--score',(x.percent??0)+'%');center.append(el('strong',formatPercent(x.percent)),el('small',x.score===null?'—':x.score+'/'+x.total));ring.append(center);
           for(const [label,value,symbol] of [['Correct',x.counts?.correct,'check'],['Incorrect',x.counts?.incorrect,'target'],['Unanswered',x.counts?.unanswered,'list'],['Time taken',fmtDuration(x.seconds),'clock']]){const line=el('div');line.append(icon(symbol),el('span',label),el('b',String(value??'—')));counts.append(line)}
-          summary.append(ring,counts,art('trophy'));if(detailOnly){head.style.cssText='display:flex;justify-content:flex-end;gap:6px';const headingText=head.querySelector('strong');headingText?.remove();d.append(head,summary)}else d.append(head,title,summary);
+          summary.append(ring,counts,art('trophy'));if(detailOnly){head.style.cssText='display:flex;justify-content:flex-end;gap:6px';const headingText=head.querySelector('strong');headingText?.remove();d.append(summary)}else d.append(head,title,summary);
           if(!detailOnly&&x.stats.length){const topics=el('section',null,'activityTopics');topics.append(heading('Topic-wise Performance','chart'));for(const [label,v] of x.stats){const row=el('div',null,'activityTopicLine');row.append(icon('layers'),el('strong',label),progressTrack(100*v.correct/v.total),el('b',formatPercent(100*v.correct/v.total)));topics.append(row)}topics.append(art('books'));d.append(topics)}
           if(x.items.length)d.append(questionReview(x,detailOnly));else d.append(el('small','Question-level details not recorded.'));if(detailOnly){d.style.cssText='margin:6px 0 0;padding:0;border:0;outline:0;box-shadow:none;width:100%;max-width:none;min-width:0;box-sizing:border-box;overflow:visible';item.append(d);queueMath(d)}else{document.body.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();}
         }
