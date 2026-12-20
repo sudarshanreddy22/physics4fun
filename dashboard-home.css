@@ -138,3 +138,19 @@ html body #roleHome .studioSubtabs{gap:3px;padding:2px 0;margin-bottom:5px}
 html body #roleHome .studioSubtabs button{flex-direction:row!important;gap:4px!important;min-height:36px!important;padding:4px 2px!important;font-size:11px!important;line-height:1.15!important;white-space:normal!important}
 html body #roleHome .studioSubtabs button::before{width:22px;height:22px;flex:0 0 22px}
 @media(min-width:760px){html body #roleHome .studioSubtabs button{font-size:13px!important;min-height:40px!important;gap:7px!important}}
+
+/* Shared compact subsection design, all workspace roles. */
+#roleHome{padding:8px clamp(8px,2vw,22px) 14px}
+#roleHome h2{font-size:16px;margin:12px 0 6px;letter-spacing:-.01em}
+#roleHome .homeGrid{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 6px}
+html body #roleHome .homeGrid>button:not(.homeSheets){display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:6px 8px;min-height:54px;border-radius:11px;border:1px solid var(--rim);background:var(--paper);box-shadow:none;font-size:13px;line-height:1.2;text-align:left}
+html body #roleHome .homeGrid>button:not(.homeSheets)>span:first-child{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center}
+#roleHome .homeGrid>button>span:last-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#roleHome .homeGrid>button strong{font-size:18px;line-height:1.15}
+#roleHome .homeGrid>button:not(.homeSheets):hover{background:var(--wash);border-color:#a78bfa}
+#roleHome .homeGrid>button:not(.homeSheets):active{transform:translateY(1px)}
+#roleHome .homeGrid>button>span:first-child svg,#roleTabs button>span:first-child svg,.p4f-next-icon svg{filter:url(#p4fSharedVioletArt)}
+#roleHome .p4f-next-grid{gap:6px}
+#roleHome .p4f-next-tile{padding:6px 8px;min-height:54px;gap:8px;border-radius:11px}
+@media(min-width:960px){#roleHome .homeGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}html body #roleHome .homeGrid>button:not(.homeSheets){min-height:60px;font-size:15px;padding:8px 12px}html body #roleHome .homeGrid>button:not(.homeSheets)>span:first-child{width:44px;height:44px;flex-basis:44px}}
+@media(max-width:360px){html body #roleHome .homeGrid>button:not(.homeSheets){gap:5px;padding:5px;font-size:12px}html body #roleHome .homeGrid>button:not(.homeSheets)>span:first-child{width:34px;height:34px;flex-basis:34px}}
