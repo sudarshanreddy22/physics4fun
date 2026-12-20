@@ -403,7 +403,7 @@ function placeBack(target,id){
    const duplicate=titles.has(normalizeTitle(copy.textContent));
    heading.classList.toggle('p4f-repeated-title',duplicate);
    const wrapper=heading.parentElement;
-   if(wrapper?.matches('.panel-header,.panel-title,.hubCompactHeading')&&duplicate&&!wrapper.querySelector('button,a,input,select,[role="button"]')&&!wrapper.querySelector('p,small'))wrapper.classList.add('p4f-empty-title-row');
+   if(wrapper?.matches('.panel-header,.panel-title,.hubCompactHeading')&&duplicate&&!wrapper.querySelector('button,a,input,select,[role="button"]')&&!wrapper.querySelector('p,small'))wrapper.classList.add('p4f-empty-title-row');else wrapper?.classList.remove('p4f-empty-title-row');
  }
  if(subsection){setSectionTitle(subsection.name);backButton.hidden=false;}
  header?.classList.toggle('p4f-viewing-resource',!panel.hidden);
@@ -594,3 +594,15 @@ html body>header.p4f-right-shell :is(#p4fSectionActions button,#p4fSectionBack,#
 html body>header.p4f-right-shell :is(#p4fSectionActions button,#p4fSectionBack,#p4fDashboardToggle,#hubBell):focus-visible{outline:2px solid white!important;outline-offset:-3px}
 @media(max-width:360px){html body>header.p4f-right-shell #p4fSectionTitle>.p4f-title-glyph{width:22px!important;height:22px!important;flex-basis:22px!important}html body>header.p4f-right-shell #p4fSectionActions button{width:30px!important;min-width:30px!important;flex-basis:30px!important}}
 `;document.head.append(style)})();
+
+;(()=>{const st=document.createElement('style');st.textContent=`
+html body>header.p4f-right-shell #p4fSectionTitle{flex:1 1 0!important;min-width:0!important;max-width:none!important}
+html body>header.p4f-right-shell #p4fSectionActions{flex:0 1 auto!important;min-width:0!important;max-width:40%!important}
+html body>header.p4f-right-shell #p4fSectionActions:empty{display:none!important}
+html body>header.p4f-right-shell :is(#p4fSectionBack,#p4fAdminDoubtsRefresh,#hubBell)[hidden]{display:none!important}
+html body #roleHome{min-width:0;box-sizing:border-box}
+html body #roleHome :is(.p4fAcademicRow,.p4fAcademicFilters,.studentProgressSections,.reviewFilterRow,.reviewBody)>*{min-width:0;box-sizing:border-box}
+html body #roleHome :is(.p4fAcademicRow,.reviewFilterRow) select{max-width:100%;text-overflow:ellipsis}
+html body #roleHome :is(button,a,select):focus-visible{outline:2px solid #8b5cf6;outline-offset:1px}
+@media(max-width:380px){html body>header.p4f-right-shell #p4fSectionTitle{gap:3px!important;font-size:13px!important}html body>header.p4f-right-shell #p4fSectionActions{max-width:32%!important}}
+`;document.head.append(st)})();
