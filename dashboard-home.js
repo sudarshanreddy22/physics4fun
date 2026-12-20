@@ -220,15 +220,17 @@ function worksheetMatrix(tree) {
   return list;
 }
 function learn(assessing,parent=home,subtabs=false) {
-  const context=[...menu.querySelectorAll(':scope > select')].map(s=>s.selectedOptions?.[0]?.textContent.trim()).filter(Boolean);
-  if (context.length) {
-    const picker=document.createElement('button');
-    picker.className='chapterPicker';
-    picker.textContent=context.join('  ·  ');
-    picker.type='button';
-    picker.title='Change board, class or chapter';
-    picker.onclick=()=>byId('p4fDashboardToggle')?.click();
-    parent.append(picker);
+  const controls=[...menu.querySelectorAll(':scope > select')];
+  if(controls.length){
+    const filters=document.createElement('div');filters.className='p4fAcademicFilters';
+    const board=controls.find(x=>x.dataset.control==='p4fBoardSelect');
+    const grade=controls.find(x=>x.dataset.control==='p4fClassSelect');
+    const chapter=controls.find(x=>x.dataset.control==='p4fChapterSelect');
+    function change(source,value){if(source.disabled||source.value===value)return;source.value=value;source.dispatchEvent(new Event('change',{bubbles:true}));}
+    if(board){const tabs=document.createElement('div');tabs.className='p4fBoardTabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Board');for(const opt of board.options){if(opt.hidden||opt.disabled||!opt.value)continue;const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.trim();b.disabled=board.disabled;b.setAttribute('aria-pressed',String(opt.value===board.value));b.onclick=()=>change(board,opt.value);tabs.append(b)}filters.append(tabs)}
+    const row=document.createElement('div');row.className='p4fAcademicRow';
+    for(const [source,label] of [[grade,'Class'],[chapter,'Chapter']]){if(!source)continue;const field=document.createElement('label');field.className='p4fAcademic'+label;const caption=document.createElement('span');caption.textContent=label;field.append(caption);if(label==='Class'&&!admin&&!teacher){const fixed=document.createElement('div');fixed.className='p4fFixedClass';fixed.textContent=source.selectedOptions[0]?.textContent||'—';field.append(fixed)}else{const select=source.cloneNode(true);select.removeAttribute('id');select.value=source.value;select.setAttribute('aria-label',label);select.onchange=()=>change(source,select.value);field.append(select)}row.append(field)}
+    if(row.children.length)filters.append(row);parent.append(filters);
   }
   const grid = group('',parent);
   for (const src of menu.querySelectorAll(':scope > button[data-section]')) {
@@ -555,3 +557,16 @@ html body #workspaceNav#workspaceNav :is(#adminLogout,#teacherLogout,#studentLog
 
 ;(()=>{const s=document.createElement('style');s.textContent=`html body #workspaceNav#workspaceNav :is(label,small,strong,summary,a,button,select,.profileHeading,.p4f-menu-label,.p4f-menu-identity){color:#fff!important}html body #workspaceNav#workspaceNav :is(button,select,summary){background:#ffffff12!important;border-color:#ffffff30!important}html body #workspaceNav#workspaceNav select option{background:#4c1d95!important;color:#fff!important}html body #workspaceNav#workspaceNav svg{color:#fff!important}html body #workspaceNav#workspaceNav svg[fill="none"]{stroke:currentColor!important}html body #workspaceNav#workspaceNav #accountMenu{background:#ffffff12!important}html body #workspaceNav#workspaceNav :is(button,a,summary):hover{background:#ffffff25!important}html body #workspaceNav#workspaceNav #p4fDrawerClose{background:#ffffff20!important;color:#fff!important}`;document.head.append(s)})();
 ;(()=>{const s=document.createElement('style');s.textContent='.p4f-semantic-icon{display:inline-grid!important;place-items:center;color:#6d28d9}.p4f-semantic-icon svg{width:70%;height:70%;max-width:32px;max-height:32px;overflow:visible}#workspaceNav .p4f-semantic-icon{color:white!important}';document.head.append(s)})();
+
+;(()=>{const style=document.createElement('style');style.textContent=`
+#roleHome .p4fAcademicFilters{display:grid;gap:6px;margin:0 0 8px;padding:0;min-width:0}
+#roleHome .p4fBoardTabs{display:flex;gap:5px;overflow-x:auto;padding:1px;scrollbar-width:thin}
+html body #roleHome .p4fBoardTabs button{flex:1 0 auto;min-height:32px!important;padding:6px 10px!important;margin:0!important;border:1px solid #c4b5fd!important;border-radius:8px!important;background:var(--paper,#fff)!important;color:#6d28d9!important;font-size:12px!important;font-weight:650!important;white-space:nowrap}
+html body #roleHome .p4fBoardTabs button[aria-pressed=true]{background:#6d28d9!important;color:white!important}
+#roleHome .p4fAcademicRow{display:grid;grid-template-columns:minmax(75px,1fr) minmax(0,2.5fr);gap:7px}
+#roleHome .p4fAcademicRow label{display:grid;gap:3px;margin:0!important;font-size:11px;min-width:0}
+html body #roleHome .p4fAcademicRow select,#roleHome .p4fFixedClass{box-sizing:border-box;width:100%;min-width:0;min-height:34px;padding:6px 8px!important;margin:0!important;border:1px solid #c4b5fd;border-radius:8px;background:var(--paper,#fff);color:inherit;font-size:13px}
+#roleHome .p4fAcademicChapter:only-child{grid-column:1/-1}
+body.dark #roleHome .p4fBoardTabs button:not([aria-pressed=true]){color:#ddd6fe!important;background:#28223c!important}
+body.dark #roleHome .p4fFixedClass{background:#28223c}
+`;document.head.append(style)})();
