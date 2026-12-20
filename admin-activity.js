@@ -251,7 +251,7 @@
       }root.append(day);
     }
   }
-  async function render(root,{fs,db,uid,profile={},hideIdentity=false,isCurrent=()=>root.isConnected}){
+  async function render(root,{fs,db,uid,profile={},hideIdentity=false,view='combined',isCurrent=()=>root.isConnected}){
     const stamp=Symbol();root.activityStamp=stamp;
     const valid=()=>isCurrent()&&root.activityStamp===stamp;
     root.classList.add('p4f-history');root.replaceChildren(el('p','Loading activity history…'));
@@ -260,7 +260,7 @@
     const eventQuery=path('activityHistory'),attemptQuery=path('dashboardAttempts');
     const read=(collection,field,cursor)=>fs.getDocsFromServer(fs.query(collection,fs.orderBy(field,'desc'),...(cursor?[fs.startAfter(cursor)]:[]),fs.limit(50)));
     const student=profile.role!=='teacher';
-    let events=[],attempts=[],recent=[],days=[],eventCursor,attemptCursor,moreEvents=true,moreAttempts=student,filter=student?'learn':'all',errors=[];
+    let events=[],attempts=[],recent=[],days=[],eventCursor,attemptCursor,moreEvents=true,moreAttempts=student,filter=view==='mocks'?'assessment':view==='timeline'?'all':student?'learn':'all',errors=[];
     const state={from:'',to:'',exam:'',chapter:'',preset:'all'};
     const initial=await Promise.allSettled([read(eventQuery,'createdAt'),student?read(attemptQuery,'date'):Promise.resolve(null),get('recent'),get('days')]);
     if(!valid())return;
@@ -271,8 +271,8 @@
     const normalizedTitle=t=>String(t||'').replace(/\s*·\s*Q\d+$/i,'').trim();
     // A recent-resource fallback never suppresses repeat visits recorded on other days.
     const fallback=()=>learned().filter(x=>!events.some(e=>e.kind==='learn'&&dateKey(e.time)===dateKey(x.time)&&normalizedTitle(e.title)===normalizedTitle(x.title)&&String(e.board||'')===String(x.board||'')&&String(e.grade||'')===String(x.grade||'')));
-    const filters=student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio',signin:'Sign-ins'};
-    const options={fs,db,uid,profile,hideIdentity,isCurrent};
+    const filters=view==='mocks'?{assessment:'Mock performance'}:view==='timeline'?{all:'All activity',learn:'Day-wise visits',signin:'Sign-ins'}:student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio',signin:'Sign-ins'};
+    const options={fs,db,uid,profile,hideIdentity,view,isCurrent};
     function draw(){
       if(!valid())return;
       root.replaceChildren();
@@ -287,7 +287,7 @@
       else{
         const ai=['generation','analysis','export','share','drive'];
         const list=[...events,...attempts,...fallback()].filter(x=>range(x)&&(filter==='all'||filter==='ai'&&ai.includes(x.kind)||filter==='signin'&&x.kind==='sign-in'||x.kind===filter)).sort((a,b)=>b.time-a.time);
-        if(filter==='learn')root.append(el('p',list.length+' recorded visit'+(list.length===1?'':'s')+' · '+groupByDay(list).length+' day'+(groupByDay(list).length===1?'':'s'),'p4f-activity-count'));
+        if(filter==='learn'&&view!=='timeline')root.append(el('p',list.length+' recorded visit'+(list.length===1?'':'s')+' · '+groupByDay(list).length+' day'+(groupByDay(list).length===1?'':'s'),'p4f-activity-count'));
         renderDays(root,list,'No recorded activity matches these filters.');
       }
       const loadEvents=filter!=='assessment'&&moreEvents,loadAttempts=(filter==='assessment'||filter==='all')&&moreAttempts;
@@ -331,7 +331,7 @@
       for(const [key,title,symbol] of nav){const b=btn(title,()=>{mode=key;show()},symbol);b.setAttribute('aria-pressed',String(mode===key));tabs.append(b)}
       content.replaceChildren(el('p','Loading…','p4f-empty'));
       try{
-        if(mode==='mine'){const pane=el('div');content.replaceChildren(pane);return render(pane,{fs,db,uid,profile:{...profile,role},hideIdentity:role==='student',isCurrent:()=>valid()&&revision===rev&&pane.isConnected})}
+        if(mode==='mine'){const pane=el('div');content.replaceChildren(pane);return render(pane,{fs,db,uid,profile:{...profile,role},hideIdentity:role==='student',view:role==='student'?'timeline':'combined',isCurrent:()=>valid()&&revision===rev&&pane.isConnected})}
         if(role==='teacher'){
           // Teachers NEVER query the global account directory.
           const students=entries(await fs.getDocsFromServer(rosterRef(uid)));
