@@ -127,13 +127,13 @@
     if(!records.length)timeline.append(el('p',empty,'p4f-empty'));root.append(timeline);
   }
   function progressTrack(value){const track=el('div',null,'p4f-mock-horizontal'),fill=el('span');fill.style.width=value+'%';track.append(fill);return track}
-  function chart(root,scored){
-    const recent=scored.slice(0,10).reverse(),wrap=el('div',null,'p4f-mock-chart'),w=Math.max(310,recent.length*66+44),h=170;
+  function chart(root,scored,compact=false){
+    const recent=scored.slice(0,10).reverse(),wrap=el('div',null,'p4f-mock-chart'),w=compact?340:Math.max(310,recent.length*66+44),h=170;
     const points=recent.map((x,i)=>[recent.length===1?w/2:40+i*(w-68)/(recent.length-1),136-x.percent*1.08]);
     const grid=[0,25,50,75,100].map(n=>'<line x1="32" x2="'+(w-16)+'" y1="'+(136-n*1.08)+'" y2="'+(136-n*1.08)+'" stroke="currentColor" opacity=".15"/><text x="25" y="'+(140-n*1.08)+'" text-anchor="end" font-size="10" fill="currentColor">'+n+'%</text>').join('');
     const marks=points.map(([x,y],i)=>'<circle cx="'+x+'" cy="'+y+'" r="4.5" fill="#8b5cf6" stroke="white" stroke-width="1.5"/><text x="'+x+'" y="'+(y-10)+'" font-size="11" font-weight="700" text-anchor="middle" fill="currentColor">'+formatPercent(recent[i].percent)+'</text><text x="'+x+'" y="155" font-size="10" text-anchor="middle" fill="currentColor">'+dateKey(recent[i].time).slice(5)+'</text>').join('');
-    wrap.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="min-width:'+w+'px" role="img" aria-label="Recent mock test score progression">'+grid+'<polygon points="'+points[0][0]+',136 '+points.map(p=>p.join(',')).join(' ')+' '+points.at(-1)[0]+',136" fill="#8b5cf6" opacity=".12"/><polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+marks+'</svg>';
-    root.append(heading('Score progression','chart'),wrap,el('small','Last '+recent.length+' scored attempt'+(recent.length===1?'':'s')+' · oldest to newest'));
+    wrap.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" style="'+(compact?'display:block;width:100%;max-width:100%;min-width:0;height:auto':'min-width:'+w+'px')+'" role="img" aria-label="Recent mock test score progression">'+grid+'<polygon points="'+points[0][0]+',136 '+points.map(p=>p.join(',')).join(' ')+' '+points.at(-1)[0]+',136" fill="#8b5cf6" opacity=".12"/><polyline points="'+points.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'+marks+'</svg>';
+    if(compact)wrap.style.cssText='width:100%;max-width:100%;min-width:0;overflow:hidden;padding:0;box-sizing:border-box';root.append(heading('Score progression','chart'),wrap,el('small','Last '+recent.length+' scored attempt'+(recent.length===1?'':'s')+' · oldest to newest'));
   }
   const plain=v=>String(v??'').replace(/<br\s*\/?\s*>/gi,'\n').replace(/<\/?[a-z][a-z0-9]*(?:\s+[^>]*)?>/gi,'').trim();
   function answerText(q,key){if(key===null||key===undefined||key==='')return 'Not answered';const opts=q.options;const value=Array.isArray(opts)?opts[/^\d+$/.test(String(key))?Number(key):'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.indexOf(String(key).toUpperCase())]:opts?.[key];return plain(value==null?key:typeof value==='object'?value.text??value.label??key:value)}
@@ -227,7 +227,7 @@
     const exportBar=el('div',null,'activityExportBar');exportBar.append(btn('Export',()=>exportCsv('mock-performance',[['Test','Date','Score','Total','Percentage'],...records.map(x=>[x.title,date(x.time),x.score,x.total,x.percent])]),'download'));controls.append(exportBar);if(!detailOnly)root.append(stats,el('small',more?'Showing loaded attempts. Load older records for more history.':'Summary uses recorded attempts matching these filters.'));
     if(!records.length){root.append(el('p','No completed mock tests match these filters.','p4f-empty'));return}
     if(scored.length){
-      chart(root,scored);
+      chart(root,scored,detailOnly);
       const same=scored.filter(x=>x.testKey===scored[0].testKey);
       if(!detailOnly&&same.length>1){const delta=same[0].percent-same[1].percent;root.append(el('p','Latest repeat of '+same[0].title+': '+(delta>0?'+':'')+delta.toFixed(1)+' percentage points vs previous attempt.','p4f-mock-insight'))}
       if(!detailOnly)for(const [title,key,label] of [['Chapter-wise performance',chapterKey,x=>[x.chapter||'Chapter not recorded',gradeName(x.grade),boardName(x.board)].filter(Boolean).join(' · ')],['Mock-test-wise performance',x=>x.testKey,x=>x.title]]){
