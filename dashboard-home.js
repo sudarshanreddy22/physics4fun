@@ -227,7 +227,7 @@ function learn(assessing,parent=home,subtabs=false) {
     const grade=controls.find(x=>x.dataset.control==='p4fClassSelect');
     const chapter=controls.find(x=>x.dataset.control==='p4fChapterSelect');
     function change(source,value){if(source.disabled||source.value===value)return;source.value=value;source.dispatchEvent(new Event('change',{bubbles:true}));}
-    if(board){const tabs=document.createElement('div');tabs.className='p4fBoardTabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Board');for(const opt of board.options){if(opt.hidden||opt.disabled||!opt.value)continue;const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.trim();b.disabled=board.disabled;b.setAttribute('aria-pressed',String(opt.value===board.value));b.onclick=()=>change(board,opt.value);tabs.append(b)}filters.append(tabs)}
+    if(board){const tabs=document.createElement('div');tabs.className='p4fBoardTabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Board');for(const opt of board.options){if(opt.hidden||opt.disabled||!opt.value)continue;const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.trim();b.disabled=board.disabled;b.setAttribute('aria-pressed',String(opt.value===board.value));b.onclick=()=>change(board,opt.value);tabs.append(b)}tabs.style.gridTemplateColumns='repeat('+Math.min(4,Math.max(1,tabs.children.length))+',minmax(0,1fr))';filters.append(tabs)}
     const row=document.createElement('div');row.className='p4fAcademicRow';
     for(const [source,label] of [[grade,'Class'],[chapter,'Chapter']]){if(!source)continue;const field=document.createElement('label');field.className='p4fAcademic'+label;const caption=document.createElement('span');caption.textContent=label;field.append(caption);if(label==='Class'&&!admin&&!teacher){const fixed=document.createElement('div');fixed.className='p4fFixedClass';fixed.textContent=source.selectedOptions[0]?.textContent||'—';field.append(fixed)}else{const select=source.cloneNode(true);select.removeAttribute('id');select.value=source.value;select.setAttribute('aria-label',label);select.onchange=()=>change(source,select.value);field.append(select)}row.append(field)}
     if(row.children.length)filters.append(row);parent.append(filters);
@@ -238,7 +238,8 @@ function learn(assessing,parent=home,subtabs=false) {
     const mock = ['mock','practice'].includes(key) || /mock test/i.test(src.textContent);
     if (mock !== assessing) continue;
     const tile = button(mock?'Mock Tests':key==='worksheets'?'Worksheets':src.textContent.trim(),sections[key]??2,()=>src.click());
-    tile.disabled = src.disabled;
+    tile.disabled = !mock && src.disabled;
+    if(mock&&src.disabled)tile.onclick=()=>emptyMocks();
     tile.dataset.resource=key;
     if (key==='worksheets') {
       tile.className = 'homeSheets';
@@ -260,6 +261,8 @@ function learn(assessing,parent=home,subtabs=false) {
       }
     } else grid.append(tile);
   }
+  function emptyMocks(){parent.replaceChildren();const status=document.createElement('p');status.setAttribute('role','status');status.textContent='No mock tests available for this chapter yet.';parent.append(status);openSubsection('Mock Tests',()=>render());}
+  if(assessing&&!grid.children.length)grid.append(button('Mock Tests',6,emptyMocks));
   if (!grid.children.length) {
     const status = document.createElement('p');
     status.setAttribute('role','status');
@@ -560,8 +563,8 @@ html body #workspaceNav#workspaceNav :is(#adminLogout,#teacherLogout,#studentLog
 
 ;(()=>{const style=document.createElement('style');style.textContent=`
 #roleHome .p4fAcademicFilters{display:grid;gap:6px;margin:0 0 8px;padding:0;min-width:0}
-#roleHome .p4fBoardTabs{display:flex;gap:5px;overflow-x:auto;padding:1px;scrollbar-width:thin}
-html body #roleHome .p4fBoardTabs button{flex:1 0 auto;min-height:32px!important;padding:6px 10px!important;margin:0!important;border:1px solid #c4b5fd!important;border-radius:8px!important;background:var(--paper,#fff)!important;color:#6d28d9!important;font-size:12px!important;font-weight:650!important;white-space:nowrap}
+#roleHome .p4fBoardTabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,85px),1fr));gap:4px;overflow:visible;padding:0}
+html body #roleHome .p4fBoardTabs button{min-width:0!important;width:100%!important;min-height:26px!important;padding:3px 5px!important;margin:0!important;border:1px solid #c4b5fd!important;border-radius:8px!important;background:var(--paper,#fff)!important;color:#6d28d9!important;font-size:12px!important;font-weight:650!important;white-space:normal;line-height:1.15;overflow-wrap:anywhere}
 html body #roleHome .p4fBoardTabs button[aria-pressed=true]{background:#6d28d9!important;color:white!important}
 #roleHome .p4fAcademicRow{display:grid;grid-template-columns:minmax(75px,1fr) minmax(0,2.5fr);gap:7px}
 #roleHome .p4fAcademicRow label{display:grid;gap:3px;margin:0!important;font-size:11px;min-width:0}
