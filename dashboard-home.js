@@ -149,10 +149,7 @@ function progress() {
       button('Add resource',5,()=>go('editor')));
     group('Activity').append(button('My activity & student history',9,()=>go('activity')));
   } else {
-    const summary = byId('practiceHistory').querySelector('.exam-overview');
-    if (summary) home.append(summary.cloneNode(true));
     window.p4fTools?.studentProgress(home);
-    group('').append(button('Review & Improve',8,()=>go('studentReview')),button('Learning History',6,()=>go('activity')));
   }
 }
 
@@ -442,7 +439,7 @@ function render() {
   else if(id==='aiStudio'&&(admin||teacher)) studioHome();
   else if(id==='doubts'||id==='staffDoubts') { window.p4fTools?.doubts(home); if(id==='doubts'&&!admin&&!teacher){const practice=document.createElement('a');practice.href='guided-practice.html';practice.target='_blank';practice.rel='noopener';practice.textContent='✦ Guided Practice · Hints & Mistake Book';practice.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid currentColor;border-radius:12px;text-align:center';home.append(practice);} }
   else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher){group('').append(button('Review & Improve',8,()=>go('studentReview')));window.p4fTools?.publishedPapers(home);}}
-  else if (id==='overview') {window.p4fTools?.summary();progress();nextLevel(home,admin?'admin':teacher?'teacher':'student',id);}
+  else if (id==='overview') {if(admin||teacher)window.p4fTools?.summary();progress();if(admin||teacher)nextLevel(home,admin?'admin':'teacher',id);}
   else {
     const profile = group('Admin Profile');
     const name = document.createElement('p');
