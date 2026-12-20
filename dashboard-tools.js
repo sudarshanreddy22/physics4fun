@@ -147,14 +147,29 @@ function studentProgress(parent){
  [...tools.children].forEach((tile,i)=>{const label=tile.lastElementChild;if(!label)return;const name=el('strong',label.textContent);const detail=el('small',descriptions[i]||'');label.replaceChildren(name,detail);label.classList.add('progressSectionCopy');});
 
 }
-function studentReview(parent){if(!user)return;const nav=el('div',undefined,'hubNoticeTabs'),body=el('div');parent.append(nav,body);const buttons=[];function show(mode){buttons.forEach(([k,b])=>b.setAttribute('aria-pressed',String(k===mode)));body.replaceChildren();if(mode==='review'){mistakes(body);return}const records=read('practice');const chapter=el('select');chapter.add(new Option('All chapters','all'));for(const c of new Set(records.map(r=>r.chapter||'Other')))chapter.add(new Option(c,c));body.append(chapter);const list=el('div');body.append(list);function draw(){list.replaceChildren();const rows=records.filter(r=>chapter.value==='all'||(r.chapter||'Other')===chapter.value);for(const r of rows){const card=el('div',undefined,'review-summary');for(const [k,v] of [['Test',r.title],['Score',r.score+'/'+r.total],['Percentage',r.total?Math.round(100*r.score/r.total)+'%':'—']]){const cell=el('div');cell.append(el('small',k),el('strong',String(v)));card.append(cell)}list.append(card,action('Review answers',()=>{show('review');const select=body.querySelector('select[aria-label="Select attempted test"]');if(select){select.value=String(records.indexOf(r));select.onchange?.()}}))}if(!rows.length)list.append(el('p','No submitted tests.'))}chapter.onchange=draw;draw()}for(const [k,label] of [['summary','Summary'],['review','Review & Improve']]){const b=action(label,()=>show(k));buttons.push([k,b]);nav.append(b)}show('summary')}
+function studentReview(parent){
+ if(!user)return;
+ const shell=el('section',undefined,'studentReviewShell'),nav=el('div',undefined,'hubNoticeTabs reviewTopTabs'),body=el('div',undefined,'reviewBody');shell.append(nav,body);parent.append(shell);
+ const buttons=[];let selectedChapter='all';
+ function show(mode){
+ buttons.forEach(([k,b])=>b.setAttribute('aria-pressed',String(k===mode)));body.replaceChildren();body.classList.remove('student-mistake');
+ if(mode==='review'){mistakes(body);return}
+ const records=read('practice'),chapter=el('select');chapter.setAttribute('aria-label','Chapter');chapter.add(new Option('All chapters','all'));for(const c of new Set(records.map(r=>r.chapter||'Other')))chapter.add(new Option(c,c));chapter.value=selectedChapter;
+ const field=el('label','Chapter','reviewField');field.append(chapter);body.append(field);const list=el('div',undefined,'reviewTestList');body.append(list);
+ function draw(){selectedChapter=chapter.value;list.replaceChildren();const rows=records.filter(r=>chapter.value==='all'||(r.chapter||'Other')===chapter.value);
+ for(const r of rows){const card=el('article',undefined,'reviewTestCard'),head=el('div',undefined,'reviewTestHead'),info=el('div'),glyph=ui.button('Test',8,()=>{}).firstElementChild;glyph.classList.add('reviewTestGlyph');info.append(el('strong',r.title||'Mock test'),el('small',[r.chapter,r.date?new Date(r.date).toLocaleDateString('en-IN'):''].filter(Boolean).join(' · ')));head.append(glyph,info);const stats=el('div',undefined,'reviewTestStats');stats.append(el('span','Score: '+r.score+'/'+r.total),el('strong',r.total?Math.round(100*r.score/r.total)+'%':'—'));const open=action('Review answers',()=>{show('review');const select=body.querySelector('select[aria-label="Select attempted test"]');if(select){select.value=String(records.indexOf(r));select.onchange?.()}});open.classList.add('reviewOpen');card.append(head,stats,open);list.append(card)}
+ if(!rows.length)list.append(el('p','No submitted tests for this selection.','reviewEmpty'))}
+ chapter.onchange=draw;draw();
+ }
+ for(const [k,label] of [['summary','Test Summary'],['review','Practice Review']]){const b=action(label,()=>show(k));buttons.push([k,b]);nav.append(b)}show('summary');
+}
 function mistakes(parent){
  const records=read('practice');const storageKey='p4f-review-corrected:'+user.uid;let corrected=new Set();try{corrected=new Set(JSON.parse(localStorage.getItem(storageKey)||'[]'))}catch{}
  const all=records.flatMap((r,j)=>(r.items||[]).map((q,k)=>({...q,test:r.title,attempt:String(j),reviewKey:JSON.stringify([r.title,r.date,k])})).filter(q=>!q.correct));
  parent.classList.add('student-mistake');if(!records.length){parent.append(el('p','No attempted tests yet.'));return}
  const controls=el('div',undefined,'review-controls'),label=el('label','Select test'),select=el('select');select.setAttribute('aria-label','Select attempted test');select.add(new Option('All attempted tests','all'));records.forEach((r,j)=>select.add(new Option(r.title+(r.date?' · '+new Date(r.date).toLocaleDateString('en-IN'):''),String(j))));label.append(select);
- const summary=el('div',undefined,'review-summary'),filter=el('select');filter.setAttribute('aria-label','Question type');[['all','All questions to review'],['wrong','Incorrect'],['skip','Unanswered']].forEach(([v,t])=>filter.add(new Option(t,v)));const start=action('Start review →',()=>{items=filtered();i=0;if(items.length)draw();else review.replaceChildren(el('p','No questions in this selection.'))});const review=el('div',undefined,'review-content');controls.append(label,summary,filter,start);parent.replaceChildren(controls,review);
- const unanswered=q=>q.selected===null||q.selected===undefined||q.selected==='';const selected=()=>all.filter(q=>select.value==='all'||q.attempt===select.value);const filtered=()=>selected().filter(q=>filter.value==='all'||(filter.value==='skip'?unanswered(q):!unanswered(q)));let items=[],i=0;
+ const summary=el('div',undefined,'review-summary'),filter=el('select');filter.setAttribute('aria-label','Question type');[['all','All questions to review'],['wrong','Incorrect'],['skip','Unanswered']].forEach(([v,t])=>filter.add(new Option(t,v)));const start=action('Start review →',()=>{items=filtered();i=0;if(items.length)draw();else review.replaceChildren(el('p','No questions in this selection.'))});const review=el('div',undefined,'review-content');const fields=el('div',undefined,'reviewFilterRow'),chapter=el('select');chapter.setAttribute('aria-label','Review chapter');chapter.add(new Option('All chapters','all'));for(const c of new Set(records.map(r=>r.chapter||'Other')))chapter.add(new Option(c,c));const chapterLabel=el('label','Chapter');chapterLabel.append(chapter);fields.append(chapterLabel,label);const typeLabel=el('label','Question type');typeLabel.append(filter);controls.append(fields,summary,typeLabel,start);parent.replaceChildren(controls,review);chapter.onchange=()=>{select.replaceChildren(new Option('All attempted tests','all'));records.forEach((r,j)=>{if(chapter.value==='all'||(r.chapter||'Other')===chapter.value)select.add(new Option(r.title,String(j)))});reset()};
+ const unanswered=q=>q.selected===null||q.selected===undefined||q.selected==='';const selected=()=>all.filter(q=>(chapter.value==='all'||(records[Number(q.attempt)]?.chapter||'Other')===chapter.value)&&(select.value==='all'||q.attempt===select.value));const filtered=()=>selected().filter(q=>filter.value==='all'||(filter.value==='skip'?unanswered(q):!unanswered(q)));let items=[],i=0;
  function updateSummary(){const list=selected();summary.replaceChildren(...[['Incorrect',list.filter(q=>!unanswered(q)).length],['Unanswered',list.filter(unanswered).length],['Corrected',list.filter(q=>corrected.has(q.reviewKey)).length]].map(([t,n])=>{const cell=el('div');cell.append(el('small',t),el('strong',String(n)));return cell}));start.textContent='Start review · '+filtered().length+' →';start.disabled=!filtered().length}
  function reset(){review.replaceChildren();updateSummary()}select.onchange=reset;filter.onchange=reset;updateSummary();
  function draw(){
@@ -880,4 +895,33 @@ html body #roleHome .studentProgressSections>button:focus-visible{outline:2px so
 html.p4f-workspace-dark body #roleHome .studentProgressSections>button,body.dark #roleHome .studentProgressSections>button{background:#29243d!important;border-color:#59437a!important}
 html.p4f-workspace-dark body #roleHome .studentProgressSections .progressSectionCopy strong,body.dark #roleHome .studentProgressSections .progressSectionCopy strong{color:#ede9fe}
 html.p4f-workspace-dark body #roleHome .studentProgressSections .progressSectionCopy small,body.dark #roleHome .studentProgressSections .progressSectionCopy small{color:#c4b5d9}
+`;document.head.append(st)})();
+
+;(()=>{const st=document.createElement('style');st.textContent=`
+#roleHome .studentReviewShell{display:grid;gap:9px;min-width:0}
+#roleHome .studentReviewShell .reviewTopTabs{display:grid!important;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:#ede9fe;border-radius:10px;position:sticky;top:0;z-index:2}
+#roleHome .studentReviewShell .reviewTopTabs button{min-height:34px!important;border:0!important;border-radius:7px!important;font-size:12px!important;background:transparent!important;color:#5b21b6!important}
+#roleHome .studentReviewShell .reviewTopTabs button[aria-pressed=true]{background:#6d28d9!important;color:white!important}
+#roleHome .reviewBody,#roleHome .reviewTestList{display:grid;gap:7px;min-width:0}
+#roleHome .reviewTestCard{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;padding:9px;border:1px solid #ddd6fe;border-radius:11px;background:var(--card,#fff)}
+#roleHome .reviewTestHead{grid-column:1/-1;display:flex;align-items:center;gap:8px;min-width:0}
+#roleHome .reviewTestHead>div{min-width:0;display:grid;gap:3px}
+#roleHome .reviewTestHead strong{font-size:13px;overflow-wrap:anywhere}
+#roleHome .reviewTestHead small{font-size:11px;color:var(--muted,#74638c)}
+#roleHome .reviewTestGlyph{flex:0 0 36px;width:36px;height:36px}
+#roleHome .reviewTestGlyph svg{width:36px;height:36px}
+#roleHome .reviewTestStats{display:flex;align-items:center;gap:8px;font-size:12px}
+#roleHome .reviewTestStats strong{color:#7c3aed;font-size:16px}
+#roleHome .reviewOpen,#roleHome .review-controls>button{background:#6d28d9!important;color:#fff!important;border:0!important;border-radius:8px!important;min-height:34px!important;padding:6px 10px!important;font-size:12px!important}
+#roleHome .studentReviewShell label{display:grid;gap:3px;font-size:11px;font-weight:600;min-width:0}
+#roleHome .studentReviewShell select{width:100%!important;min-width:0;min-height:34px!important;font-size:12px!important;padding:5px!important;border-radius:8px!important}
+#roleHome .reviewFilterRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:6px}
+#roleHome .studentReviewShell .review-controls{display:grid!important;gap:7px!important;padding:8px!important}
+#roleHome .studentReviewShell .review-summary{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px!important}
+#roleHome .studentReviewShell .review-summary>div{padding:7px!important;border-radius:8px!important;text-align:center}
+#roleHome .studentReviewShell .review-content:empty{display:none}
+#roleHome .studentReviewShell .mistake-question{font-size:15px;line-height:1.5}
+#roleHome .studentReviewShell .mistake-nav{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#roleHome .reviewEmpty{padding:12px;text-align:center;font-size:13px}
+html.p4f-workspace-dark body #roleHome .reviewTestCard,body.dark #roleHome .reviewTestCard{background:#29243d;border-color:#59437a}
 `;document.head.append(st)})();
