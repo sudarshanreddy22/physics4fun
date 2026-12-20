@@ -203,7 +203,7 @@ function summary(){
   const top=el('div');top.dataset.banner='';intro(top);
   const lead=action('',()=>resume(latest),'hubResume');
   lead.append(el('strong',latest?(ui.teacher?'Continue teaching':'Continue learning'):'Open learning resources'),el('small',latest?caption(latest):'Choose a chapter in Learn'));
-  if(ui.admin)return;else row.append(lead);
+  if(ui.admin)return;else if(ui.teacher)row.append(lead);
   if(!ui.admin&&!ui.teacher)row.append(el('strong',streak()+' day learning streak','hubStreak'));
   ui.home.append(row);
 }
@@ -391,18 +391,18 @@ function doubts(parent){
 }
 async function publishedPapers(parent){
   if(staff()||!user||!user.profile.board)return;
-  const uid=user.uid,profile=user.profile,section=box('Published papers',parent);section.classList.add('hub-doubts');
+  const uid=user.uid,profile=user.profile,section=box('Published papers',parent);section.classList.add('hub-doubts');section.hidden=true;
   const message=el('p','Loading published papers…');section.append(message);
   try{const {f,db}=await firestoreFor(uid);
     const ref=f.collection(db,'publishedPapers'),q=f.query(ref,f.where('board','in',studentBoards(profile.board)),f.where('grade','==',String(profile.grade)));
     const snap=await f.getDocs(q);if(user?.uid!==uid||!section.isConnected)return;
-    message.textContent=snap.empty?'No papers published for your class yet.':'';
+    if(snap.empty){section.remove();return}section.hidden=false;message.remove();
     for(const doc of snap.docs.sort((a,b)=>(b.data().updatedAt?.toMillis()||0)-(a.data().updatedAt?.toMillis()||0))){
       const d=doc.data(),details=el('details',undefined,'hub-doubt-card');details.addEventListener('toggle',()=>{if(details.open&&details.isConnected&&user?.uid===uid)recordActivity('learn',{title:d.title,board:d.board,grade:d.grade,format:'Published '+(d.kind||'paper')})});details.append(el('summary',d.title),el('small',d.subject+' · '+d.kind+' · '+d.board+' · Class '+d.grade));
       try{const paper=JSON.parse(d.payload),questions=paper.questions||[];let previous='';questions.forEach((item,i)=>{if(item.section!==previous){previous=item.section;details.append(el('h4','Section '+(window.P4FPaperMath?.sectionLabel(item.section,paper.sectionStyle)||item.section)+' · '+item.sectionName))}const line=el('p');line.append(document.createTextNode((i+1)+'. '));const text=el('span');const value=window.P4FPaperMath?.optionLabels(item.question,paper.optionStyle)||item.question;if(window.P4FPaperMath)window.P4FPaperMath.render(text,value);else text.textContent=value;line.append(text);details.append(line)})}catch{details.append(el('p','This paper could not be displayed.'))}
       section.append(details);
     }
-  }catch(e){message.textContent='Published papers unavailable. '+(e.code==='permission-denied'?'Cloud permissions not ready.':'Try again later.')}
+  }catch(e){section.remove();console.warn('Published papers unavailable',e)}
 }
 function decorate(){
   const current=api()?.current();
