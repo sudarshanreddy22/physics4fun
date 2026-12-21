@@ -213,3 +213,12 @@ html body #roleHome .p4fChapterList button{display:flex;align-items:center;text-
 html body #roleHome .p4fChapterList button[hidden]{display:none!important}
 html body #roleHome .p4fChapterList button[aria-pressed=true]{border-color:#9333ea;background:#7c3aed;color:white}
 @media(prefers-reduced-motion:no-preference){#roleHome .p4fChapterList button svg{transition:transform .2s}#roleHome .p4fChapterList button:hover svg{transform:scale(1.08) rotate(-4deg)}}
+
+html body #roleHome .p4fAcademicFilters{display:grid!important;gap:6px!important;padding:0!important;margin:0 0 8px!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html body #roleHome .p4fBoardTabs{display:grid!important;gap:4px!important;padding:3px!important;border-radius:10px!important;background:var(--wash)!important;margin:0!important}
+html body #roleHome .p4fBoardTabs button{min-height:30px!important;height:auto!important;padding:5px 8px!important;margin:0!important;border:0!important;border-radius:7px!important;font-size:12px!important;box-shadow:none!important;background:transparent!important;color:var(--ink)!important}
+html body #roleHome .p4fBoardTabs button[aria-pressed=true]{background:#6d28d9!important;color:white!important;opacity:1!important}
+#roleHome .p4fCleanAcademicRow{display:grid;grid-template-columns:minmax(72px,1fr) minmax(0,3fr);gap:7px;align-items:end}
+#roleHome .p4fCleanAcademicField{display:grid;gap:3px;min-width:0;margin:0;font-size:11px;color:var(--ink)}
+html body #roleHome .p4fCleanAcademicField select{box-sizing:border-box;width:100%!important;min-width:0!important;min-height:36px!important;height:36px!important;margin:0!important;padding:4px 8px!important;border:1px solid var(--rim)!important;border-radius:8px!important;background:var(--paper)!important;color:var(--ink)!important;font-size:13px!important;box-shadow:none!important}
+#roleHome .p4fCleanAcademicField select:disabled{opacity:1}
