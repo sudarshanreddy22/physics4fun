@@ -103,3 +103,36 @@ window.chapterNotes = (() => {
       exercise(15,'Two equal perpendicular forces, resultant 1414 dyne',eq(tex`1414&=\sqrt{F^2+F^2}\\&=F\sqrt2\\F&=\frac{1414}{\sqrt2}\\&\approx1000\ \mathrm{dyne}`)))
   ]};
 })();
+
+window.chapterNotes.sections.push(...[
+  {
+    "heading": "Vectors-3 — Scalar product",
+    "icon": "↗",
+    "content": "<div style=\"padding:8px 12px;line-height:1.7;overflow-wrap:break-word\">The product of two vectors may be scalar (dot product) or vector (cross product). For magnitudes A and B and included angle θ: \\[\\vec A\\cdot\\vec B=AB\\cos\\theta\\] Positive for acute angles, zero at 90°, negative for obtuse angles. Maximum AB at 0°, minimum −AB at 180°. Applications: \\[W=\\vec F\\cdot\\vec s,\\qquad P=\\vec F\\cdot\\vec v\\]</div>"
+  },
+  {
+    "heading": "Dot product properties and projections",
+    "icon": "↗",
+    "content": "<div style=\"padding:8px 12px;line-height:1.7;overflow-wrap:break-word\">\\[\\begin{aligned}\\vec A\\cdot\\vec B&=\\vec B\\cdot\\vec A\\\\\\vec A\\cdot(\\vec B+\\vec C)&=\\vec A\\cdot\\vec B+\\vec A\\cdot\\vec C\\\\\\vec A\\cdot\\vec A&=A^2\\\\\\hat i\\cdot\\hat i&=\\hat j\\cdot\\hat j=\\hat k\\cdot\\hat k=1\\\\\\hat i\\cdot\\hat j&=\\hat j\\cdot\\hat k=\\hat k\\cdot\\hat i=0\\\\\\vec A\\cdot\\vec B&=A_xB_x+A_yB_y+A_zB_z\\\\\\cos\\theta&=\\frac{\\vec A\\cdot\\vec B}{AB}\\end{aligned}\\] Scalar projection of A along nonzero B: \\[A\\cos\\theta=\\frac{\\vec A\\cdot\\vec B}{B}=\\vec A\\cdot\\hat B\\] Vector projection: \\[\\operatorname{proj}_{\\vec B}\\vec A=\\frac{\\vec A\\cdot\\vec B}{B^2}\\vec B\\]</div>"
+  },
+  {
+    "heading": "Dot product — illustrations 1–5",
+    "icon": "↗",
+    "content": "<div style=\"padding:8px 12px;line-height:1.7;overflow-wrap:break-word\"><b>1. Projection of (2,−1,1) on (1,−2,1)</b>\\[\\frac{2+2+1}{\\sqrt{1+4+1}}=\\frac5{\\sqrt6}\\]<b>2. Perpendicular vectors (2,−3,1) and (1,1,1)</b>\\[\\vec A\\cdot\\vec B=2-3+1=0\\Rightarrow\\theta=90^\\circ\\]<b>3. Angle between (2,1,−1) and (1,0,−1)</b>\\[\\cos\\theta=\\frac{3}{\\sqrt6\\sqrt2}=\\frac{\\sqrt3}{2}\\Rightarrow\\theta=30^\\circ\\]<b>4. Unit vectors with A+2B perpendicular to 5A−4B</b>\\[5-4\\cos\\theta+10\\cos\\theta-8=0\\Rightarrow\\cos\\theta=\\frac12\\Rightarrow\\theta=60^\\circ\\]<b>5. Unit vectors inclined at 60°</b>\\[(\\vec A-\\vec B)\\cdot(2\\vec A+\\vec B)=2+\\frac12-1-1=\\frac12\\]</div>"
+  },
+  {
+    "heading": "Vector product — direction and properties",
+    "icon": "↗",
+    "content": "<div style=\"padding:8px 12px;line-height:1.7;overflow-wrap:break-word\">\\[\\vec A\\times\\vec B=AB\\sin\\theta\\,\\hat n\\] Curl the right-hand fingers from A towards B; the thumb points along the cross product. A right-handed screw rotated in the same sense advances in that direction. The result is perpendicular to both vectors when nonzero. \\[\\begin{aligned}\\vec A\\times\\vec B&=-\\vec B\\times\\vec A\\\\\\vec A\\times(\\vec B+\\vec C)&=\\vec A\\times\\vec B+\\vec A\\times\\vec C\\\\\\hat i\\times\\hat j&=\\hat k\\\\\\hat j\\times\\hat k&=\\hat i\\\\\\hat k\\times\\hat i&=\\hat j\\end{aligned}\\] Reverse order gives negative signs; self-products vanish. Parallel and antiparallel vectors have zero cross product; perpendicular vectors give maximum magnitude AB.</div>"
+  },
+  {
+    "heading": "Determinant, perpendicular unit vector and areas",
+    "icon": "↗",
+    "content": "<div style=\"padding:8px 12px;line-height:1.7;overflow-wrap:break-word\">\\[\\vec A\\times\\vec B=\\begin{vmatrix}\\hat i&\\hat j&\\hat k\\\\A_x&A_y&A_z\\\\B_x&B_y&B_z\\end{vmatrix}\\] For nonparallel vectors: \\[\\hat n=\\frac{\\vec A\\times\\vec B}{|\\vec A\\times\\vec B|}\\] Both signs give perpendicular unit vectors. Coplanarity condition (corrected from printed page 6): \\[\\vec A\\cdot(\\vec B\\times\\vec C)=0\\] Nonzero parallel vectors have proportional components and zero cross product. The sum is perpendicular to the cross product when both are nonzero. \\[\\begin{aligned}S_{\\rm triangle}&=\\tfrac12|\\vec A\\times\\vec B|\\\\S_{\\rm parallelogram}&=|\\vec A\\times\\vec B|=\\tfrac12|\\vec d_1\\times\\vec d_2|\\\\S_{ABC}&=\\tfrac12|\\vec a\\times\\vec b+\\vec b\\times\\vec c+\\vec c\\times\\vec a|\\end{aligned}\\]</div>"
+  },
+  {
+    "heading": "Cross product — illustrations 1–4",
+    "icon": "↗",
+    "content": "<div style=\"padding:8px 12px;line-height:1.7;overflow-wrap:break-word\"><b>1. Identity</b>\\[|\\vec a\\times\\vec b|^2=a^2b^2(1-\\cos^2\\theta)=a^2b^2-(\\vec a\\cdot\\vec b)^2\\]<b>2. Unit vector perpendicular to (2,3,1) and (1,−1,1)</b>\\[\\vec A\\times\\vec B=4\\hat i-\\hat j-5\\hat k,\\quad\\hat n=\\frac{4\\hat i-\\hat j-5\\hat k}{\\sqrt{42}}\\]<b>3. Unit A perpendicular to unit B and C, inclined at 30°</b>\\[|\\vec B\\times\\vec C|=\\frac12\\Rightarrow\\vec A=\\pm2(\\vec B\\times\\vec C)\\]<b>4. Triangle with adjacent sides (3,1,−4) and (6,5,−2)</b>\\[\\vec A\\times\\vec B=18\\hat i-18\\hat j+9\\hat k\\]\\[S=\\frac12\\sqrt{324+324+81}=\\frac{27}{2}=13.5\\]</div>"
+  }
+]);
