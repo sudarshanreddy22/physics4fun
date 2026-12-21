@@ -610,7 +610,29 @@ function renderNotes(d, wrap) {
     renderExactHtmlNotes(d, wrap);
     return;
   }
-  const secs = d.sections || [];
+  const allSections = d.sections || [];
+  const hasVector3 = allSections.some(s=>s.heading==='Vectors-3 — Scalar product');
+  if(hasVector3 && !d.vectorPartView){
+    const split=allSections.findIndex(s=>s.heading==='Vectors-3 — Scalar product');
+    const part=wrap.dataset.vectorNotesPart==='3'?'3':'2';
+    const selected={...d,vectorPartView:true,title:'Motion in a Plane — Vectors-'+part,sections:part==='3'?allSections.slice(split):allSections.slice(0,split)};
+    renderNotes(selected,wrap);
+    const header=wrap.querySelector('#notesStickyHeader');
+    const nav=document.createElement('div');
+    nav.style.cssText='display:flex;gap:6px;padding:4px 8px';
+    ['2','3'].forEach(n=>{
+      const b=document.createElement('button');
+      b.type='button';b.textContent='Vectors-'+n;
+      b.style.cssText='flex:1;padding:6px;border:1px solid #7c3aed;border-radius:8px;background:'+(part===n?'#7c3aed':'transparent')+';color:'+(part===n?'white':'#7c3aed');
+      b.setAttribute('aria-pressed',String(part===n));
+      b.onclick=()=>{wrap.dataset.vectorNotesPart=n;renderNotes(d,wrap);document.getElementById('content')?.scrollTo({top:0});};
+      nav.appendChild(b);
+    });
+    header.insertBefore(nav,header.querySelector('.notes-quicknav'));
+    pinNotesHeader();
+    return;
+  }
+  const secs = allSections;
   const quicknav = secs.length > 1 ? `<div class="notes-quicknav" id="notesQuicknav">${secs.map((s,i)=>`<button class="notes-quicknav-btn n-clr${i%8}${i===0?' active':''}" id="notes-tab-${i}" title="${s.heading}" onclick="scrollToNotesSection(${i})"><span class="notes-tab-icon">${s.icon||'📌'}</span><span class="notes-tab-text">${s.heading}</span></button>`).join('')}</div>` : '';
   wrap.innerHTML = `<div class="notes-sticky-header" id="notesStickyHeader"><div class="notes-title"><div class="notes-title-main"><span class="n-sec-icon" style="width:38px;height:38px;font-size:20px;">${d.icon||'📖'}</span><span class="notes-title-text">${d.title}</span><span class="notes-title-class">Class ${d.grade}</span></div><div class="notes-font-controls" aria-label="Notes controls"><button class="notes-font-btn" title="Decrease notes font size" onclick="adjustNotesFont(-1)">A−</button><button class="notes-font-btn" title="Increase notes font size" onclick="adjustNotesFont(1)">A+</button><button class="notes-font-btn notes-fs" id="notesFullscreenBtn" aria-label="Fullscreen Notes" title="Enter Fullscreen" onclick="toggleNotesFullscreen()">⛶</button></div></div>${quicknav}</div>`
     + secs.map((s,i) =>
