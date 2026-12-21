@@ -276,5 +276,14 @@ match /users/{uid}/dashboardAttempts/{attempt} {
     && request.resource.data.date is int
     && request.resource.data.data is string && request.resource.data.data.size() <= 850000;
 }
+match /pptRemoteSessions/{id} {
+function staff(){return admin() || teacher();}
+function valid(d){return d.keys().hasOnly(['owner','expires','state','command']) && d.keys().hasAll(['owner','expires','state','command']) && d.owner == request.auth.uid && d.expires is timestamp && d.expires > request.time && d.expires <= request.time + duration.value(2,'h') + duration.value(1,'m') && d.state is map && (d.command == null || (d.command is map && d.command.kind in ['prev','next','jump','angle','rotation','mode','reverse','reset','blank','clear','pointer','ink']));}
+allow create: if staff() && id.matches('^[a-f0-9]{32}) && valid(request.resource.data);
+allow get: if staff() && resource.data.owner == request.auth.uid && resource.data.expires > request.time;
+allow list: if false;
+allow update: if staff() && resource.data.owner == request.auth.uid && resource.data.expires > request.time && valid(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','command']);
+allow delete: if staff() && resource.data.owner == request.auth.uid;
+}
 }
 }
