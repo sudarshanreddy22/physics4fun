@@ -3815,3 +3815,7 @@ window.iitOthersData.worksheets.push({
     }
   ]
 });
+
+for (const sheet of window.iitOthersData.worksheets.filter(s=>s.group==='Vectors-3')) {
+ for(const q of sheet.questions) if([1,7,8,11,15,17,18,20,22,23,25,26,29].includes(q.no)) {q.solutionSimulation='boards/iit-foundation/grade9/ch5/vector-products.html';q.spatialSimulation=false;}
+}
