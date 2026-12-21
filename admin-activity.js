@@ -379,8 +379,8 @@
       if(!valid()||revision!==rev)return;
       content.replaceChildren();
       const list=el('div',null,'p4f-person-list'),info=el('small'),head=el('div',null,'activityColumns');
-      let selected=items.some(x=>x.uid===selectedUid)?selectedUid:null,sort='name',direction=1,selectionRevision=0;const checked=new Set();
-      const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});const toolbar=el('div',null,'activityExportBar');toolbar.append(info);const exportButton=btn('',()=>exportCsv(mode,[['Name','Grade','Board','Status'],...items.filter(x=>matches(x)&&(!checked.size||checked.has(x.uid))).map(x=>[x.name,x.grade,x.board,x.status])]),'download');exportButton.title='Export';exportButton.setAttribute('aria-label','Export');content.querySelector('.activityCompactFilters').append(exportButton);content.append(toolbar,head,list);
+      let selected=items.some(x=>x.uid===selectedUid)?selectedUid:null,sort='name',direction=1,selectionRevision=0,directoryScroll=window.scrollY;const checked=new Set();
+      const matches=peopleFilters(content,items,()=>{selected=null;drawPeople()});const toolbar=el('div',null,'activityExportBar');toolbar.append(info);const exportButton=btn('',()=>exportCsv(mode,[['Name','Grade','Board','Status'],...items.filter(x=>matches(x)&&(!checked.size||checked.has(x.uid))).map(x=>[x.name,x.grade,x.board,x.status])]),'download');exportButton.title='Export';exportButton.setAttribute('aria-label','Export');content.querySelector('.activityCompactFilters').append(exportButton);content.append(toolbar,head,list);const directoryNodes=[...content.childNodes];
       function drawPeople(){
         const token=++selectionRevision;head.replaceChildren();list.replaceChildren();const all=el('input');all.type='checkbox';all.setAttribute('aria-label','Select all visible users');all.checked=items.filter(matches).length>0&&items.filter(matches).every(x=>checked.has(x.uid));all.onchange=()=>{items.filter(matches).forEach(x=>all.checked?checked.add(x.uid):checked.delete(x.uid));drawPeople()};head.append(all);
         for(const key of ['name','grade','board','status']){const button=btn(key[0].toUpperCase()+key.slice(1)+(sort===key?(direction===1?' ↑':' ↓'):' ↕'),()=>{direction=sort===key?-direction:1;sort=key;drawPeople()});head.append(button)}head.append(el('span','Activity'));
@@ -388,7 +388,7 @@
         info.textContent=found.length+' of '+items.length+' '+(mode==='teachers'?'teachers':'students');
         if(!found.length)list.append(el('p',items.length?'No matching accounts.':role==='teacher'?'No students assigned.':'No accounts found.','p4f-empty'));
         for(const x of found){
-          const wrap=el('div',null,'activityUser'),button=btn('',()=>{selected=selected===x.uid?null:x.uid;drawPeople()});
+          const wrap=el('div',null,'activityUser'),button=btn('',()=>{directoryScroll=window.scrollY;selected=selected===x.uid?null:x.uid;drawPeople()});
           button.className='activityUserRow';button.setAttribute('aria-expanded',String(selected===x.uid));
           const identity=el('span',null,'activityIdentity');identity.append(avatar(x),el('strong',x.name||'Unnamed'));const status=el('span',x.status?x.status[0].toUpperCase()+x.status.slice(1):'—','activityStatus');status.dataset.status=x.status||'';button.replaceChildren(identity,el('span',x.grade||'—','activityGrade'),el('span',String(x.board||'—').replace('CBSE with IIT Foundation','CBSE + IIT')),status,icon('chart'));const check=el('input');check.type='checkbox';check.checked=checked.has(x.uid);check.setAttribute('aria-label','Select '+x.name);check.onchange=()=>{check.checked?checked.add(x.uid):checked.delete(x.uid);drawPeople()};wrap.append(check,button);list.append(wrap);
           if(selected===x.uid){
@@ -396,9 +396,9 @@
             const pane=el('div',null,'activityInline'),access=el('div',null,'p4f-user-access'),identity=person(x);
             if(x.email)identity.children[1].append(el('small',x.email));
             const options={fs,db,uid:x.uid,hideIdentity:true,canModerate:role==='admin',actorUid:uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected};
-            const back=btn('',()=>{selected=null;root.classList.remove('has-selection');listPeople(items,rev)},'back'),refresh=btn('',()=>{selectedUid=x.uid;show()},'refresh');
-            back.title='Back to '+mode;back.setAttribute('aria-label',back.title);refresh.title='Refresh user';refresh.setAttribute('aria-label',refresh.title);
-            const tools=el('div',null,'p4f-user-header-tools');tools.append(back,refresh);
+            const back=btn('',()=>{selected=null;selectedUid='';root.classList.remove('has-selection');content.replaceChildren(...directoryNodes);drawPeople();window.scrollTo(0,directoryScroll)},'back'),refresh=btn('',()=>{selectedUid=x.uid;show()},'refresh');
+            back.title=role==='admin'?'Back to User Management':'Back to '+mode;back.setAttribute('aria-label',back.title);refresh.title='Refresh user';refresh.setAttribute('aria-label',refresh.title);
+            const tools=el('div',null,'p4f-user-header-tools');back.dataset.p4fUserDetailBack='true';tools.append(back,refresh);
             const menuButton=document.getElementById('p4fDashboardToggle'),header=menuButton?.parentElement;
             document.querySelectorAll('.p4f-user-header-tools').forEach(n=>n.remove());
             content.replaceChildren(identity);
