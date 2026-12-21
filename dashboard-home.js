@@ -326,7 +326,7 @@ html body #roleHome .p4f-next-tile{display:flex!important;flex-direction:row!imp
 
 let studioMode='create';
 let lastRoute='';
-function adminStudioHome(){
+function studioSubsections(){
   const views=[['create','Create Paper',5],['library','Paper Library',2],['toolkit','Teaching Toolkit',8]];
   function menuView(){
     studioMode='create';home.classList.remove('studioHome');home.replaceChildren();
@@ -478,7 +478,7 @@ function render() {
   else if(id==='studentReview'&&!admin&&!teacher)window.p4fTools?.studentReview(home);
   else if(id==='activity') window.p4fTools?.activityPage(home);
   else if(id==='studentAssignments'&&admin)window.p4fTools?.assignmentPage(home);
-  else if(id==='aiStudio'&&(admin||teacher)) {if(admin)adminStudioHome();else studioHome();}
+  else if(id==='aiStudio'&&(admin||teacher)) studioSubsections();
   else if(id==='doubts'||id==='staffDoubts') { window.p4fTools?.doubts(home); if(id==='doubts'&&!admin&&!teacher){const practice=document.createElement('a');practice.href='guided-practice.html';practice.target='_blank';practice.rel='noopener';practice.textContent='✦ Guided Practice · Hints & Mistake Book';practice.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid currentColor;border-radius:12px;text-align:center';home.append(practice);} }
   else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher){group('').append(button('Review & Improve',8,()=>go('studentReview')));window.p4fTools?.publishedPapers(home);}}
   else if (id==='overview') {if(admin||teacher)window.p4fTools?.summary();progress();if(admin||teacher)nextLevel(home,admin?'admin':'teacher',id);}
