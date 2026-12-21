@@ -3257,3 +3257,561 @@ for (const sheet of window.iitOthersData.worksheets) {
     q.explanation = q.solutionSteps.map(line => '<div>' + line + '</div>').join('');
   }
 }
+
+window.iitOthersData.worksheets.push({
+  "name": "WS-1",
+  "group": "Vectors-3",
+  "questions": [
+    {
+      "no": 1,
+      "question": "If \\(\\vec A\\cdot\\vec B=\\frac{\\sqrt3}{2}AB\\), the vectors are",
+      "options": {
+        "A": "Perpendicular",
+        "B": "Parallel",
+        "C": "Oblique at \\(\\pi/3\\)",
+        "D": "Oblique at \\(\\pi/6\\)"
+      },
+      "answer": "D",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "If \\(\\vec A\\cdot\\vec B=\\frac{\\sqrt3}{2}AB\\), the vectors are",
+      "solutionSteps": [
+        "\\(\\cos\\theta=\\sqrt3/2\\Rightarrow\\theta=30^\\circ=\\pi/6\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(\\cos\\theta=\\sqrt3/2\\Rightarrow\\theta=30^\\circ=\\pi/6\\).</div>"
+    },
+    {
+      "no": 2,
+      "question": "Assertion: If \\(\\vec A\\cdot\\vec B=\\vec B\\cdot\\vec C\\), A may not equal C. Reason: Dot product involves cosine of the included angle.",
+      "options": {
+        "A": "Both A and R are correct; R explains A",
+        "B": "Both A and R are correct; R does not explain A",
+        "C": "A is correct; R is wrong",
+        "D": "A is wrong; R is correct"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Assertion: If \\(\\vec A\\cdot\\vec B=\\vec B\\cdot\\vec C\\), A may not equal C. Reason: Dot product involves cosine of the included angle.",
+      "solutionSteps": [
+        "\\((\\vec A-\\vec C)\\cdot\\vec B=0\\) allows a nonzero difference perpendicular to B."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\((\\vec A-\\vec C)\\cdot\\vec B=0\\) allows a nonzero difference perpendicular to B.</div>"
+    },
+    {
+      "no": 3,
+      "question": "Assertion: \\((\\vec A\\cdot\\vec B)\\times\\vec C\\) does not exist. Reason: A scalar and vector cannot have a dot or cross product.",
+      "options": {
+        "A": "Both A and R are correct; R explains A",
+        "B": "Both A and R are correct; R does not explain A",
+        "C": "A is correct; R is wrong",
+        "D": "A is wrong; R is correct"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Assertion: \\((\\vec A\\cdot\\vec B)\\times\\vec C\\) does not exist. Reason: A scalar and vector cannot have a dot or cross product.",
+      "solutionSteps": [
+        "The dot product is scalar; cross product requires two vectors."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>The dot product is scalar; cross product requires two vectors.</div>"
+    },
+    {
+      "no": 4,
+      "question": "Assertion: If \\(\\vec A\\times\\vec B=\\vec C\\times\\vec A\\), C must equal A. Reason: Cross product magnitude depends on included angle.",
+      "options": {
+        "A": "Both A and R are correct; R explains A",
+        "B": "Both A and R are correct; R does not explain A",
+        "C": "A is correct; R is wrong",
+        "D": "A is wrong; R is correct"
+      },
+      "answer": "D",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Assertion: If \\(\\vec A\\times\\vec B=\\vec C\\times\\vec A\\), C must equal A. Reason: Cross product magnitude depends on included angle.",
+      "solutionSteps": [
+        "\\(\\vec A\\times(\\vec B+\\vec C)=0\\) does not require C=A."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(\\vec A\\times(\\vec B+\\vec C)=0\\) does not require C=A.</div>"
+    },
+    {
+      "no": 5,
+      "question": "Statement A: Dot product of two vectors is a scalar. Statement B: Dot product of two vectors may be a scalar.",
+      "options": {
+        "A": "Both A and B are correct",
+        "B": "A is correct; B is wrong",
+        "C": "Both A and B are wrong",
+        "D": "A is wrong; B is correct"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Statement A: Dot product of two vectors is a scalar. Statement B: Dot product of two vectors may be a scalar.",
+      "solutionSteps": [
+        "Both statements are true; the result is always scalar."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>Both statements are true; the result is always scalar.</div>"
+    },
+    {
+      "no": 6,
+      "question": "Statement A: If \\(|\\vec A\\times\\vec B|=0\\), at least one vector must be zero. Statement B: If \\(\\vec A\\times\\vec B=\\vec A\\times\\vec C=0\\), B must be perpendicular to C.",
+      "options": {
+        "A": "Both A and B are correct",
+        "B": "A is correct; B is wrong",
+        "C": "Both A and B are wrong",
+        "D": "A is wrong; B is correct"
+      },
+      "answer": "C",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Statement A: If \\(|\\vec A\\times\\vec B|=0\\), at least one vector must be zero. Statement B: If \\(\\vec A\\times\\vec B=\\vec A\\times\\vec C=0\\), B must be perpendicular to C.",
+      "solutionSteps": [
+        "Nonzero parallel vectors are counterexamples to both statements."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>Nonzero parallel vectors are counterexamples to both statements.</div>"
+    },
+    {
+      "no": 7,
+      "question": "A force of 32 N acts vertically upward; displacement is 2 m vertically downward. Find work.",
+      "options": {
+        "A": "64 J",
+        "B": "16 J",
+        "C": "−64 J",
+        "D": "−32 J"
+      },
+      "answer": "C",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "A force of 32 N acts vertically upward; displacement is 2 m vertically downward. Find work.",
+      "solutionSteps": [
+        "\\(W=32(2)\\cos180^\\circ=-64\\,J\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(W=32(2)\\cos180^\\circ=-64\\,J\\).</div>"
+    },
+    {
+      "no": 8,
+      "question": "A force of 50 N acts on a body moving at 5 m/s. Find instantaneous power.",
+      "options": {
+        "A": "350 W",
+        "B": "250 W",
+        "C": "10 W",
+        "D": "0.1 W"
+      },
+      "answer": "B",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "A force of 50 N acts on a body moving at 5 m/s. Find instantaneous power.",
+      "solutionSteps": [
+        "\\(P=250\\cos\\theta\\,W\\). The intended answer assumes force and velocity are parallel; direction is not specified."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(P=250\\cos\\theta\\,W\\). The intended answer assumes force and velocity are parallel; direction is not specified.</div>"
+    },
+    {
+      "no": 9,
+      "question": "The sum of two vectors is perpendicular to their difference. Then",
+      "options": {
+        "A": "A=B",
+        "B": "A=2B",
+        "C": "B=2A",
+        "D": "A parallel to B"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "The sum of two vectors is perpendicular to their difference. Then",
+      "solutionSteps": [
+        "\\((\\vec A+\\vec B)\\cdot(\\vec A-\\vec B)=A^2-B^2=0\\Rightarrow A=B\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\((\\vec A+\\vec B)\\cdot(\\vec A-\\vec B)=A^2-B^2=0\\Rightarrow A=B\\).</div>"
+    },
+    {
+      "no": 11,
+      "question": "If \\(A=2,B=5,|\\vec A\\times\\vec B|=8\\), find the dot product.",
+      "options": {
+        "A": "6",
+        "B": "64",
+        "C": "36",
+        "D": "8"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "If \\(A=2,B=5,|\\vec A\\times\\vec B|=8\\), find the dot product.",
+      "solutionSteps": [
+        "\\((\\vec A\\cdot\\vec B)^2=100-64=36\\Rightarrow\\vec A\\cdot\\vec B=\\pm6\\). Option A assumes an acute angle."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\((\\vec A\\cdot\\vec B)^2=100-64=36\\Rightarrow\\vec A\\cdot\\vec B=\\pm6\\). Option A assumes an acute angle.</div>"
+    },
+    {
+      "no": 12,
+      "question": "Find the magnitude of the dot product of \\(\\vec P=3\\hat j+4\\hat k,\\vec Q=2\\hat j+5\\hat k\\).",
+      "options": {
+        "A": "20",
+        "B": "23",
+        "C": "26",
+        "D": "\\(5\\sqrt{29}\\)"
+      },
+      "answer": "C",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Find the magnitude of the dot product of \\(\\vec P=3\\hat j+4\\hat k,\\vec Q=2\\hat j+5\\hat k\\).",
+      "solutionSteps": [
+        "\\(3(2)+4(5)=26\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(3(2)+4(5)=26\\).</div>"
+    },
+    {
+      "no": 13,
+      "question": "Find the angle between \\(\\vec a=2\\hat i+2\\hat j-2\\hat k,\\vec b=3\\hat i-4\\hat j\\).",
+      "options": {
+        "A": "\\(\\cos^{-1}(3/15)\\)",
+        "B": "\\(\\cos^{-1}(-1/(5\\sqrt3))\\)",
+        "C": "zero",
+        "D": "\\(\\cos^{-1}(2/15)\\)"
+      },
+      "answer": "B",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Find the angle between \\(\\vec a=2\\hat i+2\\hat j-2\\hat k,\\vec b=3\\hat i-4\\hat j\\).",
+      "solutionSteps": [
+        "\\(\\cos\\theta=(6-8)/(\\sqrt{12}\\cdot5)=-1/(5\\sqrt3)\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(\\cos\\theta=(6-8)/(\\sqrt{12}\\cdot5)=-1/(5\\sqrt3)\\).</div>"
+    },
+    {
+      "no": 14,
+      "question": "\\(5\\hat i+2\\hat j-l\\hat k\\) is perpendicular to \\(3\\hat i+\\hat j+2\\hat k\\). Find l.",
+      "options": {
+        "A": "1",
+        "B": "4.7",
+        "C": "6.3",
+        "D": "8.5"
+      },
+      "answer": "D",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "\\(5\\hat i+2\\hat j-l\\hat k\\) is perpendicular to \\(3\\hat i+\\hat j+2\\hat k\\). Find l.",
+      "solutionSteps": [
+        "\\(15+2-2l=0\\Rightarrow l=8.5\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(15+2-2l=0\\Rightarrow l=8.5\\).</div>"
+    },
+    {
+      "no": 15,
+      "question": "A points vertically upward and B north. A × B points",
+      "options": {
+        "A": "West",
+        "B": "East",
+        "C": "Indeterminate",
+        "D": "Vertically down"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "A points vertically upward and B north. A × B points",
+      "solutionSteps": [
+        "Using east, north, up as a right-handed system, up × north = west."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>Using east, north, up as a right-handed system, up × north = west.</div>"
+    },
+    {
+      "no": 16,
+      "question": "Find work for \\(\\vec F=2\\hat i+3\\hat j+\\hat k,\\vec s=-2\\hat i+\\hat j+\\hat k\\).",
+      "options": {
+        "A": "2 J",
+        "B": "4 J",
+        "C": "−2 J",
+        "D": "0 J"
+      },
+      "answer": "D",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Find work for \\(\\vec F=2\\hat i+3\\hat j+\\hat k,\\vec s=-2\\hat i+\\hat j+\\hat k\\).",
+      "solutionSteps": [
+        "\\(W=-4+3+1=0\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(W=-4+3+1=0\\).</div>"
+    },
+    {
+      "no": 17,
+      "question": "Magnitudes are 3 and 4 and scalar product is 6. Find angle.",
+      "options": {
+        "A": "30°",
+        "B": "45°",
+        "C": "60°",
+        "D": "90°"
+      },
+      "answer": "C",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Magnitudes are 3 and 4 and scalar product is 6. Find angle.",
+      "solutionSteps": [
+        "\\(\\cos\\theta=6/12=1/2\\Rightarrow60^\\circ\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(\\cos\\theta=6/12=1/2\\Rightarrow60^\\circ\\).</div>"
+    },
+    {
+      "no": 18,
+      "question": "Angle between \\(\\vec A\\times\\vec B\\) and \\(\\vec B\\times\\vec A\\) (nonzero)",
+      "options": {
+        "A": "\\(\\pi\\)",
+        "B": "\\(\\pi/2\\)",
+        "C": "\\(\\pi/6\\)",
+        "D": "\\(2\\pi\\)"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Angle between \\(\\vec A\\times\\vec B\\) and \\(\\vec B\\times\\vec A\\) (nonzero)",
+      "solutionSteps": [
+        "The vectors are negatives of one another; angle is 180°."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>The vectors are negatives of one another; angle is 180°.</div>"
+    },
+    {
+      "no": 19,
+      "question": "Which operations do not obey commutative law? (MAQ)",
+      "options": {
+        "A": "A+B",
+        "B": "A−B",
+        "C": "A×B",
+        "D": "A·B"
+      },
+      "answer": "BC",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Which operations do not obey commutative law? (MAQ)",
+      "solutionSteps": [
+        "Subtraction and cross product reverse sign on reversing order."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>Subtraction and cross product reverse sign on reversing order.</div>"
+    },
+    {
+      "no": 20,
+      "question": "If C=A×B is nonzero, C is",
+      "options": {
+        "A": "Parallel to A",
+        "B": "Parallel to B",
+        "C": "Perpendicular to A and parallel to B",
+        "D": "Perpendicular to A and B"
+      },
+      "answer": "D",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "If C=A×B is nonzero, C is",
+      "solutionSteps": [
+        "Cross product is normal to the plane of A and B."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>Cross product is normal to the plane of A and B.</div>"
+    },
+    {
+      "no": 21,
+      "question": "Which determinant gives A×B?",
+      "options": {
+        "A": "\\(\\begin{vmatrix}\\hat i&\\hat j&\\hat k\\\\A_x&A_y&A_z\\\\B_x&B_y&B_z\\end{vmatrix}\\)",
+        "B": "\\(\\begin{vmatrix}\\hat i&\\hat j&\\hat k\\\\A_y&B_x&B_z\\\\A_z&B_y&A_x\\end{vmatrix}\\)",
+        "C": "\\(\\begin{vmatrix}\\hat i&\\hat j&\\hat k\\\\A_y&B_x&A_z\\\\B_z&B_y&A_x\\end{vmatrix}\\)",
+        "D": "All of these"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Which determinant gives A×B?",
+      "solutionSteps": [
+        "First row contains unit vectors, second A components, third B components."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>First row contains unit vectors, second A components, third B components.</div>"
+    },
+    {
+      "no": 22,
+      "question": "Condition for two nonzero vectors to be collinear",
+      "options": {
+        "A": "A·B=0",
+        "B": "A·B=π/2",
+        "C": "A×B=0",
+        "D": "A×B=π/2"
+      },
+      "answer": "C",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Condition for two nonzero vectors to be collinear",
+      "solutionSteps": [
+        "\\(AB\\sin\\theta=0\\Rightarrow\\theta=0^\\circ\\text{ or }180^\\circ\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(AB\\sin\\theta=0\\Rightarrow\\theta=0^\\circ\\text{ or }180^\\circ\\).</div>"
+    },
+    {
+      "no": 23,
+      "question": "If \\(\\vec A\\cdot\\vec B=|\\vec A\\times\\vec B|\\), find angle.",
+      "options": {
+        "A": "0°",
+        "B": "45°",
+        "C": "90°",
+        "D": "180°"
+      },
+      "answer": "B",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "If \\(\\vec A\\cdot\\vec B=|\\vec A\\times\\vec B|\\), find angle.",
+      "solutionSteps": [
+        "\\(AB\\cos\\theta=AB\\sin\\theta\\Rightarrow\\theta=45^\\circ\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(AB\\cos\\theta=AB\\sin\\theta\\Rightarrow\\theta=45^\\circ\\).</div>"
+    },
+    {
+      "no": 24,
+      "question": "In a clockwise system, choose the correct statement.",
+      "options": {
+        "A": "\\(\\hat j\\times\\hat k=\\hat i\\)",
+        "B": "\\(\\hat k\\times\\hat j=\\hat i\\)",
+        "C": "\\(\\hat i\\times\\hat k=\\hat j\\)",
+        "D": "\\(\\hat k\\times\\hat j=\\hat i\\)"
+      },
+      "answer": "B",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "In a clockwise system, choose the correct statement.",
+      "solutionSteps": [
+        "In the standard right-handed basis reverse cyclic products are negative. If clockwise system means left-handed basis, B and C hold (B and D are duplicated in print); question is ambiguous."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>In the standard right-handed basis reverse cyclic products are negative. If clockwise system means left-handed basis, B and C hold (B and D are duplicated in print); question is ambiguous.</div>"
+    },
+    {
+      "no": 25,
+      "question": "Identify the incorrect statement.",
+      "options": {
+        "A": "A×B ≠ B×A",
+        "B": "A×(B+C)=(A×B)+(A×C)",
+        "C": "A×(B×C)=(A×B)×C",
+        "D": "A×A=0"
+      },
+      "answer": "C",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Identify the incorrect statement.",
+      "solutionSteps": [
+        "Cross product is not associative. Option A also requires nonzero cross product."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>Cross product is not associative. Option A also requires nonzero cross product.</div>"
+    },
+    {
+      "no": 26,
+      "question": "Find (A+B)×(A−B).",
+      "options": {
+        "A": "A×B",
+        "B": "B×A",
+        "C": "−2(B×A)",
+        "D": "2(B×A)"
+      },
+      "answer": "D",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Find (A+B)×(A−B).",
+      "solutionSteps": [
+        "\\(-\\vec A\\times\\vec B+\\vec B\\times\\vec A=2(\\vec B\\times\\vec A)\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(-\\vec A\\times\\vec B+\\vec B\\times\\vec A=2(\\vec B\\times\\vec A)\\).</div>"
+    },
+    {
+      "no": 27,
+      "question": "Force \\(4\\hat i-5\\hat j+3\\hat k\\) acts at \\(\\vec r_1=\\hat i-2\\hat j+3\\hat k\\). Find torque about \\(\\vec r_2=3\\hat i-2\\hat j-3\\hat k\\).",
+      "options": {
+        "A": "42i+30j−6k",
+        "B": "30i+30j+10k",
+        "C": "42i−30j+6k",
+        "D": "0"
+      },
+      "answer": "B",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Force \\(4\\hat i-5\\hat j+3\\hat k\\) acts at \\(\\vec r_1=\\hat i-2\\hat j+3\\hat k\\). Find torque about \\(\\vec r_2=3\\hat i-2\\hat j-3\\hat k\\).",
+      "solutionSteps": [
+        "\\(\\vec r_1-\\vec r_2=-2\\hat i+6\\hat k\\). \\(\\vec\\tau=(\\vec r_1-\\vec r_2)\\times\\vec F=30\\hat i+30\\hat j+10\\hat k\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(\\vec r_1-\\vec r_2=-2\\hat i+6\\hat k\\). \\(\\vec\\tau=(\\vec r_1-\\vec r_2)\\times\\vec F=30\\hat i+30\\hat j+10\\hat k\\).</div>"
+    },
+    {
+      "no": 28,
+      "question": "If P×Q=0 and Q×R=0, find |P×R|.",
+      "options": {
+        "A": "zero",
+        "B": "PR sin θ",
+        "C": "PR cos θ",
+        "D": "PQ tan θ"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "If P×Q=0 and Q×R=0, find |P×R|.",
+      "solutionSteps": [
+        "For nonzero Q, P and R are collinear with Q, hence cross product is zero."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>For nonzero Q, P and R are collinear with Q, hence cross product is zero.</div>"
+    },
+    {
+      "no": 29,
+      "question": "Magnitude of vector product of A and B may be (MAQ)",
+      "options": {
+        "A": "Greater than AB",
+        "B": "Equal to AB",
+        "C": "Less than AB",
+        "D": "Zero"
+      },
+      "answer": "BCD",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Magnitude of vector product of A and B may be (MAQ)",
+      "solutionSteps": [
+        "\\(0\\le AB\\sin\\theta\\le AB\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(0\\le AB\\sin\\theta\\le AB\\).</div>"
+    },
+    {
+      "no": 30,
+      "question": "Find a unit vector perpendicular to \\(\\vec P=\\hat i+\\hat j+2\\hat k,\\vec Q=3\\hat i-2\\hat j+\\hat k\\).",
+      "options": {
+        "A": "\\((\\hat i+\\hat j-\\hat k)/\\sqrt3\\)",
+        "B": "\\(5(\\hat i+\\hat j-\\hat k)\\)",
+        "C": "\\((\\hat i-\\hat j+\\hat k)/\\sqrt3\\)",
+        "D": "\\((\\hat i+\\hat j-\\hat k)/25\\)"
+      },
+      "answer": "A",
+      "paper": "WS-1",
+      "marks": 1,
+      "solutionSummary": "Find a unit vector perpendicular to \\(\\vec P=\\hat i+\\hat j+2\\hat k,\\vec Q=3\\hat i-2\\hat j+\\hat k\\).",
+      "solutionSteps": [
+        "\\(\\vec P\\times\\vec Q=5\\hat i+5\\hat j-5\\hat k\\). Divide by \\(5\\sqrt3\\)."
+      ],
+      "vectorWorksheetLayout": true,
+      "explanation": "<div>\\(\\vec P\\times\\vec Q=5\\hat i+5\\hat j-5\\hat k\\). Divide by \\(5\\sqrt3\\).</div>"
+    }
+  ]
+});
