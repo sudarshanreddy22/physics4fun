@@ -326,6 +326,25 @@ html body #roleHome .p4f-next-tile{display:flex!important;flex-direction:row!imp
 
 let studioMode='create';
 let lastRoute='';
+function adminStudioHome(){
+  const views=[['create','Create Paper',5],['library','Paper Library',2],['toolkit','Teaching Toolkit',8]];
+  function menuView(){
+    studioMode='create';home.classList.remove('studioHome');home.replaceChildren();
+    const grid=group('',home);
+    for(const [mode,label,icon] of views)grid.append(button(label,icon,()=>show(mode)));
+    placeBack(home,'aiStudio');syncDashboardDownload();
+  }
+  function show(mode){
+    const entry=views.find(v=>v[0]===mode);if(!entry)return;
+    studioMode=mode;home.replaceChildren();home.classList.add('studioHome');
+    const pane=document.createElement('div');pane.className='studioPane';pane.id='p4fStudioPane';home.append(pane);
+    openSubsection(entry[1],()=>{subsection=null;menuView()});
+    if(mode==='toolkit'){const frame=document.createElement('iframe');frame.className='studioToolkitFrame';frame.title=entry[1];frame.src='teaching-toolkit.html?embedded=1';pane.append(frame);}
+    else if(!window.p4fTools?.studio(pane,mode,show))pane.textContent='AI Studio is loading…';
+    window.scrollTo(0,0);
+  }
+  menuView();
+}
 function studioHome(){
   const switcher=document.createElement('div');switcher.className='studioSubtabs';
   switcher.setAttribute('role','tablist');switcher.setAttribute('aria-label','AI Studio');
@@ -459,7 +478,7 @@ function render() {
   else if(id==='studentReview'&&!admin&&!teacher)window.p4fTools?.studentReview(home);
   else if(id==='activity') window.p4fTools?.activityPage(home);
   else if(id==='studentAssignments'&&admin)window.p4fTools?.assignmentPage(home);
-  else if(id==='aiStudio'&&(admin||teacher)) studioHome();
+  else if(id==='aiStudio'&&(admin||teacher)) {if(admin)adminStudioHome();else studioHome();}
   else if(id==='doubts'||id==='staffDoubts') { window.p4fTools?.doubts(home); if(id==='doubts'&&!admin&&!teacher){const practice=document.createElement('a');practice.href='guided-practice.html';practice.target='_blank';practice.rel='noopener';practice.textContent='✦ Guided Practice · Hints & Mistake Book';practice.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid currentColor;border-radius:12px;text-align:center';home.append(practice);} }
   else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher){group('').append(button('Review & Improve',8,()=>go('studentReview')));window.p4fTools?.publishedPapers(home);}}
   else if (id==='overview') {if(admin||teacher)window.p4fTools?.summary();progress();if(admin||teacher)nextLevel(home,admin?'admin':'teacher',id);}
