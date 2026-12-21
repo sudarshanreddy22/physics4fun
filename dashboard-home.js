@@ -418,6 +418,7 @@ function placeBack(target,id){
  const selectedResource=menu.querySelector('[data-section].selected');const resourceKey=selectedResource?.dataset.section||'';header?.classList.toggle('p4f-hide-resource-bell',!panel.hidden&&/worksheet|objective|descriptive|(?:^|-)desc(?:-|$)/i.test(resourceKey));
 }
 backButton.onclick=()=>{
+ const userDetailBack=document.querySelector('.p4f-user-header-tools [data-p4f-user-detail-back]');if(userDetailBack&&document.querySelector('.p4f-activity-directory.has-selection')){userDetailBack.click();return;}
  if(subsection){const back=subsection.back;subsection=null;back();return;}
  if(!panel.hidden){go(['learn','assessments'].includes(route())?route():'learn');return;}
  if(route()==='aiStudio'&&studioMode!=='create'){document.getElementById('p4fStudioTab-create')?.click();return;}
