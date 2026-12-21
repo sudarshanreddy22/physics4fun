@@ -231,9 +231,31 @@ function learn(assessing,parent=home,subtabs=false) {
     const chapter=controls.find(x=>x.dataset.control==='p4fChapterSelect');
     function change(source,value){if(source.disabled||source.value===value)return;source.value=value;source.dispatchEvent(new Event('change',{bubbles:true}));}
     if(board){const tabs=document.createElement('div');tabs.className='p4fBoardTabs';tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Board');for(const opt of board.options){if(opt.hidden||opt.disabled||!opt.value)continue;const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.trim();b.disabled=board.disabled;b.setAttribute('aria-pressed',String(opt.value===board.value));b.onclick=()=>change(board,opt.value);tabs.append(b)}tabs.style.gridTemplateColumns='repeat('+Math.min(4,Math.max(1,tabs.children.length))+',minmax(0,1fr))';filters.append(tabs)}
-    const row=document.createElement('div');row.className='p4fAcademicRow';
-    for(const [source,label] of [[grade,'Class'],[chapter,'Chapter']]){if(!source)continue;const field=document.createElement('label');field.className='p4fAcademic'+label;const caption=document.createElement('span');caption.textContent=label;field.append(caption);if(label==='Class'&&!admin&&!teacher){const fixed=document.createElement('div');fixed.className='p4fFixedClass';fixed.textContent=source.selectedOptions[0]?.textContent||'—';field.append(fixed)}else{const select=source.cloneNode(true);select.removeAttribute('id');select.value=source.value;select.setAttribute('aria-label',label);select.onchange=()=>change(source,select.value);field.append(select)}row.append(field)}
-    if(row.children.length)filters.append(row);parent.append(filters);
+    if(grade){
+      const row=document.createElement('div');row.className='p4fGradeRow';row.setAttribute('role','group');row.setAttribute('aria-label','Grade');
+      const label=document.createElement('strong');label.textContent='Grade';row.append(label);
+      const choices=document.createElement('div');choices.className='p4fGradeChoices';
+      for(const opt of grade.options){if(opt.hidden||opt.disabled||!opt.value||(!admin&&!teacher&&opt.value!==grade.value))continue;
+        const b=document.createElement('button');b.type='button';b.textContent=opt.textContent.trim().replace(/^(class|grade)\s*/i,'');b.disabled=grade.disabled||(!admin&&!teacher);b.setAttribute('aria-pressed',String(opt.value===grade.value));b.onclick=()=>change(grade,opt.value);choices.append(b);}
+      row.append(choices);filters.append(row);
+    }
+    if(chapter){
+      const picker=document.createElement('details');picker.className='p4fChapterPicker';
+      const summary=document.createElement('summary');summary.append(sectionSvg('M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3z M12 7v14'));
+      const name=document.createElement('strong');name.textContent=chapter.selectedOptions[0]?.textContent||'Select chapter';summary.append(name);picker.append(summary);
+      const search=document.createElement('input');search.type='search';search.placeholder='Search chapters…';search.setAttribute('aria-label','Search chapters');picker.append(search);
+      const list=document.createElement('div');list.className='p4fChapterList';picker.append(list);
+      const entries=[];
+      for(const opt of chapter.options){if(opt.hidden||opt.disabled||!opt.value)continue;
+        const b=document.createElement('button');b.type='button';b.disabled=chapter.disabled;b.setAttribute('aria-pressed',String(opt.value===chapter.value));
+        const label=opt.textContent.trim();const glyph=/vector|motion|kinematic/i.test(label)?'M3 20V4 M3 20h18 M3 20L19 4 M13 4h6v6':/power|energy|electric/i.test(label)?'M13 2L4 14h7l-1 8 10-13h-7z':/sound|wave/i.test(label)?'M2 12q3-14 6 0t6 0t6 0':'M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3z M12 7v14';
+        b.append(sectionSvg(glyph));const t=document.createElement('span');t.textContent=label;b.append(t);b.onclick=()=>{picker.open=false;change(chapter,opt.value)};list.append(b);entries.push([b,label.toLowerCase()]);
+      }
+      const empty=document.createElement('small');empty.textContent='No matching chapters';empty.hidden=entries.length>0;list.append(empty);
+      search.oninput=()=>{const q=search.value.trim().toLowerCase();let count=0;for(const [b,label] of entries){b.hidden=!label.includes(q);if(!b.hidden)count++}empty.hidden=count>0};
+      filters.append(picker);
+    }
+    parent.append(filters);
   }
   const grid = group('',parent);
   for (const src of menu.querySelectorAll(':scope > button[data-section]')) {
