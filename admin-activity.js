@@ -3,6 +3,7 @@
   'use strict';
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
   const icons={
+    trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
     users:'<circle cx="9" cy="8" r="3"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M17 5a3 3 0 0 1 0 6M22 21v-3a6 6 0 0 0-4-5"/>',
     book:'<path d="M12 7v14M3 4h4a5 5 0 0 1 5 3 5 5 0 0 1 5-3h4v15h-4a6 6 0 0 0-5 2 6 6 0 0 0-5-2H3Z"/>',
     chart:'<path d="M3 3v18h18M7 15l5-5 4 3 5-7M17 6h4v4"/>',
@@ -122,16 +123,16 @@
     const meta=[boardName(x.board),gradeName(x.grade),x.kind==='assessment'?attemptDetail(x):x.detail,x.kind!=='learn'&&x.count>0?x.count+' items':''].filter(Boolean);
     if(meta.length)body.append(el('small',meta.join(' · ')));row.append(mark,body);if(repeat>1)row.append(el('span','×'+repeat,'p4f-repeat'));return row;
   }
-  function renderDays(root,records,empty){
+  function renderDays(root,records,empty,controls){
     const timeline=el('div',null,'p4f-history-timeline');
     for(const [d,items] of groupByDay(records)){
       const day=el('div',null,'p4f-activity-day'),head=el('div',null,'p4f-activity-day-head');
-      head.append(icon('calendar'),el('strong',dayLabel(d)),el('small',items.length+' '+(items.length===1?'record':'records')));day.append(head);
+      head.append(icon('calendar'),el('strong',dayLabel(d)),el('small',items.length+' '+(items.length===1?'record':'records')));if(controls)controls(head,items,true);day.append(head);
       const groups=new Map();
       items.forEach((x,i)=>{const key=['export','share'].includes(x.kind)?JSON.stringify([Math.floor(x.time/60000),x.kind,x.title,resourceKind(x),x.board,x.grade,x.count,x.detail]):'single'+i;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)});
       for(const list of groups.values()){
-        if(list.length===1)day.append(renderEvent(list[0]));
-        else{const detail=el('details',null,'p4f-event-group'),summary=el('summary');summary.append(renderEvent(list[0],list.length),icon('next'));detail.append(summary);const inner=el('div',null,'p4f-event-repeats');list.forEach(x=>inner.append(renderEvent(x)));detail.append(inner);day.append(detail)}
+        if(list.length===1){const row=renderEvent(list[0]);if(controls)controls(row,list,false);day.append(row);}
+        else{const detail=el('details',null,'p4f-event-group'),summary=el('summary');summary.append(renderEvent(list[0],list.length),icon('next'));detail.append(summary);const inner=el('div',null,'p4f-event-repeats');list.forEach(x=>{const row=renderEvent(x);if(controls)controls(row,[x],false);inner.append(row)});detail.append(inner);day.append(detail)}
       }timeline.append(day);
     }
     if(!records.length)timeline.append(el('p',empty,'p4f-empty'));root.append(timeline);
@@ -271,7 +272,7 @@
       }root.append(day);
     }
   }
-  async function render(root,{fs,db,uid,profile={},hideIdentity=false,view='combined',isCurrent=()=>root.isConnected}){
+  async function render(root,{fs,db,uid,profile={},hideIdentity=false,view='combined',canModerate=false,isCurrent=()=>root.isConnected}){
     const stamp=Symbol();root.activityStamp=stamp;
     const valid=()=>isCurrent()&&root.activityStamp===stamp;
     root.classList.add('p4f-history');root.replaceChildren(el('p','Loading activity history…'));
@@ -284,7 +285,7 @@
     const state={from:'',to:'',exam:'',chapter:'',preset:'all'};
     const initial=await Promise.allSettled([read(eventQuery,'createdAt'),student?read(attemptQuery,'date'):Promise.resolve(null),get('recent'),get('days')]);
     if(!valid())return;
-    function eventsFrom(snap){eventCursor=snap.docs.at(-1);moreEvents=snap.docs.length===50;events.push(...snap.docs.map(d=>{const x=d.data();return {...x,time:ms(x.createdAt)}}))}
+    function eventsFrom(snap){eventCursor=snap.docs.at(-1);moreEvents=snap.docs.length===50;events.push(...snap.docs.map(d=>{const x=d.data();return {...x,eventId:d.id,time:ms(x.createdAt)}}))}
     function attemptsFrom(snap){if(!snap)return;attemptCursor=snap.docs.at(-1);moreAttempts=snap.docs.length===50;attempts.push(...snap.docs.map(normalizeAttempt))}
     initial.forEach((r,i)=>{if(r.status==='rejected'){errors.push(['Activity timeline','Assessments','Recent learning','Learning days'][i]);if(i===0)moreEvents=false;if(i===1)moreAttempts=false;return}if(i===0)eventsFrom(r.value);else if(i===1)attemptsFrom(r.value);else if(i===2)recent=rows(r.value.data());else days=rows(r.value.data())});
     const learned=()=>recent.filter(x=>x&&typeof x==='object').map(x=>({kind:'learn',title:[x.className,x.name,x.group,x.sheet||x.label,x.sheet&&x.level].filter(Boolean).join(' · '),format:resourceKind(x),board:x.board,grade:x.grade,time:x.at||Date.parse(x.day)}));
@@ -292,7 +293,27 @@
     // A recent-resource fallback never suppresses repeat visits recorded on other days.
     const fallback=()=>learned().filter(x=>!events.some(e=>e.kind==='learn'&&dateKey(e.time)===dateKey(x.time)&&normalizedTitle(e.title)===normalizedTitle(x.title)&&String(e.board||'')===String(x.board||'')&&String(e.grade||'')===String(x.grade||'')));
     const filters=view==='mocks'?{assessment:'Mock performance'}:view==='timeline'?{all:'All activity',learn:'Day-wise visits',signin:'Sign-ins'}:student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio',signin:'Sign-ins'};
-    const options={fs,db,uid,profile,hideIdentity,view,isCurrent};
+    const options={fs,db,uid,profile,hideIdentity,view,canModerate,isCurrent};
+    let bin=false,busy=false,message='';
+    async function moderate(records,wholeDay=false,all=false){
+      if(!canModerate||busy||!valid())return;
+      busy=true;const recycle=!bin;
+      try{
+        if(wholeDay||all){while(moreEvents){const snap=await read(eventQuery,'createdAt',eventCursor);if(!valid())return;eventsFrom(snap)}}
+        const ids=new Set(records.map(x=>x.eventId));
+        const target=events.filter(x=>Boolean(x.recycled)!==recycle&&(all||wholeDay&&dateKey(x.time)===dateKey(records[0].time)||ids.has(x.eventId)));
+        if(!target.length)return;
+        if(!confirm((recycle?'Move to Recycle Bin: ':'Restore: ')+target.length+' activity record(s)?'))return;
+        for(const x of target){await fs.updateDoc(fs.doc(db,'users',uid,'activityHistory',x.eventId),{recycled:recycle});x.recycled=recycle}
+        message=target.length+(recycle?' moved to Recycle Bin.':' restored.');
+      }catch(e){message='Activity update incomplete: '+errorText(e)}finally{busy=false;if(valid())draw()}
+    }
+    function controls(row,records,wholeDay){
+      const eligible=records.filter(x=>x.eventId);
+      if(!eligible.length)return;
+      const b=btn(bin?'Restore':'Delete',()=>moderate(eligible,wholeDay),bin?'refresh':'trash');
+      b.title=(bin?'Restore':'Delete')+(wholeDay?' entire day':' activity');b.setAttribute('aria-label',b.title);b.style.marginLeft='auto';row.append(b);
+    }
     function draw(){
       if(!valid())return;
       root.replaceChildren();
@@ -301,14 +322,20 @@
       if(filter!=='assessment'&&!hideIdentity)root.append(el('small',(!hideIdentity&&profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
       if(errors.length)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
       const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v));tabs.append(b)}if(view!=='mocks')root.append(tabs);
+      if(canModerate&&view!=='mocks'){
+        const bar=el('div',null,'p4f-history-tabs');
+        for(const [label,value] of [['Activity History',false],['Recycle Bin ('+events.filter(x=>x.recycled).length+(moreEvents?'+':'')+')',true]]){const b=btn(label,()=>{bin=value;draw()},value?'trash':'clock');b.setAttribute('aria-pressed',String(bin===value));bar.append(b)}
+        root.append(bar);if(message)root.append(el('p',message,'p4f-activity-count'));
+        if(bin){root.append(btn('Restore all',()=>moderate([],false,true),'refresh'));renderDays(root,events.filter(x=>x.recycled),'Recycle Bin is empty.',controls);if(moreEvents)root.append(btn('Load older records',async()=>{if(busy)return;busy=true;try{eventsFrom(await read(eventQuery,'createdAt',eventCursor))}catch(e){message=errorText(e)}finally{busy=false;draw()}}));return}
+      }
       dateBounds(root,state,draw);
       const range=x=>inRange(x,state);
       if(filter==='assessment')renderMocks(root,attempts,moreAttempts,range,state,draw,view==='mocks');
       else{
         const ai=['generation','analysis','export','share','drive'];
-        const list=[...events,...attempts,...fallback()].filter(x=>range(x)&&(filter==='all'||filter==='ai'&&ai.includes(x.kind)||filter==='signin'&&x.kind==='sign-in'||x.kind===filter)).sort((a,b)=>b.time-a.time);
+        const list=[...events.filter(x=>!x.recycled),...attempts,...fallback()].filter(x=>range(x)&&(filter==='all'||filter==='ai'&&ai.includes(x.kind)||filter==='signin'&&x.kind==='sign-in'||x.kind===filter)).sort((a,b)=>b.time-a.time);
         if(filter==='learn'&&view!=='timeline')root.append(el('p',list.length+' recorded visit'+(list.length===1?'':'s')+' · '+groupByDay(list).length+' day'+(groupByDay(list).length===1?'':'s'),'p4f-activity-count'));
-        renderDays(root,list,'No recorded activity matches these filters.');
+        renderDays(root,list,'No recorded activity matches these filters.',canModerate?controls:null);
       }
       const loadEvents=filter!=='assessment'&&moreEvents,loadAttempts=(filter==='assessment'||filter==='all')&&moreAttempts;
       if(loadEvents||loadAttempts){const older=btn('Load older records',async()=>{older.disabled=true;try{const results=await Promise.allSettled([loadEvents?read(eventQuery,'createdAt',eventCursor):Promise.resolve(null),loadAttempts?read(attemptQuery,'date',attemptCursor):Promise.resolve(null)]);if(!valid())return;if(results[0].status==='fulfilled'&&results[0].value)eventsFrom(results[0].value);if(results[1].status==='fulfilled'&&results[1].value)attemptsFrom(results[1].value);draw();if(results.some(r=>r.status==='rejected'))root.append(el('p','Some older activity could not be loaded.','p4f-history-error'))}finally{older.disabled=false}});root.append(older)}
@@ -342,7 +369,7 @@
           const wrap=el('div',null,'activityUser'),button=btn('',()=>{selected=selected===x.uid?null:x.uid;drawPeople()});
           button.className='activityUserRow';button.setAttribute('aria-expanded',String(selected===x.uid));
           const identity=el('span',null,'activityIdentity');identity.append(avatar(x),el('strong',x.name||'Unnamed'));const status=el('span',x.status?x.status[0].toUpperCase()+x.status.slice(1):'—','activityStatus');status.dataset.status=x.status||'';button.replaceChildren(identity,el('span',x.grade||'—','activityGrade'),el('span',String(x.board||'—').replace('CBSE with IIT Foundation','CBSE + IIT')),status,icon('chart'));const check=el('input');check.type='checkbox';check.checked=checked.has(x.uid);check.setAttribute('aria-label','Select '+x.name);check.onchange=()=>{check.checked?checked.add(x.uid):checked.delete(x.uid);drawPeople()};wrap.append(check,button);list.append(wrap);
-          if(selected===x.uid){selectedUid='';const pane=el('div',null,'activityInline'),detailTabs=el('div',null,'p4f-history-tabs'),identity=person(x);content.replaceChildren(btn('Back to '+mode,()=>{selected=null;listPeople(items,rev)},'back'),identity,detailTabs,pane);const options={fs,db,uid:x.uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected};let tabVersion=0;async function detail(key){const v=++tabVersion;for(const b of detailTabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===key));pane.replaceChildren();if(key==='activity'){render(pane,options);return}pane.activityStamp=Symbol();if(key==='profile'){for(const [label,value] of [['Name',x.name],['Email',x.email],['Role',options.profile.role],['Grade',x.grade],['Board',x.board],['Status',x.status]])if(value)pane.append(el('p',label+' · '+value));return}if(key==='access'&&role==='admin'){pane.append(el('p','Loading account controls…'));try{const controls=await window.p4fAccountControls?.(x.uid);if(v!==tabVersion||!options.isCurrent())return;pane.replaceChildren();if(controls){controls.hidden=false;pane.append(controls)}else pane.append(el('p','Account controls unavailable.'))}catch(e){if(v===tabVersion)pane.replaceChildren(el('p',errorText(e)))}return}if(key==='assignments'&&role==='admin')window.p4fTools?.openAssignments(x.uid)}for(const [key,label] of [['profile','Profile'],['activity','Activity & mocks'],...(role==='admin'?[['access','Access'],...(mode==='teachers'?[['assignments','Assignments']]:[])]:[])]){const b=btn(label,()=>detail(key));b.dataset.tab=key;detailTabs.append(b)}detail('profile');return;}
+          if(selected===x.uid){selectedUid='';const pane=el('div',null,'activityInline'),detailTabs=el('div',null,'p4f-history-tabs'),identity=person(x);content.replaceChildren(btn('Back to '+mode,()=>{selected=null;listPeople(items,rev)},'back'),identity,detailTabs,pane);const options={fs,db,uid:x.uid,canModerate:role==='admin',profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected};let tabVersion=0;async function detail(key){const v=++tabVersion;for(const b of detailTabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===key));pane.replaceChildren();if(key==='activity'){render(pane,options);return}pane.activityStamp=Symbol();if(key==='profile'){for(const [label,value] of [['Name',x.name],['Email',x.email],['Role',options.profile.role],['Grade',x.grade],['Board',x.board],['Status',x.status]])if(value)pane.append(el('p',label+' · '+value));return}if(key==='access'&&role==='admin'){pane.append(el('p','Loading account controls…'));try{const controls=await window.p4fAccountControls?.(x.uid);if(v!==tabVersion||!options.isCurrent())return;pane.replaceChildren();if(controls){controls.hidden=false;pane.append(controls)}else pane.append(el('p','Account controls unavailable.'))}catch(e){if(v===tabVersion)pane.replaceChildren(el('p',errorText(e)))}return}if(key==='assignments'&&role==='admin')window.p4fTools?.openAssignments(x.uid)}for(const [key,label] of [['profile','Profile'],['activity','Activity & mocks'],...(role==='admin'?[['access','Access'],...(mode==='teachers'?[['assignments','Assignments']]:[])]:[])]){const b=btn(label,()=>detail(key));b.dataset.tab=key;detailTabs.append(b)}detail('profile');return;}
         }
       }drawPeople();
     }
