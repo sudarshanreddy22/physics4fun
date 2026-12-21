@@ -92,6 +92,18 @@ const tabs = [
 if(!admin&&!teacher){tabs.splice(2,1);tabs[2][0]='My Progress';bar.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';}
 for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
 const rightDrawer=byId('workspaceNav');
+function openSmartBoard(){
+ if(!(admin||teacher)||dash.hidden)return;
+ closeRightDrawer();
+ if(document.getElementById('p4fSmartBoardFrame'))return;
+ const frame=document.createElement('iframe');frame.id='p4fSmartBoardFrame';frame.title='Physics4Fun Smart Board';frame.src='smart-board.html';frame.allow='fullscreen';frame.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:2147483646;background:white';
+ const close=()=>{frame.remove();window.removeEventListener('message',receive);observer.disconnect();};
+ const receive=e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='p4f-smart-board-close')close();};
+ const observer=new MutationObserver(()=>{if(dash.hidden)close()});observer.observe(dash,{attributes:true,attributeFilter:['hidden']});
+ window.addEventListener('message',receive);document.body.append(frame);
+}
+if(admin||teacher){const shortcut=document.createElement('button');shortcut.type='button';shortcut.textContent='✎ Smart Board';shortcut.style.cssText='width:100%;padding:10px;color:#7134cc;background:#f5efff;border:1px solid #ddd0f5;border-radius:10px;font-weight:650';shortcut.onclick=openSmartBoard;rightDrawer?.append(shortcut);}
+
 function closeRightDrawer(){document.documentElement.classList.remove('p4f-dashboard-open');const shade=byId('p4fDashboardShade');if(shade)shade.hidden=true;byId('p4fDashboardToggle')?.setAttribute('aria-expanded','false');}
 rightDrawer?.addEventListener('click',event=>{
  const link=event.target.closest('a[href^="#"]');
@@ -338,6 +350,7 @@ function studioSubsections(){
     studioMode='create';home.classList.remove('studioHome');home.replaceChildren();
     const grid=group('',home);
     for(const [mode,label,icon] of views)grid.append(button(label,icon,()=>show(mode)));
+    if(admin||teacher)grid.append(button('Smart Board',8,openSmartBoard));
     placeBack(home,'aiStudio');syncDashboardDownload();
   }
   function show(mode){
