@@ -338,7 +338,7 @@
     function draw(){
       if(!valid())return;
       root.replaceChildren();
-      if(hideIdentity&&canModerate){const refresh=btn('Refresh activity',()=>render(root,options),'refresh');refresh.classList.add('p4f-activity-refresh');root.append(refresh);}
+      if(hideIdentity&&canModerate&&!root.closest('.activityInline')){const refresh=btn('Refresh activity',()=>render(root,options),'refresh');refresh.classList.add('p4f-activity-refresh');root.append(refresh);}
       if(!hideIdentity){const header=el('div',null,'p4f-history-heading'),identity=person({...profile,name:profile.name||'My activity'});if(profile.email)identity.children[1].append(el('small',profile.email));header.append(identity,btn('Refresh',()=>render(root,options),'refresh'));if(filter==='assessment'){const compact=el('details',null,'activityProfileFold');compact.append(el('summary',profile.name||'My activity'),header);root.append(compact)}else root.append(header);}
       if(errors.length===initial.length-(student?0:1)){root.append(el('p','Activity history unavailable. Check access, Firebase rules and your connection.','p4f-history-error'));return}
       if(filter!=='assessment'&&!hideIdentity)root.append(el('small',(!hideIdentity&&profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
@@ -391,7 +391,23 @@
           const wrap=el('div',null,'activityUser'),button=btn('',()=>{selected=selected===x.uid?null:x.uid;drawPeople()});
           button.className='activityUserRow';button.setAttribute('aria-expanded',String(selected===x.uid));
           const identity=el('span',null,'activityIdentity');identity.append(avatar(x),el('strong',x.name||'Unnamed'));const status=el('span',x.status?x.status[0].toUpperCase()+x.status.slice(1):'—','activityStatus');status.dataset.status=x.status||'';button.replaceChildren(identity,el('span',x.grade||'—','activityGrade'),el('span',String(x.board||'—').replace('CBSE with IIT Foundation','CBSE + IIT')),status,icon('chart'));const check=el('input');check.type='checkbox';check.checked=checked.has(x.uid);check.setAttribute('aria-label','Select '+x.name);check.onchange=()=>{check.checked?checked.add(x.uid):checked.delete(x.uid);drawPeople()};wrap.append(check,button);list.append(wrap);
-          if(selected===x.uid){selectedUid='';const pane=el('div',null,'activityInline'),detailTabs=el('div',null,'p4f-history-tabs'),identity=person(x);content.replaceChildren(btn('Back to '+mode,()=>{selected=null;listPeople(items,rev)},'back'),identity,detailTabs,pane);const options={fs,db,uid:x.uid,hideIdentity:true,canModerate:role==='admin',actorUid:uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected};let tabVersion=0;async function detail(key){const v=++tabVersion;for(const b of detailTabs.children)b.setAttribute('aria-pressed',String(b.dataset.tab===key));pane.replaceChildren();if(key==='activity'){render(pane,options);return}pane.activityStamp=Symbol();if(key==='profile'){for(const [label,value] of [['Name',x.name],['Email',x.email],['Role',options.profile.role],['Grade',x.grade],['Board',x.board],['Status',x.status]])if(value)pane.append(el('p',label+' · '+value));return}if(key==='access'&&role==='admin'){pane.append(el('p','Loading account controls…'));try{const controls=await window.p4fAccountControls?.(x.uid);if(v!==tabVersion||!options.isCurrent())return;pane.replaceChildren();if(controls){controls.hidden=false;pane.append(controls)}else pane.append(el('p','Account controls unavailable.'))}catch(e){if(v===tabVersion)pane.replaceChildren(el('p',errorText(e)))}return}if(key==='assignments'&&role==='admin')window.p4fTools?.openAssignments(x.uid)}for(const [key,label] of [['profile','Profile'],['activity','Activity & mocks'],...(role==='admin'?[['access','Access'],...(mode==='teachers'?[['assignments','Assignments']]:[])]:[])]){const b=btn(label,()=>detail(key));b.dataset.tab=key;detailTabs.append(b)}detail('profile');return;}
+          if(selected===x.uid){
+            selectedUid='';root.classList.add('has-selection');
+            const pane=el('div',null,'activityInline'),access=el('div',null,'p4f-user-access'),identity=person(x);
+            if(x.email)identity.children[1].append(el('small',x.email));
+            const options={fs,db,uid:x.uid,hideIdentity:true,canModerate:role==='admin',actorUid:uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected};
+            const back=btn('',()=>{selected=null;root.classList.remove('has-selection');listPeople(items,rev)},'back'),refresh=btn('',()=>{selectedUid=x.uid;show()},'refresh');
+            back.title='Back to '+mode;back.setAttribute('aria-label',back.title);refresh.title='Refresh user';refresh.setAttribute('aria-label',refresh.title);
+            const tools=el('div',null,'p4f-user-header-tools');tools.append(back,refresh);
+            const menuButton=document.getElementById('p4fDashboardToggle'),header=menuButton?.parentElement;
+            document.querySelectorAll('.p4f-user-header-tools').forEach(n=>n.remove());
+            content.replaceChildren(identity);
+            if(header){header.insertBefore(tools,menuButton);const observer=new MutationObserver(()=>{if(!options.isCurrent()){tools.remove();observer.disconnect()}});observer.observe(document.body,{childList:true,subtree:true});}
+            else content.prepend(tools);
+            if(role==='admin'){content.append(access);access.append(el('small','Loading account controls…'));Promise.resolve(window.p4fAccountControls?.(x.uid)).then(controls=>{if(!options.isCurrent())return;access.replaceChildren();if(controls){controls.hidden=false;access.append(controls)}else access.append(el('small','Account controls unavailable.'))}).catch(e=>{if(options.isCurrent())access.replaceChildren(el('small',errorText(e)))})}
+            else if(x.status)content.append(el('small','Status: '+x.status));
+            content.append(pane);render(pane,options);return;
+          }
         }
       }drawPeople();
     }
@@ -516,3 +532,4 @@ html body .activityCompactFilters button{display:grid!important;place-items:cent
 html body .activityCompactFilters + .p4f-search[hidden]{display:none!important}
 html body .activityCompactFilters ~ .activityExportBar{min-height:0!important;padding:0!important;margin:4px 0!important}
 `;document.head.append(s)})();
+;(()=>{const st=document.createElement('style');st.textContent='html body>header .p4f-user-header-tools{display:flex!important;align-items:center;gap:2px;order:4!important;flex:0 0 auto!important}html body>header .p4f-user-header-tools button{display:grid!important;place-items:center;width:32px!important;height:36px!important;padding:4px!important;margin:0!important;background:transparent!important;color:white!important;border:0!important;box-shadow:none!important}html body>header .p4f-user-header-tools svg{width:20px!important;height:20px!important}html body>header .p4f-user-header-tools .p4f-icon{display:grid;place-items:center}html body .p4f-user-access{padding:4px 0;margin:0;min-width:0}html body .p4f-history .activityInline{margin:0!important;padding:0!important;gap:5px!important}';document.head.append(st)})();
