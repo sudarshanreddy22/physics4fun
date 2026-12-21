@@ -171,3 +171,21 @@ html body #roleHome :is(.homeGrid,.p4f-next-grid,.studentProgressSections)>butto
 @media(max-width:360px){html body #roleHome{--tile-icon:34px;--tile-gap:6px;--tile-pad:6px;--tile-font:12px;--tile-height:52px}}
 
 #roleHome .homeGrid>button>span:first-child svg,#roleTabs button>span:first-child svg{filter:drop-shadow(0 2px 1px #4c1d9526)}
+
+/* Responsive, motion-safe dashboard microinteractions */
+@media (prefers-reduced-motion:no-preference){
+#roleHome .homeGrid>button,#roleTabs button{transition:transform .18s ease,box-shadow .22s ease,background-color .22s ease}
+#roleHome .homeGrid>button>span:first-child svg,#roleTabs button>span:first-child svg{transition:transform .28s cubic-bezier(.2,.8,.3,1.3),filter .22s ease;transform-origin:center}
+@media(hover:hover) and (pointer:fine){
+#roleHome .homeGrid>button:hover{transform:translateY(-3px);box-shadow:0 6px 18px #7c3aed26}
+#roleHome .homeGrid>button:hover>span:first-child svg,#roleTabs button:hover>span:first-child svg{transform:translateY(-3px) scale(1.09) rotate(-4deg);filter:drop-shadow(0 4px 4px #7c3aed55)}
+}
+#roleHome .homeGrid>button:active,#roleTabs button:active{transform:scale(.96)}
+#roleHome .homeGrid>button:active>span:first-child svg,#roleTabs button:active>span:first-child svg{transform:scale(.91)}
+#roleHome .homeGrid>button{animation:p4fTileReveal .32s ease-out both}
+#roleHome .homeGrid>button:nth-child(2){animation-delay:35ms}
+#roleHome .homeGrid>button:nth-child(3){animation-delay:70ms}
+#roleHome .homeGrid>button:nth-child(4){animation-delay:105ms}
+@keyframes p4fTileReveal{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+}
+#roleHome .homeGrid>button:focus-visible,#roleTabs button:focus-visible{outline:2px solid #9333ea;outline-offset:3px}
