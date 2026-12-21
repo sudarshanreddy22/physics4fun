@@ -225,7 +225,7 @@ function worksheetMatrix(tree) {
 function learn(assessing,parent=home,subtabs=false) {
   const controls=[...menu.querySelectorAll(':scope > select')];
   if(controls.length){
-    const filters=document.createElement('div');filters.className='p4fAcademicFilters';
+    const filters=document.createElement('div');filters.className='p4fAcademicFilters'+(admin?' p4fAdminAcademicFilters':'');
     const board=controls.find(x=>x.dataset.control==='p4fBoardSelect');
     const grade=controls.find(x=>x.dataset.control==='p4fClassSelect');
     const chapter=controls.find(x=>x.dataset.control==='p4fChapterSelect');
