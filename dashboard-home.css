@@ -197,3 +197,19 @@ html body #roleHome :is(.homeGrid,.p4f-next-grid,.studentProgressSections)>butto
 #roleHome .homeGrid>button:active>span:first-child svg,#roleTabs button:active>span:first-child svg{animation:none;transform:scale(.9)}
 @keyframes p4fIconLift{0%{transform:perspective(180px) rotateY(0) translateY(0)}45%{transform:perspective(180px) rotateY(-14deg) translateY(-5px) scale(1.12)}100%{transform:perspective(180px) rotateY(-7deg) translateY(-3px) scale(1.08)}}
 }
+
+#roleHome .p4fAcademicFilters{display:grid;gap:7px}
+#roleHome .p4fGradeRow{display:flex;align-items:center;gap:8px;font-size:12px}
+#roleHome .p4fGradeChoices{display:flex;flex-wrap:wrap;gap:5px;flex:1}
+html body #roleHome .p4fGradeChoices button{min-width:30px;width:auto;min-height:30px;height:30px;border-radius:50%;padding:0 6px;margin:0;border:1px solid #a78bfa;background:var(--paper);color:var(--ink);font-size:12px;box-shadow:none}
+html body #roleHome .p4fGradeChoices button[aria-pressed=true]{background:#7c3aed;color:white;opacity:1}
+#roleHome .p4fChapterPicker{border:1px solid var(--rim);border-radius:12px;padding:6px 8px;background:var(--paper)}
+#roleHome .p4fChapterPicker summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;font-size:13px}
+#roleHome .p4fChapterPicker summary:after{content:'⌄';margin-left:auto;color:#7c3aed}
+#roleHome .p4fChapterPicker svg{width:28px;height:28px;flex:0 0 28px}
+#roleHome .p4fChapterPicker input{width:100%;box-sizing:border-box;margin:6px 0;padding:7px;border-radius:8px}
+#roleHome .p4fChapterList{display:grid;gap:4px;max-height:280px;overflow:auto}
+html body #roleHome .p4fChapterList button{display:flex;align-items:center;text-align:left;gap:8px;min-height:38px;padding:4px 7px;margin:0;background:var(--paper);color:var(--ink);border:1px solid var(--rim);border-radius:8px;box-shadow:none;font-size:12px}
+html body #roleHome .p4fChapterList button[hidden]{display:none!important}
+html body #roleHome .p4fChapterList button[aria-pressed=true]{border-color:#9333ea;background:#7c3aed;color:white}
+@media(prefers-reduced-motion:no-preference){#roleHome .p4fChapterList button svg{transition:transform .2s}#roleHome .p4fChapterList button:hover svg{transform:scale(1.08) rotate(-4deg)}}
