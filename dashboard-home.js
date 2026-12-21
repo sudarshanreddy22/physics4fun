@@ -236,7 +236,7 @@ function learn(assessing,parent=home,subtabs=false) {
       if(!source)continue;
       const field=document.createElement('label');field.className='p4fCleanAcademicField '+(label==='Grade'?'grade':'chapter');
       const caption=document.createElement('span');caption.textContent=label;field.append(caption);
-      const select=source.cloneNode(true);select.removeAttribute('id');select.value=source.value;select.disabled=source.disabled||(label==='Grade'&&!admin&&!teacher);select.setAttribute('aria-label',label);select.onchange=()=>change(source,select.value);field.append(select);row.append(field);
+      const select=source.cloneNode(true);select.removeAttribute('id');if(label==='Grade')for(const opt of select.options){opt.textContent=opt.textContent.replace(/^(?:Class|Grade)\s*[-:]?\s*(\d+)\s*$/i,'$1')}select.value=source.value;select.disabled=source.disabled||(label==='Grade'&&!admin&&!teacher);select.setAttribute('aria-label',label);select.onchange=()=>change(source,select.value);field.append(select);row.append(field);
     }
     filters.append(row);
     parent.append(filters);
