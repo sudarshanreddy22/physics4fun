@@ -279,7 +279,7 @@ match /users/{uid}/dashboardAttempts/{attempt} {
 match /pptRemoteSessions/{id} {
 function staff(){return admin() || teacher();}
 function valid(d){return d.keys().hasOnly(['owner','expires','state','command']) && d.keys().hasAll(['owner','expires','state','command']) && d.owner == request.auth.uid && d.expires is timestamp && d.expires > request.time && d.expires <= request.time + duration.value(2,'h') + duration.value(1,'m') && d.state is map && (d.command == null || (d.command is map && d.command.kind in ['prev','next','jump','angle','rotation','mode','reverse','reset','blank','clear','pointer','ink']));}
-allow create: if staff() && id.matches('^[a-f0-9]{32}) && valid(request.resource.data);
+allow create: if staff() && id.matches('^[a-f0-9]{32}$') && valid(request.resource.data);
 allow get: if request.auth != null
     && (admin() || teacher())
     && resource.data.owner == request.auth.uid
