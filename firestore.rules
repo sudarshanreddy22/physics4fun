@@ -248,11 +248,15 @@ match /users/{uid}/activityHistory/{event} {
     && request.resource.data.format is string && request.resource.data.format.size() <= 80
     && request.resource.data.count is int && request.resource.data.count >= 0 && request.resource.data.count <= 25
     && request.resource.data.createdAt == request.time;
+  // Admin-only soft deletion and restoration, including legacy events without a recycled field.
+  // Date-wise and bulk operations use the same per-event permission.
   allow update: if admin()
     && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['recycled'])
     && request.resource.data.recycled is bool;
-  allow delete: if admin() && resource.data.recycled == true;
+  // Permanent deletion is restricted to records already in the Recycle Bin.
+  allow delete: if admin() && resource.data.get('recycled', false) == true;
 }
+// Append-only moderation audit; compatible with atomic event update + audit batches.
 match /users/{uid}/activityAudit/{entry} {
   allow read: if admin();
   allow create: if admin()
