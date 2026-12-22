@@ -12,7 +12,7 @@ function fixture({role='teacher',admin=false,status='active',providerStatus=200,
   const fetchImpl=async(url,options)=>{
     calls.push({url,options});
     if(url.includes('accounts:lookup'))return Response.json({users:[{localId:'u1',disabled,validSince:'0',customAttributes:JSON.stringify({admin})}]});
-    if(url.includes('firestore.googleapis.com'))return Response.json({fields:{role:{stringValue:role},status:{stringValue:status}}});
+    if(url.includes('firestore.googleapis.com'))return Response.json({fields:{role:{stringValue:role},status:{stringValue:status},grade:{stringValue:'9'}}});
     if(url.includes('generativelanguage.googleapis.com')&&provider)return provider(options.body?JSON.parse(options.body):null,url);
     if(url.includes('generativelanguage.googleapis.com'))return providerStatus!==200?new Response('',{status:providerStatus}):Response.json({candidates:[{finishReason:'STOP',content:{parts:[{thought:true,text:'hidden'},{text:bodyText??(body.mode==='enhance'?'worked explanation':JSON.stringify({questions:[question]}))}]}}]});
     throw Error('Unexpected provider '+url);
@@ -228,4 +228,20 @@ test('offline Drive credential operations demand staff auth, site origin and cus
  assert.equal((await fixture({body,env,driveHeader:'1',role:'student'})()).res.code,403);
  assert.equal((await fixture({body,env,driveHeader:'1',origin:'https://example.com'})()).res.code,403);
  assert.equal((await fixture({body,env:{},driveHeader:'1'})()).res.code,503);
+});
+
+test('student tutor requires opt-in and registered grade; cannot access staff operations',async()=>{
+ const tutor={mode:'tutor',prompt:'Explain vectors',grade:'9',language:'English'};
+ const env={...keys,P4F_STUDENT_TUTOR_ENABLED:'true'};
+ const ok=await fixture({role:'student',env,body:tutor,bodyText:'Vectors have magnitude and direction.'})();
+ assert.equal(ok.res.code,200);assert.equal(ok.reserved,1);assert.match(JSON.parse(ok.calls.at(-1).options.body).systemInstruction.parts[0].text,/academic tutor/);
+ for(const body of [paper,{...tutor,grade:'10'},{...tutor,personalGeminiKey:'secret'},{mode:'drive-config'},{mode:'teaching-tool',tool:'lesson',prompt:'vectors',grade:'9',language:'English'}]){
+  const denied=await fixture({role:'student',env,body})();assert.equal(denied.res.code,403);assert.equal(denied.reserved,0);
+ }
+ const disabled=await fixture({role:'student',body:tutor})();assert.equal(disabled.res.code,403);
+});
+test('staff teaching drafts use shared quota and validate supported mode',async()=>{
+ const body={mode:'teaching-tool',tool:'lesson',prompt:'Vectors',grade:'9',language:'Telugu'};
+ const result=await fixture({body,bodyText:'Lesson draft'})();assert.equal(result.res.code,200);assert.equal(result.reserved,1);
+ const bad=await fixture({body:{...body,tool:'arbitrary'}})();assert.equal(bad.res.code,400);assert.equal(bad.reserved,0);
 });

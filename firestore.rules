@@ -317,6 +317,41 @@ allow list: if false;
 allow update: if staff() && resource.data.owner == request.auth.uid && resource.data.expires > request.time && valid(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','command']);
 allow delete: if staff() && resource.data.owner == request.auth.uid;
 }
+// Live polls: unlisted, expiring, restricted to roster members; no student answer leakage.
+match /liveClassrooms/{id} {
+  function classStaff(){return admin() || teacher();}
+  function live(d){return d.closed == false && d.expires > request.time;}
+  function roster(d){return active() && member().role == 'student'
+    && exists(/databases/$(database)/documents/teachingAssignments/$(d.owner)/students/$(request.auth.uid));}
+  function valid(d){return d.keys().hasOnly(['owner','question','options','closed','expires'])
+    && d.owner == request.auth.uid && d.closed == false
+    && d.question is string && d.question.size() > 0 && d.question.size() <= 500
+    && d.options is list && d.options.size() == 4
+    && d.options[0] is string && d.options[0].size() > 0 && d.options[0].size() <= 180
+    && d.options[1] is string && d.options[1].size() > 0 && d.options[1].size() <= 180
+    && d.options[2] is string && d.options[2].size() > 0 && d.options[2].size() <= 180
+    && d.options[3] is string && d.options[3].size() > 0 && d.options[3].size() <= 180
+    && d.expires is timestamp && d.expires > request.time && d.expires <= request.time + duration.value(2,'h') + duration.value(1,'m');}
+  allow get: if request.auth != null && (admin() || (classStaff() && resource.data.owner == request.auth.uid)
+    || (roster(resource.data) && resource.data.expires > request.time));
+  allow list: if false;
+  allow create: if classStaff() && id.matches('^[a-f0-9]{16}$') && valid(request.resource.data);
+  allow update: if classStaff() && resource.data.owner == request.auth.uid && live(resource.data)
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closed']) && request.resource.data.closed == true;
+  allow delete: if false;
+  match /answers/{studentUid} {
+    function session(){return get(/databases/$(database)/documents/liveClassrooms/$(id)).data;}
+    allow get: if request.auth != null && (admin() || (classStaff() && session().owner == request.auth.uid)
+      || (request.auth.uid == studentUid && roster(session()) && session().expires > request.time));
+    allow list: if request.auth != null && (admin() || (classStaff() && session().owner == request.auth.uid));
+    allow create: if request.auth != null && request.auth.uid == studentUid && roster(session()) && live(session())
+      && request.resource.data.keys().hasOnly(['choice','createdAt'])
+      && request.resource.data.choice is int && request.resource.data.choice >= 0 && request.resource.data.choice < 4
+      && request.resource.data.createdAt == request.time;
+    allow update, delete: if false;
+  }
+}
+
 }
 }
 

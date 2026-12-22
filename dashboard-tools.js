@@ -687,7 +687,7 @@ function bind(context){context.parkNotifications=parkNotifications;
       activity?.changed('practice',[],read('practice'));
       window.dispatchEvent(new Event('p4f-results'));
     }
-    if(!ui.home.hidden && ui.route()==='overview')ui.render();
+    if(!ui.home.hidden && ui.route()==='overview'&&!ui.home.querySelector('.p4f-next-workbench'))ui.render();
   });
 }
 
@@ -757,7 +757,7 @@ async function start(db,uid,profile,account){
         if(user!==session)return;
         if(kind==='practice')window.dispatchEvent(new Event('p4f-results'));
         if(kind==='seen')updateOnly();
-        if(ui.route()==='overview'&&!ui.home.hidden)ui.render();
+        if(ui.route()==='overview'&&!ui.home.hidden&&!ui.home.querySelector('.p4f-next-workbench'))ui.render();
       }
     });
     const feeds=new Map();
@@ -781,7 +781,12 @@ async function start(db,uid,profile,account){
     },e=>{if(user===session){error='Announcements unavailable · '+e.code;updateOnly()}}));
   }catch(e){if(user===session){error='Announcements unavailable. Check the connection.';updateOnly()}}
 }
-window.p4fTools={studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
+function nextFeature(parent,name){
+ if(!user||!window.P4FNext?.has(name))return false;
+ const session=user;parent.replaceChildren();ui.openSubsection(name,()=>ui.render());
+ window.P4FNext.mount(parent,name,{...session,role:role(),fs,read,write,streak,resume,go:ui.go,record:recordActivity,current:()=>user===session});return true;
+}
+window.p4fTools={nextFeature,studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
 })();
 
 

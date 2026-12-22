@@ -1,0 +1,20 @@
+# Next-level learning rollout
+
+This release extends the existing dashboards instead of replacing the account model, notes, worksheets, tests or Smart Board.
+
+## Available after the website deploys
+- Students: practice with numerical hints, daily challenge, local XP, real mock-derived chapter mastery, spaced flashcards, notebook and planner, formula cards and device speech, resource search over visited resources, downloadable offline starter pack, parent-friendly personal report, and interactive vector/wave/electricity/geometry experiments.
+- Staff: class/subject-ready planning and text-drafting forms for the existing Gemini API; draft notes, lesson plans, remarks, feedback, simulated-experiment plans, diagrams, presentation outlines, mind maps and formula summaries. Existing Paper Studio and Smart Board remain intact.
+- Admin: existing account/assignment/history access, real school registration counts, shared AI quota status, and navigation to permission and audit tools.
+- Schools: account-scoped local planning records for staffing, enrollment counts, classes, schedules, aggregate reports and announcements, with edit/delete/export. This is not a real-school membership directory or a trusted performance report. No student PII should be entered.
+- All new study and school planning records are stored on the current device under the authenticated UID. Existing cloud-synced mock/activity data is read without modifying it. No unauthenticated cross-account API access.
+
+## Activation and test requirements
+1. Deploy the frontend using the existing Physics4Fun publishing flow. The new assets are root-relative.
+2. Deploy the checked-in Firebase rules **after running Firestore Emulator security tests**. Live Classroom uses unlisted random 16-character IDs, 2-hour expiration, assigned students only, one immutable response per student, and host/admin-only aggregate access. Students should sign in before scanning the teacher QR; it opens assessments and prefills the classroom code when the Live Classroom tool opens. Test host, assigned student, unassigned student, expired session, repeat response, student trying to list responses and disabled account. Existing teacher/student assignments are required; admin-hosted polls require an explicitly assigned roster. Polls are one-question, not video calls.
+3. Deploy `firebase-functions/vercel` to the existing paper API project. It uses the existing verified Firebase ID token and quota, no paid fallback, and no browser-exposed Gemini key. Staff drafts automatically share the existing daily allowance; responses are plain text and teacher-reviewed. Student tutoring is disabled until `P4F_STUDENT_TUTOR_ENABLED=true` is configured on the server after reviewing Google free-tier usage and privacy requirements. Student requests are strictly restricted to tutor mode, registered class and text input, and use the existing per-account quota. The interface asks users to avoid identifying details and opt in to AI processing.
+4. Trial registration uses the existing subscription collection with 7-day server timestamps. Displayed prices are proposals. No checkout, billing, automatic renewals, school account licensing or premium entitlement enforcement has been introduced.
+5. Run `node --test tests/next-learning.test.cjs firebase-functions/vercel/test/*.test.js`. Also run the signed-in mobile/desktop smoke test for each role and confirm production Firestore rules before enabling classroom.
+
+## Not part of this release
+Real payment gateway and webhook/entitlement processing, verified school membership and parent accounts, full offline PWA and cross-device sync for the new notebooks/plans, curriculum-wide AI search, video classroom/recordings, handwriting-to-text and external 3D anatomy/chemistry libraries, actual generated PPT/animation/diagram files, marketplace, AR and WhatsApp automation. The Smart Board retains the existing sketch, rotation, ink and file workflows. Its latency improvement is not measured in this change.
