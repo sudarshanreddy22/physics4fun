@@ -1,8 +1,8 @@
 /* Compact, opaque tool surfaces keep the canvas clear and avoid compositing blur during writing. */
-:root{--sb-tool-violet:#6d28d9;--sb-tool-deep:#4c1d95;--sb-tool-line:#ddd6fe;--sb-tool-light:#f5f3ff;--studio-rail:92px}
+:root{--sb-tool-violet:#6d28d9;--sb-tool-deep:#4c1d95;--sb-tool-line:#ddd6fe;--sb-tool-light:#f5f3ff;--studio-rail:58px}
 body.sb-compact-tools :is(header,footer,.studioRail,.studioCollapse,.sb-object-bar,.next-inline-sim){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff;box-shadow:none}
-body.sb-compact-tools .studioRail{top:5px;bottom:5px;left:5px;width:var(--studio-rail);padding:5px;gap:7px;border:1px solid var(--sb-tool-line);border-radius:11px;justify-content:flex-start;transition:none;scrollbar-width:thin}
-.sb-quick-tools,.sb-tool-categories{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-content:start}
+body.sb-compact-tools .studioRail{top:5px;bottom:5px;left:5px;width:var(--studio-rail);padding:5px;gap:5px;border:1px solid var(--sb-tool-line);border-radius:11px;justify-content:flex-start;transition:none;scrollbar-width:thin;overflow-x:hidden}
+.sb-quick-tools,.sb-tool-categories{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;align-content:start;flex-shrink:0}
 .sb-tool-categories{border-top:1px solid var(--sb-tool-line);padding-top:7px}
 .sb-tool-parking[hidden],.sb-tool-grid[hidden],.sb-tool-drawer[hidden]{display:none!important}
 body.sb-compact-tools .iconButton{color:var(--sb-tool-violet)}
@@ -41,7 +41,7 @@ body.sb-compact-tools .next-card-icon,body.sb-compact-tools .visualPreview,body.
 body.sb-compact-tools .sb-object-bar{border-color:var(--sb-tool-line)}
 body.sb-compact-tools .fastInkCanvas{will-change:contents;pointer-events:none!important}
 @media(max-width:700px){
- :root{--studio-rail:84px}
+ :root{--studio-rail:54px}
  body.sb-compact-tools .studioRail{left:3px;top:3px;bottom:3px;padding:4px;gap:5px}
  .sb-quick-tools,.sb-tool-categories{gap:3px}
  body.sb-compact-tools .studioRail .sb-labelled-tool{height:42px!important;min-height:42px!important}
@@ -57,6 +57,19 @@ body.sb-compact-tools .fastInkCanvas{will-change:contents;pointer-events:none!im
  body.sb-compact-tools #sb-sync{font-size:9px;max-width:70px}
 }
 @media(max-width:365px){body.sb-compact-tools .studioInkRow .studioInk{width:18px;height:18px;min-height:18px}.sb-tool-caption{font-size:8px}body.sb-compact-tools #sb-sync{max-width:58px}}
-@media(max-height:425px) and (orientation:landscape){body.sb-compact-tools .studioRail .sb-labelled-tool{height:37px!important;min-height:37px!important}body.sb-compact-tools .studioRail .sb-labelled-tool svg{width:19px!important;height:19px!important}.sb-tool-categories{padding-top:4px}}
+/* Thirteen primary commands stay in one column. Short screens reduce vertical spacing,
+   while the drawer retains its accessible two-column layout. */
+@media(max-height:660px){
+ body.sb-compact-tools .studioRail{gap:3px;padding-block:3px}
+ .sb-quick-tools,.sb-tool-categories{gap:2px}
+ .sb-tool-categories{padding-top:4px}
+ body.sb-compact-tools .studioRail .sb-labelled-tool{height:clamp(32px,calc((100dvh - 48px)/13),44px)!important;min-height:clamp(32px,calc((100dvh - 48px)/13),44px)!important;gap:1px;padding:1px!important}
+ body.sb-compact-tools .studioRail .sb-labelled-tool svg{width:19px!important;height:19px!important}
+}
+@media(max-height:470px){
+ body.sb-compact-tools .studioRail .sb-labelled-tool{height:clamp(27px,calc((100dvh - 40px)/13),32px)!important;min-height:clamp(27px,calc((100dvh - 40px)/13),32px)!important}
+ body.sb-compact-tools .studioRail .sb-tool-caption{display:none}
+ body.sb-compact-tools .studioRail .sb-labelled-tool svg{width:22px!important;height:22px!important}
+}
 @media(min-width:1050px){body.sb-compact-tools.sb-notes-open:not(.next-focus) .sb-tool-drawer{max-width:calc(100vw - var(--sb-notes-width) - var(--studio-rail) - 20px)}}
 @media print{.sb-tool-drawer,.studioRail,.studioCollapse{display:none!important}}

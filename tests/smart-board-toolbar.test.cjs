@@ -15,3 +15,12 @@ test('compact toolbar preserves actual button callbacks, reaches all controls, a
  assert.match(js,/leftovers=controls.filter/);assert.match(js,/drawer.addEventListener\('click'/);
  assert.match(css,/backdrop-filter:none!important/);assert.match(css,/max-width:700px/);
 });
+
+test('the left toolbar remains a single vertical column on every screen size',()=>{
+ const css=read('smart-board-toolbar.css'),html=read('smart-board.html');
+ assert.match(css,/\.sb-quick-tools,\.sb-tool-categories\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(css,/--studio-rail:58px/);assert.match(css,/--studio-rail:54px/);
+ assert.match(css,/@media\(max-height:470px\)/);assert.match(css,/overflow-x:hidden/);
+ assert.match(css,/\.sb-tool-grid\{display:grid;grid-template-columns:repeat\(2,/);
+ assert.match(html,/smart-board-toolbar\.css\?v=single-column1/);
+});
