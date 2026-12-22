@@ -1,0 +1,64 @@
+/* Scoped: no changes to the dashboard's global controls or typography. */
+#roleHome .m4-root{--m4-v:#6d28d9;--m4-d:#4c1d95;--m4-line:#a78bfa66;--m4-surface:var(--paper,#fff);--m4-ink:var(--ink,#211737);display:grid;gap:12px;max-width:1000px;margin:0 auto;color:var(--m4-ink);min-width:0;width:100%;box-sizing:border-box}
+.m4-root *{box-sizing:border-box;min-width:0}
+.m4-root .m4-top{display:grid;gap:10px}
+.m4-root .m4-hero{position:relative;overflow:hidden;border-radius:18px;padding:22px 20px;color:white;background:linear-gradient(130deg,#4c1d95 0%,#6d28d9 62%,#8b5cf6 100%);box-shadow:0 7px 22px #5b21b62b}
+.m4-root .m4-hero-title{display:block;max-width:76%;font-size:clamp(20px,4vw,29px);line-height:1.18;letter-spacing:-.02em}
+.m4-root .m4-hero p{font-size:13px;max-width:75%;margin:8px 0 0;color:#f0eaff}
+.m4-root .m4-hero-symbol{position:absolute;right:5px;bottom:10px;color:#ffffff25;font-size:clamp(16px,4vw,37px);font-weight:700;transform:rotate(-12deg);pointer-events:none}
+.m4-root .m4-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.m4-root .m4-stats>div{display:grid;text-align:center;gap:3px;border:1px solid var(--m4-line);border-radius:12px;padding:9px 4px;background:var(--m4-surface)}
+.m4-root .m4-stats strong{font-size:22px;color:#8b5cf6;font-variant-numeric:tabular-nums}
+.m4-root .m4-stats small,.m4-root .m4-status{font-size:12px;margin:0;line-height:1.45;opacity:.85}
+.m4-root .m4-controls{display:grid;gap:8px}
+.m4-root input[type=search],.m4-root select{width:100%!important;margin:0!important;padding:10px 12px!important;border:1px solid var(--m4-line)!important;background:var(--m4-surface)!important;color:var(--m4-ink)!important;border-radius:12px!important;font:inherit!important;min-height:42px}
+.m4-root .m4-tabs{display:flex;gap:6px;flex-wrap:wrap}
+#roleHome .m4-root .m4-tab,#roleHome .m4-root .m4-secondary,#roleHome .m4-root .m4-back{background:var(--m4-surface)!important;color:var(--m4-ink)!important;border:1px solid var(--m4-line)!important;box-shadow:none!important}
+#roleHome .m4-root button.m4-tab[aria-pressed=true]{background:#6d28d9!important;border-color:#6d28d9!important;color:#fff!important}
+#roleHome .m4-root button{font-family:inherit;min-height:42px;font-weight:650;cursor:pointer;border-radius:11px;padding:9px 13px;margin:0;line-height:1.25;text-transform:none;letter-spacing:normal}
+#roleHome .m4-root .m4-button{background:#6d28d9!important;color:white!important;border:1px solid #6d28d9!important;box-shadow:none!important}
+#roleHome .m4-root button:disabled{cursor:default;opacity:.7}
+#roleHome .m4-root button:focus-visible,.m4-root input:focus-visible,.m4-root select:focus-visible{outline:3px solid #a78bfa!important;outline-offset:2px}
+#roleHome .m4-root .m4-back{justify-self:start;font-size:13px;min-height:38px}
+.m4-root .m4-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#roleHome .m4-root button.m4-tile{display:flex;align-items:center;text-align:left;gap:10px;min-height:92px;padding:11px;background:var(--m4-surface)!important;color:var(--m4-ink)!important;border:1px solid var(--m4-line)!important;box-shadow:0 2px 8px #4c1d950b;transition:transform .15s,border-color .15s}
+#roleHome .m4-root button.m4-tile:hover{border-color:#8b5cf6!important;transform:translateY(-1px)}
+.m4-root .m4-icon{display:grid;place-items:center;flex:0 0 43px;width:43px;height:43px;border-radius:13px;color:white;background:linear-gradient(145deg,#a78bfa,#6d28d9 60%,#4c1d95);box-shadow:inset 0 1px 1px #ffffff60,0 4px 9px #6d28d92e;font-size:21px;font-weight:750;letter-spacing:-.06em}
+.m4-root .m4-tile-info{display:grid;gap:4px;flex:1}
+.m4-root .m4-tile-info strong{font-size:14px;line-height:1.2}
+.m4-root .m4-tile-info small{font-size:11px;line-height:1.3;font-weight:500;opacity:.78}
+.m4-root .m4-tile-info .m4-tag{color:#8b5cf6;opacity:1;font-weight:700}
+.m4-root .m4-chevron{color:#a78bfa;font-size:23px}
+.m4-root .m4-heading{font-size:clamp(20px,4vw,25px);margin:0;line-height:1.25}
+.m4-root .m4-card{display:grid;gap:13px;border:1px solid var(--m4-line);padding:13px;border-radius:16px;background:var(--m4-surface)}
+.m4-root .m4-canvas{display:block;width:100%;height:auto;max-height:360px;object-fit:contain;border-radius:12px;background:#f7f4ff}
+.m4-root .m4-formula{padding:12px;border-radius:10px;background:#ede9fe;color:#4c1d95;font-size:clamp(15px,3vw,21px);font-weight:700;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+.m4-root .m4-explain{margin:0;font-size:14px;line-height:1.5}
+.m4-root .m4-sliders{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.m4-root .m4-slider{display:grid;gap:8px;padding:8px;border:1px solid var(--m4-line);border-radius:12px}
+.m4-root .m4-slider-label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:13px;font-weight:600}
+.m4-root .m4-slider output{background:#ede9fe;color:#4c1d95;padding:4px 8px;border-radius:8px;font-weight:750}
+.m4-root input[type=range]{width:100%!important;margin:0!important;padding:0!important;min-height:28px;accent-color:#7c3aed}
+.m4-root .m4-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.m4-root .m4-game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.m4-root progress{width:100%;height:10px;border:0;accent-color:#7c3aed}
+.m4-root .m4-question{font-size:clamp(17px,3.5vw,23px);line-height:1.35;margin:0}
+.m4-root .m4-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#roleHome .m4-root .m4-option{display:flex;align-items:center;gap:8px;text-align:left;background:var(--m4-surface)!important;color:var(--m4-ink)!important;border:1px solid var(--m4-line)!important;box-shadow:none!important;min-height:52px}
+.m4-root .m4-option span{display:grid;place-items:center;flex:0 0 28px;height:28px;background:#ede9fe;color:#4c1d95;border-radius:8px;font-size:12px}
+#roleHome .m4-root .m4-option.m4-correct{background:#dcfce7!important;color:#166534!important;border-color:#22c55e!important;opacity:1}
+#roleHome .m4-root .m4-option.m4-wrong{background:#fee2e2!important;color:#991b1b!important;border-color:#ef4444!important;opacity:1}
+.m4-root .m4-feedback:empty{display:none}
+.m4-root .m4-feedback{padding:10px;border:1px solid var(--m4-line);border-radius:12px;line-height:1.5}
+.m4-root .m4-feedback p{font-weight:650;margin:5px 0}
+.m4-root .m4-feedback small{font-size:13px}
+.m4-root .m4-celebrate{text-align:center;font-size:60px;color:#8b5cf6;line-height:1.1;animation:m4-pop .4s ease-out}
+@keyframes m4-pop{from{transform:scale(.65);opacity:.5}to{transform:scale(1);opacity:1}}
+.m4-root .m4-result-title,.m4-root .m4-score{text-align:center;margin:0}
+.m4-root .m4-score{font-size:42px;color:#8b5cf6}
+.m4-root .m4-progress-list{display:grid;gap:8px}
+.m4-root .m4-progress-row{display:grid;grid-template-columns:1fr minmax(70px,30%);align-items:center;gap:8px;border-bottom:1px solid var(--m4-line);padding:8px 0}
+.m4-root .m4-progress-row>div{display:grid;gap:4px}
+.m4-root .m4-progress-row small{font-size:12px;opacity:.8}
+@media(max-width:520px){.m4-root .m4-hero{padding:17px 14px}.m4-root .m4-grid{gap:7px}#roleHome .m4-root button.m4-tile{padding:8px;gap:7px;min-height:87px}.m4-root .m4-icon{width:33px;height:33px;flex-basis:33px;font-size:17px;border-radius:10px}.m4-root .m4-tile-info strong{font-size:12px}.m4-root .m4-tile-info small{font-size:10px}.m4-root .m4-chevron{display:none}.m4-root .m4-card{padding:10px}.m4-root .m4-tabs{gap:4px}#roleHome .m4-root button.m4-tab{font-size:12px;padding:7px 9px;min-height:38px}.m4-root .m4-sliders{grid-template-columns:1fr}.m4-root .m4-actions{gap:5px}#roleHome .m4-root .m4-actions button{font-size:12px;padding:8px 10px}}
+@media(prefers-reduced-motion:reduce){.m4-root *{animation:none!important;transition:none!important}}
