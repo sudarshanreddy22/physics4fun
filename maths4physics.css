@@ -62,3 +62,111 @@
 .m4-root .m4-progress-row small{font-size:12px;opacity:.8}
 @media(max-width:520px){.m4-root .m4-hero{padding:17px 14px}.m4-root .m4-grid{gap:7px}#roleHome .m4-root button.m4-tile{padding:8px;gap:7px;min-height:87px}.m4-root .m4-icon{width:33px;height:33px;flex-basis:33px;font-size:17px;border-radius:10px}.m4-root .m4-tile-info strong{font-size:12px}.m4-root .m4-tile-info small{font-size:10px}.m4-root .m4-chevron{display:none}.m4-root .m4-card{padding:10px}.m4-root .m4-tabs{gap:4px}#roleHome .m4-root button.m4-tab{font-size:12px;padding:7px 9px;min-height:38px}.m4-root .m4-sliders{grid-template-columns:1fr}.m4-root .m4-actions{gap:5px}#roleHome .m4-root .m4-actions button{font-size:12px;padding:8px 10px}}
 @media(prefers-reduced-motion:reduce){.m4-root *{animation:none!important;transition:none!important}}
+
+/* Compact learning catalogue, illustrated violet-and-white artwork, and adaptive workbench. */
+#roleHome .m4-root{--m4-line:var(--rim,#ded5fb);--m4-muted:var(--muted,#6c6084);gap:14px}
+#roleHome .m4-root .m4-top{gap:10px}
+#roleHome .m4-root .m4-stats{gap:7px}
+#roleHome .m4-root .m4-stats>.m4-stat{display:flex;align-items:center;justify-content:center;gap:6px;min-height:61px;padding:7px 5px;border:1px solid var(--m4-line);border-radius:13px;text-align:left;box-shadow:0 2px 5px #5b21b608}
+#roleHome .m4-root .m4-stat-icon{width:31px;height:31px;flex:0 0 31px;display:grid;place-items:center}
+#roleHome .m4-root .m4-stat-info{display:grid;gap:2px;min-width:0}
+#roleHome .m4-root .m4-stat-info strong{font:750 clamp(17px,3.6vw,21px)/1.1 system-ui,sans-serif;color:var(--violet,#6d28d9);font-variant-numeric:tabular-nums}
+#roleHome .m4-root .m4-stat-info small{font:500 10.5px/1.2 system-ui,sans-serif;color:var(--m4-muted);opacity:1;white-space:nowrap}
+#roleHome .m4-root .m4-depth-icon{display:grid;place-items:center;background:transparent!important;box-shadow:none!important;border-radius:0!important;filter:none!important}
+#roleHome .m4-root .m4-depth-icon svg{width:100%!important;height:auto!important;max-height:100%;display:block;overflow:visible;filter:none!important}
+html body #roleHome .m4-root .m4-monitor{display:flex!important;align-items:center!important;gap:10px!important;padding:9px 12px!important;min-height:52px!important;width:100%!important;border:1px solid var(--m4-line)!important;background:var(--m4-surface)!important;color:var(--m4-ink)!important;box-shadow:none!important;border-radius:13px!important}
+html body #roleHome .m4-root .m4-monitor>.m4-monitor-art{width:38px!important;height:38px;flex:0 0 38px!important}
+#roleHome .m4-root .m4-monitor .m4-monitor-info{flex:1;min-width:0}
+#roleHome .m4-root .m4-monitor strong{color:var(--m4-ink);font-size:14px}
+#roleHome .m4-root .m4-controls{gap:9px}
+#roleHome .m4-root .m4-search{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 11px;background:var(--m4-surface);border:1px solid var(--m4-line);border-radius:12px}
+#roleHome .m4-root .m4-search:focus-within{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf61a}
+#roleHome .m4-root .m4-search>svg{width:19px;height:19px;flex:0 0 19px;stroke:var(--violet,#6d28d9);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+html body #roleHome .m4-root .m4-search input{flex:1;min-width:0;width:100%!important;min-height:42px!important;margin:0!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;font:500 14px/1.3 system-ui,sans-serif!important;color:var(--m4-ink)!important}
+#roleHome .m4-root .m4-filter-tabs{display:grid;grid-template-columns:.65fr 1.05fr 1.35fr .95fr;gap:5px}
+html body #roleHome .m4-root .m4-filter-tabs button{width:100%!important;display:flex;justify-content:center!important;text-align:center!important;min-height:35px!important;padding:6px 3px!important;border-radius:8px!important;font:650 11.5px/1.2 system-ui,sans-serif!important;color:var(--violet,#6d28d9)!important;white-space:normal;box-shadow:none!important}
+html body #roleHome .m4-root .m4-tab[aria-pressed=true]{color:#fff!important;background:#6d28d9!important;border-color:#6d28d9!important}
+#roleHome .m4-root .m4-catalog{display:grid;gap:14px}
+#roleHome .m4-root .m4-group{display:grid;gap:8px;min-width:0}
+#roleHome .m4-root .m4-group-title{display:flex;align-items:center;gap:8px;color:var(--violet,#6d28d9)!important;font:700 14px/1.3 system-ui,sans-serif!important;margin:0 1px!important}
+#roleHome .m4-root .m4-group-title:after{content:"";height:1px;flex:1;background:var(--m4-line)}
+#roleHome .m4-root .m4-grid{gap:8px;align-items:stretch}
+html body #roleHome .m4-root button.m4-tile{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;padding:9px!important;min-height:78px!important;margin:0!important;border:1px solid var(--m4-line)!important;border-radius:13px!important;background:var(--m4-surface)!important;box-shadow:0 2px 5px #5b21b608!important;transition:transform .18s,border-color .18s,background .18s}
+html body #roleHome .m4-root .m4-tile>.m4-icon{width:43px!important;height:43px!important;flex:0 0 43px!important;min-width:0;filter:none!important;box-shadow:none!important}
+html body #roleHome .m4-root .m4-tile>.m4-tile-info{display:grid!important;gap:4px;width:auto!important;flex:1;min-width:0}
+#roleHome .m4-root .m4-tile-info strong{font:650 13px/1.2 system-ui,sans-serif!important;color:var(--m4-ink)!important;overflow-wrap:normal;hyphens:auto}
+#roleHome .m4-root .m4-tile-info small{font:450 11px/1.27 system-ui,sans-serif!important;color:var(--m4-muted)!important;opacity:1;overflow-wrap:normal}
+#roleHome .m4-root .m4-tile-info .m4-tag{font-weight:650!important;color:var(--violet,#6d28d9)!important;font-size:10px!important}
+#roleHome .m4-root .m4-tile-info .m4-mastered{width:fit-content;background:var(--wash,#f0eaff);border-radius:5px;padding:2px 4px}
+html body #roleHome .m4-root .m4-tile:active{transform:scale(.98);border-color:#a78bfa!important;background:var(--wash,#f5f0ff)!important}
+@media(hover:hover){html body #roleHome .m4-root .m4-tile:hover{transform:translateY(-1px);border-color:#a78bfa!important;background:var(--wash,#f5f0ff)!important}}
+#roleHome .m4-root .m4-empty{padding:18px 12px;margin:0;border:1px dashed var(--m4-line);border-radius:12px;text-align:center;font-size:13px;color:var(--m4-muted)}
+/* Simulation and challenge screens: clear visual hierarchy, compact navigation. */
+html body #roleHome .m4-root .m4-back{display:flex!important;justify-content:center!important;align-items:center!important;width:fit-content!important;min-height:32px!important;padding:6px 10px!important;border-radius:8px!important;color:var(--violet,#6d28d9)!important;font:650 12px/1.2 system-ui,sans-serif!important}
+#roleHome .m4-root .m4-lesson-intro{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:13px;background:var(--m4-surface);border:1px solid var(--m4-line)}
+#roleHome .m4-root .m4-lesson-art{width:50px;height:50px;flex:0 0 50px}
+#roleHome .m4-root .m4-lesson-title{display:grid;gap:4px;flex:1}
+#roleHome .m4-root .m4-lesson-title .m4-heading{font:750 clamp(16px,3.6vw,21px)/1.25 system-ui,sans-serif!important;margin:0!important;letter-spacing:0!important;color:var(--m4-ink)!important}
+#roleHome .m4-root .m4-lesson-title .m4-status{color:var(--m4-muted);opacity:1}
+#roleHome .m4-root .m4-lesson-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+html body #roleHome .m4-root .m4-lesson-tabs .m4-tab{width:100%!important;justify-content:center!important;text-align:center!important;min-height:37px!important;font:650 12px/1.25 system-ui,sans-serif!important;color:var(--violet,#6d28d9)!important}
+#roleHome .m4-root .m4-card{border-color:var(--m4-line);border-radius:15px;gap:12px;padding:12px;box-shadow:0 3px 12px #5b21b609}
+#roleHome .m4-root .m4-sim{display:grid;gap:14px}
+#roleHome .m4-root .m4-sim-visual,#roleHome .m4-root .m4-sim-controls{display:grid;gap:10px;align-content:start}
+#roleHome .m4-root .m4-canvas{border:1px solid #ded5fb;max-height:none;border-radius:11px}
+#roleHome .m4-root .m4-formula{font:700 clamp(14px,3.3vw,19px)/1.5 system-ui,sans-serif;padding:9px;border-radius:9px}
+#roleHome .m4-root .m4-explain{font-size:13px;line-height:1.5;color:var(--m4-ink)}
+#roleHome .m4-root .m4-controls-title{margin:0;color:var(--violet,#6d28d9);font:700 13px/1.3 system-ui,sans-serif}
+#roleHome .m4-root .m4-slider{padding:8px 10px;border-radius:9px;gap:3px}
+#roleHome .m4-root .m4-slider-label{font-size:12px;line-height:1.3}
+#roleHome .m4-root .m4-slider output{font-variant-numeric:tabular-nums;font-size:12px}
+#roleHome .m4-root .m4-slider input{min-height:24px!important}
+#roleHome .m4-root .m4-sim-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+html body #roleHome .m4-root .m4-actions>button{justify-content:center!important;min-height:39px!important;text-align:center!important;font:650 12px/1.3 system-ui,sans-serif!important;border-radius:9px!important}
+#roleHome .m4-root .m4-sim-actions .m4-button{grid-column:1/-1;background:linear-gradient(110deg,#5b21b6,#7c3aed)!important;color:#fff!important}
+#roleHome .m4-root .m4-game-head strong{font-size:13px;color:var(--m4-ink)}
+#roleHome .m4-root .m4-game-head span{color:var(--violet,#6d28d9);font-weight:650}
+#roleHome .m4-root .m4-question{font:650 clamp(16px,3.6vw,21px)/1.42 system-ui,sans-serif;margin:4px 0}
+#roleHome .m4-root .m4-game .m4-options{gap:8px}
+html body #roleHome .m4-root .m4-option{padding:9px!important;min-height:50px!important;border-radius:10px!important}
+html body #roleHome .m4-root .m4-option>span:first-child{width:28px!important;flex:0 0 28px!important;height:28px!important;border-radius:7px!important;filter:none!important;font-size:12px!important}
+#roleHome .m4-root .m4-option strong{font:650 14px/1.3 system-ui,sans-serif;color:inherit!important;overflow-wrap:anywhere}
+#roleHome .m4-root .m4-correct>span:first-child{background:#bbf7d0;color:#166534}
+#roleHome .m4-root .m4-wrong>span:first-child{background:#fecaca;color:#991b1b}
+#roleHome .m4-root .m4-feedback{background:var(--wash,#f0eaff);border-radius:10px;padding:10px;font-size:13px}
+#roleHome .m4-root .m4-feedback strong{font-size:14px}
+#roleHome .m4-root .m4-result{justify-items:stretch;text-align:center}
+#roleHome .m4-root .m4-celebrate{display:grid;place-items:center;margin:auto}
+#roleHome .m4-root .m4-result-art{width:105px;height:96px}
+#roleHome .m4-root .m4-result-title{color:var(--m4-ink);font-size:20px}
+#roleHome .m4-root .m4-result-message{font-size:13px;margin:0}
+#roleHome .m4-root .m4-result .m4-actions{display:grid;grid-template-columns:1fr 1fr}
+#roleHome .m4-root .m4-result .m4-actions>.m4-button{grid-column:1/-1}
+#roleHome .m4-root .m4-progress-row{grid-template-columns:37px minmax(0,1fr) minmax(60px,25%);gap:8px}
+#roleHome .m4-root .m4-progress-art{width:37px;height:37px}
+#roleHome .m4-root .m4-progress-info strong{font:650 13px/1.3 system-ui,sans-serif;color:var(--m4-ink)}
+#roleHome .m4-root .m4-progress-info small{font-size:11px}
+@media(min-width:760px){
+ #roleHome .m4-root .m4-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ html body #roleHome .m4-root button.m4-tile{padding:12px!important;min-height:86px!important;gap:12px!important}
+ html body #roleHome .m4-root .m4-tile>.m4-icon{width:54px!important;height:54px!important;flex-basis:54px!important}
+ #roleHome .m4-root .m4-tile-info strong{font-size:14px!important}
+ #roleHome .m4-root .m4-tile-info small{font-size:12px!important}
+ #roleHome .m4-root .m4-controls{grid-template-columns:minmax(230px,1fr) 1.65fr;align-items:center}
+ #roleHome .m4-root .m4-stat-icon{width:39px;height:39px;flex-basis:39px}
+ #roleHome .m4-root .m4-stats>.m4-stat{gap:10px;min-height:69px}
+ #roleHome .m4-root .m4-stat-info small{font-size:12px}
+ #roleHome .m4-root .m4-sim{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);padding:16px;gap:16px}
+ #roleHome .m4-root .m4-sliders{grid-template-columns:1fr}
+ #roleHome .m4-root .m4-sim-controls{padding-left:14px;border-left:1px solid var(--m4-line)}
+ #roleHome .m4-root .m4-game{max-width:730px;width:100%;margin:0 auto;padding:18px}
+}
+@media(max-width:360px){
+ html body #roleHome .m4-root button.m4-tile{padding:7px!important;gap:6px!important}
+ html body #roleHome .m4-root .m4-tile>.m4-icon{width:35px!important;height:35px!important;flex-basis:35px!important}
+ #roleHome .m4-root .m4-tile-info strong{font-size:12px!important}
+ #roleHome .m4-root .m4-tile-info small{font-size:10.5px!important}
+ #roleHome .m4-root .m4-stat-icon{width:25px;height:25px;flex-basis:25px}
+ #roleHome .m4-root .m4-stats>.m4-stat{gap:4px}
+ html body #roleHome .m4-root .m4-filter-tabs button{font-size:10.5px!important}
+}

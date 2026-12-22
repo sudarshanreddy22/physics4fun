@@ -26,6 +26,21 @@ const wait=()=>new Promise(r=>setImmediate(r));
  const ctx={uid:'qa-student',role:'student',profile:{board:'CBSE',grade:'8'},current:()=>true,db:{},fs:{doc:()=>({}),collection:()=>({}),where:()=>({}),query:()=>({}),getDoc:async()=>({exists:()=>false}),getDocs:async()=>({docs:[]})},record:async(...args)=>{events.push(args);return true}};
  P4FMaths.mount(host,ctx);
  assert.equal(cls('m4-tile').length,20);
+ assert.equal(cls('m4-group').length,3);
+ assert.equal(cls('m4-stat').length,3);
+ const art=cls('m4-icon').map(n=>n.innerHTML);
+ assert.equal(art.length,20);assert.equal(new Set(art.map(a=>a.replace(/m4Art\d+/g,'id'))).size,20);
+ assert.equal(new Set(art.map(a=>a.match(/id="(m4Art\d+V)"/)[1])).size,20);
+ assert.ok(art.every(a=>a.includes('<svg')&&a.includes('linearGradient')));
+ btn('Advanced').onclick();assert.equal(cls('m4-tile').length,3);
+ btn('All').onclick();assert.equal(cls('m4-tile').length,20);
+ const search=find(host,n=>n.tagName==='INPUT'&&n.type==='search')[0];
+ search.value='vector addition';search.oninput();assert.equal(cls('m4-tile').length,1);
+ cls('m4-tile')[0].onclick();assert.ok(cls('m4-lesson-art').length);
+ btn('‹ All topics').onclick();
+ assert.equal(cls('m4-tile').length,1);
+ const restored=find(host,n=>n.tagName==='INPUT'&&n.type==='search')[0];assert.equal(restored.value,'vector addition');
+ restored.value='';restored.oninput();assert.equal(cls('m4-tile').length,20);
  for(let i=0;i<20;i++){
   cls('m4-tile')[i].onclick();const range=find(host,n=>n.tagName==='INPUT'&&n.type==='range')[0];assert.ok(range);range.value=range.max;range.oninput();assert.ok(cls('m4-formula')[0].textContent);btn('Reset').onclick();btn('‹ All topics').onclick();
  }
@@ -40,5 +55,5 @@ const wait=()=>new Promise(r=>setImmediate(r));
  P4FMaths.mount(host,teacher);btn('Student progress').onclick();await wait();
  const select=find(host,n=>n.tagName==='SELECT')[0];assert.ok(select);select.value='assigned';await select.onchange();
  assert.equal(calls[0],'teachingAssignments/qa-teacher/students');assert.equal(calls[1],'users/assigned/activityHistory');assert.ok(host.textContent.includes('1/20 mastered'));assert.equal(cls('m4-progress-row').length,20);
- console.log('20 simulation event handlers, challenge, local progress, activity sync and teacher roster passed.');
+ console.log('All 20 unique SVG icons, category/search navigation, simulation event handlers, challenge, local progress, activity sync and teacher roster passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});
