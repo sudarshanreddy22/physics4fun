@@ -303,7 +303,7 @@
         const ids=new Set(records.map(x=>x.eventId));
         const target=events.filter(x=>Boolean(x.recycled)!==recycle&&(all||wholeDay&&dateKey(x.time)===dateKey(records[0].time)||ids.has(x.eventId)));
         if(!target.length)return;
-        if(!confirm((purge?'Permanently delete (cannot be undone): ':recycle?'Move to Recycle Bin: ':'Restore: ')+target.length+' activity record(s)?'))return;
+        if(!await window.P4FUI.confirm((purge?'Permanently delete (cannot be undone): ':recycle?'Move to Recycle Bin: ':'Restore: ')+target.length+' activity record(s)?')||!valid())return;
         for(const x of target){
           const batch=fs.writeBatch(db),ref=fs.doc(db,'users',uid,'activityHistory',x.eventId);
           const log=fs.doc(path('activityAudit'));
@@ -396,7 +396,7 @@
             const pane=el('div',null,'activityInline'),access=el('div',null,'p4f-user-access'),identity=person(x);
             if(x.email)identity.children[1].append(el('small',x.email));
             const options={fs,db,uid:x.uid,hideIdentity:true,canModerate:role==='admin',actorUid:uid,profile:{...x,role:mode==='teachers'?'teacher':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected};
-            let dirty=false;const back=btn('',()=>{if(dirty&&!confirm('Discard unsaved profile changes?'))return;selected=null;selectedUid='';root.classList.remove('has-selection');tools.remove();content.replaceChildren(...directoryNodes);drawPeople();window.scrollTo(0,directoryScroll);if(role==='admin')fs.getDocsFromServer(fs.collection(db,'users')).then(snap=>{if(!valid()||revision!==rev||selected)return;items.splice(0,items.length,...entries(snap).filter(p=>p.role===(mode==='teachers'?'teacher':'student')));drawPeople()}).catch(()=>{})},'back'),refresh=btn('',()=>{if(dirty&&!confirm('Discard unsaved profile changes?'))return;selectedUid=x.uid;show()},'refresh');
+            let dirty=false;const back=btn('',async()=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selected=null;selectedUid='';root.classList.remove('has-selection');tools.remove();content.replaceChildren(...directoryNodes);drawPeople();window.scrollTo(0,directoryScroll);if(role==='admin')fs.getDocsFromServer(fs.collection(db,'users')).then(snap=>{if(!valid()||revision!==rev||selected)return;items.splice(0,items.length,...entries(snap).filter(p=>p.role===(mode==='teachers'?'teacher':'student')));drawPeople()}).catch(()=>{})},'back'),refresh=btn('',async()=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=x.uid;show()},'refresh');
             back.title=role==='admin'?'Back to User Management':'Back to '+mode;back.setAttribute('aria-label',back.title);refresh.title='Refresh user';refresh.setAttribute('aria-label',refresh.title);
             const tools=el('div',null,'p4f-user-header-tools');back.dataset.p4fUserDetailBack='true';back.hidden=true;back.style.setProperty('display','none','important');tools.append(back,refresh);tools.style.cssText='display:flex;align-items:center;gap:3px;order:2;flex:0 0 auto';const commonBack=document.getElementById('p4fSectionBack');if(commonBack)commonBack.hidden=false;
             const menuButton=document.getElementById('p4fDashboardToggle'),header=menuButton?.parentElement;
@@ -459,7 +459,7 @@
           async function save(){
             if(!active()||busy||!selected.size)return;
             const remove=mode==='assigned',targets=[...(remove?members:available)].filter(x=>selected.has(x.uid));
-            if(!targets.length||remove&&!confirm('Remove '+targets.length+' selected student assignments? Their records will not be deleted.'))return;
+            if(!targets.length||remove&&!await window.P4FUI.confirm('Remove '+targets.length+' selected student assignments? Their records will not be deleted.'))return;if(!active()||busy)return;
             busy=true;teacher.select.disabled=true;status.textContent='Saving changes…';draw();
             let saved=0;
             try{
@@ -533,4 +533,5 @@ html body .activityCompactFilters + .p4f-search[hidden]{display:none!important}
 html body .activityCompactFilters ~ .activityExportBar{min-height:0!important;padding:0!important;margin:4px 0!important}
 `;document.head.append(s)})();
 ;(()=>{const st=document.createElement('style');st.textContent='html body>header .p4f-user-header-tools{display:flex!important;align-items:center;gap:2px;order:4!important;flex:0 0 auto!important}html body>header .p4f-user-header-tools button{display:grid!important;place-items:center;width:32px!important;height:36px!important;padding:4px!important;margin:0!important;background:transparent!important;color:white!important;border:0!important;box-shadow:none!important}html body>header .p4f-user-header-tools svg{width:20px!important;height:20px!important}html body>header .p4f-user-header-tools .p4f-icon{display:grid;place-items:center}html body .p4f-user-access{padding:4px 0;margin:0;min-width:0}html body .p4f-history .activityInline{margin:0!important;padding:0!important;gap:5px!important}';document.head.append(st)})();
+
 

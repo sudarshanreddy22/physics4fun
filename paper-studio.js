@@ -809,7 +809,7 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
         b.setAttribute('aria-pressed',String(fmt.value===v));formatButtons.push([v,b]);
       }
       const actions=node(card,'div');actions.className='ps-lib-actions';
-      tool(actions,'edit','Edit paper',()=>{if(activePaperId!==p.id&&rows.length&&!confirm('Open this saved paper?'))return;flush();restore(saved.find(x=>x.id===p.id)||p);librarySwitch?.('create')},'','Edit');
+      tool(actions,'edit','Edit paper',async()=>{if(activePaperId!==p.id&&rows.length&&!await window.P4FUI.confirm('Open this saved paper?'))return;flush();restore(saved.find(x=>x.id===p.id)||p);librarySwitch?.('create')},'','Edit');
       tool(actions,'download','Download file',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'download',p.rows)),'','Download');
       tool(actions,'drive','Save to Drive',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'drive',p.rows)),'','Drive');
       tool(actions,'share','Share to WhatsApp',()=>run(()=>exportFile(p.fields,scope.value,fmt.value,'whatsapp',p.rows)),'','WhatsApp');
@@ -818,11 +818,11 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
       tool(extra,'copy','Duplicate paper',()=>{paperStore.save({...p,id:undefined,createdAt:Date.now(),published:false,favorite:false,fields:{...p.fields,fileName:name(p)+' – Copy'}});status.textContent='Copy added to your library.'},'','Copy');
       tool(extra,'print','Print paper',()=>run(()=>printPaper(scope.value,p.fields,p.rows)),'','Print');
       tool(extra,'publish',p.published?'Update published paper':'Publish to students',()=>run(async()=>{
-        validate(p.rows,p.fields);if(!confirm('Publish the questions (without answers) to '+p.fields.board+' Class '+p.fields.grade+' students?'))return;
+        validate(p.rows,p.fields);if(!await window.P4FUI.confirm('Publish the questions (without answers) to '+p.fields.board+' Class '+p.fields.grade+' students?'))return;
         if(!services.publish)throw Error('Publishing unavailable.');await services.publish(p);paperStore.save({...p,published:true});status.textContent='Published to Assessments.';
       }),'','Publish');
-      if(p.published)tool(extra,'eye','Unpublish paper',()=>run(async()=>{if(!confirm('Remove this published paper from student Assessments?'))return;await services.unpublish(p);paperStore.save({...p,published:false});status.textContent='Unpublished.'}),'','Unpublish');
-      tool(extra,'trash','Delete paper',()=>run(async()=>{if(!confirm('Delete this saved paper?'))return;if(p.published)await services.unpublish(p);if(activePaperId===p.id){clearTimeout(saveTimer);activePaperId=null;rows=[];draftFields=null;render()}paperStore.remove(p.id)}),'ps-remove','Delete');
+      if(p.published)tool(extra,'eye','Unpublish paper',()=>run(async()=>{if(!await window.P4FUI.confirm('Remove this published paper from student Assessments?'))return;await services.unpublish(p);paperStore.save({...p,published:false});status.textContent='Unpublished.'}),'','Unpublish');
+      tool(extra,'trash','Delete paper',()=>run(async()=>{if(!await window.P4FUI.confirm('Delete this saved paper?'))return;if(p.published)await services.unpublish(p);if(activePaperId===p.id){clearTimeout(saveTimer);activePaperId=null;rows=[];draftFields=null;render()}paperStore.remove(p.id)}),'ps-remove','Delete');
       const bank=node(more,'details');node(bank,'summary','Reuse individual questions');
       bank.ontoggle=()=>{if(!bank.open||bank.children.length>1)return;p.rows.forEach(q=>{const block=node(bank,'div');showMath(node(block,'p'),q.question);button(block,'Add to draft',()=>{reuse(q);librarySwitch?.('create')})})};
     }
@@ -1087,14 +1087,14 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
     catch(e){status.textContent=e.message;status.scrollIntoView({block:'nearest'})}
     finally{lock.disabled=false}
   }
-  root.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{
+  root.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{
     const plan=validPlan();if(!plan)return;
     const action=b.dataset.do,box=$('#ps-json'),f=fields();
     if(action==='prompt'){
       box.value='Create a school assessment for '+generationDetails(f,plan)+'. Return only JSON {"questions":[{"chapter":"...","question":"...","answer":"...","solution":"..."}]} with one item per slot in order. Include four options in MCQs and assertion-reason questions, each on its own line (A), (B), (C), (D). Do not include question numbers, MCQ tags or marks in question text. Include full case passages, stepwise solutions and units. For descriptive slots with subparts greater than one, include exactly that number of related subquestions on separate lines (a), (b), (c), etc., with matching answer and solution labels. Marks are the combined total for the question. Enclose every mathematical expression (including in options, answers and solutions) in $...$ for inline math or $$...$$ for display math. Use standard LaTeX for fractions, radicals, powers, subscripts, vectors, Greek letters and SI notation; escape backslashes correctly for JSON. Slots: '+JSON.stringify(plan)+'\nSource notes: '+$('[name=source]').value;
       if(attachments.length)status.textContent='External prompt includes pasted notes only. Attach your reference files separately in the external chat.';box.focus();box.select();return;
     }
-    if(rows.length&&!confirm('Replace the current draft?'))return;
+    if(rows.length&&!await window.P4FUI.confirm('Replace the current draft?'))return;
     run(()=>{
       if(action==='generate')return startGeneration(plan,f);
       if(action==='import'){
@@ -1117,6 +1117,7 @@ html body #paperStudio#paperStudio .ps-readable{line-height:1.65!important;overf
   syncExam();renderSections();refreshBoard();updateFilename();library();paperStore.sync();refreshDrive();
   return root;
 };
+
 
 
 

@@ -59,6 +59,34 @@ function sharedVioletPalette(){
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('aria-hidden','true');svg.style.cssText='position:absolute;width:0;height:0;pointer-events:none';
  svg.innerHTML='<defs><filter id="p4fSharedVioletArt" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope=".68" intercept=".32"/><feFuncG type="linear" slope="1" intercept="0"/><feFuncB type="linear" slope=".18" intercept=".82"/></feComponentTransfer></filter></defs>';document.documentElement.append(svg);
 }
+const sectionArtwork=new Map();
+const canonicalIconName=name=>({ 'learning resources':'learn','my progress':'progress','my activity':'activity','users':'user management'}[String(name).trim().toLowerCase()]||String(name).trim().toLowerCase());
+const customPaths={
+ 'maths4physics':'M4 3h16v18H4z M7 8h4 M9 6v4 M14 8h3 M7 16h4 M14 14l3 4 M17 14l-3 4',
+ 'ai creations':'M4 5h7l2 3h7v12H4z M9 13h6 M9 16h5 M17 2l1 3 3 1-3 1-1 3-1-3-3-1 3-1z',
+ 'ai teaching tools':'M3 4h18v13H3z M8 21h8 M12 17v4 M12 6l1.5 3.5 3.5 1.5-3.5 1.5L12 16l-1.5-3.5L7 11l3.5-1.5z',
+ 'ai personal tutor':'M4 4h16v13H9l-5 4z M8 10l2 2 5-5 M17 7v5',
+ 'ai teaching assistant':'M3 4h18v13H3z M7 9h10 M7 13h8 M9 21h6 M12 17v4',
+ 'lesson planner':'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 14h4 M14 14h3 M7 17h4',
+ 'notes generator':'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',
+ 'presentation draft':'M3 4h18v13H3z M12 17v4 M7 21h10 M7 13l4-5 3 3 3-2',
+ 'simulation plan':'M9 3h6 M10 3v7L4 20h16l-6-10V3 M8 15h8',
+ 'diagram plan':'M4 4h7v7H4z M13 13h7v7h-7z M7 11v6h6 M14 4h6v6',
+ 'formula generator':'M5 3h14v18H5z M15 7H9l4 5-4 5h6',
+ 'ai flashcards':'M3 5h14v13H3z M7 2h14v13 M6 9h8 M6 13h5',
+ 'ai mind maps':'M12 12 5 5m7 7 7-7m-7 7-7 7m7-7 7 7 M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M5 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M19 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M5 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M19 16a3 3 0 1 0 0 6 3 3 0 0 0 0-6',
+ 'blueprint generator':'M4 3h16v18H4z M8 7h8 M8 11h3 M14 11h2 M8 15h3 M14 15h2 M8 18h8',
+ 'remedial worksheets':'M5 3h14v18H5z M8 7h8 M8 12l2 2 5-5 M8 17h8',
+ 'automatic remarks':'M3 4h18v13H9l-6 4z M7 9h10 M7 13h6',
+ 'ai feedback draft':'M3 4h18v13H9l-6 4z M8 10l3 3 6-6',
+ 'smart board':'M3 4h18v13H3z M7 21h10 M12 17v4 M7 13l3-4 3 3 4-5'
+};
+function drawSectionIcon(target,label,template){
+ const key=canonicalIconName(label),markup=template||sectionArtwork.get(key)||originalStyleArt(label);
+ if(markup){sectionArtwork.set(key,markup);target.innerHTML=markup.replaceAll('p4f','homeIcon'+(++serial)+'_');}
+ else if(window.P4FUI){target.replaceChildren(window.P4FUI.icon(label,customPaths[key]||sectionIcon(label)?.path));}
+ else target.replaceChildren(sectionSvg(customPaths[key]||sectionIcon(label)?.path||'M4 4h16v16H4z'));
+}
 function button(label, icon, action) {
   sharedVioletPalette();
   const el = document.createElement('button');
@@ -66,10 +94,7 @@ function button(label, icon, action) {
   const image = document.createElement('span');
   image.setAttribute('aria-hidden','true');
   const artwork=icon==='✦'?'<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="p4fSpark" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#7134c6"/><stop offset="1" stop-color="#3b0764"/></linearGradient></defs><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" transform="translate(2 4)" fill="#3b0764"/><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" fill="url(#p4fSpark)" stroke="#ffffff" stroke-width="2"/></svg>':originalStyleArt(label)||art[icon];
-  if (typeof artwork === 'string') {
-    const prefix = 'homeIcon'+(++serial)+'_';
-    image.innerHTML = artwork.replaceAll('p4f',prefix);
-  } else {image.textContent = icon;if(icon==='✦')image.className='studioSparkle'};
+  drawSectionIcon(image,label,typeof artwork==='string'?artwork:null);
   const title = document.createElement('span');
   title.textContent = label;
   el.append(image,title);
@@ -92,6 +117,14 @@ const tabs = [
 if(!admin&&!teacher){tabs.splice(2,1);tabs[2][0]='My Progress';bar.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';}
 for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
 const rightDrawer=byId('workspaceNav');
+if(rightDrawer){
+ for(const a of rightDrawer.querySelectorAll('nav a,.profileHeading')){
+  const name=a.textContent.trim().replace(/^⚙\s*/,'');if(!name)continue;
+  const wrap=a.querySelector('.p4f-vicon')||document.createElement('span');wrap.className='p4f-vicon p4f-drawer-art';wrap.setAttribute('aria-hidden','true');drawSectionIcon(wrap,name);
+  if(!wrap.parentNode){const old=a.querySelector('span[aria-hidden=true]');if(old)old.replaceWith(wrap);else a.prepend(wrap)}
+ }
+}
+
 function openSmartBoard(){
  if(!(admin||teacher)||dash.hidden)return;
  closeRightDrawer();
@@ -293,7 +326,7 @@ function learn(assessing,parent=home,subtabs=false) {
 // Keep the same studio instance mounted across its two views.
 
 const nextModules={
- student:[['Maths4Physics','Explore interactive maths simulations and games.'],['Mistake Book','Review incorrect answers and retry.','guided-practice.html'],['Smart Practice','Adaptive practice from weak concepts.'],['Ask P4F','Guided, age-appropriate doubt support.'],['Daily Challenge','Daily concept questions.'],['Formula Book','Chapter-wise formulas.'],['Chapter Mastery','Topic-level learning progress.'],['Learning Streaks','Consistent practice tracking.'],['Virtual Laboratory','Interactive experiments.','teaching-toolkit.html'],['Smart Revision','Spaced revision recommendations.'],['Voice Learning','Accessible spoken explanations.'],['Physics4Fun Shorts','Short animated lessons.'],['Offline Learning','Downloadable learning packs.'],['Smart Search','Search all learning resources.'],['Public Tools','Physics and mathematics calculators.','teaching-toolkit.html']],
+ student:[['Maths4Physics','Explore interactive maths simulations and games.'],['AI Studio','Personalised academic help.'],['Mistake Book','Review incorrect answers and retry.','guided-practice.html'],['Smart Practice','Adaptive practice from weak concepts.'],['Ask P4F','Guided, age-appropriate doubt support.'],['Daily Challenge','Daily concept questions.'],['Formula Book','Chapter-wise formulas.'],['Chapter Mastery','Topic-level learning progress.'],['Learning Streaks','Consistent practice tracking.'],['Virtual Laboratory','Interactive experiments.','teaching-toolkit.html'],['Smart Revision','Spaced revision recommendations.'],['Voice Learning','Accessible spoken explanations.'],['Physics4Fun Shorts','Short animated lessons.'],['Offline Learning','Downloadable learning packs.'],['Smart Search','Search all learning resources.'],['Public Tools','Physics and mathematics calculators.','teaching-toolkit.html']],
  teacher:[['Maths4Physics','Demonstrate maths and review assigned student progress.'],['AI Student Insights','Analyse assigned students only.'],['Remedial Worksheets','Practice based on learning gaps.'],['Lesson Planner','Daily and weekly teaching plans.'],['Student Comparison','Compare assigned student progress.'],['Question Difficulty Analysis','Identify challenging questions.'],['Automatic Remarks','Draft teacher-reviewed feedback.'],['Assignment Manager','Assign learning and assessments.'],['AI Teaching Assistant','Concept explanations and teaching ideas.'],['Student Activity History','Review assigned student activity.'],['IFP Teaching Mode','Full-screen interactive teaching.'],['What If? Experiments','Interactive physics and maths.','teaching-toolkit.html']],
  admin:[['Maths4Physics','Preview maths games and monitor student learning.'],['Announcements','Publish notices and updates.'],['User Management','Manage student and teacher accounts.'],['Assign Students','Teacher–student mapping.'],['Activity Monitor','Website usage and activity.'],['AI Control Centre','Provider settings, limits and usage.'],['School Analytics','School-wide learning performance.'],['Content Manager','Manage learning resources.'],['Security Centre','Access controls and audit logs.'],['Multi-AI Engine','Secure model routing and provider configuration.']],
  create:[['Multiple Sets','Generate equivalent assessment versions.'],['Scan to Worksheet','Convert photographed questions into editable papers.'],['Remedial Paper','Target specific learning gaps.'],['Blueprint Generator','Design question and marks distribution.']],
@@ -307,24 +340,50 @@ nextModules.student.push(
 nextModules.admin.push(['Live Classroom','Host a roster-restricted poll.']);
 nextModules.teacher.push(['Live Classroom','Run a live poll.'],['Subscription','View plans and trial.'],['AI Feedback Draft','Draft feedback with teacher review.']);
 nextModules.toolkit.push(['AI Flashcards','Create revision flashcards.'],['AI Mind Maps','Draft concept hierarchy as text.'],['AI Feedback Draft','Draft academic feedback.'],['Live Classroom','Run a live classroom poll.']);
-const nextGlyphs=['M4 5h16v14H4z M8 9h8 M8 13h6','M3 18l6-7 4 4 8-10 M16 5h5v5','M4 4h16v12H9l-5 4z M8 8h8 M8 12h5','M12 3v18 M3 12h18 M6 6l12 12 M18 6L6 18','M5 4h14v16H5z M9 4v16','M4 20V10 M10 20V4 M16 20v-7 M22 20H2','M12 3c-5 6-8 9-5 14 3 5 10 4 12-1 2-4-2-8-7-13z','M9 3h6 M10 3v7l-6 9h16l-6-9V3'];
+const aiCatalog=[
+ ['Learning support',[['AI Personal Tutor','Ask a curriculum question and get a guided explanation.'],['AI Creations','Review saved AI responses on this device.']]],
+ ['Plan & create',[['AI Teaching Assistant','Concept explanations and teaching ideas.'],['Lesson Planner','Daily and weekly teaching plans.'],['Notes Generator','Structured chapter notes.'],['Presentation Draft','Slide-by-slide classroom draft.'],['Simulation Plan','Interactive experiment plan.'],['Diagram Plan','Labels and diagram instructions.'],['Formula Generator','Formula summaries.']]],
+ ['Assessment & revision',[['Blueprint Generator','Design question and marks distribution.'],['Remedial Worksheets','Practice based on identified gaps.'],['AI Flashcards','Create revision flashcards.'],['AI Mind Maps','Draft a concept hierarchy.'],['Automatic Remarks','Draft teacher-reviewed remarks.'],['AI Feedback Draft','Draft academic feedback.']]],
+ ['AI management',[['AI Control Centre','Provider settings and remaining requests.']]]
+];
+const aiNames=new Set([...aiCatalog.flatMap(([,tools])=>tools.map(([n])=>n)),'Ask P4F','AI Student Insights','Multi-AI Engine']);
+function showAiTools(back=()=>render()){
+ const student=!admin&&!teacher;
+ home.replaceChildren();home.classList.remove('studioHome');
+ openSubsection(student?'AI Studio':'AI Teaching Tools',back);
+ for(const [category,list] of aiCatalog){
+  if(student?category!=='Learning support':category==='Learning support'||(!admin&&category==='AI management'))continue;
+  const available=list.filter(([n])=>window.P4FNext?.has(n));
+  if(!available.length)continue;
+  const section=document.createElement('section');section.className='p4f-ai-group';
+  if(!student){const h=document.createElement('h3');h.textContent=category;section.append(h)}
+  const grid=document.createElement('div');grid.className='p4f-ai-grid';section.append(grid);
+  for(const [name,description] of available){
+   const b=document.createElement('button');b.type='button';b.className='p4f-ai-card';const art=document.createElement('span');drawSectionIcon(art,name);b.append(...art.childNodes);
+   const info=document.createElement('span'),label=document.createElement('strong'),small=document.createElement('small');label.textContent=name;small.textContent=description;info.append(label,small);b.append(info);
+   b.onclick=()=>{if(!window.p4fTools?.nextFeature(home,name,()=>showAiTools(back)))window.P4FUI.alert('Account tools are loading. Try again shortly.')};grid.append(b)
+  }
+  home.append(section)
+ }
+ window.scrollTo(0,0);
+}
 function nextLevel(parent,key,routeFilter){
  const section=document.createElement('section');section.className='p4f-next-level';
  const h=document.createElement('h2');h.textContent=['create','library','toolkit'].includes(key)?'More tools':({student:'Learning tools',teacher:'Teaching tools',admin:'Management tools'}[key]);section.append(h);
  const grid=document.createElement('div');grid.className='p4f-next-grid';section.append(grid);
  const status=document.createElement('p');status.className='p4f-next-status';status.setAttribute('role','status');status.hidden=true;
- const placements={student:{learn:['Maths4Physics','Formula Book','Virtual Laboratory','Smart Revision','Voice Learning','Physics4Fun Shorts','Offline Learning','Smart Search','Public Tools'],assessments:['Mistake Book','Smart Practice','Daily Challenge'],doubts:['Ask P4F'],overview:['Chapter Mastery','Learning Streaks']},teacher:{overview:['AI Student Insights','Student Comparison','Question Difficulty Analysis','Student Activity History'],space:['Lesson Planner','Automatic Remarks','Assignment Manager','AI Teaching Assistant'],assessments:['Remedial Worksheets'],learn:['Maths4Physics','IFP Teaching Mode','What If? Experiments']},admin:{learn:['Maths4Physics'],overview:['School Analytics','Activity Monitor'],space:['Announcements','User Management','Assign Students','AI Control Centre','Content Manager','Security Centre','Multi-AI Engine']}};
+ const placements={student:{learn:['Maths4Physics','AI Studio','Formula Book','Virtual Laboratory','Smart Revision','Voice Learning','Physics4Fun Shorts','Offline Learning','Smart Search','Public Tools'],assessments:['Mistake Book','Smart Practice','Daily Challenge'],doubts:['Ask P4F'],overview:['Chapter Mastery','Learning Streaks']},teacher:{overview:['AI Student Insights','Student Comparison','Question Difficulty Analysis','Student Activity History'],space:['Lesson Planner','Automatic Remarks','Assignment Manager','AI Teaching Assistant'],assessments:['Remedial Worksheets'],learn:['Maths4Physics','IFP Teaching Mode','What If? Experiments']},admin:{learn:['Maths4Physics'],overview:['School Analytics','Activity Monitor'],space:['Announcements','User Management','Assign Students','AI Control Centre','Content Manager','Security Centre','Multi-AI Engine']}};
  Object.assign(placements.student,{learn:[...placements.student.learn,'Flashcards','3D Knowledge Library'],assessments:[...placements.student.assessments,'Live Classroom'],doubts:['AI Personal Tutor'],overview:['Daily Challenge','My Knowledge Map','Study Planner'],space:['AI Personal Tutor','My Notebook','Study Planner','Parent Report','Subscription','Live Classroom']});
  placements.teacher.space.push('Live Classroom','Subscription','AI Feedback Draft');placements.admin.space.push('Live Classroom');
- const modules=(routeFilter?nextModules[key].filter(x=>placements[key]?.[routeFilter]?.includes(x[0])):nextModules[key]).filter(x=>key!=='admin'||!['User Management','Assign Students','Content Manager','Activity Monitor','Announcements'].includes(x[0]));if(!modules.length)return;
+ const modules=(routeFilter?nextModules[key].filter(x=>placements[key]?.[routeFilter]?.includes(x[0])):nextModules[key]).filter(x=>!aiNames.has(x[0])).filter(x=>key!=='admin'||!['User Management','Assign Students','Content Manager','Activity Monitor','Announcements'].includes(x[0]));if(!modules.length)return;
  function tile(item,index,target){const [name,desc,url]=item;
   const existing=key==='admin'?({'Announcements':'news','User Management':'userPanel','Assign Students':'studentAssignments','Activity Monitor':'activity','Content Manager':'resourcePanel'}[name]):key==='teacher'?({'Student Activity History':'activity','IFP Teaching Mode':'learn'}[name]):null;
-  const feature=window.P4FNext?.has(name); const ready=Boolean(feature||url||existing);if(!ready)return;
+  const feature=window.P4FNext?.has(name); const ready=Boolean(feature||url||existing||name==='AI Studio');if(!ready)return;
   const b=document.createElement('button');b.type='button';b.className='p4f-next-tile';b.title=desc;
-  const icon=document.createElement('span');icon.className='p4f-next-icon';icon.setAttribute('aria-hidden','true');icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+(name==='Maths4Physics'?'M4 4h16v16H4z M7 9h4 M9 7v4 M14 8h3 M14 15l3 3 M17 15l-3 3 M7 16h4':nextGlyphs[index%nextGlyphs.length])+'"/></svg>';
+  const icon=document.createElement('span');icon.className='p4f-next-icon';icon.setAttribute('aria-hidden','true');drawSectionIcon(icon,name);
   const label=document.createElement('strong');label.textContent=name;
   const info=document.createElement('span');info.className='p4f-next-info';info.append(label);
-  b.append(icon,info);b.onclick=()=>{if(feature){if(!window.p4fTools?.nextFeature(home,name)){status.hidden=false;status.textContent='Account tools are loading. Try again shortly.'}return}if(existing){if(existing==='studentAssignments')window.p4fTools?.openAssignments();else go(existing);return}if(url){location.href=url;return}status.hidden=false;status.textContent=name+' — '+desc+' Not connected yet.';};target.append(b);
+  b.append(icon,info);b.onclick=()=>{if(name==='AI Studio'){showAiTools();return}if(feature){if(!window.p4fTools?.nextFeature(home,name)){status.hidden=false;status.textContent='Account tools are loading. Try again shortly.'}return}if(existing){if(existing==='studentAssignments')window.p4fTools?.openAssignments();else go(existing);return}if(url){location.href=url;return}status.hidden=false;status.textContent=name+' — '+desc+' Not connected yet.';};target.append(b);
  }
  modules.forEach((x,i)=>tile(x,i,grid));
  if(grid.children.length){section.append(status);parent.append(section);}
@@ -349,12 +408,12 @@ html body #roleHome .p4f-next-tile{display:flex!important;flex-direction:row!imp
 let studioMode='create';
 let lastRoute='';
 function studioSubsections(){
-  const views=[['create','Create Paper',5],['library','Paper Library',2],['toolkit','Teaching Toolkit',8]];
+  const views=[['create','Create Paper',5],['library','Paper Library',2],['creations','AI Creations',null],['aiTools','AI Teaching Tools',null],['toolkit','Teaching Toolkit',8]];
   function menuView(){
     studioMode='create';home.classList.remove('studioHome');home.replaceChildren();
     const grid=group('',home);
-    for(const [mode,label,icon] of views)grid.append(button(label,icon,()=>show(mode)));
-    if(admin||teacher){grid.append(button('Smart Board',8,openSmartBoard));nextLevel(home,'toolkit');}
+    for(const [mode,label,icon] of views)grid.append(button(label,icon,()=>mode==='aiTools'?showAiTools(menuView):mode==='creations'?(window.p4fTools?.nextFeature(home,'AI Creations',menuView)||window.P4FUI.alert('Account tools are loading. Try again shortly.')):show(mode)));
+    if(admin||teacher){grid.append(button('Smart Board',null,openSmartBoard));}
     placeBack(home,'aiStudio');syncDashboardDownload();
   }
   function show(mode){
@@ -362,7 +421,7 @@ function studioSubsections(){
     studioMode=mode;home.replaceChildren();home.classList.add('studioHome');
     const pane=document.createElement('div');pane.className='studioPane';pane.id='p4fStudioPane';home.append(pane);
     openSubsection(entry[1],()=>{subsection=null;menuView()});
-    if(mode==='toolkit'){const frame=document.createElement('iframe');frame.className='studioToolkitFrame';frame.title=entry[1];frame.src='teaching-toolkit.html?embedded=1';pane.append(frame);}
+    if(mode==='toolkit'){const frame=document.createElement('iframe');frame.className='studioToolkitFrame';frame.title=entry[1];frame.src='teaching-toolkit.html?embedded=1';pane.append(frame);nextLevel(home,'toolkit');}
     else if(!window.p4fTools?.studio(pane,mode,show))pane.textContent='AI Studio is loading…';
     window.scrollTo(0,0);
   }
@@ -419,10 +478,8 @@ const downloadStyle=document.createElement('style');downloadStyle.textContent='#
 function syncDashboardDownload(){dashboardDownload.hidden=!!subsection||dash.hidden||!panel.hidden||!tabs.some(t=>t[2]===route());}
 
 function setSectionTitle(name,id=''){
- headerTitle.textContent=name;
- const titlePaths={learn:'M3 5h7l2 2 2-2h7v14h-7l-2 2-2-2H3z M12 7v14',assessments:'M8 3h8M12 3v3M12 10v5l3 2M21 14a9 9 0 1 1-18 0 9 9 0 0 1 18 0',aiStudio:'M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z',overview:'M3 20h18M6 16v-4M12 16V8M18 16V4',space:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M22 21v-2a4 4 0 0 0-3-4M17 3a4 4 0 0 1 0 8'};
- const n=name.toLowerCase();const extra={users:titlePaths.space,school:'M3 21V9l9-6 9 6v12H3z M9 21v-7h6v7M7 10h2M15 10h2',notice:'M3 10h4l12-5v14L7 14H3z M7 14l2 6h3',requests:'M6 3h12v18H6z M9 8h6M9 12h6M9 16h4',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',profile:'M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 21v-3a8 8 0 0 1 16 0v3',health:'M2 12h5l3-8 4 16 3-8h5',bookmark:'M6 3h12v18l-6-4-6 4z',bell:'M5 17h14l-2-4V8a5 5 0 0 0-10 0v5z M10 21h4',payment:'M3 5h18v14H3z M3 10h18M6 15h4',folder:'M3 6h7l2 3h9v11H3z',doubt:'M3 4h18v13H9l-6 4z M10 8a2 2 0 1 1 3 2l-1 2M12 14h.1'};const key=/school/.test(n)?'school':/publish|announcement|notice/.test(n)?'notice':/notification/.test(n)?'bell':/request|report/.test(n)?'requests':/setting|integration/.test(n)?'settings':/profile/.test(n)?'profile':/health/.test(n)?'health':/bookmark/.test(n)?'bookmark':/subscription|payment|revenue|trial|invoice/.test(n)?'payment':/user|student|teacher|assign/.test(n)?'users':/doubt/.test(n)?'doubt':/activity|result|analytics|history|progress/.test(n)?'overview':/mock|test|assessment/.test(n)?'assessments':/resource|worksheet|notes|chapter|formula|simulation/.test(n)?'learn':/paper|ai studio/.test(n)?'aiStudio':'folder';const path=sectionIcon(name)?.path||titlePaths[id]||extra[key]||titlePaths[key]||extra.folder;
- if(path){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.style.cssText='width:18px;height:18px;vertical-align:middle;margin-right:7px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round';const p=document.createElementNS(svg.namespaceURI,'path');p.setAttribute('d',path);svg.append(p);const label=document.createElement('span');label.textContent=name;headerTitle.replaceChildren(svg,label);svg.classList.add('p4f-title-glyph');}
+ const glyph=document.createElement('span');glyph.className='p4f-title-art';glyph.setAttribute('aria-hidden','true');drawSectionIcon(glyph,name);
+ const label=document.createElement('span');label.textContent=name;headerTitle.replaceChildren(glyph,label);
 }
 function openSubsection(name,back){subsection={name,back};syncDashboardDownload();setSectionTitle(name);backButton.hidden=false;headerActions.replaceChildren();}
 function headerAction(label,path,fn){pendingHeaderActions.push({label,path,fn});}
@@ -520,7 +577,7 @@ window.addEventListener('hashchange',()=>{panel.hidden=true;dash.style.display='
 for (const target of [dash,panel]) new MutationObserver(render).observe(target,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{
   // Filters may refresh in the background; do not disturb a teacher's AI draft or focus.
-  if(panel.hidden&&((route()==='aiStudio'&&(admin||teacher))||(route()==='learn'&&subsection?.name==='Maths4Physics')))return;
+  if(panel.hidden&&((route()==='aiStudio'&&(admin||teacher))||(route()==='learn'&&!!subsection)))return;
   if (!panel.hidden || (['learn','assessments'].includes(route()) && !home.hidden)) render();
 }).observe(menu,{childList:true});
 const metrics = admin ? ['overviewPanel'] : teacher ? ['totalMetric','chapterMetric','extraMetric'] : ['practiceHistory'];
@@ -637,7 +694,7 @@ body.dark #roleHome .p4fFixedClass{background:#28223c}
 `;document.head.append(style)})();
 ;(()=>{const style=document.createElement('style');style.textContent=`
 html body>header.p4f-right-shell.p4f-right-shell #p4fSectionTitle{display:flex!important;align-items:center!important;gap:6px!important;overflow:hidden!important}
-#p4fSectionTitle>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p4fSectionTitle>span:not(.p4f-title-art){min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html body>header.p4f-right-shell #p4fSectionTitle>.p4f-title-glyph{width:26px!important;height:26px!important;flex:0 0 26px!important;margin:0!important;padding:4px;box-sizing:border-box;border-radius:7px;background:linear-gradient(145deg,#a78bfa,#6d28d9 55%,#4c1d95);color:white;filter:drop-shadow(0 2px 1px #3b076466);stroke:white!important}
 html body>header.p4f-right-shell #p4fSectionActions{display:flex;align-items:center;gap:2px;max-width:45%;overflow-x:auto;scrollbar-width:none}
 html body>header.p4f-right-shell #p4fSectionActions button{flex:0 0 34px!important;width:34px!important;min-width:34px!important;height:36px!important;margin:0!important;padding:5px!important;background:transparent!important;color:white!important;border:0!important;box-shadow:none!important}

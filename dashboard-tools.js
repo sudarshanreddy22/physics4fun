@@ -201,8 +201,8 @@ function diary(parent){
   };
   parent.append(form);
   read('diary').forEach((d,i)=>{
-    const row=box('',parent);row.append(el('strong',d.date+' · '+d.topic),el('p',d.notes),action('Delete',()=>{
-      if(confirm('Delete this lesson entry?')&&write('diary',read('diary').filter((_,j)=>j!==i))){parent.replaceChildren();diary(parent)}
+    const row=box('',parent);row.append(el('strong',d.date+' · '+d.topic),el('p',d.notes),action('Delete',async()=>{
+      if(await window.P4FUI.confirm('Delete this lesson entry?')&&write('diary',read('diary').filter((_,j)=>j!==i))){parent.replaceChildren();diary(parent)}
     }));
   });
 }
@@ -295,7 +295,7 @@ function centre(parent,edit={}){
   for(const x of [...inbox].sort((a,b)=>b.start-a.start)){
     const n=box('',parent),status=x.start>Date.now()?'Scheduled':x.end&&x.end<=Date.now()?'Expired':'Published';
     n.append(el('strong',x.title),el('p',status+' · '+x.audience+' · '+x.grade+' · '+fmt(x.start)),action('Edit',()=>centre(parent,x)),action('Delete',async()=>{
-      if(!confirm('Delete this announcement?'))return;
+      if(!await window.P4FUI.confirm('Delete this announcement?'))return;
       try{await publish(x,x.id,true);centre(parent)}catch(e){notice(e.message)}
     }));
   }
@@ -781,9 +781,9 @@ async function start(db,uid,profile,account){
     },e=>{if(user===session){error='Announcements unavailable · '+e.code;updateOnly()}}));
   }catch(e){if(user===session){error='Announcements unavailable. Check the connection.';updateOnly()}}
 }
-function nextFeature(parent,name){
+function nextFeature(parent,name,back=()=>ui.render()){
  if(!user||!window.P4FNext?.has(name))return false;
- const session=user;parent.replaceChildren();ui.openSubsection(name,()=>ui.render());
+ const session=user;parent.replaceChildren();ui.openSubsection(name,back);
  window.P4FNext.mount(parent,name,{...session,role:role(),fs,read,write,streak,resume,go:ui.go,record:recordActivity,current:()=>user===session});return true;
 }
 window.p4fTools={nextFeature,studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
@@ -1010,3 +1010,4 @@ html body #roleHome .reviewUnified .reviewSelectedWrong .reviewOptionLetter,html
 html body #roleHome .reviewUnified .hubChoices button.reviewAnswerCorrect,html body #roleHome .reviewUnified .hubChoices button.retry-correct{background:#f0fdf4!important;border-color:#4ade80!important;color:#166534!important}
 html body #roleHome .reviewUnified .reviewAnswerCorrect .reviewOptionLetter,html body #roleHome .reviewUnified .retry-correct .reviewOptionLetter{background:#16a34a;color:#fff}
 `;document.head.append(st)})();
+
