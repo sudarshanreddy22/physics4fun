@@ -10,7 +10,7 @@
  const elem=(tag,cls='',text)=>{let n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
  const btn=(root,label,fn,cls='')=>{const b=elem('button',cls,label);b.type='button';b.onclick=fn;root.append(b);return b};
  const input=(root,label,type,value,attr={})=>{const l=elem('label','studioField',label),n=elem('input');n.type=type;n.value=value;Object.assign(n,attr);l.append(n);root.append(l);return n};
- const makeDialog=(title,cls='')=>{let d=elem('dialog','studioDialog '+cls),head=elem('div','studioDialogHead'),h=elem('h3','',title);head.append(h);btn(head,'×',()=>d.close(),'studioClose').setAttribute('aria-label','Close '+title);d.append(head);document.body.append(d);return d};
+ const makeDialog=(title,cls='')=>{let d=elem('dialog','studioDialog '+cls);d.append(P4FBoardPopups.header(d,title,'studioDialogHead'));document.body.append(d);return d};
  const open=(d)=>{if(!d.open)d.showModal()};
  const palette=['#6d28d9','#2563eb','#06b6d4','#0d9488','#16a34a','#eab308','#f97316','#dc2626','#db2777','#9333ea','#475569','#ffffff'];
  const stateName='India – states & union territories';
@@ -49,7 +49,7 @@
  const labelDlg=makeDialog('Diagram labels','studioLabels');
  function editLabels(i){
    if(i.locked)return status('Unlock the diagram to edit labels');
-   labelDlg.replaceChildren();let header=elem('div','studioDialogHead');header.append(elem('h3','','Diagram labels'));btn(header,'×',()=>labelDlg.close(),'studioClose');labelDlg.append(header);
+   labelDlg.replaceChildren(P4FBoardPopups.header(labelDlg,'Diagram labels','studioDialogHead'));
    let labels=clone(i.labels||[]),active=labels.length?0:-1,showOriginal=i.showLabels!==false;
    const preview=elem('div','labelPreview');preview.style.aspectRatio=String(i.w/i.h||1.667);const im=elem('img');im.alt='Selected diagram';im.src=i.src;const layer=elem('div','labelLayer');preview.append(im,layer);labelDlg.append(preview);
    const row=elem('div','studioFormRow');labelDlg.append(row);let lText=input(row,'Text','text','',{maxLength:120,placeholder:'Enter a label'}),lColor=input(row,'Colour','color','#5b21b6'),lSize=input(row,'Size','range',6,{min:2,max:15,step:.5});
@@ -77,7 +77,7 @@
  function editStateMap(i){
    if(!isState(i)){status('Select the India states & union territories map to colour regions');return}
    if(i.locked)return status('Unlock the map to colour states');
-   mapDlg.replaceChildren();let head=elem('div','studioDialogHead');head.append(elem('h3','','Colour Indian states'));btn(head,'×',()=>mapDlg.close(),'studioClose');mapDlg.append(head);
+   mapDlg.replaceChildren(P4FBoardPopups.header(mapDlg,'Colour Indian states','studioDialogHead'));
    let colours={...(i.stateColours||{})},active=P4F_INDIA_STATES[0].name,paintColor='#7c3aed';
    const layout=elem('div','stateLayout'),view=elem('div','statePreview'),controls=elem('div','stateControls');layout.append(view,controls);mapDlg.append(layout);
    const find=elem('input');find.type='search';find.placeholder='Find state / union territory';find.setAttribute('aria-label','Find state');controls.append(find);const menu=elem('div','stateList');controls.append(menu);
@@ -116,13 +116,13 @@
  function editMind(existing=null){
    if(existing?.locked)return status('Unlock the mind map to edit it');
    let model=existing?normalizeMind(existing.mindMap):defaultMind(),active=model.nodes[0].id;model.layout??='Radial';
-   mindDlg.replaceChildren();let head=elem('div','studioDialogHead');head.append(elem('h3','','Mind map editor'));btn(head,'×',()=>mindDlg.close(),'studioClose');mindDlg.append(head);
+   mindDlg.replaceChildren(P4FBoardPopups.header(mindDlg,'Mind map editor','studioDialogHead'));
    const stage=elem('div','mindStage');mindDlg.append(stage);
    const edits=elem('div','studioFormRow');mindDlg.append(edits);let text=input(edits,'Node label','text','',{maxLength:100}),colour=input(edits,'Branch colour','color','#6d28d9');let activeName=elem('span','nodeType','');edits.append(activeName);const layoutLabel=elem('label','studioField','Layout'),layoutSelect=elem('select');for(const name of ['Radial','Tree','Timeline','Flowchart','Fishbone','Concept map'])layoutSelect.add(new Option(name,name));layoutSelect.value=model.layout;layoutLabel.append(layoutSelect);edits.append(layoutLabel);layoutSelect.onchange=()=>{model.layout=layoutSelect.value;arrange();render()};
    const controls=elem('div','studioActions');mindDlg.append(controls);
    const selectedNode=()=>model.nodes.find(n=>n.id===active)||model.nodes[0];
    btn(controls,'+ Main branch',()=>addNode(model.nodes[0].id));btn(controls,'+ Child branch',()=>addNode(selectedNode().id));
-   const del=btn(controls,'Delete branch',()=>{let n=selectedNode();if(!n.parent)return;const remove=new Set([n.id]);let more=true;while(more){more=false;for(const k of model.nodes)if(remove.has(k.parent)&&!remove.has(k.id)){remove.add(k.id);more=true}}if(remove.size>1&&!confirm('Delete this branch and its children?'))return;model.nodes=model.nodes.filter(k=>!remove.has(k.id));active=n.parent;render()});
+   const del=btn(controls,'Delete branch',async()=>{let n=selectedNode();if(!n.parent)return;const remove=new Set([n.id]);let more=true;while(more){more=false;for(const k of model.nodes)if(remove.has(k.parent)&&!remove.has(k.id)){remove.add(k.id);more=true}}if(remove.size>1&&!await P4FBoardPopups.confirm({title:'Delete branch?',message:'This also removes its child branches.',action:'Delete branch'}))return;model.nodes=model.nodes.filter(k=>!remove.has(k.id));active=n.parent;render()});
    btn(controls,'Auto arrange',()=>{arrange();render()});
    btn(controls,existing?'Save changes':'Insert mind map',()=>{let src=svgUri(mindBody(model),'0 0 800 480');if(existing){if(selection.current()===existing)selection.mutate(i=>{i.mindMap=clone(model);i.src=src;i.originalSrc=src})}else{let w=Math.min(560,c.clientWidth*.68)/zoom;addImage(src,'Mind map',w,w*.6,{mindMap:clone(model),originalSrc:src,showLabels:true})}mindDlg.close()},'sb-primary');
    function addNode(parent){if(model.nodes.length>=35)return status('Mind maps support up to 35 nodes');let p=model.nodes.find(n=>n.id===parent);let n={id:uid(),parent,text:'New topic',color:parent===model.nodes[0].id?nodeColors[model.nodes.length%nodeColors.length]:p.color,x:p.x+130,y:p.y+65};model.nodes.push(n);active=n.id;arrange();render();text.focus();text.select()}
@@ -144,7 +144,7 @@
    return null
  }
  function preview3d(i){
-   viewDlg.replaceChildren();const head=elem('div','studioDialogHead');head.append(elem('h3','','3D diagram view'));btn(head,'×',()=>viewDlg.close(),'studioClose');viewDlg.append(head);
+   viewDlg.replaceChildren(P4FBoardPopups.header(viewDlg,'3D diagram view','studioDialogHead'));
    const mesh=meshFor(i.diagramName),description=elem('p','studioHint',mesh?'Interactive 3D geometric model of the selected shape.':'Perspective preview of the original flat diagram (not a reconstructed 3D model).');viewDlg.append(description);
    const stage=elem('canvas','preview3dCanvas');stage.width=800;stage.height=480;stage.setAttribute('aria-label','Draggable 3D diagram preview');viewDlg.append(stage);let X=stage.getContext('2d'),yaw=30,pitch=-18,magnify=1;
    const fields=elem('div','studioFormRow');viewDlg.append(fields);let y=input(fields,'Rotate','range',yaw,{min:-180,max:180}),x=input(fields,'Tilt','range',pitch,{min:-75,max:75}),z=input(fields,'Zoom','range',100,{min:50,max:160});const actions=elem('div','studioActions');viewDlg.append(actions);
@@ -170,3 +170,4 @@
  window.P4FBoardStudio.preview3d=preview3d;
  draw();
 })();
+

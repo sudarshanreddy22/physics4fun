@@ -13,18 +13,18 @@
   $('save').onclick=save;$('name').onchange=save;
   function recycleBoard(id,confirmed=false){
     const b=boards[id];if(!b||b.deletedAt)return false;
-    if(!confirmed&&!confirm('Move '+b.name+' to the recycle bin? You can restore it later.'))return false;
+    if(!confirmed)return false;
     const current=board.id===id?clone(board):clone(b);
     current.name=board.id===id?$('name').value.trim()||'Untitled':b.name;current.deletedAt=Date.now();
     if(!persist({...boards,[id]:current}))return false;
     if(board.id===id)load(fresh());status('Moved to recycle bin');return true;
   }
   function restoreBoard(id){const b=boards[id];if(!b?.deletedAt)return false;const next={...boards,[id]:{...b,updated:Date.now()}};delete next[id].deletedAt;if(!persist(next))return false;status('Restored '+b.name);return true}
-  function purgeBoard(id,confirmed=false){const b=boards[id];if(!b?.deletedAt)return false;if(!confirmed&&!confirm('Permanently delete '+b.name+'?'))return false;const next={...boards};delete next[id];if(!persist(next))return false;status('Permanently deleted');return true}
+  function purgeBoard(id,confirmed=false){const b=boards[id];if(!b?.deletedAt)return false;if(!confirmed)return false;const next={...boards};delete next[id];if(!persist(next))return false;status('Permanently deleted');return true}
   window.P4FBoardFiles={recycle:recycleBoard,restore:restoreBoard,purge:purgeBoard};
   const count=()=>Object.values(boards).filter(b=>b.deletedAt).length;
   const toggle=button('Recycle bin',()=>{trash=!trash;search.value='';render()},controls);
-  const empty=button('Empty bin',()=>{const n=count();if(!n)return;if(!confirm('Permanently delete '+n+' board'+(n===1?'':'s')+'? This cannot be undone.'))return;const next=Object.fromEntries(Object.entries(boards).filter(([,b])=>!b.deletedAt));if(persist(next)){status('Recycle bin emptied');render()}},controls);
+  const empty=button('Empty bin',async()=>{const n=count();if(!n)return;if(!await P4FBoardPopups.confirm({title:'Empty recycle bin?',message:'Permanently delete '+n+' board'+(n===1?'':'s')+'? This cannot be undone.',action:'Delete forever'}))return;const next=Object.fromEntries(Object.entries(boards).filter(([,b])=>!b.deletedAt));if(persist(next)){status('Recycle bin emptied');render()}},controls);
   function render(){
     heading.textContent=trash?'Recycle bin':'My boards';toggle.textContent=trash?'My boards':'Recycle bin ('+count()+')';empty.hidden=!trash||!count();list.replaceChildren();
     const term=search.value.trim().toLowerCase(),order=sort.value;let all=Object.values(boards).filter(b=>!!b.deletedAt===trash&&String(b.name).toLowerCase().includes(term));
@@ -37,9 +37,9 @@
       const info=document.createElement('span'),name=document.createElement('strong'),sub=document.createElement('small');name.textContent=b.name;sub.textContent=b.pages.length+' '+(b.pages.length===1?'page':'pages')+' · '+(trash?'Deleted ':'Edited ')+new Date((trash?b.deletedAt:b.updated)||Date.now()).toLocaleString();info.append(name,sub);open.append(ico,info);row.append(open);
       if(trash){
         button('Restore',()=>{if(restoreBoard(b.id))render()},row);
-        const del=button('Delete forever',()=>{if(purgeBoard(b.id))render()},row,'iconButton');iconize(del,'trash')
+        const del=button('Delete forever',async()=>{if(await P4FBoardPopups.confirm({title:'Permanently delete board?',message:'Delete '+b.name+' forever? This cannot be undone.',action:'Delete forever'})&&purgeBoard(b.id,true))render()},row,'iconButton');iconize(del,'trash')
       }else{
-        const del=button('Move '+b.name+' to recycle bin',()=>{if(recycleBoard(b.id))render()},row,'iconButton');iconize(del,'trash')
+        const del=button('Move '+b.name+' to recycle bin',async()=>{if(await P4FBoardPopups.confirm({title:'Move to recycle bin?',message:'You can restore '+b.name+' later.',action:'Recycle'})&&recycleBoard(b.id,true))render()},row,'iconButton');iconize(del,'trash')
       }
     }
   }
@@ -136,7 +136,7 @@
     'software':['Computer Science','Programs and related instructions that enable a computer to perform tasks.'],
     'hardware':['Computer Science','Physical parts of a computer system.']
   };
-  const dict=document.createElement('dialog');dict.className='sb-dictionary';dict.innerHTML='<div class="libHead"><strong>Dictionary</strong><button type="button" aria-label="Close dictionary">×</button></div><form><input type="search" required maxlength="80" list="sb-glossary-terms" placeholder="Enter an English word or academic term" aria-label="Dictionary word"><button class="sb-primary" type="submit">Search</button></form><datalist id="sb-glossary-terms"></datalist><article aria-live="polite">Search a word, or choose an offline academic term.</article><small>Offline academic glossary · General English lookup uses Free Dictionary API when online.</small>';
+  const dict=document.createElement('dialog');dict.className='sb-dictionary';dict.setAttribute('aria-label','Dictionary');dict.innerHTML='<div class="libHead"><strong>Dictionary</strong><button type="button" aria-label="Close dictionary">×</button></div><form><input type="search" required maxlength="80" list="sb-glossary-terms" placeholder="Enter an English word or academic term" aria-label="Dictionary word"><button class="sb-primary" type="submit">Search</button></form><datalist id="sb-glossary-terms"></datalist><article aria-live="polite">Search a word, or choose an offline academic term.</article><small>Offline academic glossary · General English lookup uses Free Dictionary API when online.</small>';
   document.body.append(dict);const input=dict.querySelector('input'),result=dict.querySelector('article');
   for(const term of Object.keys(glossary).sort()){const opt=document.createElement('option');opt.value=term;dict.querySelector('datalist').append(opt)}
   dict.querySelector('.libHead button').onclick=()=>dict.close();

@@ -1,0 +1,109 @@
+/* Shared Physics4Fun modal theme. Keep tool illustrations and ink palettes unchanged. */
+:root{
+ --sb-popup-primary:#6d28d9;--sb-popup-dark:#4c1d95;--sb-popup-text:#2e1065;
+ --sb-popup-muted:#655778;--sb-popup-line:#ddd6fe;--sb-popup-soft:#f5f3ff;
+ --sb-popup-pad:15px;--sb-popup-radius:13px;
+}
+body.sb-studio-layout dialog{
+ box-sizing:border-box;max-width:calc(100vw - 20px);max-height:calc(100dvh - 20px);
+ margin:auto;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ scrollbar-color:#c4b5fd transparent;border:1px solid var(--sb-popup-line);
+ border-radius:var(--sb-popup-radius);background:#fff;color:var(--sb-popup-text);
+ box-shadow:0 12px 42px #2e10652b;font:14px/1.4 system-ui,sans-serif;
+}
+body.sb-studio-layout dialog::backdrop{background:#21134470;backdrop-filter:none}
+body.sb-studio-layout dialog:not([open]){display:none}
+body.sb-studio-layout dialog :is(h2,h3,h4){letter-spacing:0}
+body.sb-studio-layout dialog :is(.next-head,.visualHead,.studioDialogHead,.libHead,.sketchHeading,.sb-popup-head){
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ position:sticky;top:0;z-index:3;min-height:46px;padding:8px 12px;margin:0;
+ background:var(--sb-popup-dark);color:#fff;border:0;border-radius:0;
+}
+body.sb-studio-layout dialog :is(.next-head,.visualHead,.studioDialogHead,.libHead,.sketchHeading,.sb-popup-head) :is(h2,h3,strong){
+ flex:1;min-width:0;margin:0;color:#fff;font-size:16px;font-weight:700;line-height:1.3;overflow-wrap:anywhere;
+}
+body.sb-studio-layout dialog :is(.next-close,.visualClose,.studioClose,.sketchClose,.libHead>button,.sb-popup-close){
+ flex:none;display:grid;place-items:center;width:30px;height:30px;min-height:30px;
+ padding:0;margin:0!important;border:1px solid #ffffff45;border-radius:7px;
+ background:#ffffff18;color:white;font:24px/1 system-ui,sans-serif;
+}
+body.sb-studio-layout dialog :is(.next-close,.visualClose,.studioClose,.sketchClose,.libHead>button,.sb-popup-close):hover{background:#ffffff35}
+body.sb-studio-layout dialog :is(.visualClose,.sketchClose) svg{display:none}
+body.sb-studio-layout dialog :is(.visualClose,.sketchClose)::before{content:"×";line-height:1}
+body.sb-studio-layout dialog .sketchHeadingIcon{display:none}
+body.sb-studio-layout dialog:is(.next-dialog,.visualDialog,.sb-popup-menu,.sb-decision){padding:0}
+body.sb-studio-layout dialog:is(.studioDialog,.subjectLibrary,.sb-dictionary,.sketchDialog,.sb-object-panel,#dlg){padding:var(--sb-popup-pad)}
+body.sb-studio-layout dialog:is(.studioDialog,.subjectLibrary,.sb-dictionary,.sketchDialog,.sb-object-panel,#dlg)>:is(.studioDialogHead,.libHead,.sketchHeading,.sb-popup-head){
+ margin:calc(-1 * var(--sb-popup-pad)) calc(-1 * var(--sb-popup-pad)) var(--sb-popup-pad);
+}
+body.sb-studio-layout dialog :is(.next-main,.visualBody,.sb-popup-menu-list,.sb-decision-body){padding:var(--sb-popup-pad)}
+body.sb-studio-layout dialog :is(.next-note,.studioHint,.visualHint,.sketchIntro,.sketchNote,.sketchMatchStatus,.next-field,.studioField,.sketchField,.libFilters label,.sb-decision-field){color:var(--sb-popup-muted);font-size:12px}
+body.sb-studio-layout dialog :is(input,select,textarea):not([type=range],[type=checkbox],[type=radio],[type=color],[type=file],[type=hidden]){
+ min-width:0;max-width:100%;min-height:35px;padding:7px 9px;background:#fff;color:var(--sb-popup-text);
+ border:1px solid var(--sb-popup-line);border-radius:7px;font:inherit;
+}
+body.sb-studio-layout dialog textarea{resize:vertical;line-height:1.45}
+body.sb-studio-layout dialog :is(input[type=range],input[type=checkbox],input[type=radio]){accent-color:var(--sb-popup-primary)}
+body.sb-studio-layout dialog :is(button,input,select,textarea):focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+body.sb-studio-layout dialog button:disabled{opacity:.5;cursor:default}
+body.sb-studio-layout dialog button:not(.iconButton,.studioSwatch,.labelMarker,.visualTile,.diagramTile,.sketchCard,.next-studio-card,.next-flash,.next-close,.visualClose,.studioClose,.sketchClose,.sb-popup-close,.libHead>button){
+ min-height:35px;border-radius:7px;font-size:13px;font-weight:650;padding:6px 11px;margin:0;
+}
+body.sb-studio-layout dialog :is(.sb-primary,.next-primary,.sketchPrimary,.visualPrimary,#dismiss){
+ background:var(--sb-popup-primary);border:1px solid var(--sb-popup-primary);color:white;
+}
+body.sb-studio-layout dialog :is(.sb-primary,.next-primary,.sketchPrimary,.visualPrimary,#dismiss):hover:not(:disabled){background:var(--sb-popup-dark);border-color:var(--sb-popup-dark)}
+body.sb-studio-layout dialog :is(.next-tabs,.sketchModes,.labelList,.stateList) button.active{background:var(--sb-popup-primary);border-color:var(--sb-popup-primary);color:white}
+body.sb-studio-layout dialog :is(.next-actions,.studioActions,.sb-object-actions,.modelFoot,.sketchFoot,.dict-actions){gap:7px}
+body.sb-studio-layout dialog :is(.next-card-grid,.visualGrid,.sketchCards,#libGrid){gap:7px}
+body.sb-studio-layout dialog :is(.visualTile,.diagramTile,.sketchCard,.next-studio-card){
+ border:1px solid var(--sb-popup-line);border-radius:8px;background:#fff;color:var(--sb-popup-text);box-shadow:none;
+}
+body.sb-studio-layout dialog :is(.visualTile,.diagramTile,.sketchCard,.next-studio-card):hover,
+body.sb-studio-layout dialog .sketchCard.isSelected{background:var(--sb-popup-soft);border-color:#8b5cf6}
+body.sb-studio-layout dialog :is(.visualTile,.diagramTile,.sketchCard,.next-studio-card) :is(strong,span){overflow-wrap:anywhere}
+body.sb-studio-layout dialog :is(.next-lab-visual,.next-class-panel,.next-history-image,.next-compare,.modelStage,.labelPreview,.statePreview,.mindStage,.sketchPadWrap){
+ border-color:var(--sb-popup-line);border-radius:9px;
+}
+body.sb-studio-layout dialog :is(.next-sim-result,.next-class-result){background:var(--sb-popup-soft);color:var(--sb-popup-dark)}
+body.sb-studio-layout dialog :is(.next-range-label strong,.modelRangeTitle strong){color:var(--sb-popup-dark)}
+body.sb-studio-layout dialog .next-pair canvas{max-width:100%;height:auto!important}
+body.sb-studio-layout dialog .next-keyboard button{font-size:17px;min-height:35px;padding:5px 9px}
+body.sb-studio-layout dialog.next-dialog button.active{background:var(--sb-popup-primary);border-color:var(--sb-popup-primary);color:#fff}
+body.sb-studio-layout dialog .libFilters{gap:8px}
+body.sb-studio-layout dialog .sb-object-fields label{flex-wrap:wrap;min-width:0}
+body.sb-studio-layout dialog .sb-object-fields input[type=number]{max-width:100%}
+body.sb-studio-layout dialog .sb-decision-message{margin:0 0 14px;line-height:1.5;color:var(--sb-popup-text)}
+body.sb-studio-layout dialog.sb-decision{width:min(410px,calc(100vw - 20px))}
+.sb-decision-field{display:grid;gap:6px;font-weight:650}
+.sb-decision-field :is(input,textarea){width:100%}
+.sb-decision-actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:15px}
+body.sb-studio-layout dialog.sb-popup-menu{width:min(365px,calc(100vw - 20px))}
+.sb-popup-menu-list{display:grid;gap:6px}
+body.sb-studio-layout dialog.sb-popup-menu .sb-popup-menu-item{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;border-color:var(--sb-popup-line);color:var(--sb-popup-dark);background:#fff}
+body.sb-studio-layout dialog.sb-popup-menu .sb-popup-menu-item:hover{background:var(--sb-popup-soft);border-color:#8b5cf6}
+body.sb-studio-layout dialog.sb-popup-menu .sb-popup-menu-item::after{content:"›";font-size:20px;line-height:1;color:#7c3aed}
+body.sb-studio-layout dialog.sb-popup-menu .sb-popup-menu-item small{font-size:12px}
+@media(max-width:650px){
+ :root{--sb-popup-pad:12px;--sb-popup-radius:11px}
+ body.sb-studio-layout dialog{max-width:calc(100vw - 12px);max-height:calc(100dvh - 12px)}
+ body.sb-studio-layout dialog :is(.next-head,.visualHead,.studioDialogHead,.libHead,.sketchHeading,.sb-popup-head){min-height:44px;padding:7px 10px}
+ body.sb-studio-layout dialog :is(.next-head,.visualHead,.studioDialogHead,.libHead,.sketchHeading,.sb-popup-head) :is(h2,h3,strong){font-size:15px}
+ body.sb-studio-layout dialog .sb-object-fields{gap:7px}
+ body.sb-studio-layout dialog .sb-object-fields input[type=range]{max-width:100%}
+ body.sb-studio-layout dialog :is(.next-main,.visualBody,.sb-popup-menu-list,.sb-decision-body){padding:12px}
+ body.sb-studio-layout dialog :is(.next-two,.next-three,.sketchFilters){gap:7px}
+ body.sb-studio-layout dialog .stateList{max-height:22dvh}
+ body.sb-studio-layout dialog :is(.next-field,.studioField,.sketchField,.libFilters label){font-size:12px}
+ body.sb-studio-layout dialog .next-score-row{gap:5px}
+ body.sb-studio-layout dialog .next-score-row button{padding:5px 7px}
+ body.sb-studio-layout dialog .next-pair canvas{width:min(200px,55vw)!important}
+}
+@media(max-width:360px){body.sb-studio-layout dialog .sb-object-fields{grid-template-columns:1fr}body.sb-studio-layout dialog .penSettingsRow{flex-wrap:wrap}body.sb-studio-layout dialog .penSettingsRow strong{flex-basis:100%}}
+@media(max-height:480px) and (orientation:landscape){
+ body.sb-studio-layout dialog{max-height:calc(100dvh - 10px)}
+ body.sb-studio-layout dialog :is(.next-head,.visualHead,.studioDialogHead,.libHead,.sketchHeading,.sb-popup-head){min-height:40px;padding:5px 10px}
+}
+@media print{body.sb-studio-layout dialog{display:none!important}}
+
+body.sb-studio-layout dialog.sb-dictionary article{border:1px solid var(--sb-popup-line);border-radius:9px;background:var(--sb-popup-soft)}

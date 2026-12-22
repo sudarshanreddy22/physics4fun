@@ -22,7 +22,7 @@
   for(const k of drawKeys)move(tools.querySelector('[data-tool="'+k+'"]'),d,k);
   move($('insert'),n,'insert');move(tools.querySelector('[data-tool="image"]'),n,'image');move(byLabel('Dictionary'),n,'dictionary');
   const mind=button(n,'Mind map',()=>P4FBoardStudio.editMind());newIcon(mind,'mindMap');
-  const pageMore=button(v,'Page tools',()=>showMenu('Page tools',[['Duplicate page',()=>{snapshot();board.pages.splice(board.index+1,0,clone(p()));board.index++;change()}],['Delete page',()=>{if(board.pages.length>1&&confirm('Delete this page?')){snapshot();board.pages.splice(board.index,1);board.index=Math.max(0,board.index-1);change()}}]]));paths.more='M4 6h16M4 12h16M4 18h16';newIcon(pageMore,'more');
+  const pageMore=button(v,'Page tools',()=>showMenu('Page tools',[['Duplicate page',()=>{snapshot();board.pages.splice(board.index+1,0,clone(p()));board.index++;change()}],['Delete page',async()=>{const source=board,page=p();if(board.pages.length>1&&await P4FBoardPopups.confirm({title:'Delete page?',message:'The selected page will be removed.',action:'Delete page'})&&board===source&&p()===page){snapshot();board.pages.splice(board.index,1);board.index=Math.max(0,board.index-1);change()}}]]));paths.more='M4 6h16M4 12h16M4 18h16';newIcon(pageMore,'more');
   move($('full'),v,'full');move($('close'),v,'close');
   // Preserve tool lookup and active states even after relocating each tool.
   tools.hidden=true;filebar.hidden=true;const toolButtons=rail.querySelectorAll('[data-tool]');const oldChoose=choose;
@@ -61,7 +61,7 @@
   paths.settings='M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2 2m8.8 8.8 2 2M18.4 5.6l-2 2M7.6 16.4l-2 2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z';
   const ps=button(presets,'Stylus settings',openPenSettings);newIcon(ps,'settings');
   function openPenSettings(){
-    penSettings.replaceChildren();let head=make('div','studioDialogHead');head.append(make('h3','','Stylus and writing'));button(head,'×',()=>penSettings.close(),'studioClose');penSettings.append(head);
+    penSettings.replaceChildren(P4FBoardPopups.header(penSettings,'Stylus and writing','studioDialogHead'));
     for(const [key,label] of [['thin','Normal / thin tip'],['thick','Alternate / thick tip']]){
       let group=make('div','penSettingsRow');group.append(make('strong','',label));let col=make('input');col.type='color';col.value=settings[key].color;col.setAttribute('aria-label',label+' colour');let wid=make('input');wid.type='range';wid.min=1;wid.max=35;wid.step='.5';wid.value=settings[key].width;wid.setAttribute('aria-label',label+' thickness');let n=make('span','',wid.value+' px');group.append(col,wid,n);penSettings.append(group);
       col.oninput=()=>{settings[key].color=col.value;updatePresets();persist()};wid.oninput=()=>{settings[key].width=Number(wid.value);n.textContent=wid.value+' px';updatePresets();persist()}
@@ -97,6 +97,7 @@
     if(activePointer!==null)return;
     if(e.pointerType==='touch'&&settings.penOnly&&isWriting())return;
     if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(tool==='text'){down(e);return}
     activePointer=e.pointerId;activeType=e.pointerType;try{c.setPointerCapture(e.pointerId)}catch{}const writing=isWriting();
     if(writing){let k=(e.pointerType==='pen'&&settings.alternate&&(e.button===5||e.button===2||(e.buttons&32)!==0||(e.buttons&2)!==0))?'thick':settings.active;let preset=settings[k];colorField.value=preset.color;widthField.value=preset.width;}
     down(e);
@@ -118,3 +119,4 @@
   // Tool icons that were added dynamically by file and object dialogs reuse the new palette.
   draw();
 })();
+

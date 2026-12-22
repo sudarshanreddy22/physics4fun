@@ -90,7 +90,7 @@
   }
   function field(container,label,type,value,attributes={}){const l=document.createElement('label');l.textContent=label;const x=document.createElement('input');x.type=type;x.value=value;Object.assign(x,attributes);l.append(x);container.append(l);return x}
   function openPanel(){if(!valid()||selected.locked)return;const i=selected;
-    panel.replaceChildren();const title=document.createElement('h3');title.textContent=i.diagramName||'Image properties';panel.append(title);
+    panel.replaceChildren(P4FBoardPopups.header(panel,i.diagramName||'Image properties'));
     const fields=document.createElement('div');fields.className='sb-object-fields';panel.append(fields);
     const w=field(fields,'Width','number',Math.round(i.w),{min:16,max:4000}),h=field(fields,'Height','number',Math.round(i.h),{min:16,max:4000});
     const ratio=i.w/i.h;const keep=field(fields,'Keep proportions','checkbox','');keep.checked=true;
@@ -127,3 +127,4 @@
   };
   refresh();
 })();
+
