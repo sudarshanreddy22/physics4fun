@@ -43,8 +43,22 @@ let serial = 0;
 // Reuse the original artwork's gradients, proportions and ground shadow.
 const uniqueArt={
 'ai creations':'<path d="M17 39H48L59 50H110V91Q110 98 103 98H17Q10 98 10 91V46Q10 39 17 39Z" fill="url(#p4f0D)"/><path d="M16 33H47L58 44H108V88H13V39Q13 33 16 33Z" fill="url(#p4f0V)"/><rect x="31" y="14" width="57" height="60" rx="6" fill="#5b21b6" opacity=".17" transform="translate(4 4)"/><path d="M30 13H76L88 25V76H30Z" fill="url(#p4f0W)" stroke="#c4a8f5" stroke-width="1.6" stroke-linejoin="round"/><path d="M76 13V25H88" fill="#ede9fe" stroke="#c4a8f5" stroke-width="1.4" stroke-linejoin="round"/><path d="M40 32H70M40 41H75M40 50H62" stroke="#8b5cf6" stroke-linecap="round" stroke-width="3"/><path d="M14 52H113L106 90Q105 94 100 94H23Q18 94 17 88Z" fill="url(#p4f0V)" stroke="#7c3aed" stroke-width="1.5" stroke-linejoin="round"/><path d="M18 55H108" stroke="#e9d5ff" stroke-width="1.5" stroke-linecap="round" opacity=".9"/><path d="M99 11Q102 22 113 25Q102 28 99 39Q96 28 85 25Q96 22 99 11Z" fill="url(#p4f0V)" stroke="#fff" stroke-width="1.8"/>',
-'ai teaching tools':'<path d="M25 30H90Q96 30 96 37V91H25Z" fill="url(#p4f0D)" transform="translate(4 4)"/><rect x="24" y="28" width="70" height="63" rx="6" fill="url(#p4f0W)" stroke="#b794ef" stroke-width="2"/><rect x="48" y="22" width="23" height="10" rx="4" fill="url(#p4f0V)"/><path d="M36 49l4 4 8-9M36 64l4 4 8-9M36 79l4 4 8-9" fill="none" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 49H80M54 64H80M54 79H73" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/><g transform="rotate(34 94 55)"><rect x="90" y="37" width="9" height="55" rx="4" fill="url(#p4f0V)" stroke="#5b21b6" stroke-width=".8"/><path d="M90 37h9v12h-9z" fill="#e9d5ff"/><path d="M92 51V86" stroke="#ddd6fe" stroke-width="1.5" stroke-linecap="round"/></g><path d="M101 8Q104 19 115 22Q104 25 101 36Q98 25 87 22Q98 19 101 8Z" fill="url(#p4f0V)" stroke="white" stroke-width="1.8"/><path d="M19 12Q21 19 28 21Q21 23 19 30Q17 23 10 21Q17 19 19 12Z" fill="#b794f6"/>',
+'ai teaching tools':'<path d="M18 45H108V96H23Q18 96 18 91Z" fill="url(#p4f0D)"/><rect x="20" y="35" width="88" height="53" rx="9" fill="url(#p4f0V)"/><path d="M45 35V23Q45 19 49 19H77Q83 19 83 24V35" fill="none" stroke="#7c3aed" stroke-width="7"/><path d="M30 34L33 17 49 22 46 39Z" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.5"/><path d="M75 37L95 10 104 17 85 43" fill="url(#p4f0W)" stroke="#a78bfa" stroke-width="1.6"/><path d="M91 16l8 6M85 24l6 5" stroke="#7c3aed" stroke-width="2"/><rect x="16" y="43" width="92" height="48" rx="9" fill="url(#p4f0W)" stroke="#b794ef" stroke-width="1.8"/><path d="M16 55Q16 44 26 44H98Q108 44 108 55V60H16Z" fill="url(#p4f0V)"/><rect x="54" y="55" width="16" height="12" rx="3" fill="#ede9fe" stroke="#a78bfa"/><path d="M51 76H73" stroke="#c4a8f5" stroke-width="3" stroke-linecap="round"/><path d="M111 17q3 11 13 13-10 3-13 13-3-10-13-13 10-2 13-13Z" fill="url(#p4f0V)"/>',
 'smart board':'<path d="M45 83H83L87 98H41Z" fill="url(#p4f0D)"/><rect x="31" y="96" width="66" height="7" rx="3.5" fill="url(#p4f0V)"/><rect x="14" y="19" width="101" height="66" rx="7" fill="url(#p4f0D)" transform="translate(2 4)"/><rect x="12" y="16" width="102" height="66" rx="7" fill="url(#p4f0V)" stroke="#8b5cf6" stroke-width="1.2"/><rect x="18" y="22" width="90" height="53" rx="3" fill="url(#p4f0W)"/><path d="M27 64L42 39L58 64Z" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round"/><path d="M64 35H96M64 44H90M64 53H84" fill="none" stroke="#a78bfa" stroke-width="2.7" stroke-linecap="round"/><path d="M24 24H102" stroke="#fff" stroke-width="1.6" opacity=".9"/><circle cx="62" cy="78.5" r="1.7" fill="#f5edff"/><g transform="rotate(38 99 64)"><rect x="95" y="34" width="9" height="47" rx="3" fill="url(#p4f0V)" stroke="#fff" stroke-width="1.1"/><path d="M95 81L99.5 91L104 81Z" fill="#ddd6fe" stroke="#7c3aed" stroke-width="1"/><path d="M98 88L99.5 91L101 88Z" fill="#4c1d95"/><path d="M97 38V75" stroke="#f5edff" stroke-width="1.3" stroke-linecap="round"/></g>',
+'ai teaching assistant':'<path d="M26 36H104Q112 36 112 44V82Q112 90 104 90H69L52 103V90H26Z" fill="url(#p4f0D)"/><path d="M18 25H102Q110 25 110 33V77Q110 85 102 85H68L48 99V85H18Q10 85 10 77V33Q10 25 18 25Z" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><circle cx="37" cy="48" r="10" fill="url(#p4f0V)"/><path d="M21 72Q37 50 53 72Z" fill="url(#p4f0V)"/><path d="M63 47H94M63 59H91M63 71H81" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/><path d="M100 10q3 12 15 15-12 3-15 15-3-12-15-15 12-3 15-15Z" fill="url(#p4f0V)"/>',
+'lesson planner':'<rect x="25" y="23" width="84" height="77" rx="8" fill="url(#p4f0D)"/><rect x="21" y="19" width="84" height="76" rx="8" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><path d="M21 28Q21 19 30 19H96Q105 19 105 28V40H21Z" fill="url(#p4f0V)"/><path d="M40 12V28M86 12V28" stroke="#6d28d9" stroke-width="7" stroke-linecap="round"/><g fill="#ede9fe"><rect x="32" y="48" width="17" height="15" rx="3"/><rect x="55" y="48" width="17" height="15" rx="3"/><rect x="78" y="48" width="17" height="15" rx="3"/><rect x="32" y="70" width="17" height="15" rx="3"/><rect x="55" y="70" width="17" height="15" rx="3"/></g><rect x="78" y="69" width="18" height="17" rx="4" fill="url(#p4f0V)"/><path d="M82 77l4 4 7-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>',
+'notes generator':'<rect x="27" y="19" width="73" height="84" rx="6" fill="url(#p4f0D)"/><rect x="21" y="13" width="73" height="84" rx="6" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><path d="M34 15V94" stroke="#ddd0fb" stroke-width="2"/><path d="M17 29H30M17 45H30M17 61H30M17 77H30" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/><rect x="43" y="26" width="39" height="13" rx="3" fill="url(#p4f0V)"/><path d="M44 49H81M44 59H81M44 69H74M44 79H78" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/><path d="M100 12q3 12 15 15-12 3-15 15-3-12-15-15 12-3 15-15Z" fill="url(#p4f0V)"/>',
+'presentation draft':'<path d="M60 83V99M34 102H94" stroke="#5b21b6" stroke-width="6" stroke-linecap="round"/><rect x="16" y="20" width="100" height="64" rx="6" fill="url(#p4f0D)"/><rect x="12" y="15" width="100" height="64" rx="6" fill="url(#p4f0V)"/><rect x="18" y="21" width="88" height="52" rx="3" fill="url(#p4f0W)"/><rect x="27" y="30" width="33" height="34" rx="4" fill="#ede9fe"/><path d="M32 57L43 42 49 50 53 44 57 57Z" fill="url(#p4f0V)"/><path d="M67 33H96M67 44H94M67 55H88" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>',
+'simulation plan':'<path d="M45 16H83V28H77V50L107 92Q111 100 100 103H28Q17 101 21 91L51 50V28H45Z" fill="url(#p4f0D)"/><path d="M42 12H80V24H74V48L104 89Q108 97 97 98H27Q16 96 21 88L50 48V24H42Z" fill="url(#p4f0W)" stroke="#a78bfa" stroke-width="2"/><path d="M34 70Q49 63 63 71T91 71L102 89Q105 95 96 95H28Q20 94 24 88Z" fill="url(#p4f0V)"/><circle cx="50" cy="80" r="5" fill="#f5e8ff"/><circle cx="71" cy="85" r="4" fill="#fff"/><circle cx="66" cy="58" r="5" fill="#c4a8f5"/><path d="M42 20H80" stroke="#7c3aed" stroke-width="4" stroke-linecap="round"/><path d="M93 25q3 10 13 13-10 3-13 13-3-10-13-13 10-3 13-13Z" fill="url(#p4f0V)"/>',
+'diagram plan':'<rect x="23" y="16" width="87" height="85" rx="7" fill="url(#p4f0D)"/><rect x="18" y="11" width="87" height="85" rx="7" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><path d="M28 77L51 36 76 77Z" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round"/><circle cx="79" cy="39" r="12" fill="url(#p4f0V)"/><path d="M52 36H75M74 77H89" stroke="#a78bfa" stroke-width="2" stroke-dasharray="3 3"/><path d="M88 58H97M81 84H97" stroke="#a78bfa" stroke-width="2.8" stroke-linecap="round"/><g transform="rotate(40 99 80)"><rect x="94" y="56" width="10" height="45" rx="3" fill="url(#p4f0V)"/><path d="M94 101L99 111L104 101Z" fill="#ede9fe"/></g>',
+'formula generator':'<rect x="17" y="25" width="98" height="72" rx="8" fill="url(#p4f0D)"/><rect x="12" y="19" width="98" height="72" rx="8" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><rect x="12" y="19" width="98" height="14" rx="5" fill="url(#p4f0V)"/><text x="61" y="64" text-anchor="middle" font-size="25" font-weight="bold" fill="#6d28d9" font-style="italic">F=ma</text><path d="M37 75H85" stroke="#c4a8f5" stroke-width="3" stroke-linecap="round"/><path d="M106 8q3 12 15 15-12 3-15 15-3-12-15-15 12-3 15-15Z" fill="url(#p4f0V)"/>',
+'ai flashcards':'<rect x="22" y="25" width="83" height="63" rx="8" fill="url(#p4f0D)" transform="rotate(12 63 57)"/><rect x="22" y="25" width="83" height="63" rx="8" fill="url(#p4f0V)" transform="rotate(-12 63 57)"/><rect x="17" y="37" width="89" height="57" rx="8" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><circle cx="37" cy="61" r="13" fill="#ede9fe"/><text x="37" y="68" text-anchor="middle" font-size="21" font-weight="bold" fill="#7c3aed">?</text><path d="M58 55H94M58 66H89M30 82H92" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>',
+'ai mind maps':'<path d="M64 54L30 24M64 54L100 24M64 54L28 85M64 54L100 85" stroke="#b794ef" stroke-width="5" stroke-linecap="round"/><rect x="12" y="12" width="35" height="25" rx="8" fill="url(#p4f0W)" stroke="#a78bfa" stroke-width="2"/><rect x="82" y="12" width="35" height="25" rx="8" fill="url(#p4f0W)" stroke="#a78bfa" stroke-width="2"/><rect x="12" y="75" width="35" height="25" rx="8" fill="url(#p4f0W)" stroke="#a78bfa" stroke-width="2"/><rect x="82" y="75" width="35" height="25" rx="8" fill="url(#p4f0W)" stroke="#a78bfa" stroke-width="2"/><rect x="43" y="39" width="43" height="35" rx="10" fill="url(#p4f0D)"/><rect x="42" y="35" width="43" height="35" rx="10" fill="url(#p4f0V)"/><path d="M52 52H75M57 59H70" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M21 25H38M91 25H108M21 88H38M91 88H108" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/>',
+'blueprint generator':'<rect x="20" y="18" width="92" height="82" rx="7" fill="url(#p4f0D)"/><rect x="15" y="13" width="92" height="82" rx="7" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><rect x="25" y="24" width="72" height="17" rx="4" fill="url(#p4f0V)"/><path d="M30 32H56M74 32H91" stroke="#fff" stroke-width="3" stroke-linecap="round"/><rect x="25" y="46" width="72" height="39" rx="3" fill="#ede9fe"/><path d="M25 59H97M25 72H97M72 46V85" stroke="#a78bfa" stroke-width="2"/><path d="M33 52H57M33 65H61M33 78H53M79 52H91M79 65H91M79 78H91" stroke="#8b5cf6" stroke-width="2.5" stroke-linecap="round"/>',
+'remedial worksheets':'<path d="M28 18H83L99 34V101H28Z" fill="url(#p4f0D)"/><path d="M22 12H78L94 28V95H22Z" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><path d="M78 12V28H94Z" fill="#ede9fe" stroke="#b99bf3"/><path d="M34 36H76M34 48H80M34 60H70M34 73H68" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/><circle cx="90" cy="80" r="23" fill="url(#p4f0V)" stroke="#fff" stroke-width="2"/><path d="M78 81l8 8 15-17" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>',
+'automatic remarks':'<path d="M22 23H107Q115 23 115 31V82Q115 90 107 90H66L46 104V90H22Z" fill="url(#p4f0D)"/><path d="M16 17H103Q111 17 111 25V77Q111 85 103 85H63L43 99V85H16Q9 85 9 77V25Q9 17 16 17Z" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><path d="M25 45H95M25 56H85M25 67H73" stroke="#a78bfa" stroke-width="4" stroke-linecap="round"/><path d="M31 27l4 9 10 1-8 7 2 10-8-5-9 5 2-10-7-7 10-1Z" fill="url(#p4f0V)" transform="translate(58 -10) scale(.85)"/>',
+'ai feedback draft':'<path d="M24 15H93V100H24Z" fill="url(#p4f0D)"/><rect x="19" y="10" width="70" height="83" rx="6" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><circle cx="34" cy="29" r="5" fill="url(#p4f0V)"/><path d="M46 29H77M30 44H77M30 56H77M30 68H57" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/><path d="M67 65H111Q117 65 117 72V88Q117 94 111 94H89L79 103V94H67Q61 94 61 88V72Q61 65 67 65Z" fill="url(#p4f0V)"/><path d="M75 81l7 6 14-14" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+'ai control centre':'<rect x="16" y="18" width="99" height="84" rx="10" fill="url(#p4f0D)"/><rect x="12" y="13" width="99" height="84" rx="10" fill="url(#p4f0W)" stroke="#b99bf3" stroke-width="2"/><path d="M27 35H96M27 56H96M27 77H96" stroke="#c4a8f5" stroke-width="6" stroke-linecap="round"/><g fill="url(#p4f0V)" stroke="#fff" stroke-width="1.5"><circle cx="47" cy="35" r="10"/><circle cx="82" cy="56" r="10"/><circle cx="62" cy="77" r="10"/></g>',
 'content hub':'<path d="M18 37h39l10 12h43v49H18z" fill="url(#p4f0D)"/><path d="M18 33h39l10 12h43v46H18z" fill="url(#p4f0V)"/><path d="M29 52h69v30H29z" fill="url(#p4f0W)"/><path d="M38 62h50M38 71h35" stroke="#9333ea" stroke-width="3"/>',
 'schools':'<path d="M18 48L64 15l46 33v50H18z" fill="url(#p4f0D)"/><path d="M18 43L64 10l46 33v48H18z" fill="url(#p4f0V)"/><path d="M11 45L64 7l53 38" fill="none" stroke="#a855f7" stroke-width="7"/><path d="M28 52h18v18H28zM82 52h18v18H82zM54 65h20v26H54z" fill="url(#p4f0W)"/>',
 'assign students':'<rect x="14" y="19" width="43" height="35" rx="7" fill="url(#p4f0V)"/><rect x="71" y="65" width="43" height="35" rx="7" fill="url(#p4f0D)"/><path d="M36 54v28h29" fill="none" stroke="#7c3aed" stroke-width="9"/><path d="M58 70l15 12-15 12" fill="url(#p4f0V)"/><circle cx="35" cy="31" r="7" fill="#fff"/><path d="M23 47q12-17 24 0" fill="#fff"/><path d="M82 82l8 7 13-15" fill="none" stroke="#fff" stroke-width="5"/>',
@@ -67,7 +81,7 @@ const canonicalIconName=name=>({ 'learning resources':'learn','my progress':'pro
 const customPaths={
  'maths4physics':'M4 3h16v18H4z M7 8h4 M9 6v4 M14 8h3 M7 16h4 M14 14l3 4 M17 14l-3 4',
  'ai creations':'M4 5h7l2 3h7v12H4z M9 13h6 M9 16h5 M17 2l1 3 3 1-3 1-1 3-1-3-3-1 3-1z',
- 'ai teaching tools':'M3 4h18v13H3z M8 21h8 M12 17v4 M12 6l1.5 3.5 3.5 1.5-3.5 1.5L12 16l-1.5-3.5L7 11l3.5-1.5z',
+ 'ai teaching tools':'M3 8h18v12H3z M8 8V5h8v3 M3 13h18 M10 13v3h4v-3 M20 2v4 M18 4h4',
  'ai personal tutor':'M4 4h16v13H9l-5 4z M8 10l2 2 5-5 M17 7v5',
  'ai teaching assistant':'M3 4h18v13H3z M7 9h10 M7 13h8 M9 21h6 M12 17v4',
  'lesson planner':'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M7 14h4 M14 14h3 M7 17h4',
@@ -344,31 +358,65 @@ nextModules.admin.push(['Live Classroom','Host a roster-restricted poll.']);
 nextModules.teacher.push(['Live Classroom','Run a live poll.'],['Subscription','View plans and trial.'],['AI Feedback Draft','Draft feedback with teacher review.']);
 nextModules.toolkit.push(['AI Flashcards','Create revision flashcards.'],['AI Mind Maps','Draft concept hierarchy as text.'],['AI Feedback Draft','Draft academic feedback.'],['Live Classroom','Run a live classroom poll.']);
 const aiCatalog=[
- ['Learning support',[['AI Personal Tutor','Ask a curriculum question and get a guided explanation.'],['AI Creations','Review saved AI responses on this device.']]],
- ['Plan & create',[['AI Teaching Assistant','Concept explanations and teaching ideas.'],['Lesson Planner','Daily and weekly teaching plans.'],['Notes Generator','Structured chapter notes.'],['Presentation Draft','Slide-by-slide classroom draft.'],['Simulation Plan','Interactive experiment plan.'],['Diagram Plan','Labels and diagram instructions.'],['Formula Generator','Formula summaries.']]],
- ['Assessment & revision',[['Blueprint Generator','Design question and marks distribution.'],['Remedial Worksheets','Practice based on identified gaps.'],['AI Flashcards','Create revision flashcards.'],['AI Mind Maps','Draft a concept hierarchy.'],['Automatic Remarks','Draft teacher-reviewed remarks.'],['AI Feedback Draft','Draft academic feedback.']]],
- ['AI management',[['AI Control Centre','Provider settings and remaining requests.']]]
+ ['Learning support',[['AI Personal Tutor','Guided curriculum help'],['AI Creations','Saved AI responses']]],
+ ['Planning',[['AI Teaching Assistant','Concepts & teaching ideas'],['Lesson Planner','Daily & weekly lessons']]],
+ ['Materials',[['Notes Generator','Chapter notes'],['Presentation Draft','Slide-by-slide content'],['Simulation Plan','Interactive experiment ideas'],['Diagram Plan','Diagrams & labels'],['Formula Generator','Formula summaries'],['AI Flashcards','Quick recall cards'],['AI Mind Maps','Concept hierarchies']]],
+ ['Assessment',[['Blueprint Generator','Marks & question distribution'],['Remedial Worksheets','Target learning gaps']]],
+ ['Feedback',[['Automatic Remarks','Teacher-reviewed remarks'],['AI Feedback Draft','Academic feedback']]],
+ ['Management',[['AI Control Centre','AI settings & request usage']]]
 ];
 const aiNames=new Set([...aiCatalog.flatMap(([,tools])=>tools.map(([n])=>n)),'Ask P4F','AI Student Insights','Multi-AI Engine']);
-function showAiTools(back=()=>render()){
+function showAiTools(back=()=>render(),state={category:'All',query:''}){
  const student=!admin&&!teacher;
  home.replaceChildren();home.classList.remove('studioHome');
  openSubsection(student?'AI Studio':'AI Teaching Tools',back);
- for(const [category,list] of aiCatalog){
-  if(student?category!=='Learning support':category==='Learning support'||(!admin&&category==='AI management'))continue;
-  const available=list.filter(([n])=>window.P4FNext?.has(n));
-  if(!available.length)continue;
-  const section=document.createElement('section');section.className='p4f-ai-group';
-  if(!student){const h=document.createElement('h3');h.textContent=category;section.append(h)}
-  const grid=document.createElement('div');grid.className='p4f-ai-grid';section.append(grid);
-  for(const [name,description] of available){
-   const b=document.createElement('button');b.type='button';b.className='p4f-ai-card';const art=document.createElement('span');drawSectionIcon(art,name);b.append(...art.childNodes);
-   const info=document.createElement('span'),label=document.createElement('strong'),small=document.createElement('small');label.textContent=name;small.textContent=description;info.append(label,small);b.append(info);
-   b.onclick=()=>{if(!window.p4fTools?.nextFeature(home,name,()=>showAiTools(back)))window.P4FUI.alert('Account tools are loading. Try again shortly.')};grid.append(b)
+ const catalog=aiCatalog.filter(([category])=>student?category==='Learning support':category!=='Learning support'&&(admin||category!=='Management'))
+  .map(([category,list])=>[category,list.filter(([name])=>window.P4FNext?.has(name))]).filter(([,list])=>list.length);
+ const workspace=document.createElement('div');workspace.className='p4f-ai-catalog'+(student?' p4f-ai-student':'');home.append(workspace);
+ const content=document.createElement('div');content.className='p4f-ai-catalog-content';
+ let search,clear,filters;
+ const categories=['All',...catalog.map(([name])=>name)];
+ if(!categories.includes(state.category))state.category='All';
+ if(!student){
+  const controls=document.createElement('div');controls.className='p4f-ai-controls';
+  const searchBox=document.createElement('div');searchBox.className='p4f-ai-search';
+  searchBox.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-5-5M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z"/></svg>';
+  search=document.createElement('input');search.type='search';search.placeholder='Find a teaching tool';search.setAttribute('aria-label','Find a teaching tool');search.value=state.query;
+  clear=document.createElement('button');clear.type='button';clear.className='p4f-ai-clear';clear.setAttribute('aria-label','Clear search');clear.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+  clear.onclick=()=>{state.query='';search.value='';renderCatalog();search.focus()};search.oninput=()=>{state.query=search.value;renderCatalog()};
+  searchBox.append(search,clear);controls.append(searchBox);
+  filters=document.createElement('div');filters.className='p4f-ai-filters';filters.setAttribute('role','group');filters.setAttribute('aria-label','Tool category');
+  for(const category of categories){
+   const b=document.createElement('button');b.type='button';b.textContent=category==='Management'?'Manage':category;b.dataset.category=category;b.onclick=()=>{state.category=category;renderCatalog()};filters.append(b)
   }
-  home.append(section)
+  controls.append(filters);workspace.append(controls);
  }
- window.scrollTo(0,0);
+ workspace.append(content);
+ function renderCatalog(){
+  const query=state.query.trim().toLowerCase();
+  if(clear)clear.hidden=!search.value;
+  if(filters)for(const button of filters.children)button.setAttribute('aria-pressed',String(button.dataset.category===state.category));
+  content.replaceChildren();
+  let count=0;
+  for(const [category,tools] of catalog){
+   if(state.category!=='All'&&category!==state.category)continue;
+   const available=tools.filter(([name,description])=>!query||(name+' '+description+' '+category).toLowerCase().includes(query));
+   if(!available.length)continue;
+   count+=available.length;
+   const section=document.createElement('section');section.className='p4f-ai-group';
+   if(!student&&state.category==='All'){const h=document.createElement('h3');h.textContent=category;section.append(h)}
+   const grid=document.createElement('div');grid.className='p4f-ai-grid';section.append(grid);
+   for(const [name,description] of available){
+    const b=document.createElement('button');b.type='button';b.className='p4f-ai-card';
+    const art=document.createElement('span');art.className='p4f-ai-art';art.setAttribute('aria-hidden','true');drawSectionIcon(art,name);b.append(art);
+    const info=document.createElement('span'),label=document.createElement('strong'),small=document.createElement('small');info.className='p4f-ai-info';label.textContent=name;small.textContent=description;info.append(label,small);b.append(info);
+    b.onclick=()=>{if(!window.p4fTools?.nextFeature(home,name,()=>showAiTools(back,state)))window.P4FUI.alert('Account tools are loading. Try again shortly.')};grid.append(b)
+   }
+   content.append(section)
+  }
+  if(!count){const empty=document.createElement('div');empty.className='p4f-ai-empty';empty.setAttribute('role','status');empty.textContent=catalog.length?'No matching teaching tools.':'Teaching tools are loading. Refresh and try again.';content.append(empty)}
+ }
+ renderCatalog();window.scrollTo(0,0);
 }
 function nextLevel(parent,key,routeFilter){
  const section=document.createElement('section');section.className='p4f-next-level';

@@ -59,12 +59,69 @@ function creations(p,ctx){
   }
  }search.oninput=render;render()
 }
+const teachingExamples={
+ assistant:'Explain Newton’s third law using everyday examples, misconceptions and a quick classroom activity.',
+ lesson:'Plan a 40-minute lesson on vectors with learning objectives, demonstration, guided practice and exit questions.',
+ notes:'Create structured notes on motion in a straight line, including definitions, formulas and solved examples.',
+ presentation:'Draft 8 classroom slides on sound waves, with diagrams, examples and a short recap.',
+ simulation:'Plan an interactive simulation of projectile motion, including adjustable variables, observations and questions.',
+ diagram:'Draft a labelled ray diagram plan for reflection from a plane mirror, with step-by-step drawing instructions.',
+ formulas:'Create a formula summary for kinematics with symbols, SI units and conditions of use.',
+ flashcards:'Create 12 question-and-answer flashcards on exponents and powers, from basic to applied.',
+ mindmap:'Draft a concept hierarchy for force and laws of motion, with related examples and connections.',
+ blueprint:'Draft a 20-mark assessment blueprint on vectors, balancing concept understanding and numerical application.',
+ remedial:'Create a remedial worksheet for confusion between distance and displacement, with worked examples and answers.',
+ remarks:'Draft constructive remarks for a learner who understands concepts but needs more numerical practice.',
+ evaluation:'Draft academic feedback for a learner who makes sign errors in vector components, with specific next steps.',
+ tutor:'Why do objects of different masses fall at the same rate in a vacuum? Explain with an example.'
+};
 async function ai(p,ctx,name){
- const student=ctx.role==='student',tool=aiTools[name],c=card(p),prompt=field(c,student?'Ask a curriculum question':'Topic / teaching instructions','textarea');prompt.maxLength=4000;
- const grade=student?null:choice(c,'Class',Array.from({length:12},(_,i)=>[String(i+1),'Class '+(i+1)]),'9'),lang=choice(c,'Language',[['English','English'],['Telugu','Telugu'],['Hindi','Hindi']],'English'),consent=E('label',null,'nl-muted'),accept=E('input');accept.type='checkbox';consent.append(accept,document.createTextNode(' Send this academic prompt to Gemini. Do not include names, contact information or confidential records.'));c.append(consent);
- const msg=status(c),out=E('div',null,'nl-answer'),actions=E('div',null,'nl-row');c.append(out,actions);
- const button=B(student?'Ask tutor':'Generate draft',async()=>{if(!prompt.value.trim()||!accept.checked){msg.textContent='Enter a topic and confirm AI processing.';return}button.disabled=true;out.textContent='';actions.replaceChildren();msg.textContent='Generating…';try{const token=await ctx.account.getIdToken();const response=await fetch('https://physics4fun-paper-api.vercel.app/api/generate',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({mode:student?'tutor':'teaching-tool',tool,prompt:prompt.value.trim(),grade:student?String(ctx.profile.grade):grade.value,language:lang.value}),signal:AbortSignal.timeout(160000)});const result=await response.json();if(!response.ok||typeof result.text!=='string')throw Error(result.error||'AI unavailable');if(!p.isConnected||!ctx.current())return;out.textContent=result.text;msg.textContent='AI draft · Verify facts, answers and calculations.';const entry={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name,at:Date.now(),text:result.text};const saveButton=B('Save to AI Creations',()=>{if(saveAiDraft(ctx,entry)){saveButton.disabled=true;saveButton.textContent='Saved to AI Creations';msg.textContent='Saved privately on this device.'}else msg.textContent='Could not save. Download the text or remove an older creation.'},true);if(!student&&saveAiDraft(ctx,entry)){saveButton.disabled=true;saveButton.textContent='Saved to AI Creations';msg.textContent+=' Saved on this device.'}else if(!student)msg.textContent+=' Device storage unavailable or library full; download the text.';actions.append(saveButton);actions.append(B('Copy',()=>navigator.clipboard?.writeText(result.text).catch(()=>{msg.textContent='Clipboard unavailable; select the result manually.'}),true),B('Download text',()=>download(tool+'.txt',result.text),true),B('Read aloud',()=>{if(!speak(result.text,{English:'en-IN',Telugu:'te-IN',Hindi:'hi-IN'}[lang.value]))msg.textContent='Speech is unavailable.'},true));if(!student)ctx.record('generation',{title:name,format:'Teaching tool',count:0})}catch(e){msg.textContent=e.message||'AI temporarily unavailable.'}finally{button.disabled=false}});c.insertBefore(button,msg);
- c.append(E('small',student?'Learning guidance, not an authoritative answer key. Student AI requires administrator activation on the existing API.':'Uses your existing shared Gemini allowance. AI output is a teacher-reviewed text draft, not an automatically published resource.','nl-muted'));
+ const student=ctx.role==='student',tool=aiTools[name];
+ p.className+=' nl-ai-workbench';
+ const c=card(p);c.className+=' nl-ai-form';
+ const setup=E('div',null,'nl-ai-settings');c.append(setup);
+ const grade=student?null:choice(setup,'Class',Array.from({length:12},(_,i)=>[String(i+1),'Class '+(i+1)]),'9');
+ const lang=choice(setup,'Language',[['English','English'],['Telugu','Telugu'],['Hindi','Hindi']],'English');
+ const prompt=field(c,student?'Your question':'Topic & instructions','textarea');prompt.maxLength=4000;prompt.rows=5;
+ prompt.placeholder=student?'Type your curriculum question…':'Enter the topic, learning goal and any specific requirements…';
+ const extras=E('div',null,'nl-ai-extras'),count=E('small','0 / 4000','nl-muted');
+ const updateCount=()=>{count.textContent=prompt.value.length+' / 4000'};
+ prompt.oninput=updateCount;
+ const example=B('Use example',()=>{prompt.value=teachingExamples[tool]||'';updateCount();prompt.focus?.()},true);
+ extras.append(example,count);c.append(extras);
+ const consent=E('label',null,'nl-ai-consent'),accept=E('input');accept.type='checkbox';
+ consent.append(accept,E('span','Send this academic prompt to Gemini. Do not include personal or confidential information.'));c.append(consent);
+ const msg=E('p','','nl-ai-status');msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');
+ const resultPanel=card(p);resultPanel.className+=' nl-ai-result';resultPanel.hidden=true;
+ const resultHead=E('div',null,'nl-ai-result-head'),heading=E('h3','Generated draft'),saved=E('small','','nl-ai-save-state');resultHead.append(heading,saved);
+ const out=E('div',null,'nl-answer'),actions=E('div',null,'nl-ai-actions'),resultMsg=E('p','','nl-ai-status');
+ resultMsg.setAttribute('role','status');resultMsg.setAttribute('aria-live','polite');
+ resultPanel.append(resultHead,out,actions,resultMsg);
+ const button=B(student?'Ask tutor':'Generate draft',async()=>{
+  if(button.disabled)return;
+  const value=prompt.value.trim();
+  if(!value||!accept.checked){msg.textContent=!value?'Enter a topic or question first.':'Confirm AI processing before generating.';(!value?prompt:accept).focus?.();return}
+  button.disabled=true;button.textContent='Generating…';c.setAttribute('aria-busy','true');msg.textContent='Preparing your draft…';
+  const language=lang.value,selectedGrade=student?String(ctx.profile.grade):grade.value;
+  try{
+   const token=await ctx.account.getIdToken();
+   const response=await fetch('https://physics4fun-paper-api.vercel.app/api/generate',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({mode:student?'tutor':'teaching-tool',tool,prompt:value,grade:selectedGrade,language}),signal:AbortSignal.timeout(160000)});
+   const result=await response.json();
+   if(!response.ok||typeof result.text!=='string'||!result.text.trim())throw Error(result.error||'AI unavailable. Try again shortly.');
+   if(!p.isConnected||!ctx.current())return;
+   out.textContent=result.text;actions.replaceChildren();resultPanel.hidden=false;saved.textContent='';
+   msg.textContent='';resultMsg.textContent='Review facts, answers and calculations before use.';
+   const entry={id:globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2),name,at:Date.now(),text:result.text};
+   const markSaved=()=>{saveButton.disabled=true;saveButton.textContent='Saved to AI Creations';saved.textContent='Saved on this device'};
+   const saveButton=B('Save to AI Creations',()=>{if(saveAiDraft(ctx,entry)){markSaved();resultMsg.textContent='Saved privately on this device.'}else resultMsg.textContent='Could not save. Download the draft or remove an older creation.'},true);
+   if(!student&&saveAiDraft(ctx,entry))markSaved();
+   else if(!student)resultMsg.textContent+=' Device storage unavailable or library full; download the text.';
+   actions.append(saveButton,B('Copy',async()=>{try{await navigator.clipboard.writeText(result.text);resultMsg.textContent='Copied.'}catch{resultMsg.textContent='Clipboard unavailable; select the result manually.'}},true),B('Download text',()=>download(tool+'.txt',result.text),true),B('Read aloud',()=>{if(!speak(result.text,{English:'en-IN',Telugu:'te-IN',Hindi:'hi-IN'}[language]))resultMsg.textContent='Speech is unavailable.'},true));
+   if(!student)ctx.record('generation',{title:name,format:'Teaching tool',count:0});
+  }catch(e){if(p.isConnected&&ctx.current())msg.textContent=e.message||'AI temporarily unavailable.'}
+  finally{button.disabled=false;button.textContent=student?'Ask tutor':'Generate draft';c.setAttribute('aria-busy','false')}
+ });
+ button.className+=' nl-ai-generate';c.append(button,msg,E('small',student?'Student AI requires administrator activation. Verify AI-generated explanations.':'Uses your shared Gemini allowance. Outputs are text drafts for teacher review.','nl-muted'));
 }
 function subscription(p,ctx){const c=card(p,'Plans'),g=E('div',null,'nl-grid');c.append(g);for(const [name,price,desc] of [['Free','₹0','Existing learning tools'],[ctx.role==='student'?'Student Pro':'Teacher Pro',ctx.role==='student'?'₹149 / month':'₹299 / month','Proposed premium plan · Payments not enabled']]){const n=card(g,name);n.append(E('strong',price,'nl-big'),E('p',desc))}const s=status(c);(async()=>{try{const {fs,db,uid}=ctx,ref=fs.doc(db,'subscriptions',uid),snap=await fs.getDoc(ref);if(!ctx.current()||!p.isConnected)return;if(snap.exists()){const data=snap.data(),end=data.startedAt?.toMillis()+data.trialDays*86400000;s.textContent=end>Date.now()?'Trial ends '+new Date(end).toLocaleDateString('en-IN'):'Trial expired; free access remains.'}else{const b=B('Start 7-day trial',async()=>{b.disabled=true;try{await fs.setDoc(ref,{status:'trial',trialDays:7,startedAt:fs.serverTimestamp()});s.textContent='7-day trial recorded. No payment or automatic renewal.'}catch(e){s.textContent='Unable to start trial. Check account access.';b.disabled=false}});c.append(b);s.textContent='Free plan · No card required.'}}catch{s.textContent='Subscription status unavailable.'}})()}
 function offline(p,ctx){const c=card(p,'Offline learning pack'),topics=C.recommended([],ctx.profile.grade);c.append(E('p','Download a self-contained starter formula and numerical practice pack. It can be opened without internet.'),B('Download practice pack',()=>{const questions=topics.map(t=>C.question(t.id,C.day()));download('Physics4Fun-offline-pack.txt',topics.map(t=>t.name+'\n'+t.formula+'\n'+t.fact).join('\n\n')+'\n\nPractice\n'+questions.map((q,i)=>(i+1)+'. '+q.prompt).join('\n')+'\n\nAnswers\n'+questions.map((q,i)=>(i+1)+'. '+q.solution+' '+q.unit).join('\n'))}));}
