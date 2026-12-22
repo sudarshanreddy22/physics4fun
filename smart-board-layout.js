@@ -35,9 +35,47 @@
   const colorField=$('color'),widthField=$('width'),bg=$('bg'),swatches=document.querySelector('.swatches');
   const presets=make('div','studioPresets'),dock=make('div','studioWritingDock'),row=make('div','studioInkRow'),pages=make('div','studioPagesRow');
   const statusBar=$('status');header.append(statusBar);
-  footer.replaceChildren(dock,pages);dock.append(presets,row);row.append(swatches,colorField,widthField,bg);pages.append(pagebar);
+  footer.replaceChildren(dock,pages);dock.append(presets,row);pages.append(pagebar);
   for(const k of ['prev','next','add','zoomout','zoomin'])newIcon($(k),k);
-  pagebar.classList.add('studioPageBar');
+  pagebar.classList.add('studioPageBar');footer.classList.add('studioCompactDock');
+
+  // Non-modal, anchored colour and zoom panels keep every original input and event handler.
+  let openPanel=null;
+  function closePanel(focus=false){
+    if(!openPanel)return;const previous=openPanel;openPanel=null;previous.panel.hidden=true;previous.trigger.setAttribute('aria-expanded','false');if(focus)previous.trigger.focus()
+  }
+  function positionPanel(){
+    if(!openPanel)return;
+    const {panel,trigger}=openPanel,anchor=trigger.getBoundingClientRect(),base=footer.getBoundingClientRect(),width=panel.offsetWidth;
+    const left=Math.max(6,Math.min(window.innerWidth-width-6,anchor.left+anchor.width/2-width/2));panel.style.left=(left-base.left)+'px'
+  }
+  function togglePanel(record){
+    if(openPanel===record){closePanel(true);return}
+    closePanel();openPanel=record;record.trigger.setAttribute('aria-expanded','true');record.panel.hidden=false;positionPanel()
+  }
+  function popover(id,title,trigger){
+    const panel=make('section','studioDockPopover'),head=make('div','studioDockPopoverHead'),heading=make('strong','',title),content=make('div','studioDockPopoverBody');
+    panel.id=id;panel.hidden=true;panel.setAttribute('role','group');panel.setAttribute('aria-label',title);heading.id=id+'-heading';panel.setAttribute('aria-labelledby',heading.id);
+    const close=button(head,'Close '+title,()=>closePanel(true),'studioDockClose');close.textContent='×';head.prepend(heading);panel.append(head,content);footer.append(panel);
+    const record={panel,content,heading,trigger};trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',id);trigger.onclick=()=>togglePanel(record);return record
+  }
+  const paletteToggle=button(row,'Choose ink colour and width',()=>{},'studioDockTool');newIcon(paletteToggle,'palette');
+  const palette=popover('studio-ink-palette','Ink palette',paletteToggle);
+  const paletteTitle=palette.heading;
+  swatches.classList.add('studioPaletteSwatches');palette.content.append(swatches);
+  const paletteField=(label,control)=>{const l=make('label','studioPaletteField'),name=make('span','',label);l.append(name,control);palette.content.append(l);return l};
+  paletteField('Custom colour',colorField);
+  const widthGroup=make('div','studioStrokeWidth');widthGroup.append(widthField);paletteField('Thickness',widthGroup);
+  paletteField('Board background',bg);
+  const zoomToggle=button(pagebar,'Zoom options',()=>{},'studioZoomToggle');zoomToggle.textContent='100%';
+  const zoomPopup=popover('studio-zoom-panel','Zoom',zoomToggle);zoomPopup.panel.classList.add('studioZoomPopover');
+  const zoomControls=make('div','studioZoomControls');zoomControls.append($('zoomout'),$('reset'),$('zoomin'));zoomPopup.content.append(zoomControls);
+  $('reset').setAttribute('aria-label','Reset zoom to 100%');$('reset').title='Reset zoom to 100%';
+  const syncZoom=()=>{const text=$('reset').textContent||'100%';if(zoomToggle.textContent!==text)zoomToggle.textContent=text;zoomToggle.setAttribute('aria-label','Zoom '+text+' · open controls')};
+  if(typeof MutationObserver==='function')new MutationObserver(syncZoom).observe($('reset'),{childList:true,characterData:true,subtree:true});syncZoom();
+  document.addEventListener('pointerdown',e=>{if(openPanel&&!openPanel.panel.contains(e.target)&&!openPanel.trigger.contains(e.target)&&!presets.contains(e.target))closePanel()},true);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openPanel&&!document.querySelector('dialog[open]')){closePanel(true);e.preventDefault()}});
+  if(typeof MutationObserver==='function')new MutationObserver(()=>{if(body.classList.contains('next-focus')||!document.documentElement.classList.contains('sb-authorized'))closePanel()}).observe(body,{attributes:true,attributeFilter:['class']});
   const objectBar=P4FBoardSelection.toolbar;footer.before(objectBar);
   for(const b of objectBar.querySelectorAll('button')){let key={'Smaller':'objSmaller','Larger':'objLarger','Rotate 15°':'objRotate','Size, colours & appearance':'objStyle','Layer order':'objLayer','Duplicate':'objCopy','Lock diagram':'objLock','Unlock diagram':'objUnlock','Delete diagram':'objTrash','Deselect':'deselect','Label diagram':'objLabel','Colour Indian states':'objMap','Edit mind map':'mindMap','3D view':'obj3D'}[b.title];newIcon(b,key||'more')}
   // Every user has two local writing presets, with explicit fallback switching.
@@ -46,20 +84,20 @@
   let settings=clone(defaults);try{const data=JSON.parse(localStorage.getItem(presetKey)||'null');if(data){for(const k of ['thin','thick']){let v=data[k];if(v&&/^#[0-9a-f]{6}$/i.test(v.color)&&Number.isFinite(v.width))settings[k]={color:v.color,width:Math.max(1,Math.min(35,v.width))}}settings.active=data.active==='thick'?'thick':'thin';for(const k of ['pressure','alternate','penOnly'])if(typeof data[k]==='boolean')settings[k]=data[k]}}catch{}
   const persist=()=>{try{localStorage.setItem(presetKey,JSON.stringify(settings))}catch{}};
   const presetButtons={};
-  for(const [key,label] of [['thin','Thin tip'],['thick','Thick tip']]){const b=button(presets,label,()=>activate(key),'studioPreset');presetButtons[key]=b}
-  const widthValue=make('span','studioWidthValue');widthField.step='.5';widthField.after(widthValue);
+  for(const [key,label] of [['thin','Thin tip'],['thick','Thick tip']]){const b=button(presets,label,()=>{const same=settings.active===key&&tool==='pen';activate(key);if(same){if(openPanel!==palette)togglePanel(palette);else closePanel(true)}else if(openPanel===zoomPopup)closePanel()},'studioPreset');presetButtons[key]=b}
+  const widthValue=make('span','studioWidthValue');widthField.step='.5';widthGroup.append(widthValue);
   function updatePresets(){
-    for(const [k,b] of Object.entries(presetButtons)){let p=settings[k],label=k==='thin'?'Thin tip':'Thick tip';b.classList.toggle('active',settings.active===k);b.setAttribute('aria-pressed',String(settings.active===k));b.title=label+' · '+p.width+' px';b.innerHTML='<span class="presetNib" style="--ink:'+p.color+';--thick:'+Math.min(10,p.width)+'px">'+window.P4FBoardIcons.penTip(p.color,k==='thick')+'<i></i></span><span><strong>'+label+'</strong><small>'+p.width+' px</small></span>'}
-    colorField.value=settings[settings.active].color;widthField.value=settings[settings.active].width;widthValue.textContent=settings[settings.active].width+' px'
+    for(const [k,b] of Object.entries(presetButtons)){let p=settings[k],label=k==='thin'?'Thin tip':'Thick tip';b.classList.toggle('active',settings.active===k);b.setAttribute('aria-pressed',String(settings.active===k));b.title=label+' · '+p.width+' px · tap again to edit';b.setAttribute('aria-label',label+', '+p.width+' pixels, '+p.color);b.innerHTML='<span class="presetNib" style="--ink:'+p.color+';--thick:'+Math.min(10,p.width)+'px">'+window.P4FBoardIcons.penTip(p.color,k==='thick')+'<i></i></span><span class="presetCaption"><strong>'+(k==='thin'?'Thin':'Thick')+'</strong><small>'+p.width+' px</small></span>'}
+    colorField.value=settings[settings.active].color;widthField.value=settings[settings.active].width;widthValue.textContent=settings[settings.active].width+' px';paletteTitle.textContent=(settings.active==='thin'?'Thin tip':'Thick tip')+' colours';for(const b of swatches.children)b.setAttribute('aria-pressed',String(b.dataset.ink===settings[settings.active].color))
   }
   function activate(k){settings.active=k;if(tool!=='pen')choose('pen');updatePresets();persist()}
   function setColor(value){settings[settings.active].color=value;if(!['pen','highlight'].includes(tool))choose('pen');updatePresets();persist()}
   colorField.oninput=()=>setColor(colorField.value);widthField.oninput=()=>{settings[settings.active].width=Number(widthField.value);updatePresets();persist()};
-  swatches.replaceChildren();for(const value of ['#111827','#ffffff','#6d28d9','#2059c9','#d93647','#ef8c24','#0d9488','#16a34a','#db2777','#f8ce39']){let b=button(swatches,'Ink '+value,()=>setColor(value),'studioInk');b.style.background=value;b.innerHTML=''}
+  swatches.replaceChildren();for(const [label,value] of [['Black','#111827'],['White','#ffffff'],['Violet','#6d28d9'],['Blue','#2059c9'],['Red','#d93647'],['Orange','#ef8c24'],['Teal','#0d9488'],['Green','#16a34a'],['Pink','#db2777'],['Yellow','#f8ce39']]){const b=button(swatches,label+' ink',()=>{setColor(value);closePanel()},'studioInk');b.dataset.ink=value;b.style.background=value;b.textContent=''}
   updatePresets();
   const penSettings=make('dialog','studioDialog studioPenSettings');body.append(penSettings);
   paths.settings='M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2 2m8.8 8.8 2 2M18.4 5.6l-2 2M7.6 16.4l-2 2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z';
-  const ps=button(presets,'Stylus settings',openPenSettings);newIcon(ps,'settings');
+  const ps=button(palette.content,'Stylus settings',()=>{closePanel();openPenSettings()},'studioDockSettings');ps.innerHTML=window.P4FBoardIcons.svg('settings')+'<span>Stylus settings</span>';
   function openPenSettings(){
     penSettings.replaceChildren(P4FBoardPopups.header(penSettings,'Stylus and writing','studioDialogHead'));
     for(const [key,label] of [['thin','Normal / thin tip'],['thick','Alternate / thick tip']]){
@@ -113,7 +151,7 @@
   };
   function finish(e,aborted=false){const wasPinch=!!pinch;touches.delete(e.pointerId);if(wasPinch){if(touches.size<2)pinch=null;if(!touches.size){suppressTouch=false;activePointer=null;activeType=''}return}if(suppressTouch){if(!touches.size){suppressTouch=false;activePointer=null;activeType=''}return}if(e.pointerId!==activePointer)return;if(aborted)cancel(e);else up(e);activePointer=null;activeType=''}
   c.onpointerup=e=>finish(e);c.onpointercancel=e=>finish(e,true);c.addEventListener('lostpointercapture',e=>{if(activePointer===e.pointerId)finish(e,true)});
-  const updateDock=()=>body.style.setProperty('--studio-dock-height',footer.offsetHeight+'px');
+  const updateDock=()=>{body.style.setProperty('--studio-dock-height',footer.offsetHeight+'px');positionPanel()};
   if('ResizeObserver' in window)new ResizeObserver(updateDock).observe(footer);
   addEventListener('resize',updateDock);updateDock();
   // Tool icons that were added dynamically by file and object dialogs reuse the new palette.

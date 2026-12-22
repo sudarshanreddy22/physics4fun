@@ -22,5 +22,5 @@ test('the left toolbar remains a single vertical column on every screen size',()
  assert.match(css,/--studio-rail:58px/);assert.match(css,/--studio-rail:54px/);
  assert.match(css,/@media\(max-height:470px\)/);assert.match(css,/overflow-x:hidden/);
  assert.match(css,/\.sb-tool-grid\{display:grid;grid-template-columns:repeat\(2,/);
- assert.match(html,/smart-board-toolbar\.css\?v=single-column1/);
+ assert.match(html,/smart-board-toolbar\.css\?v=single-column2/);
 });

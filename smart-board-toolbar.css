@@ -73,3 +73,58 @@ body.sb-compact-tools .fastInkCanvas{will-change:contents;pointer-events:none!im
 }
 @media(min-width:1050px){body.sb-compact-tools.sb-notes-open:not(.next-focus) .sb-tool-drawer{max-width:calc(100vw - var(--sb-notes-width) - var(--studio-rail) - 20px)}}
 @media print{.sb-tool-drawer,.studioRail,.studioCollapse{display:none!important}}
+
+/* Bottom dock: two live stylus presets, one colour palette, page navigation and zoom.
+   Full colour/width/background controls are inside a non-modal anchored panel. */
+body.sb-compact-tools footer.studioCompactDock{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px;padding:4px 6px;overflow:visible}
+body.sb-compact-tools .studioCompactDock .studioWritingDock{flex:0 0 auto;flex-wrap:nowrap;gap:4px}
+body.sb-compact-tools .studioCompactDock .studioPresets{gap:3px}
+body.sb-compact-tools .studioCompactDock .studioPreset{min-height:34px;gap:4px;padding:3px 6px;border-color:var(--sb-tool-line);border-radius:7px}
+body.sb-compact-tools .studioCompactDock .studioPreset.active{border-color:#8b5cf6;background:var(--sb-tool-light);box-shadow:inset 0 0 0 1px #8b5cf6}
+body.sb-compact-tools .studioCompactDock .presetNib{width:23px}
+body.sb-compact-tools .studioCompactDock .presetNib svg{width:22px;height:22px}
+body.sb-compact-tools .studioCompactDock .presetNib i{max-width:19px}
+body.sb-compact-tools .studioCompactDock .studioPagesRow{width:auto;border-top:0;border-left:1px solid var(--sb-tool-line);padding:0 0 0 3px;flex:0 0 auto}
+body.sb-compact-tools .studioCompactDock .studioPageBar{gap:2px}
+body.sb-compact-tools .studioCompactDock .studioPageBar #page{min-width:30px;font-size:11px;white-space:nowrap}
+body.sb-compact-tools .studioCompactDock :is(.studioPageBar,.studioInkRow,.studioZoomControls) .iconButton{width:32px!important;height:32px!important;min-height:32px!important;flex:0 0 32px!important;display:grid;place-items:center}
+body.sb-compact-tools .studioCompactDock .studioDockTool{border:1px solid var(--sb-tool-line)!important;background:#fff!important;border-radius:7px!important}
+body.sb-compact-tools .studioCompactDock .studioDockTool svg{width:22px!important;height:22px!important}
+body.sb-compact-tools .studioCompactDock :is(.studioDockTool,.studioZoomToggle)[aria-expanded=true]{color:var(--sb-tool-deep)!important;border-color:#8b5cf6!important;background:var(--sb-tool-light)!important}
+body.sb-compact-tools .studioZoomToggle{min-height:32px;min-width:45px;padding:4px 5px;font-size:11px;font-weight:700;border:1px solid var(--sb-tool-line);border-radius:7px}
+.studioDockPopover{position:absolute;z-index:10;bottom:calc(100% + 8px);left:0;width:min(300px,calc(100vw - 14px));max-height:calc(100dvh - var(--studio-dock-height,40px) - 24px);overflow:auto;overscroll-behavior:contain;background:#fff;color:var(--sb-tool-deep);border:1px solid var(--sb-tool-line);border-radius:11px;box-shadow:0 6px 22px #2e10652b;text-align:left}
+.studioDockPopover[hidden]{display:none!important}
+.studioDockPopoverHead{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;min-height:38px;background:var(--sb-tool-deep);color:white;font-size:13px}
+.studioDockClose{width:27px;height:27px;min-height:27px;padding:0;border:1px solid #fff6;border-radius:6px;background:#ffffff18;color:white;font:21px/1 system-ui}
+.studioDockPopoverBody{display:grid;gap:9px;padding:10px}
+body.sb-compact-tools .studioDockPopover .studioPaletteSwatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;justify-items:center;align-items:center}
+body.sb-compact-tools .studioDockPopover .studioPaletteSwatches .studioInk{width:32px;height:32px;min-height:32px;border:1px solid #c4b5fd;border-radius:50%;padding:0;box-shadow:none;margin:0}
+body.sb-compact-tools .studioDockPopover .studioPaletteSwatches .studioInk[aria-pressed=true]{outline:2px solid #6d28d9;outline-offset:2px}
+.studioPaletteField{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px;font-size:12px;font-weight:600;color:var(--sb-tool-deep)}
+.studioPaletteField #color{width:42px;height:32px;padding:3px;border:1px solid var(--sb-tool-line);border-radius:7px}
+.studioPaletteField #bg{min-width:116px;max-width:140px;padding:5px 8px;font-size:12px}
+.studioStrokeWidth{display:flex;align-items:center;gap:6px}
+.studioStrokeWidth #width{width:100px;accent-color:var(--sb-tool-violet);margin:0}
+.studioStrokeWidth .studioWidthValue{min-width:36px;text-align:right}
+.studioDockSettings{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:650;min-height:33px;padding:5px;border:1px solid var(--sb-tool-line);border-radius:7px}
+.studioDockSettings svg{width:18px;height:18px}
+.studioZoomPopover{width:min(180px,calc(100vw - 14px))}
+.studioZoomControls{display:flex;align-items:center;justify-content:center;gap:8px}
+.studioZoomControls #reset{min-width:48px;height:32px;min-height:32px;padding:4px;font-size:12px;font-weight:650}
+@media(max-width:560px){
+ body.sb-compact-tools .studioCompactDock{gap:2px;padding:3px 4px}
+ body.sb-compact-tools .studioCompactDock .studioPreset{width:33px;height:33px;min-height:33px;padding:2px;gap:0}
+ body.sb-compact-tools .studioCompactDock .presetCaption{display:none}
+ body.sb-compact-tools .studioCompactDock .studioPageBar{gap:1px}
+ body.sb-compact-tools .studioCompactDock :is(.studioPageBar,.studioInkRow) .iconButton{width:28px!important;height:31px!important;min-height:31px!important;flex-basis:28px!important}
+ body.sb-compact-tools .studioCompactDock .studioZoomToggle{min-width:39px;min-height:31px;padding:3px}
+ body.sb-compact-tools .studioCompactDock .studioPageBar #page{min-width:25px;font-size:10px}
+ body.sb-compact-tools .studioCompactDock .studioPagesRow{padding-left:2px}
+}
+@media(max-width:350px){
+ body.sb-compact-tools .studioCompactDock .studioPageBar{gap:0}
+ body.sb-compact-tools .studioCompactDock .studioPreset{width:30px}
+ body.sb-compact-tools .studioCompactDock .studioPageBar .iconButton{width:26px!important;flex-basis:26px!important}
+ body.sb-compact-tools .studioCompactDock .studioZoomToggle{min-width:36px;font-size:10px}
+}
+@media print{.studioDockPopover{display:none!important}}
