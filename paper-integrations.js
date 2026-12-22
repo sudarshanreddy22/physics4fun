@@ -176,6 +176,36 @@
         }catch(e){finish(null,e.message||'Folder picker could not open.')}
       });
     }
+    function chooseFile({mimeTypes='image/png,image/jpeg,image/webp,application/json,application/octet-stream',maxBytes=5000000}={}){
+      expired();if(!accessToken)return Promise.reject(Error('Connect your Google Drive account first.'));
+      if(phase!=='connected')return Promise.reject(Error('Finish the current Google Drive action first.'));
+      const attempt=version,token=accessToken,p=g.google.picker;phase='choosing';error='';emit();
+      return new Promise((resolve,reject)=>{
+        picking={resolve,reject};let selected=false;
+        const finish=(value,message)=>{if(attempt!==version||!picking)return;picking=null;activePicker=null;phase='connected';error=message||'';emit();message?reject(Error(message)):resolve(value)};
+        try{
+          const view=new p.DocsView(p.ViewId.DOCS).setIncludeFolders(false).setMimeTypes(mimeTypes);
+          activePicker=new p.PickerBuilder().setOAuthToken(token).setDeveloperKey(config.apiKey).setAppId(config.projectNumber).setOrigin(location.origin).addView(view).setTitle('Choose a Smart Board file or image').setCallback(async data=>{
+            if(attempt!==version||!picking||selected)return;
+            if(data.action===p.Action.CANCEL){finish(null);return}
+            if(data.action!==p.Action.PICKED)return;
+            const item=data.docs?.[0];if(!item?.id){finish(null,'No file selected.');return}selected=true;
+            try{
+              const response=await fetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(item.id)+'?alt=media&supportsAllDrives=true',{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(60000)});
+              if(attempt!==version)return;
+              if(response.status===401){const message='Google access expired. Reconnect your account.';finish(null,message);clearToken('expired',message);return}
+              if(!response.ok)throw Error('Drive could not open the selected file (HTTP '+response.status+').');
+              if(Number(response.headers.get('content-length'))>maxBytes)throw Error('Selected file is too large.');
+              const chunks=[];let size=0;
+              if(response.body){const reader=response.body.getReader();try{while(true){const {done,value}=await reader.read();if(done)break;if(attempt!==version){await reader.cancel();return}size+=value.byteLength;if(size>maxBytes){await reader.cancel();throw Error('Selected file is too large.')}chunks.push(value)}}finally{reader.releaseLock()}}
+              else{const blob=await response.blob();if(blob.size>maxBytes)throw Error('Selected file is too large.');chunks.push(blob)}
+              const type=String(item.mimeType||response.headers.get('content-type')||'application/octet-stream').split(';')[0];
+              finish(new File(chunks,String(item.name||'Drive file'),{type}));
+            }catch(e){finish(null,e.message||'Drive file could not be read.')}
+          }).build();activePicker.setVisible(true);
+        }catch(e){finish(null,e.message||'File picker could not open.')}
+      })
+    }
     async function save(file){
       expired();if(!accessToken)await connect();
       if(!folder){const chosen=await chooseFolder();if(!chosen)return null}
@@ -193,7 +223,7 @@
       clear();
     }
     function dispose(){clearToken('disconnected','',false,false);listeners.clear()}
-    return {state,subscribe(fn){listeners.add(fn);fn(state());return ()=>listeners.delete(fn)},check,configure,configError,connect,chooseFolder,save,disconnect,dispose};
+    return {state,subscribe(fn){listeners.add(fn);fn(state());return ()=>listeners.delete(fn)},check,configure,configError,connect,chooseFolder,chooseFile,save,disconnect,dispose};
   }
   async function whatsapp(file,download){
     // A URL cannot preattach a local PDF. The native mobile share sheet can.
@@ -208,5 +238,3 @@
   }
   g.P4FIntegrations={createDriveSession,whatsapp};
 })(globalThis);
-
-

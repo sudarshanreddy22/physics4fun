@@ -144,7 +144,7 @@ function importLegacy(){
 }
 // The original file manager handles recycling. This hook also mirrors each committed
 // file change to the durable outbox and records delete/restore operations.
-window.P4FBoardWorkspace={filesChanged(next,previous){
+window.P4FBoardWorkspace={recordAction:track,filesChanged(next,previous){
  if(!ready)return;
  for(const [id,b] of Object.entries(next)){
   const old=previous[id];if(old===b)continue;

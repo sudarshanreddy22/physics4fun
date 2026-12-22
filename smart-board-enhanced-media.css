@@ -1,0 +1,38 @@
+body.sb-studio-layout dialog.studioMind{width:min(1020px,calc(100vw - 20px));}
+.mindStyleRow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.mindDesign{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,270px);gap:12px;align-items:start}
+.mindDesign .mindStage{min-height:340px;display:grid;place-items:center;overflow:hidden}
+.mindDesign .mindStage svg{width:100%;height: min(54dvh,470px);max-height:none;touch-action:none}
+.mindSettings{display:grid;gap:9px;min-width:0}
+.mindSettings .studioField,.mindStyleRow .studioField{display:grid;gap:4px;min-width:0;font-weight:650}
+.mindSettings textarea,.mindSettings select,.mindStyleRow select{width:100%}
+.mindNodeStyles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mindNodeStyles input[type=color]{width:100%;height:35px}
+.mindBranches{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.mindTip{color:#655778;font-size:11px;line-height:1.4}
+.mindActions{justify-content:flex-end;margin-top:12px}
+.mindStage [data-node]:focus-visible{outline:none;filter:drop-shadow(0 0 3px #eab308)}
+body.sb-studio-layout dialog.subjectLibrary{width:min(850px,calc(100vw - 20px))}
+.libTools,.libPager{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 10px}
+.libTools #libCount{margin-right:auto;color:#64557c;font-weight:600;font-size:12px}
+.libTools label{font-size:12px;display:flex;gap:5px;align-items:center}
+.libTools input{margin:0}
+.libPager{justify-content:center;margin:12px 0 0}
+.libPager[hidden]{display:none}
+body.sb-studio-layout dialog #libGrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));max-height:49dvh;gap:9px}
+body.sb-studio-layout dialog .diagramTile{min-height:124px;padding:7px!important;display:flex;justify-content:flex-start;gap:3px}
+.diagramThumb{display:grid;place-items:center;width:100%;height:79px;background:#faf8ff;border-radius:6px}
+.diagramThumb img{display:block;width:100%;height:100%;object-fit:contain}
+.diagramTile strong{font-size:11px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.diagramTile small{color:#74658d;font-size:10px}
+.libEmpty{grid-column:1/-1;color:#655778;text-align:center}
+.mediaDialog{width:min(470px,calc(100vw - 20px))}
+.mediaDialog .next-main{display:grid;gap:12px}
+.mediaDialog .mediaStatus{padding:10px;border:1px solid #ddd6fe;border-radius:8px;background:#f5f3ff;overflow-wrap:anywhere}
+.mediaDialog .mediaStatus strong,.mediaDialog .mediaStatus small{display:block}
+.mediaDialog .mediaStatus small{color:#655778;margin-top:4px}
+.mediaDialog .mediaActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.mediaDialog .mediaMessage{margin:0;min-height:18px;color:#655778;font-size:12px;overflow-wrap:anywhere}
+.mediaDialog .mediaSection{font-size:12px;font-weight:700;color:#4c1d95;margin:0}
+.mediaDialog .mediaNote{margin:0;font-size:12px;line-height:1.5;color:#655778}
+@media(max-width:680px){.mindDesign{grid-template-columns:1fr}.mindDesign .mindStage{min-height:180px}.mindDesign .mindStage svg{height:33dvh}.mindStyleRow{gap:5px}.mindSettings{grid-template-columns:1fr 1fr}.mindSettings>.studioField:first-child,.mindSettings>.studioField:nth-child(2),.mindBranches,.mindTip{grid-column:1/-1}.mindSettings textarea{min-height:56px}.mindBranches{grid-template-columns:repeat(4,minmax(0,1fr))}.mindBranches button{font-size:11px!important;padding:5px!important}.libTools{gap:5px}body.sb-studio-layout dialog #libGrid{grid-template-columns:repeat(auto-fill,minmax(103px,1fr));max-height:43dvh}}

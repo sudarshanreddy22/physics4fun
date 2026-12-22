@@ -82,6 +82,7 @@ const g={
  magic:path('m4 20 11-11 3 3L7 23z M17 2v5m-2.5-2.5h5 M6 3v6M3 6h6'),
  laser:path('m4 20 9-9 3 3-9 9z M14 2v4 M20 5l-3 3 M22 11h-4'),
  layers:layer,
+ drive:path('M9 3h6l7 12-3 6H5l-3-6z M9 3l7 12H2 M15 3 8 15m8 0h6M8 15l-3 6'),canva:rect(3,3,18,18,4)+path('M16 8.5a5 5 0 1 0 0 7 M17 5v4m-2-2h4'),
  files:folder+path('M6 4h9l3 3'),tools:path('M5 3l5 5-3 3-5-5a5 5 0 0 0 7 6l8 8a2 2 0 0 0 3-3l-8-8a5 5 0 0 0-6-6z'),
  teach:monitor+path('M6 8h12 M6 12h7'),view:path('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z')+circle(12,12,3)
 };

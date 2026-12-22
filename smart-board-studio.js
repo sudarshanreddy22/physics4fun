@@ -29,7 +29,7 @@
    const cm=i.colourMap||{};d.querySelectorAll('[fill],[stroke]').forEach(n=>['fill','stroke'].forEach(k=>{const v=n.getAttribute(k);if(Object.hasOwn(cm,v))n.setAttribute(k,color(cm[v],v))}));
    i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(d.documentElement))
  }
- function prepare(i,k){i.libraryDiagram=true;i.showLabels=false;refreshSource(i)}
+ function prepare(i,k){i.libraryDiagram=true;i.showLabels=window.P4FBoardLibraryLabels===true;refreshSource(i)}
  // Custom labels are stored as normalised coordinates; they survive move, zoom, resize and save.
  const priorPaint=paint;
  paint=function(i){
@@ -92,44 +92,57 @@
    }open(mapDlg);render()
  }
  const mapControl=selection.addControl('Colour Indian states','objMap',editStateMap);
- // Mind maps: editable tree with persistent node IDs, parent links, colour and position.
+ // Editable mind maps: design themes, live node labels, per-node formatting and layouts.
  const mindDlg=makeDialog('Mind map editor','studioMind');
- const nodeColors=['#6d28d9','#2563eb','#0891b2','#16a34a','#ea580c','#db2777','#a855f7','#0f766e'];
+ const M=window.P4FBoardMind;
  const uid=()=>crypto.randomUUID();
- function defaultMind(){let root=uid();return {nodes:[{id:root,parent:null,text:'Main idea',color:nodeColors[0],x:400,y:240},{id:uid(),parent:root,text:'Topic 1',color:nodeColors[1],x:145,y:110},{id:uid(),parent:root,text:'Topic 2',color:nodeColors[3],x:655,y:110},{id:uid(),parent:root,text:'Topic 3',color:nodeColors[4],x:655,y:365},{id:uid(),parent:root,text:'Topic 4',color:nodeColors[5],x:145,y:365}]}};
- function normalizeMind(model){
-   const nodes=Array.isArray(model?.nodes)?model.nodes.slice(0,35).filter(n=>n&&typeof n==='object').map((n,j)=>({id:String(n.id??'node-'+j).slice(0,100),parent:n.parent==null?null:String(n.parent).slice(0,100),text:String(n.text??'Untitled').slice(0,100),color:color(n.color),x:clamp(Number.isFinite(Number(n.x))?Number(n.x):400,76,724),y:clamp(Number.isFinite(Number(n.y))?Number(n.y):240,35,445)})):[];
-   if(!nodes.length)return defaultMind();const unique=new Map(nodes.map(n=>[n.id,n]));const data=[...unique.values()];data[0].parent=null;for(const n of data.slice(1)){let p=n.parent,visited=new Set([n.id]);while(p&&unique.has(p)&&!visited.has(p)){visited.add(p);p=unique.get(p).parent}if(!n.parent||!unique.has(n.parent)||visited.has(p))n.parent=data[0].id}
-   return {nodes:data,layout:['Radial','Tree','Timeline','Flowchart','Fishbone','Concept map'].includes(model?.layout)?model.layout:'Radial'}
- }
- function mindBody(m,selectionId=null){
-   const nodes=normalizeMind(m).nodes,lookup=new Map(nodes.map(n=>[n.id,n]));let edges='',cards='';
-   for(const n of nodes){const p=lookup.get(n.parent);if(p){const mid=(n.x+p.x)/2;edges+='<path d="M'+p.x+' '+p.y+' C'+mid+' '+p.y+' '+mid+' '+n.y+' '+n.x+' '+n.y+'" fill="none" stroke="'+color(n.color)+'" stroke-width="4" opacity=".65" stroke-linecap="round"/>'}}
-   for(const n of nodes){
-     const root=n.parent==null,w=root?174:144,h=root?70:57,fill=color(n.color);
-     const lines=[],words=String(n.text||'Untitled').slice(0,100).split(/\s+/);let line='';for(const word of words){if(line&&line.length+word.length>19){lines.push(line);line=word}else line+=(line?' ':'')+word}if(line)lines.push(line);
-     const shown=lines.slice(0,3);if(lines.length>3)shown[2]=shown[2].slice(0,16)+'…';
-     cards+='<g data-node="'+esc(n.id)+'" transform="translate('+n.x+' '+n.y+')"><rect x="'+(-w/2+2)+'" y="'+(-h/2+5)+'" width="'+w+'" height="'+h+'" rx="14" fill="#1b1440" opacity=".12"/><rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" rx="14" fill="'+(root?fill:'#ffffff')+'" stroke="'+(n.id===selectionId?'#f59e0b':fill)+'" stroke-width="'+(n.id===selectionId?4:2.5)+'"/>'+(root?'':'<rect x="'+(-w/2+8)+'" y="'+(-h/2+10)+'" width="6" height="'+(h-20)+'" rx="3" fill="'+fill+'"/>')+shown.map((t,j)=>'<text x="0" y="'+(5+(j-(shown.length-1)/2)*16)+'" text-anchor="middle" font-family="system-ui,sans-serif" font-size="'+(root?16:14)+'" font-weight="600" fill="'+(root?'#fff':'#2d2450')+'">'+esc(t)+'</text>').join('')+'</g>';
-   }return edges+cards
- }
  const mindIcon=selection.addControl('Edit mind map','mindMap',i=>{if(i.mindMap)editMind(i);else status('Select a mind map to edit it')});
  function editMind(existing=null){
    if(existing?.locked)return status('Unlock the mind map to edit it');
-   let model=existing?normalizeMind(existing.mindMap):defaultMind(),active=model.nodes[0].id;model.layout??='Radial';
+   const owner=board,page=p();let model=existing?M.normalize(existing.mindMap):M.arrange(M.initial()),active=model.nodes[0].id,lastTap={id:null,time:0};
    mindDlg.replaceChildren(P4FBoardPopups.header(mindDlg,'Mind map editor','studioDialogHead'));
-   const stage=elem('div','mindStage');mindDlg.append(stage);
-   const edits=elem('div','studioFormRow');mindDlg.append(edits);let text=input(edits,'Node label','text','',{maxLength:100}),colour=input(edits,'Branch colour','color','#6d28d9');let activeName=elem('span','nodeType','');edits.append(activeName);const layoutLabel=elem('label','studioField','Layout'),layoutSelect=elem('select');for(const name of ['Radial','Tree','Timeline','Flowchart','Fishbone','Concept map'])layoutSelect.add(new Option(name,name));layoutSelect.value=model.layout;layoutLabel.append(layoutSelect);edits.append(layoutLabel);layoutSelect.onchange=()=>{model.layout=layoutSelect.value;arrange();render()};
-   const controls=elem('div','studioActions');mindDlg.append(controls);
+   const layout=elem('div','mindDesign'),stage=elem('div','mindStage'),panel=elem('div','mindSettings'),global=elem('div','mindStyleRow'),actions=elem('div','studioActions mindActions');
+   mindDlg.append(global,layout,actions);layout.append(stage,panel);
+   function selectField(parent,label,options,value,fn){const l=elem('label','studioField',label),s=elem('select');for(const o of options)s.add(new Option(o,o));s.value=value;l.append(s);parent.append(l);s.onchange=()=>fn(s.value);return s}
+   selectField(global,'Theme',Object.keys(M.themes),model.theme,v=>{M.recolor(model,v);render()});
+   selectField(global,'Layout',M.layouts,model.layout,v=>{model.layout=v;M.arrange(model);render()});
+   selectField(global,'Connectors',M.connectors,model.connector,v=>{model.connector=v;render()});
    const selectedNode=()=>model.nodes.find(n=>n.id===active)||model.nodes[0];
-   btn(controls,'+ Main branch',()=>addNode(model.nodes[0].id));btn(controls,'+ Child branch',()=>addNode(selectedNode().id));
-   const del=btn(controls,'Delete branch',async()=>{let n=selectedNode();if(!n.parent)return;const remove=new Set([n.id]);let more=true;while(more){more=false;for(const k of model.nodes)if(remove.has(k.parent)&&!remove.has(k.id)){remove.add(k.id);more=true}}if(remove.size>1&&!await P4FBoardPopups.confirm({title:'Delete branch?',message:'This also removes its child branches.',action:'Delete branch'}))return;model.nodes=model.nodes.filter(k=>!remove.has(k.id));active=n.parent;render()});
-   btn(controls,'Auto arrange',()=>{arrange();render()});
-   btn(controls,existing?'Save changes':'Insert mind map',()=>{let src=svgUri(mindBody(model),'0 0 800 480');if(existing){if(selection.current()===existing)selection.mutate(i=>{i.mindMap=clone(model);i.src=src;i.originalSrc=src})}else{let w=Math.min(560,c.clientWidth*.68)/zoom;addImage(src,'Mind map',w,w*.6,{mindMap:clone(model),originalSrc:src,showLabels:true})}mindDlg.close()},'sb-primary');
-   function addNode(parent){if(model.nodes.length>=35)return status('Mind maps support up to 35 nodes');let p=model.nodes.find(n=>n.id===parent);let n={id:uid(),parent,text:'New topic',color:parent===model.nodes[0].id?nodeColors[model.nodes.length%nodeColors.length]:p.color,x:p.x+130,y:p.y+65};model.nodes.push(n);active=n.id;arrange();render();text.focus();text.select()}
-   function arrange(){const root=model.nodes[0];root.x=400;root.y=240;const mode=model.layout;if(mode!=='Radial'&&mode!=='Concept map'){const lookup=new Map(model.nodes.map(n=>[n.id,n]));const levels=new Map();for(const node of model.nodes){let x=node,depth=0,visited=new Set();while(x.parent&&lookup.has(x.parent)&&!visited.has(x.id)){visited.add(x.id);x=lookup.get(x.parent);depth++}if(!levels.has(depth))levels.set(depth,[]);levels.get(depth).push(node)}const max=Math.max(1,...levels.keys());if(mode==='Tree'||mode==='Flowchart'){for(const [depth,nodes] of levels){nodes.forEach((n,i)=>{if(mode==='Tree'){n.x=clamp(800*(i+1)/(nodes.length+1),88,712);n.y=48+depth/max*384}else{n.x=90+depth/max*620;n.y=clamp(480*(i+1)/(nodes.length+1),36,444)}})}return}if(mode==='Timeline'){root.x=90;root.y=240;model.nodes.slice(1).forEach((n,i,all)=>{n.x=clamp(145+600*(i+1)/(all.length+1),88,712);n.y=i%2?340:140});return}if(mode==='Fishbone'){root.x=680;root.y=240;model.nodes.slice(1).forEach((n,i,all)=>{n.x=clamp(100+530*(Math.floor(i/2)+1)/(Math.ceil(all.length/2)+1),88,712);n.y=i%2?350:130});return}}const main=model.nodes.filter(n=>n.parent===root.id);main.forEach((n,i)=>{const a=(i/main.length)*2*Math.PI-Math.PI*.75;n.x=400+Math.cos(a)*255;n.y=240+Math.sin(a)*150;const children=model.nodes.filter(k=>k.parent===n.id);children.forEach((k,j)=>{let side=Math.cos(a)<0?-1:1;k.x=clamp(n.x+side*125,76,724);k.y=clamp(n.y+(j-(children.length-1)/2)*75,35,445);placeDesc(k,side,0)})});function placeDesc(n,side,depth){if(depth>8)return;const children=model.nodes.filter(k=>k.parent===n.id);children.forEach((k,j)=>{k.x=clamp(n.x+side*120,76,724);k.y=clamp(n.y+(j+1)*65*(j%2?-1:1),35,445);placeDesc(k,side,depth+1)})}}
-   function render(){stage.innerHTML='<svg viewBox="0 0 800 480" role="img" aria-label="Editable mind map">'+mindBody(model,active)+'</svg>';let svg=stage.querySelector('svg'),node=selectedNode();text.value=node.text;colour.value=color(node.color);activeName.textContent=node.parent?'Branch':'Central idea';del.disabled=!node.parent;
-      svg.querySelectorAll('[data-node]').forEach(g=>{g.style.cursor='grab';g.tabIndex=0;g.setAttribute('role','button');g.setAttribute('aria-label',model.nodes.find(k=>k.id===g.dataset.node)?.text||'Mind map node');g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){active=g.dataset.node;render()}};g.onpointerdown=e=>{e.preventDefault();const n=model.nodes.find(k=>k.id===g.dataset.node);active=n.id;text.value=n.text;colour.value=color(n.color);del.disabled=!n.parent;g.setPointerCapture(e.pointerId);const r=svg.getBoundingClientRect(),scale=Math.min(r.width/800,r.height/480),sx=e.clientX,sy=e.clientY,origX=n.x,origY=n.y;g.onpointermove=ev=>{if(!g.hasPointerCapture(ev.pointerId))return;n.x=clamp(origX+(ev.clientX-sx)/scale,88,712);n.y=clamp(origY+(ev.clientY-sy)/scale,36,444);g.setAttribute('transform','translate('+n.x+' '+n.y+')');const fresh=new DOMParser().parseFromString('<svg xmlns="'+NS+'">'+mindBody(model,active)+'</svg>','image/svg+xml');const next=fresh.querySelectorAll('path');svg.querySelectorAll('path').forEach((p,i)=>{if(next[i])p.setAttribute('d',next[i].getAttribute('d'))})};g.onpointerup=g.onpointercancel=()=>render()}})}
-   text.oninput=()=>{selectedNode().text=text.value;const pos=text.selectionStart;render();text.focus();text.setSelectionRange(pos,pos)};colour.oninput=()=>{selectedNode().color=colour.value;render()};
+   const nodeLabel=elem('label','studioField','Selected topic'),nodeSelect=elem('select');nodeLabel.append(nodeSelect);panel.append(nodeLabel);
+   nodeSelect.onchange=()=>{active=nodeSelect.value;render()};
+   const label=elem('label','studioField','Edit label'),field=elem('textarea');field.rows=3;field.maxLength=160;field.placeholder='Type a topic or label';label.append(field);panel.append(label);
+   const styles=elem('div','mindNodeStyles');panel.append(styles);
+   const colour=input(styles,'Colour','color','#6d28d9'),font=input(styles,'Text size','number',16,{min:12,max:22,step:1});
+   const shape=selectField(panel,'Node shape',M.shapes,model.shape,v=>{selectedNode().shape=v;render()});
+   const all=btn(panel,'Apply shape to all',()=>{model.shape=shape.value;model.nodes.forEach(n=>n.shape=shape.value);render()});
+   const branches=elem('div','mindBranches');panel.append(branches);
+   btn(branches,'+ Main branch',()=>addNode(model.nodes[0].id));btn(branches,'+ Child branch',()=>addNode(selectedNode().id));btn(branches,'+ Sibling',()=>{const n=selectedNode();addNode(n.parent||n.id)});
+   const del=btn(branches,'Delete branch',async()=>{const n=selectedNode();if(!n.parent)return;const remove=new Set([n.id]);let more=true;while(more){more=false;for(const k of model.nodes)if(remove.has(k.parent)&&!remove.has(k.id)){remove.add(k.id);more=true}}if(remove.size>1&&!await P4FBoardPopups.confirm({title:'Delete branch?',message:'This also removes its child branches.',action:'Delete branch'}))return;model.nodes=model.nodes.filter(k=>!remove.has(k.id));active=n.parent;render()});
+   const tip=elem('small','mindTip','Tap a topic to edit its label. Drag to reposition; double-tap or press Enter to edit.');panel.append(tip);
+   btn(actions,'Auto arrange',()=>{M.arrange(model);render()});
+   btn(actions,existing?'Save changes':'Insert mind map',()=>{
+     if(board!==owner||p()!==page||existing&&selection.current()!==existing){status('The selected page or mind map changed. Reopen the editor.');mindDlg.close();return}
+     const b=M.bounds(model),src=svgUri(M.body(model),b.viewBox);
+     if(existing)selection.mutate(i=>{const center={x:i.points[0].x+i.w/2,y:i.points[0].y+i.h/2};const area=i.w*i.h;i.w=Math.sqrt(area*b.w/b.h);i.h=i.w*b.h/b.w;i.points[0]={x:center.x-i.w/2,y:center.y-i.h/2};i.mindMap=clone(model);i.src=src;i.originalSrc=src});
+     else{const w=Math.min(700,c.clientWidth*.8,c.clientHeight*.65*b.w/b.h)/zoom;addImage(src,'Mind map',w,w*b.h/b.w,{mindMap:clone(model),originalSrc:src,showLabels:true})}
+     mindDlg.close()
+   },'sb-primary');
+   function addNode(parent){if(model.nodes.length>=35)return status('Mind maps support up to 35 nodes');const palette=M.themes[model.theme],n={id:uid(),parent,text:'New topic',color:palette[model.nodes.length%palette.length],shape:model.shape,size:16,x:400,y:240};model.nodes.push(n);active=n.id;M.arrange(model);render();field.focus();field.select()}
+   function syncPanel(){const n=selectedNode();nodeSelect.replaceChildren(...model.nodes.map(k=>new Option((k.parent?'↳ ':'')+(k.text.trim().replace(/\s+/g,' ')||'Untitled').slice(0,48),k.id)));nodeSelect.value=n.id;field.value=n.text;colour.value=n.color;font.value=n.size;shape.value=n.shape;del.disabled=!n.parent}
+   function render(refreshPanel=true){
+     const b=M.bounds(model);stage.innerHTML='<svg viewBox="'+b.viewBox+'" role="group" aria-label="Editable mind map">'+M.body(model,active)+'</svg>';
+     const svg=stage.querySelector('svg'),nodes=new Map(model.nodes.map(n=>[n.id,n]));
+     if(refreshPanel)syncPanel();
+     for(const g of svg.querySelectorAll('[data-node]')){const n=nodes.get(g.dataset.node);g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',n.text||'Untitled');g.style.cursor='grab';g.ondblclick=()=>{active=n.id;render();field.focus();field.select()};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();active=n.id;render();field.focus();field.select()}};
+       g.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();active=n.id;syncPanel();for(const k of svg.querySelectorAll('[data-node]')){const q=nodes.get(k.dataset.node),r=k.querySelectorAll('rect')[1];r.setAttribute('stroke',q===n?'#f59e0b':q.color);r.setAttribute('stroke-width',q===n?4:2.5)}
+         const matrix=svg.getScreenCTM();if(!matrix)return;const inverse=matrix.inverse(),pt=(x,y)=>{const q=svg.createSVGPoint();q.x=x;q.y=y;return q.matrixTransform(inverse)},start=pt(e.clientX,e.clientY),x=n.x,y=n.y;g.setPointerCapture(e.pointerId);
+         g.onpointermove=ev=>{if(!g.hasPointerCapture(ev.pointerId))return;const q=pt(ev.clientX,ev.clientY);n.x=clamp(x+q.x-start.x,-20000,20000);n.y=clamp(y+q.y-start.y,-20000,20000);g.setAttribute('transform','translate('+n.x+' '+n.y+')');for(const path of svg.querySelectorAll('[data-edge]')){const child=nodes.get(path.dataset.edge);if(child===n||child.parent===n.id)path.setAttribute('d',M.edgePath(nodes.get(child.parent),child,model.connector))}};
+         g.onpointerup=()=>{g.onpointermove=null;const moved=Math.hypot(n.x-x,n.y-y)>4;const now=performance.now(),double=!moved&&lastTap.id===n.id&&now-lastTap.time<360;lastTap=moved?{id:null,time:0}:{id:n.id,time:now};render();if(double){field.focus();field.select()}};g.onpointercancel=()=>{g.onpointermove=null;render()}
+       }
+     }
+   }
+   field.oninput=()=>{selectedNode().text=field.value;render(false);nodeSelect.selectedOptions[0].textContent=(selectedNode().parent?'↳ ':'')+(field.value.trim().replace(/\s+/g,' ')||'Untitled').slice(0,48)};
+   colour.oninput=()=>{selectedNode().color=colour.value;render(false)};font.onchange=()=>{selectedNode().size=clamp(Number(font.value)||16,12,22);render()};
    open(mindDlg);render()
  }
  window.P4FBoardStudio.editMind=editMind;

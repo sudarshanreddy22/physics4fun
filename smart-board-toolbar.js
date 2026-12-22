@@ -18,8 +18,8 @@ const quick=el('div','sb-quick-tools'),categories=el('div','sb-tool-categories')
 const quickKeys=[['pen','Pen'],['highlight','Marker'],['erase','Eraser'],['lasso','Lasso'],['undo','Undo'],['redo','Redo'],['shapes','Shapes'],['pan','Pan']];
 for(const [k,label] of quickKeys){const b=findByKey(k);if(b){mark(b,label);quick.append(b)}}
 const groups=[
- {name:'Files',icon:'files',items:[['new','New chapter'],['save','Save'],['saveas','Save copy'],['edit','Rename'],['import','Import file'],['out','Export'],['trash','Recycle bin']]},
- {name:'Insert',icon:'insert',items:[['images2D','2D images'],['images3D','3D models'],['image','Upload image'],['mindMap','Mind map'],['text','Text on board'],['math','Math & text'],['dictionary','Dictionary']]},
+ {name:'Files',icon:'files',items:[['new','New chapter'],['save','Save'],['saveas','Save copy'],['edit','Rename'],['import','Import file'],['out','Export'],['drive','Google Drive'],['trash','Recycle bin']]},
+ {name:'Insert',icon:'insert',items:[['images2D','2D images'],['images3D','3D models'],['image','Upload image'],['canva','Canva designs'],['mindMap','Mind map'],['text','Text on board'],['math','Math & text'],['dictionary','Dictionary']]},
  {name:'Edit',icon:'tools',items:[['select','Select object'],['areaerase','Area eraser'],['clear','Clear page'],['layers','Layers']]},
  {name:'Teach',icon:'teach',items:[['studio','Teaching studio'],['lab','Simulations'],['classroom','Classroom'],['ai','AI assistant'],['resource','Resources'],['replay','Replay lesson'],['laser','Laser pointer']]},
  {name:'View',icon:'view',items:[['screen','Presentation'],['remote','Mobile remote'],['full','Full screen'],['more','Page tools']]}
