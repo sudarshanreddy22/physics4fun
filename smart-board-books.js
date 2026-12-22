@@ -9,76 +9,138 @@ const btn=(root,label,fn,cls='')=>{const b=make('button',cls,label);b.type='butt
 const bookOf=id=>books.find(x=>x.id===id);
 const chapterOf=id=>boards[id]&&!boards[id].deletedAt?boards[id]:null;
 const safeJson=(k,fallback)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??fallback}catch{return fallback}};
-function normalizeBook(b){return b&&typeof b.id==='string'&&typeof b.name==='string'?{id:b.id,name:C.clean(b.name)||'Book',grade:C.clean(b.grade,20)}:null}
+function normalizeBook(b){return b&&typeof b.id==='string'&&typeof b.name==='string'?{id:b.id,name:C.clean(b.name)||'Book',grade:C.clean(b.grade,20),subjects:C.normalizeSubjects(b.subjects,b.grade)}:null}
 function validBoard(b){return b&&typeof b.id==='string'&&typeof b.name==='string'&&Array.isArray(b.pages)&&b.pages.length&&b.pages.every(p=>p&&Array.isArray(p.items))}
 function normalizeBoard(b){if(!validBoard(b))return null;b.index=Math.max(0,Math.min(b.pages.length-1,Number.isInteger(b.index)?b.index:0));return b}
-function applyBooks(value){const list=Array.isArray(value)?value.map(normalizeBook).filter(Boolean):[];books=C.defaults().map(b=>list.find(x=>x.id===b.id)||b).concat(list.filter(x=>!C.defaults().some(b=>b.id===x.id)&&x.id!=='loose'));books.push({id:'loose',grade:'',name:list.find(b=>b.id==='loose')?.name||'Other boards'})}
+function applyBooks(value){const list=Array.isArray(value)?value.map(normalizeBook).filter(Boolean):[];books=C.defaults().map(b=>list.find(x=>x.id===b.id)||b).concat(list.filter(x=>!C.defaults().some(b=>b.id===x.id)&&x.id!=='loose'));books.push(list.find(b=>b.id==='loose')||{id:'loose',grade:'',name:'Other boards',subjects:C.defaultSubjects('')})}
 function storeLibrary(){try{localStorage.setItem(libraryKey,JSON.stringify(books))}catch{status('Device storage full — cloud backup pending')}sync?.file('library',{books:clone(books)})}
 function track(action,b=board){if(ready&&sync&&validBoard(b))return sync.activity(C.activity(b,books,action));return Promise.resolve()}
 function last(){try{localStorage.setItem(lastKey,board.id)}catch{}}
-function summary(){return {id:board.id,name:$('name').value.trim()||board.name,bookId:board.bookId,index:board.index,pages:board.pages.map(page=>({title:page.title,bg:page.bg,items:page.items.slice()}))}}
+function summary(){return {id:board.id,name:$('name').value.trim()||board.name,bookId:board.bookId,subjectId:board.subjectId,index:board.index,pages:board.pages.map(page=>({title:page.title,bg:page.bg,items:page.items.slice()}))}}
 const header=document.querySelector('header'),identity=header.querySelector('.boardIdentity')||header;
-const bookButton=btn(identity,'Books',()=>openBooks(),'sb-books-launch');bookButton.id='sb-books';bookButton.title='Books, chapters and pages';bookButton.setAttribute('aria-label','Open Books, chapters and pages');bookButton.replaceChildren(make('span','','Books'));
+const bookButton=btn(identity,'Notes',()=>setPanelOpen(panel.hidden),'sb-books-launch');bookButton.id='sb-books';bookButton.title='Organize notes';bookButton.setAttribute('aria-controls','sb-notes');bookButton.setAttribute('aria-expanded','false');
 const syncState=make('span','','Connecting…');syncState.id='sb-sync';syncState.setAttribute('role','status');header.append(syncState);
-const dlg=make('dialog','sb-book-dialog'),head=make('div','sb-book-head'),heading=make('div');heading.append(make('h2','','My teaching books'),make('small','','Books › Chapters › Pages'));head.append(heading);btn(head,'Close',()=>dlg.close()).setAttribute('aria-label','Close teaching books');dlg.append(head);
-const columns=make('div','sb-book-columns'),bookCol=make('section','sb-book-col'),chapterCol=make('section','sb-book-col'),pageCol=make('section','sb-book-col');columns.append(bookCol,chapterCol,pageCol);dlg.append(columns);
-const foot=make('div','sb-book-foot');foot.append(make('span','','Your changes save automatically. Activity is visible to authorized administrators.'));const legacyButton=btn(foot,'Import older device boards',importLegacy);dlg.append(foot);document.body.append(dlg);
+const panel=make('aside','sb-notes-panel');panel.id='sb-notes';panel.hidden=true;panel.setAttribute('aria-label','Notes organizer');
+const head=make('div','sb-notes-head');head.append(make('h2','','Notes'));btn(head,'Back to board',()=>setPanelOpen(false),'sb-back-board');panel.append(head);
+const editor=make('div','sb-notes-editor');editor.hidden=true;panel.append(editor);
+const nav=make('div','sb-notes-nav'),chapterCol=make('section','sb-notes-section'),pageCol=make('section','sb-notes-section'),foot=make('div','sb-notes-foot');panel.append(nav,chapterCol,pageCol,foot);document.body.append(panel);
+let currentSubject='general',trash=false,structure='';
+const desktop=matchMedia('(min-width:1050px)');
+function folderFor(b){return C.boardSubject(b,bookOf(b.bookId)||bookOf('loose'),syllabus)}
+function ensureFolder(b){
+ const book=bookOf(b.bookId)||bookOf('loose');const folder=folderFor(b);
+ if(book&&!C.subjectOf(book,folder.id)){book.subjects.push(folder);if(ready)storeLibrary()}
+ b.subjectId=folder.id;b.subjectName=folder.name;return b
+}
 function refreshTitle(){
- const book=bookOf(board.bookId);bookButton.firstChild.textContent=book?.name||'Books';bookButton.title=(book?.name||'Other boards')+' · '+board.name+' · '+C.pageName(p(),board.index);$('page').title=C.pageName(p(),board.index);
+ const book=bookOf(board.bookId),folder=folderFor(board);
+ bookButton.title=[book?.name,folder.name,board.name,C.pageName(p(),board.index)].filter(Boolean).join(' · ');$('page').title=C.pageName(p(),board.index);
 }
-function setCurrent(){currentBook=bookOf(board.bookId)?.id||'loose';currentChapter=board.id;lastState=summary();refreshTitle();last()}
-function promptName(label,initial=''){const value=prompt(label,initial);return value===null?'':C.clean(value)}
-function bookAction(b,action){track(action,{...board,bookId:b.id,grade:b.grade,name:'Book settings',pages:[C.newPage()],index:0})}
-function newChapter(book,name,template){let b=C.chapter(template?.id||crypto.randomUUID(),book,name,template?.curriculum||'');return b}
-function activate(b,close=false){const created=!chapterOf(b.id);if(board.id!==b.id){save();load(b);save()}else{currentChapter=b.id;currentBook=b.bookId||'loose'}if(created)track('Create chapter');if(close)dlg.close();else renderBooks()}
-function switchTo(b,i,close=true){if(board.id!==b.id){save();load(b)}if(board.index!==i){board.index=i;change()}else save();track('Open page');if(close)dlg.close();else renderBooks()}
-function openBooks(){if(!ready)return;save();currentBook=bookOf(board.bookId)?.id||'loose';currentChapter=board.id;renderBooks();if(!dlg.open)dlg.showModal()}
-function renderBooks(){
+function setCurrent(){currentBook=bookOf(board.bookId)?.id||'loose';currentSubject=folderFor(board).id;currentChapter=board.id;lastState=summary();refreshTitle();last()}
+function setPanelOpen(open){
  if(!ready)return;
- bookCol.replaceChildren(make('h3','','Books'));
- const bookActions=make('div','sb-book-actions');bookCol.append(bookActions);
- btn(bookActions,'+ Book',()=>{const name=promptName('New book name');if(!name)return;const grade=promptName('Class / grade (optional, 1–12)');if(grade&&!/^(?:[1-9]|1[0-2])$/.test(grade))return alert('Enter a class from 1 to 12, or leave blank.');const b={id:crypto.randomUUID(),name,grade};books.push(b);storeLibrary();currentBook=b.id;currentChapter='';bookAction(b,'Create book');renderBooks()},'sb-primary');
- const chosen=bookOf(currentBook)||books[0];
- btn(bookActions,'Rename',()=>{const name=promptName('Rename book',chosen.name);if(!name)return;chosen.name=name;storeLibrary();bookAction(chosen,'Rename book');refreshTitle();renderBooks()});
- if(!/^class-\d+$/.test(chosen.id)&&chosen.id!=='loose')btn(bookActions,'Delete',()=>{if(Object.values(boards).some(b=>b.bookId===chosen.id))return alert('Move or remove the chapters (including recycled chapters) first.');if(!confirm('Delete this empty book?'))return;bookAction(chosen,'Delete book');books=books.filter(b=>b.id!==chosen.id);storeLibrary();currentBook=books[0].id;currentChapter='';renderBooks()});
- const bl=make('div','sb-book-list');bookCol.append(bl);
- for(const b of books){const row=make('div','sb-book-row');const button=btn(row,b.name,()=>{currentBook=b.id;currentChapter='';bookAction(b,'Browse book');renderBooks()},'sb-book-item'+(b.id===chosen.id?' sb-selected':''));if(b.grade)button.append(make('small','','Class '+b.grade));bl.append(row)}
- chapterCol.replaceChildren(make('h3','',chosen.name+' · Chapters'));
- const ca=make('div','sb-book-actions');chapterCol.append(ca);
- btn(ca,'+ Chapter',()=>{const name=promptName('Chapter name');if(name)activate(newChapter(chosen,name))},'sb-primary');
- const actual=Object.values(boards).filter(b=>!b.deletedAt&&(b.bookId||'loose')===chosen.id);
- const suggested=C.proposals(chosen,syllabus).filter(b=>!Object.prototype.hasOwnProperty.call(boards,b.id)&&!actual.some(a=>a.templateId===b.id));
- const items=[...actual.map(b=>({...b,saved:true})),...suggested];
- const selection=chapterOf(currentChapter);
- if(selection&&(selection.bookId||'loose')===chosen.id){
-  btn(ca,'Rename',()=>{const n=promptName('Rename chapter',selection.name);if(!n)return;if(board.id!==selection.id){save();load(selection)}snapshot();$('name').value=n;board.name=n;change();track('Rename chapter');renderBooks()});
-  btn(ca,'Move',()=>{const submenu=make('dialog','sb-book-dialog');const pane=make('div','sb-book-col');pane.append(make('h3','','Move chapter to book'));const s=make('select');for(const b of books.filter(b=>b.id!==chosen.id))s.add(new Option(b.name,b.id));pane.append(s);btn(pane,'Move chapter',()=>{const to=bookOf(s.value);if(!to)return;if(board.id!==selection.id){save();load(selection)}snapshot();board.bookId=to.id;board.grade=to.grade;change();currentBook=to.id;currentChapter=board.id;track('Move chapter');submenu.close();renderBooks()},'sb-primary');btn(pane,'Cancel',()=>submenu.close());submenu.append(pane);document.body.append(submenu);submenu.onclose=()=>submenu.remove();submenu.showModal()});
-  btn(ca,'Recycle',()=>{if(window.P4FBoardFiles.recycle(selection.id)){currentBook=chosen.id;currentChapter='';renderBooks()}});
- }
- const cl=make('div','sb-book-list');chapterCol.append(cl);
- if(!items.length)cl.append(make('p','sb-book-empty','Create a chapter to begin teaching.'));
- for(const b of items){const row=make('div','sb-book-row'),button=btn(row,b.name,()=>{const saved=chapterOf(b.id);activate(saved||newChapter(chosen,b.name,b))},'sb-book-item'+(b.id===currentChapter?' sb-selected':''));button.append(make('small','',[b.curriculum||'General',b.saved?b.pages.length+' page'+(b.pages.length===1?'':'s'):'Ready to start'].join(' · ')));cl.append(row)}
- const current=chapterOf(currentChapter);
- pageCol.replaceChildren(make('h3','','Pages'));
- if(!current||(current.bookId||'loose')!==chosen.id){pageCol.append(make('p','sb-book-empty','Select a chapter to open its pages.'));return}
- const pa=make('div','sb-book-actions');pageCol.append(pa);
- const ensure=()=>{if(board.id!==current.id){save();load(current)}};
- btn(pa,'+ Page',()=>{ensure();snapshot();board.pages.push(C.newPage('Page '+(board.pages.length+1),p().bg));board.index=board.pages.length-1;change();track('Create page');renderBooks()},'sb-primary');
- btn(pa,'Rename page',()=>{ensure();const name=promptName('Page name',C.pageName(p(),board.index));if(!name)return;snapshot();p().title=name;change();track('Rename page');renderBooks()});
- btn(pa,'Duplicate',()=>{ensure();snapshot();const copy=clone(p());copy.title=C.pageName(p(),board.index)+' copy';board.pages.splice(board.index+1,0,copy);board.index++;change();track('Duplicate page');renderBooks()});
- btn(pa,'Delete page',()=>{ensure();if(board.pages.length===1)return alert('Keep at least one page in each chapter.');if(!confirm('Delete this page? Use Undo to restore it during this session.'))return;snapshot();board.pages.splice(board.index,1);board.index=Math.min(board.index,board.pages.length-1);change();track('Delete page');renderBooks()});
- const shift=delta=>{ensure();const n=board.index+delta;if(n<0||n>=board.pages.length)return;snapshot();[board.pages[board.index],board.pages[n]]=[board.pages[n],board.pages[board.index]];board.index=n;change();track('Reorder page');renderBooks()};
- btn(pa,'↑',()=>shift(-1)).title='Move selected page earlier';btn(pa,'↓',()=>shift(1)).title='Move selected page later';
- const pl=make('div','sb-book-list');pageCol.append(pl);
- current.pages.forEach((pg,i)=>{const row=make('div','sb-book-row');const b=btn(row,C.pageName(pg,i),()=>switchTo(current,i),'sb-book-item'+(i===current.index?' sb-selected':''));b.append(make('small','',((pg.items||[]).length)+' objects · Page '+(i+1)));pl.append(row)})
+ panel.hidden=!open;document.body.classList.toggle('sb-notes-open',open);bookButton.setAttribute('aria-expanded',String(open));
+ if(open){if(document.body.classList.contains('next-focus'))document.querySelector('.next-focus-exit')?.click();renderNotes();track('Open notes organizer')}else{clearEditor();track('Close notes organizer')}
 }
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(c.width!==Math.round(c.clientWidth*devicePixelRatio)||c.height!==Math.round(c.clientHeight*devicePixelRatio))resize()}).observe(c);
+function clearEditor(){editor.hidden=true;editor.replaceChildren()}
+function formField(form,label,input){const wrap=make('label','sb-field');wrap.append(make('span','',label),input);form.append(wrap);return input}
+function selectList(items,value,aria){const s=make('select');s.setAttribute('aria-label',aria);for(const item of items)s.add(new Option(item.name,item.id));s.value=value;return s}
+function editorForm(title,build,submit,action='Save'){
+ editor.replaceChildren(make('h3','',title));editor.hidden=false;
+ const form=make('form','sb-note-form'),message=make('p','sb-note-message');message.setAttribute('role','status');
+ const input=build(form);form.append(message);
+ const actions=make('div','sb-note-actions');const done=btn(actions,action,()=>{},'sb-primary');done.type='submit';btn(actions,'Cancel',clearEditor);form.append(actions);editor.append(form);
+ form.onsubmit=e=>{e.preventDefault();try{const error=submit();if(error){message.textContent=error;return}clearEditor();renderNotes()}catch(err){message.textContent=err.message||'Could not save this change.'}};
+ input?.focus()
+}
+function inlineName(title,initial,submit,grade){
+ editorForm(title,form=>{const input=make('input');input.required=true;input.maxLength=100;input.value=initial;formField(form,'Name',input);if(grade){grade.control=selectList([{id:'',name:'No class'},...Array.from({length:12},(_,i)=>({id:String(i+1),name:'Class '+(i+1)}))],grade.value||'','Class');formField(form,'Class (optional)',grade.control)}return input},()=>{const name=C.clean(editor.querySelector('input').value);return name?submit(name,grade?.control.value):'Enter a name.'},initial?'Save':'Create')
+}
+function inlineCheck(title,detail,fn,action='Delete'){
+ editorForm(title,form=>{form.append(make('p','sb-note-message',detail))},()=>fn()?'':'Could not complete this change. Try again.',action)
+}
+function bookAction(b,action,folder){track(action,{...board,bookId:b.id,grade:b.grade,subjectId:folder?.id||'general',subjectName:folder?.name||'General',name:folder?'Subject settings':'Book settings',pages:[C.newPage()],index:0})}
+function newChapter(book,name,template,folder){return C.chapter(template?.id||crypto.randomUUID(),book,name,template?.curriculum||'',folder||C.subjectOf(book,template?.subjectId))}
+function activate(b){const created=!chapterOf(b.id);if(board.id!==b.id){if(chapterOf(board.id))save();load(b);save()}else setCurrent();if(created)track('Create chapter');clearEditor();renderNotes()}
+function switchTo(b,i){if(board.id!==b.id){if(chapterOf(board.id))save();load(b)}if(board.index!==i){board.index=i;change()}else save();track('Open page');renderNotes();if(!desktop.matches)setPanelOpen(false)}
+function selectBook(id){currentBook=id;currentSubject=bookOf(id).subjects[0].id;currentChapter='';clearEditor();bookAction(bookOf(id),'Browse book');renderNotes()}
+function selectSubject(id){currentSubject=id;currentChapter='';clearEditor();bookAction(bookOf(currentBook),'Browse subject',C.subjectOf(bookOf(currentBook),id));renderNotes()}
+function uniqueName(items,name,except){return !items.some(item=>item.id!==except&&item.name.toLowerCase()===name.toLowerCase())}
+function createBook(){inlineName('New book','',(name,grade)=>{if(!uniqueName(books,name))return 'A book with this name already exists.';const b={id:crypto.randomUUID(),name,grade,subjects:C.defaultSubjects(grade)};books.push(b);storeLibrary();currentBook=b.id;currentSubject='general';currentChapter='';bookAction(b,'Create book')},{value:''})}
+function createSubject(book){inlineName('New subject','',name=>{if(!uniqueName(book.subjects,name))return 'This subject already exists.';const folder={id:crypto.randomUUID(),name};book.subjects.push(folder);storeLibrary();currentSubject=folder.id;currentChapter='';bookAction(book,'Create subject',folder)})}
+function createChapter(){const b=bookOf(currentBook),folder=C.subjectOf(b,currentSubject);inlineName('New chapter','',name=>{activate(newChapter(b,name,null,folder))})}
+function renameChapter(b){inlineName('Rename chapter',b.name,name=>{if(board.id!==b.id){save();load(b)}snapshot();$('name').value=name;board.name=name;change()})}
+function moveChapter(b){
+ editorForm('Move chapter',form=>{const book=selectList(books,b.bookId,'Destination book');formField(form,'Book',book);const subject=selectList(bookOf(book.value).subjects,folderFor(b).id,'Destination subject');formField(form,'Subject',subject);book.onchange=()=>{subject.replaceChildren(...bookOf(book.value).subjects.map(s=>new Option(s.name,s.id)))};return book},()=>{
+  const [bookSelect,subjectSelect]=editor.querySelectorAll('select'),to=bookOf(bookSelect.value),folder=C.subjectOf(to,subjectSelect.value);if(!folder)return 'Choose a subject.';
+  if(board.id!==b.id){save();load(b)}snapshot();Object.assign(board,{bookId:to.id,grade:to.grade,subjectId:folder.id,subjectName:folder.name});change();setCurrent()
+ },'Move')
+}
+function recycleChapter(b){
+ inlineCheck('Recycle chapter?','All pages can be restored from the recycle bin.',()=>{
+  if(!window.P4FBoardFiles.recycle(b.id,true))return false;
+  if(board.id!==b.id&&!chapterOf(board.id)){const fallback=Object.values(boards).find(x=>!x.deletedAt);if(fallback)load(fallback);else{const book=bookOf(b.bookId);load(newChapter(book,'General notes',null,C.subjectOf(book,'general')))}save()}
+  currentBook=b.bookId;currentSubject=folderFor(b).id;currentChapter='';return true
+ },'Recycle')
+}
+function pageActions(current,root){
+ btn(root,'+ Page',()=>{snapshot();board.pages.push(C.newPage('Page '+(board.pages.length+1),p().bg));board.index=board.pages.length-1;change();track('Create page');renderNotes()},'sb-primary');
+ btn(root,'Rename',()=>inlineName('Rename page',C.pageName(p(),board.index),name=>{snapshot();p().title=name;change()}));
+ btn(root,'Duplicate',()=>{snapshot();const copy=clone(p());copy.title=C.pageName(p(),board.index)+' copy';board.pages.splice(board.index+1,0,copy);board.index++;change();track('Duplicate page');renderNotes()});
+ btn(root,'Delete',()=>inlineCheck('Delete page?','Use Undo to restore it during this session.',()=>{if(board.pages.length<=1)return false;snapshot();board.pages.splice(board.index,1);board.index=Math.min(board.index,board.pages.length-1);change();return true})).disabled=board.pages.length<=1;
+ const shift=delta=>{const n=board.index+delta;if(n<0||n>=board.pages.length)return;snapshot();[board.pages[board.index],board.pages[n]]=[board.pages[n],board.pages[board.index]];board.index=n;change();track('Reorder page');renderNotes()};
+ btn(root,'↑',()=>shift(-1)).title='Move page earlier';btn(root,'↓',()=>shift(1)).title='Move page later'
+}
+function folderRow(label,items,value,onchange,create,rename){
+ const wrap=make('div','sb-folder-row');const s=selectList(items,value,label);s.onchange=()=>onchange(s.value);const field=make('label','sb-field');field.append(make('span','',label),s);wrap.append(field);const actions=make('div','sb-folder-actions');
+ const add=btn(actions,'+',create);add.title='New '+label.toLowerCase();add.setAttribute('aria-label',add.title);
+ const edit=btn(actions,'✎',rename);edit.title='Rename '+label.toLowerCase();edit.setAttribute('aria-label',edit.title);wrap.append(actions);return wrap
+}
+function renderNotes(){
+ if(!ready)return;
+ const book=bookOf(currentBook)||books[0];currentBook=book.id;
+ const folder=C.subjectOf(book,currentSubject)||book.subjects[0];currentSubject=folder.id;
+ nav.replaceChildren();chapterCol.replaceChildren();pageCol.replaceChildren();foot.replaceChildren();
+ if(trash){
+  nav.append(make('h3','','Recycle bin'));btn(nav,'← All notes',()=>{trash=false;clearEditor();renderNotes()});
+  for(const b of Object.values(boards).filter(x=>x.deletedAt)){
+   const row=make('div','sb-trash-row');row.append(make('strong','',b.name),make('small','',[bookOf(b.bookId)?.name,folderFor(b).name].filter(Boolean).join(' · ')));const actions=make('div','sb-note-actions');btn(actions,'Restore',()=>{if(window.P4FBoardFiles.restore(b.id))renderNotes()});btn(actions,'Delete forever',()=>inlineCheck('Permanently delete chapter?','This cannot be undone.',()=>window.P4FBoardFiles.purge(b.id,true)));row.append(actions);chapterCol.append(row)
+  }
+  if(!chapterCol.children.length)chapterCol.append(make('p','sb-empty','Recycle bin is empty.'));
+  return
+ }
+ nav.append(folderRow('Book',books,book.id,selectBook,createBook,()=>inlineName('Rename book',book.name,name=>{if(!uniqueName(books,name,book.id))return 'A book with this name already exists.';book.name=name;storeLibrary();bookAction(book,'Rename book');refreshTitle()})));
+ nav.append(folderRow('Subject',book.subjects,folder.id,selectSubject,()=>createSubject(book),()=>inlineName('Rename subject',folder.name,name=>{if(!uniqueName(book.subjects,name,folder.id))return 'This subject already exists.';folder.name=name;storeLibrary();bookAction(book,'Rename subject',folder);refreshTitle()})));
+ const ch=make('div','sb-section-head');ch.append(make('h3','','Chapters'));btn(ch,'+ Chapter',createChapter,'sb-primary');chapterCol.append(ch);
+ const actual=Object.values(boards).filter(b=>!b.deletedAt&&(b.bookId||'loose')===book.id&&folderFor(b).id===folder.id);
+ const suggested=C.proposals(book,syllabus).filter(b=>b.subjectId===folder.id&&!Object.prototype.hasOwnProperty.call(boards,b.id)&&!actual.some(a=>a.templateId===b.id));
+ const items=[...actual.map(b=>({...b,saved:true})),...suggested];
+ const cl=make('div','sb-note-list');chapterCol.append(cl);
+ if(!items.length)cl.append(make('p','sb-empty','No chapters yet. Add a chapter.'));
+ for(const b of items){const item=btn(cl,b.name,()=>activate(chapterOf(b.id)||newChapter(book,b.name,b,folder)),'sb-note-item'+(b.id===currentChapter?' sb-selected':''));if(b.curriculum||b.saved)item.append(make('small','',[b.curriculum,b.saved?b.pages.length+' page'+(b.pages.length===1?'':'s'):''].filter(Boolean).join(' · ')))}
+ const current=chapterOf(currentChapter);
+ if(current&&current.id===board.id&&current.bookId===book.id&&folderFor(current).id===folder.id){
+  const commands=make('div','sb-note-actions');btn(commands,'Rename',()=>renameChapter(current));btn(commands,'Move',()=>moveChapter(current));btn(commands,'Recycle',()=>recycleChapter(current));chapterCol.append(commands);
+  pageCol.append(make('h3','','Pages'));
+  const pa=make('div','sb-note-actions');pageActions(current,pa);pageCol.append(pa);
+  const pl=make('div','sb-note-list');pageCol.append(pl);
+  current.pages.forEach((pg,i)=>{const item=btn(pl,C.pageName(pg,i),()=>switchTo(current,i),'sb-note-item sb-page-item'+(i===current.index?' sb-selected':''));item.setAttribute('aria-current',i===current.index?'page':'false')})
+ }else{pageCol.append(make('h3','','Pages'),make('p','sb-empty','Select a chapter to view its pages.'))}
+ btn(foot,'Recycle bin',()=>{trash=true;clearEditor();renderNotes()});btn(foot,'Import older boards',importLegacy);
+ if(!/^class-\d+$/.test(book.id)&&book.id!=='loose'&&!Object.values(boards).some(b=>b.bookId===book.id))btn(foot,'Delete empty book',()=>inlineCheck('Delete empty book?','The book contains no saved chapters.',()=>{bookAction(book,'Delete book');books=books.filter(b=>b.id!==book.id);storeLibrary();selectBook(books[0].id);return true}));
+ structure=structureKey()
+}
+function structureKey(){return JSON.stringify([board.id,board.name,board.bookId,board.subjectId,board.index,board.pages.map(x=>x.title)])}
+function refreshNotes(){if(!panel.hidden&&!trash&&structure!==structureKey())renderNotes()}
 function importLegacy(){
- const old=safeJson(legacyKey,{}),entries=Object.values(old).filter(b=>validBoard(b)&&!b.deletedAt);
- if(!entries.length)return alert('No older saved boards on this device.');
- if(!confirm('Import '+entries.length+' older device boards into your account? Only import boards that belong to you. Original device copies will remain.'))return;
- for(const item of entries){const b=normalizeBoard(clone(item));b.id=crypto.randomUUID();b.bookId='loose';b.grade='';b.updated=Date.now();boards[b.id]=b;sync?.file(b.id,b);track('Import legacy board',b)}
- try{localStorage.setItem(key,JSON.stringify(boards))}catch{status('Device storage full — export a backup')}
- track('Import older device boards');renderBooks()
+ const entries=Object.values(safeJson(legacyKey,{})).filter(b=>validBoard(b)&&!b.deletedAt);
+ if(!entries.length){editorForm('Import older boards',form=>form.append(make('p','sb-empty','No older boards on this device.')),()=>{},'Done');return}
+ inlineCheck('Import older boards?',entries.length+' boards will be copied to Other boards. Only import boards that belong to you.',()=>{
+  for(const item of entries){const b=normalizeBoard(clone(item));b.id=crypto.randomUUID();b.bookId='loose';b.grade='';b.updated=Date.now();ensureFolder(b);boards[b.id]=b;sync?.file(b.id,b);track('Import legacy board',b)}
+  try{localStorage.setItem(key,JSON.stringify(boards))}catch{status('Device storage full — export a backup')}
+  track('Import older device boards');selectBook('loose');return true
+ },'Import')
 }
 // The original file manager handles recycling. This hook also mirrors each committed
 // file change to the durable outbox and records delete/restore operations.
@@ -95,41 +157,46 @@ window.P4FBoardWorkspace={filesChanged(next,previous){
  for(const [id,b] of Object.entries(previous))if(!Object.prototype.hasOwnProperty.call(next,id)){sync?.file(id,null);track('Permanently delete chapter',b)}
 }};
 const originalLoad=load;
-load=function(b){if(!b.bookId||!bookOf(b.bookId)){b={...b,bookId:'loose',grade:''}}originalLoad(b);if(ready){setCurrent();track('Open chapter')}};
+load=function(b){if(!b.bookId||!bookOf(b.bookId)){b={...b,bookId:'loose',grade:''}}originalLoad(ensureFolder(clone(b)));if(ready){setCurrent();track('Open chapter')}};
 const originalSave=save;
 save=function(){
  if(!ready)return;
  if(!board.bookId||!bookOf(board.bookId)){board.bookId='loose';board.grade=''}
- originalSave();if(!boards[board.id]||boards[board.id].updated!==board.updated){sync?.file(board.id,clone(board));syncState.textContent='Device storage full · Cloud backup pending'}if(!insideChange&&lastState&&lastState.id===board.id){
-  const now=summary();if(lastState.name!==now.name||lastState.index!==now.index||lastState.bookId!==now.bookId)track(C.difference(lastState,now,tool));lastState=now;
+ ensureFolder(board);originalSave();if(!boards[board.id]||boards[board.id].updated!==board.updated){sync?.file(board.id,clone(board));syncState.textContent='Device storage full · Cloud backup pending'}if(!insideChange&&lastState&&lastState.id===board.id){
+  const now=summary();if(lastState.name!==now.name||lastState.index!==now.index||lastState.bookId!==now.bookId||lastState.subjectId!==now.subjectId)track(C.difference(lastState,now,tool));lastState=now;
  }else if(!insideChange&&lastState?.id!==board.id){lastState=summary();track('Create or copy chapter')}
- last();refreshTitle()
+ last();refreshTitle();refreshNotes()
 };
 const originalChange=change;
 change=function(){
  if(!ready){originalChange();return}
  const before=lastState;insideChange=true;
  try{originalChange()}finally{insideChange=false}
- const now=summary();track(C.difference(before,now,tool));lastState=now;refreshTitle();last();
+ const now=summary();track(C.difference(before,now,tool));lastState=now;refreshTitle();last();refreshNotes();
 };
 const originalRestore=restore;restore=function(from,to){if(from.length){track(from===undo?'Undo':'Redo');originalRestore(from,to)}};
 $('save').onclick=()=>{save();track('Manual save')};
 $('name').onchange=()=>save();
-$('new').onclick=()=>{const b=bookOf(board.bookId)||books[0],name=promptName('New chapter in '+b.name);if(name){save();load(newChapter(b,name));save();track('Create chapter')}};
+function openActiveNotes(){trash=false;setCurrent();setPanelOpen(true)}
+$('new').onclick=()=>{openActiveNotes();createChapter()};
+$('saved').onclick=()=>{if(!panel.hidden&&!trash)setPanelOpen(false);else openActiveNotes()};
+$('edit').onclick=()=>{openActiveNotes();renameChapter(board)};
+$('saveas').onclick=()=>{openActiveNotes();inlineName('Save chapter copy',board.name+' copy',name=>{save();const copy=clone(board);copy.id=crypto.randomUUID();copy.name=name;delete copy.deletedAt;activate(copy)})};
+for(const b of document.querySelectorAll('button')){if(b.title==='Recycle bin'||b.getAttribute('aria-label')==='Recycle bin'){b.onclick=()=>{trash=true;setPanelOpen(true)}}if(b.title==='Page tools'||b.getAttribute('aria-label')==='Page tools'){b.onclick=openActiveNotes}}
 $('add').onclick=()=>{snapshot();board.pages.push(C.newPage('Page '+(board.pages.length+1),p().bg));board.index=board.pages.length-1;change()};
 $('close').onclick=async()=>{save();await track('Close Smart Board');sync?.drain();location.assign((role==='admin'?'admin.html':'teacher.html')+'#aiStudio')};
 // Record tool/control activation without collecting typed text, pointer coordinates,
 // student names, or the private notes themselves. Canvas content is recorded on commit.
 document.addEventListener('click',event=>{
  if(!ready||!event.isTrusted)return;
- const target=event.target.closest('button');if(!target||dlg.contains(target)||target.id==='sb-books'||target.id==='save'||target.id==='close')return;
+ const target=event.target.closest('button');if(!target||panel.contains(target)||target.id==='sb-books'||target.id==='save'||target.id==='close')return;
  if(target.closest('.studioRail, footer, header, .next-top, .studioObjectBar')){
   const label=target.getAttribute('aria-label')||target.title||target.id||target.dataset.tool;
   if(label)track('Tool: '+C.clean(label,70));
  }else if(target.closest('dialog')){const label=(target.getAttribute('aria-label')||target.title||target.textContent||'').trim();if(/^(?:Import|Export|Save|Restore|Delete forever|Clear|Print|PNG|PDF|Insert|Play|Pause|Reset|Start|Stop|Connect|Disconnect|Duplicate|Apply|Cancel|Close)(?:$|[ /·-])/i.test(label)&&label.length<=70)track('Command: '+label);else track('Teaching dialog control')}
 },true);
 document.addEventListener('change',event=>{
- if(!ready||!event.isTrusted||!event.target.matches('input,select,textarea')||dlg.contains(event.target)||event.target.id==='name')return;
+ if(!ready||!event.isTrusted||!event.target.matches('input,select,textarea')||panel.contains(event.target)||event.target.id==='name')return;
  const label=event.target.getAttribute('aria-label')||event.target.id;
  if(label&&event.target.type!=='file')track('Setting: '+C.clean(label,65));
 },true);
@@ -158,8 +225,9 @@ async function initialize(){
   let id;try{id=localStorage.getItem(lastKey)}catch{}
   let initial=chapterOf(id)||Object.values(boards).filter(b=>!b.deletedAt).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   if(!initial){const book=bookOf('class-6')||books[0],general=C.proposals(book,syllabus)[0];initial=newChapter(book,general.name,general)}
-  ready=true;load(initial);save();document.documentElement.classList.add('sb-authorized');gate.hidden=true;sync?.drain();track('Open Smart Board');if(!id)openBooks();
-  service.authSDK.onAuthStateChanged(service.auth,x=>{if(x?.uid!==uid){ready=false;sync?.stop();boards={};deny('Your session has ended. Sign in again to continue.')}});
+  for(const b of Object.values(boards)){if(!b.bookId||!bookOf(b.bookId)){b.bookId='loose';b.grade=''}ensureFolder(b)}
+  ready=true;load(initial);save();document.documentElement.classList.add('sb-authorized');gate.hidden=true;sync?.drain();track('Open Smart Board');if(desktop.matches)setPanelOpen(true);
+  service.authSDK.onAuthStateChanged(service.auth,x=>{if(x?.uid!==uid){ready=false;panel.hidden=true;document.body.classList.remove('sb-notes-open');sync?.stop();boards={};deny('Your session has ended. Sign in again to continue.')}});
  }catch(e){deny(e.code==='permission-denied'?'Your account cannot access Smart Board.':'Could not open Smart Board. Check your connection and sign in again.');console.warn('Smart Board access',e)}
 }
 initialize();
