@@ -107,7 +107,7 @@
     if(touches.has(e.pointerId))touches.set(e.pointerId,touchPoint(e));
     if(pinch){const [a,b]=[...touches.values()];if(a&&b){let x=(a.x+b.x)/2,y=(a.y+b.y)/2;zoom=Math.max(.25,Math.min(6,pinch.zoom*Math.hypot(a.x-b.x,a.y-b.y)/pinch.dist));ox=x-pinch.bx*zoom;oy=y-pinch.by*zoom;draw()}return}
     if(suppressTouch&&e.pointerType==='touch'||activePointer!==e.pointerId)return;
-    if(draft&&(draft.type==='pen'||draft.type==='highlight')){let events=e.getCoalescedEvents?.()||[];for(const ev of events.length?events:[e])draft.points.push(coords(ev));draw();return}
+    if(draft&&(draft.type==='pen'||draft.type==='highlight')){let events=e.getCoalescedEvents?.()||[];for(const ev of events.length?events:[e]){const q=coords(ev),last=draft.points.at(-1);if(!last||Math.hypot(q.x-last.x,q.y-last.y)*zoom>=.35||Math.abs((q.pressure||0)-(last.pressure||0))>.05)draft.points.push(q)}draw();return}
     movePointer(e)
   };
   function finish(e,aborted=false){const wasPinch=!!pinch;touches.delete(e.pointerId);if(wasPinch){if(touches.size<2)pinch=null;if(!touches.size){suppressTouch=false;activePointer=null;activeType=''}return}if(suppressTouch){if(!touches.size){suppressTouch=false;activePointer=null;activeType=''}return}if(e.pointerId!==activePointer)return;if(aborted)cancel(e);else up(e);activePointer=null;activeType=''}
