@@ -45,6 +45,13 @@ function kind(name){const s=String(name).toLowerCase();
 }
 function node(tag,attrs={}){const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n}
 function icon(name,path){const svg=node('svg',{viewBox:'0 0 32 32','aria-hidden':'true',class:'p4f-depth-icon'}),id=P+(++serial);const def=node('defs'),grad=node('linearGradient',{id,x1:'0',y1:'0',x2:'1',y2:'1'});for(const [offset,color] of [['0','#e9d5ff'],['.22','#b66df9'],['.55','#7c3aed'],['1','#4c1d95']])grad.append(node('stop',{offset,'stop-color':color}));def.append(grad);svg.append(def);const g=node('g',{transform:'translate(3 2) scale(1.08)',fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}),d=path||paths[kind(name)]||paths.file;g.append(node('path',{d,transform:'translate(0 1.6)',stroke:'#42158b','stroke-width':'3.4'}),node('path',{d,stroke:'url(#'+id+')','stroke-width':'3.4'}),node('path',{d,transform:'translate(-.25 -.45)',stroke:'#fff','stroke-width':'.75',opacity:'.9'}));svg.append(g);return svg}
+// Header icons intentionally use only a white/currentColor foreground. No backing tile.
+function headerIcon(name,path){
+ const svg=node('svg',{viewBox:'0 0 24 24','aria-hidden':'true',class:'p4f-header-glyph',fill:'none',stroke:'currentColor','stroke-width':'1.85','stroke-linecap':'round','stroke-linejoin':'round'});
+ if(String(name).trim().toLowerCase()==='ai studio')svg.append(node('path',{d:'M12 1.7Q14 10 22.3 12Q14 14 12 22.3Q10 14 1.7 12Q10 10 12 1.7Z',fill:'currentColor',stroke:'none'}));
+ else svg.append(node('path',{d:path||paths[kind(name)]||paths.file}));
+ return svg;
+}
 function symbol(value){
  const svg=node('svg',{viewBox:'0 0 48 48','aria-hidden':'true',class:'p4f-depth-symbol'}),id=P+'symbol-'+(++serial),defs=node('defs'),g=node('linearGradient',{id,x1:'0',y1:'0',x2:'1',y2:'1'});for(const [offset,color] of [['0','#c084fc'],['.5','#7c3aed'],['1','#4c1d95']])g.append(node('stop',{offset,'stop-color':color}));defs.append(g);svg.append(defs,node('rect',{x:'5',y:'7',width:'38',height:'37',rx:'10',fill:'#3b0764'}),node('rect',{x:'4',y:'3',width:'38',height:'37',rx:'10',fill:'url(#'+id+')',stroke:'#fff','stroke-width':'.8'}));const t=node('text',{x:'23',y:'27','font-size':String(value).length>3?'13':'18','font-weight':'800','font-family':'system-ui,sans-serif','text-anchor':'middle',fill:'#fff'});t.textContent=String(value);svg.append(t);return svg
 }
@@ -65,7 +72,7 @@ function enqueue(message,confirm,options={}){return new Promise(resolve=>{queue.
 // small UI glyphs inside controls or known icon wrappers, never diagrams/charts.
 const controlSelector='button svg, a svg, .p4f-icon svg, .ps-icon-wrap svg, .hubRecentIcon svg, .activityFieldLabel svg, .activityArt svg, .p4f-title-glyph';
 function styleGlyph(svg){
- if(svg.classList.contains('p4f-depth-icon')||svg.dataset.p4fGlyph||svg.closest('math,mjx-container,.ps-brand-icon,.p4f-google-icon,[data-brand],.mathjax,.p4f-message-dialog,.smart-board,.smartBoard'))return;
+ if(svg.classList.contains('p4f-depth-icon')||svg.classList.contains('p4f-header-glyph')||svg.dataset.p4fGlyph||svg.closest('math,mjx-container,.ps-brand-icon,.p4f-google-icon,[data-brand],.mathjax,.p4f-message-dialog,.smart-board,.smartBoard'))return;
  if(svg.querySelector('image,foreignObject,text,defs,linearGradient,radialGradient,filter'))return;
  const view=(svg.getAttribute('viewBox')||'').trim().split(/[ ,]+/).map(Number);if(view.length!==4||view[2]>32||view[3]>32||view[2]<=0||view[3]<=0)return;
  if(svg.closest('button,a')?.matches('.p4f-google,.p4f-modal-google,[aria-label*="Google" i],[aria-label*="Gemini" i],[aria-label*="WhatsApp" i]'))return;
@@ -80,6 +87,6 @@ function styleGlyph(svg){
 }
 function scan(root){if(root.nodeType!==1&&root.nodeType!==9)return;if(root.matches?.(controlSelector))styleGlyph(root);root.querySelectorAll(controlSelector).forEach(styleGlyph)}
 function start(){scan(document);const observer=new MutationObserver(records=>{for(const rec of records)for(const n of rec.addedNodes)scan(n)});observer.observe(document.body,{childList:true,subtree:true})}
-window.P4FUI={icon,symbol,kind,paths,confirm:(m,o)=>enqueue(m,true,o),alert:(m,o)=>enqueue(m,false,o)};
+window.P4FUI={icon,headerIcon,symbol,kind,paths,confirm:(m,o)=>enqueue(m,true,o),alert:(m,o)=>enqueue(m,false,o)};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

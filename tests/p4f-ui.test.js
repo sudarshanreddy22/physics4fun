@@ -31,5 +31,8 @@ const dialogs=()=>body.children.filter(n=>n.tagName==='dialog');
  const a=P4FUI.alert(msg);const text=find(body,n=>n.className==='p4f-message-body');assert.equal(text.textContent,msg);button('OK').onclick();await a;assert.equal(dialogs().length,0);
  const i=P4FUI.icon('Maths4Physics'),j=P4FUI.icon('Maths4Physics');assert.equal(i.attrs.viewBox,'0 0 32 32');assert.notEqual(i.children[0].children[0].attrs.id,j.children[0].children[0].attrs.id);
  assert.equal(P4FUI.symbol('x²').children.at(-1).textContent,'x²');
+ const header=P4FUI.headerIcon('AI Studio');
+ assert.equal(header.attrs.viewBox,'0 0 24 24');assert.equal(header.children[0].attrs.fill,'currentColor');assert.equal(header.children[0].attrs.stroke,'none');assert.equal(header.children.length,1);
+ const menu=P4FUI.headerIcon('menu');assert.equal(menu.attrs.stroke,'currentColor');assert.equal(menu.attrs.fill,'none');assert.equal(menu.children.length,1);
  console.log('Shared violet dialog: cancel, confirm, queue, Escape, literal messages and independent icon IDs passed.');
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -29,8 +29,8 @@ html.p4f-unified-ui body>header svg.p4f-ui-glyph .p4f-filled-glyph,html.p4f-unif
 html.p4f-unified-ui body #roleHome .p4f-next-icon{background:transparent!important;box-shadow:none!important;border-radius:0!important}
 html.p4f-unified-ui body #roleHome .p4f-next-icon>svg{width:32px!important;height:32px!important}
 html.p4f-unified-ui body>header.p4f-right-shell.p4f-right-shell #p4fSectionTitle{padding-inline-start:7px!important;gap:7px!important;box-sizing:border-box}
-html.p4f-unified-ui body>header.p4f-right-shell #p4fSectionTitle>.p4f-title-art{width:29px!important;height:29px!important;flex:0 0 29px!important;background:rgba(255,255,255,.94)!important;border-radius:8px;display:grid;place-items:center;overflow:visible;padding:2px;box-sizing:border-box}
-html.p4f-unified-ui body>header.p4f-right-shell #p4fSectionTitle>.p4f-title-art svg{display:block;width:100%!important;height:100%!important;overflow:visible;stroke-width:initial}
+html.p4f-unified-ui body>header.p4f-right-shell #p4fSectionTitle>.p4f-title-art{width:25px!important;height:25px!important;flex:0 0 25px!important;background:transparent!important;color:#fff!important;border-radius:0;display:grid;place-items:center;overflow:visible;padding:0;box-sizing:border-box}
+html.p4f-unified-ui body>header.p4f-right-shell #p4fSectionTitle>.p4f-title-art svg{display:block;width:100%!important;height:100%!important;overflow:visible;color:#fff!important}
 html.p4f-unified-ui body #roleHome .p4f-ai-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 html.p4f-unified-ui body #roleHome .p4f-ai-group{display:grid;gap:8px;margin:5px 0 12px}
 html.p4f-unified-ui body #roleHome .p4f-ai-group>h3{margin:0;font-size:14px;color:var(--ink,#32105e)}
@@ -56,12 +56,20 @@ html.p4f-unified-ui body dialog.p4f-report-v2 footer [data-submit]{background:#6
 html.p4f-unified-ui body dialog.p4f-report-v2 :is(.report-body label,.report-choice small,.report-count){color:#5b4381!important}
 html.p4f-unified-ui body #workspaceNav .p4f-drawer-art{width:30px!important;height:30px!important;min-width:30px!important;background:#fff!important;border-radius:8px!important;display:grid!important;place-items:center!important;padding:3px!important;box-sizing:border-box}
 html.p4f-unified-ui body #workspaceNav .p4f-drawer-art svg{width:100%!important;height:100%!important}
-html.p4f-unified-ui body>header svg.p4f-ui-glyph{background:#fff!important;border-radius:7px;padding:2px;box-sizing:border-box;filter:drop-shadow(0 2px 1px #2e106555)}
-html.p4f-unified-ui body>header svg.p4f-ui-glyph .p4f-stroked-glyph{stroke:var(--p4f-glyph-paint)!important}
-html.p4f-unified-ui body>header svg.p4f-ui-glyph .p4f-filled-glyph{fill:var(--p4f-glyph-paint)!important}
+html.p4f-unified-ui body>header svg.p4f-ui-glyph{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-sizing:border-box;filter:none!important}
+html.p4f-unified-ui body>header svg.p4f-ui-glyph .p4f-stroked-glyph{stroke:currentColor!important}
+html.p4f-unified-ui body>header svg.p4f-ui-glyph .p4f-filled-glyph{fill:currentColor!important}
 html.p4f-unified-ui body #schoolTitle{display:flex;align-items:center;gap:7px;padding-inline-start:7px;min-width:0}
-html.p4f-unified-ui body #schoolTitle .p4f-depth-icon{width:28px;height:28px;background:#fff;border-radius:7px;padding:2px;box-sizing:border-box}
+html.p4f-unified-ui body #schoolTitle .p4f-header-glyph{width:25px;height:25px;background:transparent;color:#fff;flex:0 0 25px;box-sizing:border-box}
 html.p4f-unified-ui body #roleHome .m4-icon.m4-depth-icon{background:transparent!important;box-shadow:none!important}
 html.p4f-unified-ui body #roleHome .m4-icon.m4-depth-icon svg{width:100%;height:100%;display:block}
 html.p4f-unified-ui body dialog .p4fAvatarHeader{background:#6d28d9!important;color:#fff!important;border-radius:10px;padding:9px 11px}
 html.p4f-unified-ui body dialog .p4fAvatarHeader button{background:#ffffff25!important;border-color:#ffffff50!important}
+
+/* Violet title bar: foreground-only controls, preserving the hit areas and notification dot. */
+html.p4f-unified-ui body>header.p4f-right-shell :is(#p4fSectionBack,#p4fDashboardToggle,#hubBell,#p4fAdminDoubtsRefresh,#p4fDashboardDownload,#p4fSectionActions button,#p4fWorkspaceDisplay button,.p4f-user-header-tools button),
+html.p4f-unified-ui body>header:has(#schoolTitle) :is(#schoolBack,#schoolDownload,#out){background:transparent!important;border:0!important;box-shadow:none!important;color:#fff!important}
+html.p4f-unified-ui body>header.p4f-right-shell :is(#p4fSectionBack,#p4fDashboardToggle,#hubBell,#p4fAdminDoubtsRefresh,#p4fDashboardDownload,#p4fSectionActions button,#p4fWorkspaceDisplay button,.p4f-user-header-tools button) svg,
+html.p4f-unified-ui body>header:has(#schoolTitle) :is(#schoolBack,#schoolDownload,#out) svg{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;color:#fff!important;filter:none!important}
+html.p4f-unified-ui body>header.p4f-right-shell #p4fSectionBack:focus-visible,
+html.p4f-unified-ui body>header.p4f-right-shell #p4fDashboardToggle:focus-visible{outline:2px solid white!important;outline-offset:-2px!important}
