@@ -3,7 +3,7 @@
 'use strict';
 const C=window.P4FBoardBooksCore;
 const DB='p4f-smart-board-outbox-v1',STORE='pending';
-let service,uid,dbp,running=false,timer,failed='',report=()=>{},closed=false;
+let service,uid,dbp,running=false,timer,failed='',report=()=>{},closed=false,lastReport='';
 function database(){
  if(!dbp)dbp=new Promise((resolve,reject)=>{
   const r=indexedDB.open(DB,1);
@@ -21,7 +21,8 @@ const remove=async rec=>{
  const db=await database();
  return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite'),s=tx.objectStore(STORE),q=s.get(rec.key);q.onsuccess=()=>{if(q.result?.version===rec.version)s.delete(rec.key)};tx.oncomplete=res;tx.onerror=tx.onabort=()=>rej(tx.error)})
 };
-function notify(message){report(message)}
+function notify(message){if(message!==lastReport){lastReport=message;report(message)}}
+const writing=()=>window.P4FBoardInk?.isBusy()===true;
 function schedule(delay=400){clearTimeout(timer);if(!closed)timer=setTimeout(drain,delay)}
 const locked=()=>closed||!service||service.auth.currentUser?.uid!==uid;
 async function enqueue(type,id,value){
@@ -37,6 +38,7 @@ const part=(id,i)=>service.sdk.doc(service.db,'users',uid,'smartBoardFiles',id,'
 async function writeFile(rec){
  const {sdk,db}=service,root=ref(rec.id),old=await sdk.getDocFromServer(root);
  if(locked())throw Error('Account changed');
+ if(writing())throw Error('Ink busy');
  const prev=old.data()?.parts||0,deleted=rec.value===null,parts=deleted?[]:C.splitPayload(rec.value);
  const batch=sdk.writeBatch(db);
  parts.forEach((payload,i)=>batch.set(part(rec.id,i),{payload,version:rec.version}));
@@ -59,10 +61,12 @@ async function writeEvents(records){
 }
 async function drain(){
  if(running||locked())return;
+ if(writing()){schedule(600);return}
  if(!navigator.onLine){notify('Offline · Changes queued');schedule(15000);return}
  running=true;
  try{
   let entries=await list();
+  if(writing()){schedule(600);return}
   if(!entries.length){notify('All changes synced');failed='';return}
   notify('Syncing '+entries.length+' pending change'+(entries.length===1?'':'s')+'…');
   // Prioritize chronological audit records, but also process file snapshots in the same pass.
@@ -77,6 +81,7 @@ async function drain(){
   failed='';entries=await list();notify(entries.length?'Saved on device · '+entries.length+' pending':'All changes synced');
   if(entries.length)schedule(100);
  }catch(e){
+  if(e.message==='Ink busy'){schedule(600);return}
   failed=e.code==='permission-denied'?'Cloud access pending — Firebase rules required':e.message?.includes('too large')?'Large board saved locally — export a backup':'Cloud unavailable · Saved on device';
   notify(failed);console.warn('Smart Board sync',e);schedule(12000);
  }finally{running=false}
@@ -102,7 +107,7 @@ async function restore(){
  return data;
 }
 async function start(s,user,callback){
- service=s;uid=user.uid;report=callback;closed=false;
+ service=s;uid=user.uid;report=callback;closed=false;lastReport='';
  await database();
  window.addEventListener('online',()=>schedule(0));window.addEventListener('offline',()=>notify('Offline · Changes queued'));
  return {restore,pending:async()=>Object.fromEntries((await list()).filter(x=>x.type==='file').map(x=>[x.id,x.value])),activity,file,drain:()=>schedule(0),stop(){closed=true;clearTimeout(timer)}};

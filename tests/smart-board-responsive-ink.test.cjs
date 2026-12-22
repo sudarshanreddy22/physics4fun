@@ -1,10 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 test('live pen moves do not redraw the previous page; final stroke paints once and defers save',()=>{
-  let redraws=0,finalPaints=0,saves=0,strokeSegments=0,timers=new Map(),tid=0;
+  let redraws=0,finalPaints=0,saves=0,strokeSegments=0,timers=new Map(),tid=0,now=1000;
   const makeCtx=()=>new Proxy({stroke(){strokeSegments++}},{get(t,k){return t[k]??(()=>{})},set(t,k,v){t[k]=v;return true}});
   const live={width:300,height:150,style:{},setAttribute(){},getContext:makeCtx};
   const page={bg:'White',items:[]},c={width:1000,height:700,after(){},addEventListener(){}};
-  const sandbox={document:{createElement:()=>live,addEventListener(){}},window:{addEventListener(){}},c,ctx:makeCtx(),board:{},draft:null,tool:'pen',zoom:1,ox:0,oy:0,devicePixelRatio:1,p:()=>page,paint(){finalPaints++},draw(){redraws++},save(){saves++},setTimeout(fn){timers.set(++tid,fn);return tid},clearTimeout(id){timers.delete(id)}};
+  const sandbox={Date:{now:()=>now},document:{createElement:()=>live,addEventListener(){}},window:{addEventListener(){}},c,ctx:makeCtx(),board:{},draft:null,tool:'pen',zoom:1,ox:0,oy:0,devicePixelRatio:1,p:()=>page,paint(){finalPaints++},draw(){redraws++},save(){saves++},setTimeout(fn){timers.set(++tid,fn);return tid},clearTimeout(id){timers.delete(id)}};
   sandbox.change=()=>{sandbox.draw();sandbox.save()};
   c.onpointerdown=e=>{sandbox.draft={type:'pen',width:3,color:'#111111',points:[{x:1,y:1}]};sandbox.draw()};
   c.onpointermove=e=>{sandbox.draft.points.push({x:e.x,y:e.y});sandbox.draw()};
@@ -14,6 +14,38 @@ test('live pen moves do not redraw the previous page; final stroke paints once a
   c.onpointerdown({pointerId:1});for(let i=2;i<102;i++)c.onpointermove({pointerId:1,x:i,y:i});
   assert.equal(redraws,0);assert.equal(strokeSegments,100);
   c.onpointerup({pointerId:1});assert.equal(finalPaints,1);assert.equal(page.items.length,1);assert.equal(redraws,0);assert.equal(saves,0);
-  assert.equal(timers.size,1);for(const fn of [...timers.values()])fn();assert.equal(saves,1);
+  assert.equal(timers.size,1);now+=600;for(const fn of [...timers.values()])fn();assert.equal(saves,1);
   c.onpointerdown({pointerId:2});c.onpointercancel({pointerId:2});assert.equal(page.items.length,1);assert.equal(redraws,1);
+});
+
+test('pen append undo stores only a delta and interleaves safely with full snapshots',()=>{
+ let now=1000,clones=0;const timers=new Map();let tid=0;
+ const context=()=>new Proxy({},{get(t,k){return t[k]??(()=>{})},set(t,k,v){t[k]=v;return true}});
+ const live={width:20,height:20,style:{},setAttribute(){},getContext:context};
+ const initial={id:'board',index:0,pages:[{bg:'White',items:[{type:'image',src:'large'.repeat(10000),points:[{x:0,y:0}]}]}]};
+ const c={width:800,height:600,after(){},addEventListener(){}},s={Date:{now:()=>now},document:{createElement:()=>live,addEventListener(){}},window:{addEventListener(){}},c,ctx:context(),board:initial,draft:null,tool:'pen',zoom:1,ox:0,oy:0,devicePixelRatio:1,undo:[],redo:[],paint(){},draw(){},save(){},setTimeout(fn){timers.set(++tid,fn);return tid},clearTimeout(id){timers.delete(id)}};
+ s.p=()=>s.board.pages[s.board.index];s.change=()=>{s.draw();s.save()};
+ s.snapshot=()=>{clones++;s.undo.push(structuredClone(s.board));s.redo=[]};
+ s.restore=(from,to)=>{if(from.length){to.push(structuredClone(s.board));s.board=from.pop();s.change()}};
+ c.onpointerdown=()=>{s.draft={type:'pen',width:2,color:'#111111',points:[{x:10,y:10}]};s.draw()};
+ c.onpointermove=()=>{s.draft.points.push({x:20,y:20});s.draw()};
+ c.onpointerup=()=>{s.snapshot();s.p().items.push(s.draft);s.draft=null;s.change()};c.onpointercancel=()=>{s.draft=null;s.draw()};
+ vm.runInNewContext(fs.readFileSync(__dirname+'/../smart-board-responsive-ink.js','utf8'),s);
+ c.onpointerdown({pointerId:1});c.onpointermove({pointerId:1});c.onpointerup({pointerId:1});
+ assert.equal(clones,0);assert.equal(s.undo[0].inkAppend,true);assert.ok(JSON.stringify(s.undo[0]).length<200);
+ assert.equal(s.p().items.length,2);const originalInk=structuredClone(s.p().items[1]);
+ s.snapshot();s.p().items[1].points[0].x=100;s.change();assert.equal(clones,1);
+ s.restore(s.undo,s.redo);assert.deepEqual(s.p().items[1],originalInk);
+ s.restore(s.undo,s.redo);assert.equal(s.p().items.length,1);assert.equal(s.p().items[0].type,'image');
+ s.restore(s.redo,s.undo);assert.deepEqual(s.p().items[1],originalInk);
+ s.restore(s.redo,s.undo);assert.equal(s.p().items[1].points[0].x,100);
+});
+test('activity summary avoids copying drawing arrays and cloud drain respects active ink',()=>{
+ const core=require('../smart-board-books-core.js');
+ const previous={id:'1',name:'Board',index:0,pages:[{bg:'White',itemCount:1000,lastItemType:'pen'}]},next={...previous,pages:[{bg:'White',itemCount:1001,lastItemType:'pen'}]};
+ assert.equal(core.difference(previous,next,'pen'),'Write stroke');
+ const source=fs.readFileSync(__dirname+'/../smart-board-books.js','utf8');
+ assert.match(source,/itemCount:page.items.length/);assert.doesNotMatch(source,/items:page.items.slice\(\)/);
+ const sync=fs.readFileSync(__dirname+'/../smart-board-workspace-sync.js','utf8');
+ assert.match(sync,/if\(writing\(\)\)\{schedule\(600\);return\}/);
 });

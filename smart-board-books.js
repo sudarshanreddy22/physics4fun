@@ -16,7 +16,7 @@ function applyBooks(value){const list=Array.isArray(value)?value.map(normalizeBo
 function storeLibrary(){try{localStorage.setItem(libraryKey,JSON.stringify(books))}catch{status('Device storage full — cloud backup pending')}sync?.file('library',{books:clone(books)})}
 function track(action,b=board){if(ready&&sync&&validBoard(b))return sync.activity(C.activity(b,books,action));return Promise.resolve()}
 function last(){try{localStorage.setItem(lastKey,board.id)}catch{}}
-function summary(){return {id:board.id,name:$('name').value.trim()||board.name,bookId:board.bookId,subjectId:board.subjectId,index:board.index,pages:board.pages.map(page=>({title:page.title,bg:page.bg,items:page.items.slice()}))}}
+function summary(){return {id:board.id,name:$('name').value.trim()||board.name,bookId:board.bookId,subjectId:board.subjectId,index:board.index,pages:board.pages.map(page=>({title:page.title,bg:page.bg,itemCount:page.items.length,lastItemType:page.items.at(-1)?.type}))}}
 const header=document.querySelector('header'),identity=header.querySelector('.boardIdentity')||header;
 const bookButton=btn(identity,'Notes',()=>setPanelOpen(panel.hidden),'sb-books-launch');bookButton.id='sb-books';bookButton.title='Organize notes';bookButton.setAttribute('aria-controls','sb-notes');bookButton.setAttribute('aria-expanded','false');
 const syncState=make('span','','Connecting…');syncState.id='sb-sync';syncState.setAttribute('role','status');header.append(syncState);
@@ -172,7 +172,7 @@ change=function(){
  if(!ready){originalChange();return}
  const before=lastState;insideChange=true;
  try{originalChange()}finally{insideChange=false}
- const now=summary();track(C.difference(before,now,tool));lastState=now;refreshTitle();last();refreshNotes();
+ const now=summary();track(C.difference(before,now,tool));lastState=now;if(!window.P4FBoardInk?.isCommitting()){refreshTitle();last();refreshNotes()}
 };
 const originalRestore=restore;restore=function(from,to){if(from.length){track(from===undo?'Undo':'Redo');originalRestore(from,to)}};
 $('save').onclick=()=>{save();track('Manual save')};
@@ -190,7 +190,7 @@ $('close').onclick=async()=>{save();await track('Close Smart Board');sync?.drain
 document.addEventListener('click',event=>{
  if(!ready||!event.isTrusted)return;
  const target=event.target.closest('button');if(!target||panel.contains(target)||target.id==='sb-books'||target.id==='save'||target.id==='close')return;
- if(target.closest('.studioRail, footer, header, .next-top, .studioObjectBar')){
+ if(target.closest('.studioRail, .sb-tool-drawer, footer, header, .next-top, .studioObjectBar')){
   const label=target.getAttribute('aria-label')||target.title||target.id||target.dataset.tool;
   if(label)track('Tool: '+C.clean(label,70));
  }else if(target.closest('dialog')){const label=(target.getAttribute('aria-label')||target.title||target.textContent||'').trim();if(/^(?:Import|Export|Save|Restore|Delete forever|Clear|Print|PNG|PDF|Insert|Play|Pause|Reset|Start|Stop|Connect|Disconnect|Duplicate|Apply|Cancel|Close)(?:$|[ /·-])/i.test(label)&&label.length<=70)track('Command: '+label);else track('Teaching dialog control')}

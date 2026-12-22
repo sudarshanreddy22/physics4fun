@@ -57,10 +57,11 @@ function difference(before,after,tool){
  const a=before.pages[before.index],b=after.pages[after.index];
  if(a.title!==b.title)return 'Rename page';
  if(a.bg!==b.bg)return 'Change background';
- if(a.items.length!==b.items.length){
-  if(!b.items.length)return 'Clear page';
-  if(a.items.length>b.items.length)return 'Erase or delete object';
-  const type=b.items.at(-1)?.type||'object';
+ const ac=a.itemCount??a.items?.length??0,bc=b.itemCount??b.items?.length??0;
+ if(ac!==bc){
+  if(!bc)return 'Clear page';
+  if(ac>bc)return 'Erase or delete object';
+  const type=b.lastItemType||b.items?.at(-1)?.type||'object';
   return ({pen:'Write stroke',highlight:'Highlight stroke',image:'Insert image or diagram',text:'Insert text',line:'Draw line',arrow:'Draw vector',rect:'Draw rectangle',ellipse:'Draw ellipse'})[type]||'Insert or clone object';
  }
  return tool==='select'||tool==='lasso'?'Move or edit selection':'Edit page';

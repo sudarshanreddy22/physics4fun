@@ -52,7 +52,7 @@
     for(const [k,b] of Object.entries(presetButtons)){let p=settings[k],label=k==='thin'?'Thin tip':'Thick tip';b.classList.toggle('active',settings.active===k);b.setAttribute('aria-pressed',String(settings.active===k));b.title=label+' · '+p.width+' px';b.innerHTML='<span class="presetNib" style="--ink:'+p.color+';--thick:'+Math.min(10,p.width)+'px">'+window.P4FBoardIcons.penTip(p.color,k==='thick')+'<i></i></span><span><strong>'+label+'</strong><small>'+p.width+' px</small></span>'}
     colorField.value=settings[settings.active].color;widthField.value=settings[settings.active].width;widthValue.textContent=settings[settings.active].width+' px'
   }
-  function activate(k){settings.active=k;choose('pen');updatePresets();persist()}
+  function activate(k){settings.active=k;if(tool!=='pen')choose('pen');updatePresets();persist()}
   function setColor(value){settings[settings.active].color=value;if(!['pen','highlight'].includes(tool))choose('pen');updatePresets();persist()}
   colorField.oninput=()=>setColor(colorField.value);widthField.oninput=()=>{settings[settings.active].width=Number(widthField.value);updatePresets();persist()};
   swatches.replaceChildren();for(const value of ['#111827','#ffffff','#6d28d9','#2059c9','#d93647','#ef8c24','#0d9488','#16a34a','#db2777','#f8ce39']){let b=button(swatches,'Ink '+value,()=>setColor(value),'studioInk');b.style.background=value;b.innerHTML=''}
@@ -83,7 +83,7 @@
   const down=c.onpointerdown,movePointer=c.onpointermove,up=c.onpointerup,cancel=c.onpointercancel;let activePointer=null,activeType='',pinch=null,touches=new Map(),suppressTouch=false;
   const isWriting=()=>tool==='pen'||tool==='highlight';
   function zoomAt(next,x,y){next=Math.max(.25,Math.min(6,next));let bx=(x-ox)/zoom,by=(y-oy)/zoom;zoom=next;ox=x-bx*next;oy=y-by*next;draw()}
-  const canvasCenter=()=>({x:(c.clientWidth+(body.classList.contains('studioRailHidden')?0:Math.min(104,c.clientWidth*.24)))/2,y:(c.clientHeight-document.querySelector('footer').offsetHeight)/2});
+  const canvasCenter=()=>({x:(c.clientWidth+(body.classList.contains('studioRailHidden')?0:Math.min(rail.clientWidth,c.clientWidth*.24)))/2,y:(c.clientHeight-document.querySelector('footer').offsetHeight)/2});
   $('zoomin').onclick=()=>{let q=canvasCenter();zoomAt(zoom*1.2,q.x,q.y)};
   $('zoomout').onclick=()=>{let q=canvasCenter();zoomAt(zoom/1.2,q.x,q.y)};
   $('reset').onclick=()=>{zoom=1;ox=0;oy=0;draw()};
