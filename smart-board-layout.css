@@ -18,7 +18,7 @@
 .sb-studio-layout .iconButton{width:35px!important;min-height:35px!important;height:35px!important;flex:0 0 35px!important;padding:3px!important;border-radius:8px!important;background:transparent!important;border:1px solid transparent!important;display:inline-grid;place-items:center}
 .sb-studio-layout .iconButton svg{width:28px!important;height:28px!important;display:block}
 .sb-studio-layout .iconButton:hover{background:#f2ebfd!important;border-color:#e2d2f8!important}
-.sb-studio-layout .iconButton.active{background:#eee4ff!important;border-color:#c7a7f1!important;box-shadow:inset 0 0 0 1px #fff!important}
+.sb-studio-layout .iconButton.active{background:#eee4ff!important;border-color:#c7a7f1!important;box-shadow:none!important}
 .sb-studio-layout .iconButton:focus-visible{outline:2px solid #8853d3;outline-offset:1px}
 .sb-studio-layout .iconButton[hidden]{display:none!important}
 .studioCollapse{position:fixed;z-index:6;left:calc(var(--studio-rail) + 7px);top:50%;transform:translateY(-50%);width:29px;height:54px;min-height:54px;padding:3px;border:1px solid #c8b7e7;border-radius:0 14px 14px 0;color:#6c3bb5;display:grid;place-items:center;box-shadow:3px 4px 14px #4b237a20,inset 0 1px 2px #fff;background:linear-gradient(145deg,rgba(255,255,255,.90),rgba(226,213,250,.65));backdrop-filter:blur(16px) saturate(1.35);transition:left .2s ease}
@@ -29,12 +29,12 @@
 .studioWritingDock,.studioPresets,.studioInkRow,.studioPagesRow{display:flex;align-items:center;justify-content:center;gap:6px}
 .studioWritingDock{flex-wrap:wrap;row-gap:4px}.studioPresets{gap:4px;flex-shrink:0}.studioInkRow{gap:5px;flex-wrap:wrap}
 .studioPreset{display:flex;align-items:center;justify-content:center;gap:4px;min-height:37px;padding:3px 7px;background:#fff;border:1px solid #dfd4ef;border-radius:10px;color:#493370}
-.studioPreset.active{background:#f1e9ff;border-color:#b99aeb;box-shadow:inset 0 0 0 1px #fff}
+.studioPreset.active{background:#f1e9ff;border-color:#b99aeb;box-shadow:none}
 .studioPreset strong,.studioPreset small{display:block;text-align:left;white-space:nowrap;line-height:1.1}
 .studioPreset strong{font-size:10px}.studioPreset small{font-size:9px;color:#847396;margin-top:2px}
 .presetNib{display:grid;align-items:center;justify-items:center;gap:0;width:25px}.presetNib svg{width:24px;height:24px}.presetNib i{display:block;width:19px;height:var(--thick);background:var(--ink);border-radius:9px;margin-top:-2px}
 .studioInkRow .swatches{display:flex;align-items:center;flex-wrap:nowrap;gap:4px}
-.studioInkRow .studioInk{width:19px;height:19px;min-height:19px;border:1px solid #c9bfd6;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px #ffffff50}
+.studioInkRow .studioInk{width:19px;height:19px;min-height:19px;border:1px solid #c9bfd6;border-radius:50%;padding:0;box-shadow:none}
 .studioInkRow .studioInk:hover{outline:2px solid #b99aeb;outline-offset:1px}
 .studioInkRow #color{width:31px;height:29px;padding:3px;border-radius:8px}
 .studioInkRow #width{width:65px;accent-color:#8b5ad6;margin:0;cursor:pointer}
@@ -75,7 +75,7 @@
 .stateChip{width:15px;height:15px;flex:0 0 15px;border:1px solid #b9a5cf;border-radius:4px}
 .stateChosen{font-size:12px;font-weight:700;color:#5a3499;margin:4px 0 7px}
 .studioSwatches{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
-.studioDialog .studioSwatch{min-height:23px;width:23px;height:23px;padding:0;border:1px solid #c7b7d6;border-radius:50%;box-shadow:inset 0 0 0 1px #fff}
+.studioDialog .studioSwatch{min-height:23px;width:23px;height:23px;padding:0;border:1px solid #c7b7d6;border-radius:50%;box-shadow:none}
 .mindStage{width:100%;border:1px solid #e6def2;border-radius:13px;background-color:#faf8fd;background-image:radial-gradient(#cec0e4 1px,transparent 1px);background-size:18px 18px;touch-action:none;overflow:hidden}
 .mindStage svg{display:block;width:100%;height:auto;max-height:56dvh}
 .nodeType{font-size:11px;color:#836a9d;font-weight:600}
@@ -90,3 +90,6 @@
 @media(max-height:460px) and (orientation:landscape){.studioRail{top:3px;bottom:3px}.sb-studio-layout footer{flex-direction:row;gap:5px;padding:3px 6px}.studioPagesRow{border:0;width:auto;padding:0}.studioWritingDock{flex-wrap:nowrap}.studioInkRow .swatches{flex-basis:auto}.studioPageBar .iconButton{width:28px!important;height:28px!important;min-height:28px!important;flex-basis:28px!important}.studioDialog{max-height:92dvh}.stateLayout{grid-template-columns:1fr 1fr}.statePreview svg{max-height:47dvh}}
 @media print{.studioRail,.studioCollapse,.studioDialog,.sb-studio-layout .sb-object-bar{display:none!important}}
 .studioDialog .studioDialogHead .studioClose{font-size:21px;min-height:30px;line-height:1;padding:2px 7px}
+
+/* Flat 2D icon artwork; button hit targets and the requested glass rail toggle remain unchanged. */
+.studioRailBrand svg{display:block;width:29px;height:29px}.sb-studio-layout .iconButton svg{filter:none!important;box-shadow:none!important}
