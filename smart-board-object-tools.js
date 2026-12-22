@@ -83,7 +83,7 @@
   };
   // Corner handles resize proportionally from the centre. Rotation handle uses board coordinates.
   for(const [k,label] of [['nw','Resize top left'],['ne','Resize top right'],['sw','Resize bottom left'],['se','Resize bottom right'],['rot','Rotate diagram']]){
-    const h=document.createElement('button');h.type='button';h.className='sb-handle '+k;h.title=label;h.setAttribute('aria-label',label);if(k==='rot')h.textContent='↻';bounds.append(h);
+    const h=document.createElement('button');h.type='button';h.className='sb-handle '+k;h.title=label;h.setAttribute('aria-label',label);if(k==='rot')h.innerHTML=window.P4FBoardIcons.svg('objRotate');bounds.append(h);
     h.onpointerdown=e=>{if(!valid()||selected.locked)return;e.preventDefault();e.stopPropagation();h.setPointerCapture(e.pointerId);snapshot();const i=selected,m=center(i),q=point(e);gesture={i,m,w:i.w,h:i.h,dist:Math.max(1,Math.hypot(q.x-m.x,q.y-m.y)),rotation:angle(i),theta:Math.atan2(q.y-m.y,q.x-m.x),k}};
     h.onpointermove=e=>{if(!gesture||gesture.i!==selected)return;const g=gesture,q=point(e);if(k==='rot'){g.i.rotation=(g.rotation+(Math.atan2(q.y-g.m.y,q.x-g.m.x)-g.theta)*180/Math.PI+360)%360}else{const scale=Math.hypot(q.x-g.m.x,q.y-g.m.y)/g.dist;resizeItem(g.i,g.w*scale,g.h*scale)}draw()};
     h.onpointerup=h.onpointercancel=()=>{if(gesture){gesture=null;change()}};

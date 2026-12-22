@@ -93,3 +93,11 @@
 
 /* Flat 2D icon artwork; button hit targets and the requested glass rail toggle remain unchanged. */
 .studioRailBrand svg{display:block;width:29px;height:29px}.sb-studio-layout .iconButton svg{filter:none!important;box-shadow:none!important}
+
+/* Solid 2D pictograms, including saved board rows and the object rotation handle. */
+.sb-studio-layout .iconButton svg{width:27px!important;height:27px!important}
+.sb-studio-layout .iconButton.active{background:#ede5fb!important;border-color:#bda2eb!important}
+.sb-studio-layout .boardFileIcon{display:grid;place-items:center;width:32px;height:32px;font-size:0;padding:5px;background:#f0eafa;border-radius:8px;flex-shrink:0}
+.sb-studio-layout .boardFileIcon svg{display:block;width:23px;height:23px}
+.sb-studio-layout .sb-handle.rot svg{display:block;width:17px;height:17px;margin:auto}
+@media(max-width:680px){.sb-studio-layout .studioRail .iconButton svg{width:25px!important;height:25px!important}.sb-studio-layout .studioPageBar .iconButton svg,.sb-studio-layout .sb-object-bar .iconButton svg{width:23px!important;height:23px!important}}

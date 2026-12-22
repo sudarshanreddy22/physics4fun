@@ -22,7 +22,7 @@
     for(const b of all){
       const row=document.createElement('div');row.className='boardRow';list.append(row);
       const open=document.createElement(trash?'div':'button');open.className='boardOpen';if(!trash){open.type='button';open.onclick=()=>{save();load(boards[b.id]||b);dlg.close()}}
-      const ico=document.createElement('span');ico.className='boardFileIcon';ico.textContent=trash?'↶':'▤';
+      const ico=document.createElement('span');ico.className='boardFileIcon';ico.innerHTML=window.P4FBoardIcons.svg(trash?'restore':'file');
       const info=document.createElement('span'),name=document.createElement('strong'),sub=document.createElement('small');name.textContent=b.name;sub.textContent=b.pages.length+' '+(b.pages.length===1?'page':'pages')+' · '+(trash?'Deleted ':'Edited ')+new Date((trash?b.deletedAt:b.updated)||Date.now()).toLocaleString();info.append(name,sub);open.append(ico,info);row.append(open);
       if(trash){
         button('Restore',()=>{const next={...boards,[b.id]:{...b,updated:Date.now()}};delete next[b.id].deletedAt;if(persist(next)){status('Restored '+b.name);render()}},row);

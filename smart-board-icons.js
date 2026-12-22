@@ -1,74 +1,82 @@
-/* Compact flat 2D SVG icons shared by every Smart Board toolbar and dialog. */
+/* Physics4Fun's original, solid 2D pictogram set. Colour blocks, no gradients or shadows. */
 (() => {
   'use strict';
-  const colours={
-    new:'#087eb8',saved:'#bd760d',save:'#128756',saveas:'#148574',edit:'#be397e',import:'#2563b9',out:'#ca641d',insert:'#7642c5',
-    full:'#147f98',close:'#c23b52',select:'#346bbd',pan:'#0c8c7d',pen:'#6d3bc6',highlight:'#a9750b',erase:'#be4783',
-    arrow:'#ca651a',line:'#1685bb',rect:'#208852',ellipse:'#7540bf',text:'#4b5db5',image:'#0e8b9f',undo:'#376bb9',redo:'#188964',
-    clear:'#b27825',trash:'#cb414d',dictionary:'#2c6fbb',add:'#1b9259',prev:'#7542be',next:'#7542be',zoomout:'#167ca5',zoomin:'#167ca5',
-    objSmaller:'#167ca5',objLarger:'#167ca5',objRotate:'#7542be',objCopy:'#20925e',objLock:'#b37817',objUnlock:'#18865b',objLayer:'#356fbc',
-    objStyle:'#bd4185',objTrash:'#cb414d',objLabel:'#b87916',objMap:'#19855d',obj3D:'#7542be',mindMap:'#5d54b7',more:'#64748b',settings:'#426f91',deselect:'#64748b',board:'#6d3bc6'
+  const C={
+    violet:'#6940c6', lavender:'#b69aee', deep:'#45258d',
+    teal:'#197d85', mint:'#83d4c6', darkTeal:'#15555f',
+    indigo:'#5147a8', periwinkle:'#a6aceb', darkIndigo:'#353477',
+    coral:'#cf625d', peach:'#f2b6a9', red:'#b83e55', pink:'#eda6c0',
+    berry:'#a74885', lilac:'#db9aca', plum:'#63305f',
+    green:'#368c69', sage:'#a9d9bb', forest:'#246347',
+    slate:'#485170', soft:'#aeb8ce', navy:'#303950', white:'#fff'
   };
+  const path=(d,fill,extra='')=>'<path d="'+d+'" fill="'+fill+'" '+extra+'/>';
+  const rect=(x,y,w,h,fill,r=1.8)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+fill+'"/>';
+  const circle=(x,y,r,fill)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'"/>';
+  const line=(d,stroke,w=1.7)=>'<path d="'+d+'" fill="none" stroke="'+stroke+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  const text=(x,y,value,fill,size=10)=>'<text x="'+x+'" y="'+y+'" font-size="'+size+'" fill="'+fill+'" font-family="system-ui,sans-serif" font-weight="800" text-anchor="middle">'+value+'</text>';
+  const plus=(x,y,fill,w=1.8)=>line('M'+(x-3)+' '+y+'h6m-3-3v6',fill,w);
+  const doc=(main,accent)=>path('M5 2.5h9.5L20 8v13.5H5a1.5 1.5 0 0 1-1.5-1.5V4A1.5 1.5 0 0 1 5 2.5Z',main)+path('M14.5 2.5V8H20Z',accent);
+  const save=(main,accent)=>path('M4.5 3H17l4 4v12.5A1.5 1.5 0 0 1 19.5 21h-15A1.5 1.5 0 0 1 3 19.5v-15A1.5 1.5 0 0 1 4.5 3Z',main)+rect(7,3,9,6.8,C.white,.7)+rect(7,13,10,8,accent,.8)+rect(13,4.5,1.7,3.6,main,.3);
+  const zoom=(sign)=>circle(10.2,10.2,7.6,C.teal)+circle(10.2,10.2,4.9,'#e1f6ef')+path('m15.1 16.8 2-2 5.1 5.1a1.4 1.4 0 0 1-2 2Z',C.darkTeal)+line('M7.6 10.2h5.2'+(sign==='+'?'m-2.6-2.6v5.2':''),C.darkTeal,1.7);
+  const deleteIcon=()=>path('M6.1 7.3h11.8l-.9 13a1.4 1.4 0 0 1-1.4 1.2H8.4A1.4 1.4 0 0 1 7 20.3Z',C.red)+rect(4,5,16,2.8,C.coral,1)+rect(9,2.5,6,3.7,C.red,1)+line('M10 10v7m4-7v7','#fff',1.45);
+  const rotate=(main,accent)=>path('M3.3 4.1 3 11.5l7.5-.2-2.7-2.7A5.7 5.7 0 1 1 7 16l-3 1.9a9.2 9.2 0 1 0 1.2-11.6Z',main)+circle(13.1,12.1,2.5,accent);
   const g={
-    new:'<path d="M6 2.75h8l4 4V21H6z"/><path d="M14 2.75V7h4M9 15h6m-3-3v6"/>',
-    saved:'<path d="M3 7V5a1.5 1.5 0 0 1 1.5-1.5h5l2.5 3h7.5A1.5 1.5 0 0 1 21 8v10.5A1.5 1.5 0 0 1 19.5 20h-15A1.5 1.5 0 0 1 3 18.5Z" fill="PALE"/><path d="M3 9.5h18"/>',
-    save:'<path d="M4 3h13l4 4v14H3V4a1 1 0 0 1 1-1Z" fill="PALE"/><path d="M7 3v6h10V3M7 21v-8h10v8M14 5v2"/>',
-    saveas:'<path d="M4 3h13l4 4v14H3V4a1 1 0 0 1 1-1Z" fill="PALE"/><path d="M7 3v6h10V3M7 16h10m-5-5v10"/>',
-    edit:'<path d="M12 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-7"/><path d="m10 14 1-4 8-8 3 3-8 8-4 1Z" fill="PALE"/><path d="m17 4 3 3"/>',
-    import:'<path d="M4 13v7h16v-7M12 3v11m-4-4 4 4 4-4"/>',
-    out:'<path d="M4 13v7h16v-7M12 15V3m-4 4 4-4 4 4"/>',
-    insert:'<rect x="3" y="3" width="13" height="13" rx="2" fill="PALE"/><path d="m7 12 3-4 3 4z" fill="INK" stroke="none"/><circle cx="18" cy="17" r="4.5" fill="#fff"/><path d="M15.5 17h5m-2.5-2.5v5"/>',
-    full:'<path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/>',
-    close:'<path d="M6 6l12 12M18 6 6 18"/>',
-    select:'<path d="m5 3 14 10-6.5.5-3.4 6.8L5 3Z" fill="PALE"/>',
-    pan:'<path d="M8 12V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6c0 4-2.8 6-6.5 6H12c-2.2 0-3.8-1-5-2.8L3.6 13a1.6 1.6 0 0 1 2.6-1.8L8 13" fill="PALE"/>',
-    pen:'<path d="m4 20 2.7-7.7L17 2l5 5-10.3 10.3L4 20Z" fill="PALE"/><path d="m14.5 4.5 5 5M6.7 12.3l5 5M4 20l4-1.3-2.7-2.7Z" fill="INK" stroke="none"/>',
-    highlight:'<path d="m7 15 10-12 4 3-9.8 12Z" fill="PALE"/><path d="m7 15-3 3 4 3 3.2-3M3 22h9"/>',
-    erase:'<path d="m3 14 9-10a2 2 0 0 1 2.8-.1l6 5.5a2 2 0 0 1 .1 2.8L13 21H9L3 16a1.4 1.4 0 0 1 0-2Z" fill="PALE"/><path d="m7 9.5 9 8M13 21h8"/>',
-    arrow:'<path d="M4 20 20 4m-8 0h8v8"/>',
-    line:'<path d="m4 20 16-16"/><circle cx="4" cy="20" r="1.3" fill="INK" stroke="none"/><circle cx="20" cy="4" r="1.3" fill="INK" stroke="none"/>',
-    rect:'<rect x="3.5" y="5" width="17" height="14" rx="1.5" fill="PALE"/>',
-    ellipse:'<ellipse cx="12" cy="12" rx="8.5" ry="7" fill="PALE"/>',
-    text:'<path d="M4 5h16M12 5v14m-4 0h8M4 5v3m16-3v3"/>',
-    image:'<rect x="3" y="4" width="18" height="16" rx="2" fill="PALE"/><circle cx="16.5" cy="8.5" r="1.5" fill="INK" stroke="none"/><path d="m3 17 5-5 4 4 3-3 6 6"/>',
-    undo:'<path d="M8 5 3 10l5 5M3 10h10a6 6 0 0 1 0 12" transform="translate(0 -1)"/>',
-    redo:'<path d="m16 5 5 5-5 5M21 10H11a6 6 0 0 0 0 12" transform="translate(0 -1)"/>',
-    clear:'<path d="M14 2.5 9.5 11M7.5 10.5l6 3 1.8 7.5H3.2l4.3-10.5Z" fill="PALE"/><path d="m6.8 15-2 6m5-5-.6 5m4-4 .7 4"/>',
-    trash:'<path d="M4 6h16M9 6V3h6v3M6 6l1.2 15h9.6L18 6" fill="PALE"/><path d="M10 10v7m4-7v7"/>',
-    dictionary:'<path d="M3 4h5a5 5 0 0 1 4 2 5 5 0 0 1 4-2h5v15h-5a5 5 0 0 0-4 2 5 5 0 0 0-4-2H3Z" fill="PALE"/><path d="M12 6v15M6 8h3m-3 4h3m6-4h3m-3 4h3"/>',
-    add:'<rect x="4" y="3" width="16" height="18" rx="2" fill="PALE"/><path d="M8 12h8m-4-4v8"/>',
-    prev:'<path d="m15 5-7 7 7 7"/>',
-    next:'<path d="m9 5 7 7-7 7"/>',
-    zoomin:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2M7.5 10.5h6m-3-3v6"/>',
-    zoomout:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2M7.5 10.5h6"/>',
-    objSmaller:'<path d="M4 4v6h6M20 20v-6h-6M4 4l6 6m10 10-6-6"/><path d="M4 16v4h4m12-12V4h-4" stroke-dasharray="2.2 2.2"/>',
-    objLarger:'<path d="M4 10V4h6m4 16h6v-6M4 4l6 6m10 10-6-6"/><path d="M4 16v4h4m12-12V4h-4" stroke-dasharray="2.2 2.2"/>',
-    objRotate:'<path d="M4 10a8 8 0 1 1 2.6 8M4 4v6h6"/><rect x="9" y="9" width="6" height="6" rx="1" fill="PALE"/>',
-    objCopy:'<rect x="8" y="8" width="12" height="12" rx="2" fill="PALE"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>',
-    objLock:'<rect x="5" y="10" width="14" height="11" rx="2" fill="PALE"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
-    objUnlock:'<rect x="5" y="10" width="14" height="11" rx="2" fill="PALE"/><path d="M8 10V7a4 4 0 0 1 7.6-1.7M12 14v3"/>',
-    objLayer:'<path d="m3 8 9-5 9 5-9 5-9-5Z" fill="PALE"/><path d="m3 12 9 5 9-5m-18 4 9 5 9-5"/>',
-    objStyle:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#fff"/><circle cx="16" cy="12" r="2" fill="#fff"/><circle cx="10" cy="18" r="2" fill="#fff"/>',
-    objLabel:'<path d="M3 5h18v13H9l-6 3V5Z" fill="PALE"/><path d="M6 9h12M6 13h8"/>',
-    objMap:'<path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Z" fill="PALE"/><path d="M9 3v16m6-14v16"/><circle cx="12" cy="10" r="1.7" fill="INK" stroke="none"/>',
-    obj3D:'<rect x="2.5" y="4" width="19" height="16" rx="2" fill="PALE"/><text x="12" y="15.4" text-anchor="middle" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700" stroke="none" fill="INK">3D</text>',
-    mindMap:'<path d="m12 12-7-7m7 7 7-7m-7 7-7 7m7-7 7 7" stroke="#7770b9"/><rect x="8" y="8.5" width="8" height="7" rx="2" fill="#eee8fc"/><circle cx="4.5" cy="4.5" r="2.4" fill="#c8e7fa" stroke="#2582b2"/><circle cx="19.5" cy="4.5" r="2.4" fill="#c8f1d7" stroke="#198b57"/><circle cx="4.5" cy="19.5" r="2.4" fill="#fce6b8" stroke="#b27c16"/><circle cx="19.5" cy="19.5" r="2.4" fill="#f8d0e4" stroke="#bd5083"/>',
-    more:'<path d="M7 3h11a2 2 0 0 1 2 2v13M4 6h11a2 2 0 0 1 2 2v13H4Z" fill="PALE"/><path d="M7 11h7m-7 4h5m-5 4h3"/>',
-    settings:'<path d="M12 2.8v3m0 12.4v3M2.8 12h3m12.4 0h3M5.5 5.5l2.1 2.1m8.8 8.8 2.1 2.1m0-13-2.1 2.1m-8.8 8.8-2.1 2.1"/><circle cx="12" cy="12" r="6.2" fill="PALE"/><circle cx="12" cy="12" r="2.5"/>',
-    deselect:'<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><path d="m9 9 6 6m0-6-6 6"/>',
-    board:'<rect x="2.5" y="4" width="19" height="14.5" rx="2" fill="PALE"/><path d="m6 14 4-6 3.5 6L18 9M9 22h6m-3-3.5V22"/>'
+    new:doc(C.violet,C.lavender)+circle(18.5,18.2,4.3,C.teal)+plus(18.5,18.2,C.white,1.6),
+    saved:path('M2.5 6a2 2 0 0 1 2-2h5L12 7h7.5a2 2 0 0 1 2 2v10a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19Z',C.deep)+path('M3.4 9.2h17.7a1 1 0 0 1 .9 1.2l-2.2 9.1a1.4 1.4 0 0 1-1.4 1H4a1.5 1.5 0 0 1-1.5-1.5Z',C.lavender)+rect(6.6,12,9.2,2.1,C.violet,.7),
+    save:save(C.teal,C.mint),
+    saveas:save(C.indigo,C.periwinkle)+circle(18.6,18.5,4.3,C.violet)+plus(18.6,18.5,C.white,1.65),
+    edit:rect(3,3,15.5,18,C.pink,2)+line('M6 7h6M6 11h4M6 16h3',C.berry,1.4)+path('m9.6 17.2 1.1-4.4L20 3.5l3.1 3.1-9.3 9.3Z',C.berry)+path('m9.6 17.2 1.1-4.4 3.1 3.1Z',C.plum),
+    import:path('M3 13h3v5h12v-5h3v7.5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 20.5Z',C.teal)+path('M10.2 2h3.6v9.4l3.4-3.4 2.5 2.5-7.7 7.5-7.7-7.5L6.8 8l3.4 3.4Z',C.mint),
+    out:path('M3 13h3v5h12v-5h3v7.5a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 20.5Z',C.indigo)+path('M10.2 17V8.8l-3.4 3.4-2.5-2.5L12 2l7.7 7.7-2.5 2.5-3.4-3.4V17Z',C.periwinkle),
+    insert:rect(2.3,3.5,12,12,C.violet,2)+circle(17.9,7.5,4.6,C.mint)+path('M13.2 13.2h8.5v8.5h-8.5Z',C.berry)+path('m4.4 12 4.2-6 4.3 6Z',C.white)+plus(17.4,17.4,C.white,1.65),
+    full:path('M3 3h7v3H6v4H3ZM14 3h7v7h-3V6h-4ZM3 14h3v4h4v3H3ZM18 14h3v7h-7v-3h4Z',C.slate),
+    close:path('m6.3 3.8 5.7 5.7 5.7-5.7 2.5 2.5-5.7 5.7 5.7 5.7-2.5 2.5-5.7-5.7-5.7 5.7-2.5-2.5 5.7-5.7-5.7-5.7Z',C.red),
+    select:path('M4.1 2.6 21 13.2l-8.3 1-4.3 7.2Z',C.navy)+path('m6.2 5.8 10.6 6.5-5.3.7-2.7 4.5Z',C.soft),
+    pan:path('M7.4 12.2V6.8a1.85 1.85 0 0 1 3.7 0V4.6a1.85 1.85 0 0 1 3.7 0v2.3a1.8 1.8 0 0 1 3.6.2v2.3a1.7 1.7 0 0 1 3.4.3V15a7.1 7.1 0 0 1-7.4 7H12a6.5 6.5 0 0 1-5.4-2.8l-4.2-5.5a1.9 1.9 0 0 1 2.9-2.4l2.1 2.4Z',C.teal)+line('M10.9 7.3v4.1m3.8-5v5.3m3.7-3v4.5',C.mint,1.25),
+    pen:path('m6.5 12.1 9.8-9.8 5.4 5.4-9.8 9.8Z',C.violet)+path('m16.3 2.3 2-2 5.4 5.4-2 2Z',C.lavender)+path('m6.5 12.1 5.4 5.4-9.7 4.6Z',C.deep)+path('m2.2 22.1 2.2-5 2.8 2.8Z',C.teal),
+    highlight:path('M7.4 13.5 16 3.2a2 2 0 0 1 2.8-.2L22 5.7a2 2 0 0 1 .2 2.8l-8.7 10.4Z',C.berry)+path('m7.4 13.5 6.1 5.4-3.2 1.2-5.8-4.4Z',C.lilac)+path('m4.5 15.7 5.8 4.4-4.7 1.7-3.5-2.9Z',C.plum)+rect(2.5,21,10,1.5,C.lilac,.5),
+    erase:path('m2.8 13.4 9-10.1a2.2 2.2 0 0 1 3.1-.1l6 5.3a2.2 2.2 0 0 1 .2 3.1L13 21H8.7l-5.9-5.2a1.8 1.8 0 0 1 0-2.4Z',C.coral)+path('m8.1 7.4 10 8.6L13 21H8.7l-5.9-5.2a1.8 1.8 0 0 1 0-2.4Z',C.peach)+rect(13.4,20,8.1,1.8,C.slate,.8),
+    line:path('m3.2 18.8 15.6-15.6 2 2L5.2 20.8Z',C.indigo)+circle(4.2,19.8,1.8,C.periwinkle)+circle(19.8,4.2,1.8,C.indigo),
+    arrow:path('m2.6 18.8 12.8-12.8H9.7V2.8h11.5v11.5H18V8.6L5 21.4Z',C.teal)+path('M18 8.6v5.7h3.2V2.8l-3.2 3.2Z',C.mint),
+    rect:rect(2.8,5,18.4,14,C.teal,2)+rect(6,8,12,8,C.mint,1),
+    ellipse:'<ellipse cx="12" cy="12" rx="10" ry="8.2" fill="'+C.violet+'"/><ellipse cx="12" cy="12" rx="6.7" ry="4.9" fill="'+C.lavender+'"/>',
+    text:path('M3 4h18v4h-3V7h-4v12h3v3H7v-3h3V7H6v1H3Z',C.navy),
+    image:rect(2.2,3.8,19.6,16.4,C.indigo,2.6)+rect(4.3,5.9,15.4,12.1,'#dce5fa',1.1)+circle(15.7,9,2,C.peach)+path('m4.3 17.8 5.3-6.8 4.1 4.4 2.5-2.8 3.5 5.2Z',C.teal),
+    undo:path('M2.5 9.4 10 2v5h4a7.4 7.4 0 0 1 0 14.8h-3.5v-3.5H14a3.9 3.9 0 0 0 0-7.8h-4v5Z',C.indigo),
+    redo:path('M21.5 9.4 14 2v5h-4a7.4 7.4 0 0 0 0 14.8h3.5v-3.5H10a3.9 3.9 0 0 1 0-7.8h4v5Z',C.teal),
+    clear:path('m14.5 1.5 2.9 1.4-5.2 10.8-2.9-1.4Z',C.darkTeal)+path('M7.5 10.6 15 14l2 7.8H2.8Z',C.mint)+path('M3.8 18.1h12.3l.9 3.7H2.8Z',C.teal)+line('M7.6 14.5 6.4 18m4-2.2-.5 2.2m3-.9.3.9',C.teal,1.3),
+    trash:deleteIcon(),
+    dictionary:path('M2.3 4h5.5c2.4 0 4 .9 4.2 2.6C12.2 4.9 13.8 4 16.2 4h5.5v15.5h-5.5c-2 0-3.5.6-4.2 2-.7-1.4-2.2-2-4.2-2H2.3Z',C.berry)+path('M4.3 6h3.5c2.1 0 3.3 1 3.3 2.1v10.7a6 6 0 0 0-3.3-.9H4.3ZM19.7 6h-3.5c-2.1 0-3.3 1-3.3 2.1v10.7a6 6 0 0 1 3.3-.9h3.5Z',C.pink)+line('M6 9h3m-3 3h3m6-3h3m-3 3h3',C.plum,1.15),
+    add:rect(3.7,2.8,16.6,18.4,C.green,2.5)+line('M7.5 6h9',C.sage,1.7)+plus(12,13.5,C.white,2.25),
+    prev:path('m15.2 3.5 2.4 2.5-6.5 6 6.5 6-2.4 2.5L6.3 12Z',C.indigo),
+    next:path('m8.8 3.5-2.4 2.5 6.5 6-6.5 6 2.4 2.5L17.7 12Z',C.indigo),
+    zoomin:zoom('+'),zoomout:zoom('-'),
+    objSmaller:rect(3,3,18,18,'#d9ebee',2)+path('M3 3h6v2.4H5.4V9H3Zm12 15.6h3.6V15H21v6h-6Z',C.teal)+path('M7 7h6v6h-2.5V10.5H7Zm10 10h-6v-6h2.5v2.5H17Z',C.darkTeal),
+    objLarger:rect(8,8,8,8,C.mint,1)+path('M3 3h7v2.6H7.4L12 10.2 10.2 12 5.6 7.4V10H3ZM21 21h-7v-2.6h2.6L12 13.8l1.8-1.8 4.6 4.6V14H21Z',C.teal),
+    objRotate:rotate(C.violet,C.lavender),
+    objCopy:rect(3,3,13.4,13.4,C.sage,2)+rect(8,8,13,13,C.green,2)+rect(11,11,7,7,'#e5f6ec',1),
+    objLock:path('M7 10V6.5a5 5 0 0 1 10 0V10h-2.8V6.5a2.2 2.2 0 0 0-4.4 0V10Z',C.plum)+rect(4.5,9,15,12,C.berry,2.3)+circle(12,13.3,1.7,C.white)+rect(11.3,14,1.4,3,C.white,.6),
+    objUnlock:path('M7 10V6.5a5 5 0 0 1 9.5-2.1l-2.5 1.2a2.2 2.2 0 0 0-4.2.9V10Z',C.forest)+rect(4.5,9,15,12,C.green,2.3)+circle(12,13.3,1.7,C.white)+rect(11.3,14,1.4,3,C.white,.6),
+    objLayer:path('m2 16.5 10 5.5 10-5.5-3.5-2-6.5 3.6-6.5-3.6Z',C.indigo)+path('m2 11.8 10 5.5 10-5.5-3.5-2-6.5 3.6-6.5-3.6Z',C.periwinkle)+path('M2 7 12 1.7 22 7l-10 5.5Z',C.indigo),
+    objStyle:rect(3,3,18,18,'#f4e2ef',2.5)+[7,12,17].map((y,i)=>line('M6 '+y+'h12',C.berry,1.8)+circle([9,15,11][i],y,2.45,C.berry)+circle([9,15,11][i],y,1.1,C.white)).join(''),
+    objTrash:deleteIcon(),
+    objLabel:path('M2.5 4.2h19v13.2H9.1L2.5 21Z',C.coral)+rect(6,7.6,12,1.8,C.white,.7)+rect(6,11.2,8.5,1.8,C.white,.7),
+    objMap:path('m2.5 5.5 6.3-2.8 6.4 2.8 6.3-2.8v15.7l-6.3 2.9-6.4-2.9-6.3 2.9Z',C.green)+path('m8.8 2.7 6.4 2.8v15.8l-6.4-2.9Z',C.sage)+circle(12,10.8,2.9,C.berry)+path('m9.9 12.5 2.1 4.1 2.1-4.1Z',C.berry)+circle(12,10.8,1.15,C.white),
+    obj3D:rect(2.7,4.2,18.6,15.6,C.violet,3)+rect(5.1,6.6,13.8,10.8,C.deep,1.3)+text(12,15.1,'3D',C.white,9.3),
+    mindMap:line('M12 12 5.4 5.4M12 12l6.6-6.6M12 12l-6.6 6.6M12 12l6.6 6.6',C.slate,2.3)+rect(7.9,8.1,8.2,7.8,C.violet,2.6)+rect(1.6,1.6,7.2,6.7,C.teal,1.8)+rect(15.2,1.6,7.2,6.7,C.berry,1.8)+rect(1.6,15.7,7.2,6.7,C.coral,1.8)+rect(15.2,15.7,7.2,6.7,C.green,1.8),
+    more:rect(8,2.7,12.6,16.3,C.soft,1.8)+rect(3.4,5.2,12.6,16.3,C.slate,1.9)+rect(6,8,7.6,2,C.white,.6)+rect(6,12,7.6,1.65,C.soft,.6)+rect(6,15.5,5.5,1.65,C.soft,.6),
+    settings:path('m10 2 4 .1.5 3 2.3 1.3 2.9-1 2.1 3.5-2.3 2.1v2.7l2.3 2.1-2.1 3.5-2.9-1-2.3 1.3-.5 3-4 .1-.6-3-2.3-1.4-2.9 1-2-3.5 2.2-2.1v-2.7L2.2 8l2-3.5 2.9 1L9.4 4Z',C.slate)+circle(12,12,4.9,C.soft)+circle(12,12,2.7,C.white),
+    deselect:path('M3 3h6v2.3H5.3V9H3Zm12 0h6v6h-2.3V5.3H15ZM3 15h2.3v3.7H9V21H3Zm15.7 0H21v6h-6v-2.3h3.7Z',C.soft)+path('m9 7.1 3 3 3-3 1.9 1.9-3 3 3 3-1.9 1.9-3-3-3 3L7.1 15l3-3-3-3Z',C.slate),
+    board:rect(2,3,20,15.7,C.violet,2.8)+rect(4,5,16,11.7,'#eee9ff',1.2)+path('m5.6 15 3.4-6.2 3.4 4.2 2.6-3 3.1 5Z',C.teal)+rect(10,18.4,4,3,C.deep,.5)+rect(7.5,20.7,9,1.3,C.deep,.6),
+    file:doc(C.indigo,C.periwinkle)+rect(7,11,9,1.8,C.white,.6)+rect(7,15,6.5,1.8,C.white,.6),
+    restore:rotate(C.green,C.sage)
   };
-  g.objTrash=g.trash;
-  // Both resize icons use simple arrowheads pointing toward or away from the centre.
-  g.objSmaller='<path d="m4 4 6 6m-5-1h5V5M20 20l-6-6m0 5v-5h5"/><rect x="4" y="4" width="16" height="16" rx="1.5" stroke-dasharray="2.5 3" opacity=".45"/>';
-  g.objLarger='<path d="m10 10-6-6m0 5V4h5m5 10 6 6m-5 0h5v-5"/><rect x="8" y="8" width="8" height="8" rx="1" stroke-dasharray="2 2" opacity=".45"/>';
-  function svg(k){
-    const ink=colours[k]||colours.more;
-    const pale='#'+[1,3,5].map(i=>Math.round(parseInt(ink.slice(i,i+2),16)*.13+255*.87).toString(16).padStart(2,'0')).join('');
-    const glyph=(g[k]||g.more).replaceAll('INK',ink).replaceAll('PALE',pale);
-    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="'+ink+'" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">'+glyph+'</g></svg>';
-  }
+  function svg(k){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+(Object.hasOwn(g,k)?g[k]:g.more)+'</svg>'}
   function render(b,k){if(!b)return;if(!k)k='more';const title=b.title||b.getAttribute('aria-label')||b.textContent.trim()||k;b.title=title;b.setAttribute('aria-label',title);b.classList.add('iconButton');b.innerHTML=svg(k);b.dataset.iconKey=k}
-  function penTip(ink,thick){ink=/^#[0-9a-f]{6}$/i.test(ink)?ink:'#6d3bc6';return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="'+ink+'" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"><path d="m3.5 20.5 2.3-7.2L17 2.5l4.5 4.5-11 11Z"/><path d="m14.5 5 4.5 4.5"/><path d="m3.5 20.5 2.3-7.2 4.7 4.7Z" fill="'+ink+'"/><path d="M13 21h8" stroke-width="'+(thick?3:1.5)+'"/></g></svg>'}
+  function penTip(ink,thick){
+    ink=/^#[0-9a-f]{6}$/i.test(ink)?ink:C.violet;
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+path('m5.7 13 10-10.4 5.7 5.6-10.3 10Z',ink)+path('m15.7 2.6 1.7-1.7 5.6 5.6-1.6 1.7Z',C.soft)+path('m5.7 13 5.4 5.2-9.3 4Z',C.navy)+path('m1.8 22.2 2.2-4.7 2.6 2.7Z',ink)+rect(13,20.1,8,thick?3:1.5,ink,.75)+'</svg>'
+  }
   window.P4FBoardIcons={render,svg,penTip};
 })();

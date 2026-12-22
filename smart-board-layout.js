@@ -29,7 +29,7 @@
   choose=function(t){oldChoose(t);for(const b of toolButtons)b.classList.toggle('active',b.dataset.tool===t)};
   choose(tool);
   const collapse=button(body,'Hide left toolbar',()=>{const hidden=body.classList.toggle('studioRailHidden');collapse.setAttribute('aria-expanded',String(!hidden));collapse.title=hidden?'Show left toolbar':'Hide left toolbar';collapse.setAttribute('aria-label',collapse.title);setCollapse(hidden)},'studioCollapse');
-  function setCollapse(hidden){collapse.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(hidden?'M9 5l7 7-7 7':'M15 5l-7 7 7 7')+'" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>'}
+  function setCollapse(hidden){collapse.innerHTML=window.P4FBoardIcons.svg(hidden?'next':'prev')}
   collapse.setAttribute('aria-expanded','true');setCollapse(false);
   // Compact identity strip, writing palette, and page/zoom controls.
   const colorField=$('color'),widthField=$('width'),bg=$('bg'),swatches=document.querySelector('.swatches');
