@@ -95,14 +95,10 @@ const rightDrawer=byId('workspaceNav');
 function openSmartBoard(){
  if(!(admin||teacher)||dash.hidden)return;
  closeRightDrawer();
- if(document.getElementById('p4fSmartBoardFrame'))return;
- const frame=document.createElement('iframe');frame.id='p4fSmartBoardFrame';frame.title='Physics4Fun Smart Board';frame.src='smart-board.html';frame.allow='fullscreen';frame.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;border:0;z-index:2147483646;background:white';
- const close=()=>{frame.remove();window.removeEventListener('message',receive);observer.disconnect();};
- const receive=e=>{if(e.origin===location.origin&&e.source===frame.contentWindow&&e.data==='p4f-smart-board-close')close();};
- const observer=new MutationObserver(()=>{if(dash.hidden)close()});observer.observe(dash,{attributes:true,attributeFilter:['hidden']});
- window.addEventListener('message',receive);document.body.append(frame);
+ try{window.p4fTools?.capture();}catch{}
+ location.assign('smart-board.html?from='+(admin?'admin':'teacher'));
 }
-if(admin||teacher){const shortcut=document.createElement('button');shortcut.type='button';shortcut.textContent='✎ Smart Board';shortcut.style.cssText='width:100%;padding:10px;color:#7134cc;background:#f5efff;border:1px solid #ddd0f5;border-radius:10px;font-weight:650';shortcut.onclick=openSmartBoard;rightDrawer?.append(shortcut);}
+
 
 function closeRightDrawer(){document.documentElement.classList.remove('p4f-dashboard-open');const shade=byId('p4fDashboardShade');if(shade)shade.hidden=true;byId('p4fDashboardToggle')?.setAttribute('aria-expanded','false');}
 rightDrawer?.addEventListener('click',event=>{
@@ -653,3 +649,4 @@ html body #roleHome :is(.p4fAcademicRow,.reviewFilterRow) select{max-width:100%;
 html body #roleHome :is(button,a,select):focus-visible{outline:2px solid #8b5cf6;outline-offset:1px}
 @media(max-width:380px){html body>header.p4f-right-shell #p4fSectionTitle{gap:3px!important;font-size:13px!important}html body>header.p4f-right-shell #p4fSectionActions{max-width:32%!important}}
 `;document.head.append(st)})();
+

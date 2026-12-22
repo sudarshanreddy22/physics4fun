@@ -48,7 +48,7 @@
   // dashboard-sync stores {id,at,value} envelopes. Also accept older raw records.
   const unwrap=x=>x&&typeof x==='object'&&'value' in x?x.value:x;
   const rows=x=>{const values=json(x);return Array.isArray(values)?values.filter(v=>!v?.removed).map(unwrap):[]};
-  const kinds={'sign-in':'Sign-in',learn:'Learning',assessment:'Assessment',generation:'AI generation',analysis:'Reference analysis',export:'File export',share:'File shared',drive:'Drive save'};
+  const kinds={'sign-in':'Sign-in',learn:'Learning',assessment:'Assessment',generation:'AI generation',analysis:'Reference analysis',export:'File export',share:'File shared',drive:'Drive save','smart-board':'Smart Board'};
   const errorText=e=>e?.code==='permission-denied'?'Access not available. Ask the administrator to check assignments and Firebase rules.':'Unable to load activity. Check your connection and retry.';
   const tz='Asia/Kolkata';
   const dateKey=t=>{
@@ -115,12 +115,12 @@
     }parent.append(controls);
   }
   const inRange=(x,state)=>{const k=dateKey(x.time);return (!state.from||k>=state.from)&&(!state.to||k<=state.to)};
-  function eventIcon(x){if(x.kind==='learn'){const f=resourceKind(x).toLowerCase();return /simul|video/.test(f)?'play':/mock|test|worksheet|practice/.test(f)?'check':/ppt|notes|examples/.test(f)?'book':'file'}return ({assessment:'chart','sign-in':'login',generation:'ai',analysis:'ai',export:'download',share:'share',drive:'cloud'})[x.kind]||'list'}
+  function eventIcon(x){if(x.kind==='learn'){const f=resourceKind(x).toLowerCase();return /simul|video/.test(f)?'play':/mock|test|worksheet|practice/.test(f)?'check':/ppt|notes|examples/.test(f)?'book':'file'}return ({assessment:'chart','sign-in':'login',generation:'ai',analysis:'ai',export:'download',share:'share',drive:'cloud','smart-board':'file'})[x.kind]||'list'}
   function renderEvent(x,repeat=1){
     const row=el('div',null,'p4f-history-event'),mark=el('span',null,'p4f-history-dot p4f-event-'+eventIcon(x)),body=el('div');
     mark.append(icon(eventIcon(x)));
     body.append(el('small',[shortTime(x.time),kinds[x.kind]||x.kind,resourceKind(x)].filter(Boolean).join(' · ')),el('strong',x.title||kinds[x.kind]||'Activity'));
-    const meta=[boardName(x.board),gradeName(x.grade),x.kind==='assessment'?attemptDetail(x):x.detail,x.kind!=='learn'&&x.count>0?x.count+' items':''].filter(Boolean);
+    const meta=[boardName(x.board),gradeName(x.grade),x.kind==='assessment'?attemptDetail(x):x.kind==='smart-board'&&Math.abs(ms(x.createdAt)-x.time)>60000?'Synced '+date(ms(x.createdAt)):x.detail,x.kind!=='learn'&&x.count>0?x.count+' items':''].filter(Boolean);
     if(meta.length)body.append(el('small',meta.join(' · ')));row.append(mark,body);if(repeat>1)row.append(el('span','×'+repeat,'p4f-repeat'));return row;
   }
   function renderDays(root,records,empty,controls){
@@ -285,14 +285,14 @@
     const state={from:'',to:'',exam:'',chapter:'',preset:'all'};
     const initial=await Promise.allSettled([read(eventQuery,'createdAt'),student?read(attemptQuery,'date'):Promise.resolve(null),get('recent'),get('days')]);
     if(!valid())return;
-    function eventsFrom(snap){eventCursor=snap.docs.at(-1);moreEvents=snap.docs.length===50;events.push(...snap.docs.map(d=>{const x=d.data();return {...x,eventId:d.id,time:ms(x.createdAt)}}))}
+    function eventsFrom(snap){eventCursor=snap.docs.at(-1);moreEvents=snap.docs.length===50;events.push(...snap.docs.map(d=>{const x=d.data();return {...x,eventId:d.id,time:x.kind==='smart-board'&&Number.isFinite(x.occurredAt)&&x.occurredAt>0?x.occurredAt:ms(x.createdAt)}}))}
     function attemptsFrom(snap){if(!snap)return;attemptCursor=snap.docs.at(-1);moreAttempts=snap.docs.length===50;attempts.push(...snap.docs.map(normalizeAttempt))}
     initial.forEach((r,i)=>{if(r.status==='rejected'){errors.push(['Activity timeline','Assessments','Recent learning','Learning days'][i]);if(i===0)moreEvents=false;if(i===1)moreAttempts=false;return}if(i===0)eventsFrom(r.value);else if(i===1)attemptsFrom(r.value);else if(i===2)recent=rows(r.value.data());else days=rows(r.value.data())});
     const learned=()=>recent.filter(x=>x&&typeof x==='object').map(x=>({kind:'learn',title:[x.className,x.name,x.group,x.sheet||x.label,x.sheet&&x.level].filter(Boolean).join(' · '),format:resourceKind(x),board:x.board,grade:x.grade,time:x.at||Date.parse(x.day)}));
     const normalizedTitle=t=>String(t||'').replace(/\s*·\s*Q\d+$/i,'').trim();
     // A recent-resource fallback never suppresses repeat visits recorded on other days.
     const fallback=()=>learned().filter(x=>!events.some(e=>e.kind==='learn'&&dateKey(e.time)===dateKey(x.time)&&normalizedTitle(e.title)===normalizedTitle(x.title)&&String(e.board||'')===String(x.board||'')&&String(e.grade||'')===String(x.grade||'')));
-    const filters=view==='mocks'?{assessment:'Mock performance'}:view==='timeline'?{all:'All activity',learn:'Day-wise visits',signin:'Sign-ins'}:student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio',signin:'Sign-ins'};
+    const filters=view==='mocks'?{assessment:'Mock performance'}:view==='timeline'?{all:'All activity',learn:'Day-wise visits',signin:'Sign-ins'}:student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio','smart-board':'Smart Board',signin:'Sign-ins'};
     const options={fs,db,uid,profile,hideIdentity,view,canModerate,actorUid,isCurrent};
     let bin=false,busy=false,message='',audit=false;const selected=new Set();
     async function moderate(records,wholeDay=false,all=false,purge=false){
@@ -343,7 +343,7 @@
       if(errors.length===initial.length-(student?0:1)){root.append(el('p','Activity history unavailable. Check access, Firebase rules and your connection.','p4f-history-error'));return}
       if(filter!=='assessment'&&!hideIdentity)root.append(el('small',(!hideIdentity&&profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
       if(errors.length)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
-      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;bin=false;audit=false;selected.clear();draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v&&!bin&&!audit));tabs.append(b)}if(view!=='mocks'&&!canModerate)root.append(tabs);
+      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio','smart-board':'Smart Board',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;bin=false;audit=false;selected.clear();draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai','smart-board':'book',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v&&!bin&&!audit));tabs.append(b)}if(view!=='mocks'&&!canModerate)root.append(tabs);
       if(canModerate&&view!=='mocks'){
         const bar=el('div',null,'p4f-history-tabs p4f-moderation-tabs');
         for(const [label,value] of [['Recycle Bin ('+events.filter(x=>x.recycled).length+(moreEvents?'+':'')+')',true]]){const b=btn(label,()=>{bin=value;audit=false;selected.clear();draw()},value?'trash':'clock');b.setAttribute('aria-pressed',String(bin===value));bar.append(b)}
@@ -533,3 +533,4 @@ html body .activityCompactFilters + .p4f-search[hidden]{display:none!important}
 html body .activityCompactFilters ~ .activityExportBar{min-height:0!important;padding:0!important;margin:4px 0!important}
 `;document.head.append(s)})();
 ;(()=>{const st=document.createElement('style');st.textContent='html body>header .p4f-user-header-tools{display:flex!important;align-items:center;gap:2px;order:4!important;flex:0 0 auto!important}html body>header .p4f-user-header-tools button{display:grid!important;place-items:center;width:32px!important;height:36px!important;padding:4px!important;margin:0!important;background:transparent!important;color:white!important;border:0!important;box-shadow:none!important}html body>header .p4f-user-header-tools svg{width:20px!important;height:20px!important}html body>header .p4f-user-header-tools .p4f-icon{display:grid;place-items:center}html body .p4f-user-access{padding:4px 0;margin:0;min-width:0}html body .p4f-history .activityInline{margin:0!important;padding:0!important;gap:5px!important}';document.head.append(st)})();
+

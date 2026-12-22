@@ -8,9 +8,18 @@
   const search=document.createElement('input');search.className='sb-file-query';search.type='search';search.placeholder='Find a board';search.setAttribute('aria-label','Find a board');list.before(search);
   let trash=false;
   // Store tombstones alongside active files in one atomic localStorage value.
-  function persist(next){try{localStorage.setItem(key,JSON.stringify(next));boards=next;return true}catch{status('Storage unavailable or full — no file change made');return false}}
+  function persist(next){const previous=boards;try{localStorage.setItem(key,JSON.stringify(next));boards=next;window.P4FBoardWorkspace?.filesChanged(next,previous);return true}catch{status('Storage unavailable or full — no file change made');return false}}
   save=function(){board.name=$('name').value.trim()||'Untitled';board.updated=Date.now();delete board.deletedAt;const next={...boards,[board.id]:clone(board)};if(persist(next))status('Saved locally')};
   $('save').onclick=save;$('name').onchange=save;
+  function recycleBoard(id){
+    const b=boards[id];if(!b||b.deletedAt)return false;
+    if(!confirm('Move '+b.name+' to the recycle bin? You can restore it later.'))return false;
+    const current=board.id===id?clone(board):clone(b);
+    current.name=board.id===id?$('name').value.trim()||'Untitled':b.name;current.deletedAt=Date.now();
+    if(!persist({...boards,[id]:current}))return false;
+    if(board.id===id)load(fresh());status('Moved to recycle bin');return true;
+  }
+  window.P4FBoardFiles={recycle:recycleBoard};
   const count=()=>Object.values(boards).filter(b=>b.deletedAt).length;
   const toggle=button('Recycle bin',()=>{trash=!trash;search.value='';render()},controls);
   const empty=button('Empty bin',()=>{const n=count();if(!n)return;if(!confirm('Permanently delete '+n+' board'+(n===1?'':'s')+'? This cannot be undone.'))return;const next=Object.fromEntries(Object.entries(boards).filter(([,b])=>!b.deletedAt));if(persist(next)){status('Recycle bin emptied');render()}},controls);
@@ -28,7 +37,7 @@
         button('Restore',()=>{const next={...boards,[b.id]:{...b,updated:Date.now()}};delete next[b.id].deletedAt;if(persist(next)){status('Restored '+b.name);render()}},row);
         const del=button('Delete forever',()=>{if(!confirm('Permanently delete '+b.name+'?'))return;const next={...boards};delete next[b.id];if(persist(next)){status('Permanently deleted');render()}},row,'iconButton');iconize(del,'trash')
       }else{
-        const del=button('Move '+b.name+' to recycle bin',()=>{if(!confirm('Move '+b.name+' to the recycle bin? You can restore it later.'))return;const current=board.id===b.id?clone(board):clone(b);current.name=board.id===b.id?$('name').value.trim()||'Untitled':b.name;current.deletedAt=Date.now();if(persist({...boards,[b.id]:current})){if(board.id===b.id)load(fresh());status('Moved to recycle bin');render()}},row,'iconButton');iconize(del,'trash')
+        const del=button('Move '+b.name+' to recycle bin',()=>{if(recycleBoard(b.id))render()},row,'iconButton');iconize(del,'trash')
       }
     }
   }
@@ -157,3 +166,4 @@
     }catch{if(g===generation)result.textContent='Online lookup unavailable. Offline academic terms still work.'}
   };
 })();
+
