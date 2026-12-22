@@ -26,9 +26,9 @@
       const info=document.createElement('span'),name=document.createElement('strong'),sub=document.createElement('small');name.textContent=b.name;sub.textContent=b.pages.length+' '+(b.pages.length===1?'page':'pages')+' · '+(trash?'Deleted ':'Edited ')+new Date((trash?b.deletedAt:b.updated)||Date.now()).toLocaleString();info.append(name,sub);open.append(ico,info);row.append(open);
       if(trash){
         button('Restore',()=>{const next={...boards,[b.id]:{...b,updated:Date.now()}};delete next[b.id].deletedAt;if(persist(next)){status('Restored '+b.name);render()}},row);
-        const del=button('Delete forever',()=>{if(!confirm('Permanently delete '+b.name+'?'))return;const next={...boards};delete next[b.id];if(persist(next)){status('Permanently deleted');render()}},row,'iconButton');iconize(del,'clear')
+        const del=button('Delete forever',()=>{if(!confirm('Permanently delete '+b.name+'?'))return;const next={...boards};delete next[b.id];if(persist(next)){status('Permanently deleted');render()}},row,'iconButton');iconize(del,'trash')
       }else{
-        const del=button('Move '+b.name+' to recycle bin',()=>{if(!confirm('Move '+b.name+' to the recycle bin? You can restore it later.'))return;const current=board.id===b.id?clone(board):clone(b);current.name=board.id===b.id?$('name').value.trim()||'Untitled':b.name;current.deletedAt=Date.now();if(persist({...boards,[b.id]:current})){if(board.id===b.id)load(fresh());status('Moved to recycle bin');render()}},row,'iconButton');iconize(del,'clear')
+        const del=button('Move '+b.name+' to recycle bin',()=>{if(!confirm('Move '+b.name+' to the recycle bin? You can restore it later.'))return;const current=board.id===b.id?clone(board):clone(b);current.name=board.id===b.id?$('name').value.trim()||'Untitled':b.name;current.deletedAt=Date.now();if(persist({...boards,[b.id]:current})){if(board.id===b.id)load(fresh());status('Moved to recycle bin');render()}},row,'iconButton');iconize(del,'trash')
       }
     }
   }

@@ -4,3 +4,5 @@
 - Country outlines, world and continent country groupings: [Natural Earth 1:110m geometry via datasets/geo-countries](https://github.com/datasets/geo-countries/blob/master/data/countries-110m.geojson), [public domain](https://www.naturalearthdata.com/about/terms-of-use/). Continent cutouts retain country lines; they are simplified geographic teaching illustrations and not exact coastline/survey boundary products. European/Asian Russia split approximately at 60°E. Global map uses Natural Earth's boundary conventions, which differ from the India-specific map.
 - AP district changes: [RBI notification dated April 10, 2026](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13368) confirms the two new districts, Polavaram and Markapuram, notified December 30, 2025.
 - All reusable map assets are rendered SVG path illustrations in `smart-board-maps.js`, not an imported external runtime service. Source credit is visible in each map and in the library.
+
+- The interactive state-colouring layer in `smart-board-india-states.js` groups the same September 2026 simplified geometry into 36 named state/UT vector regions; it retains on-map OSM attribution.

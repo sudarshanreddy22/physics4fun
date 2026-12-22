@@ -37,6 +37,7 @@
     bounds.classList.toggle('locked',!!i.locked);
     [smaller,larger,rotate,style,layers,erase].forEach(b=>b.disabled=!!i.locked);
     const lbl=i.locked?'Unlock diagram':'Lock diagram';if(lock.title!==lbl){lock.title=lbl;lock.textContent=lbl;iconize(lock,i.locked?'objUnlock':'objLock')}
+    if(document.body.classList.contains('sb-studio-layout')){toolbar.style.left='';toolbar.style.top='';return}
     const top=document.querySelector('header').getBoundingClientRect().bottom+5,bot=document.querySelector('footer').getBoundingClientRect().top;
     const bw=toolbar.offsetWidth,bh=toolbar.offsetHeight;
     let x=rect.left+ox+m.x*zoom-bw/2,y=rect.top+oy+(m.y+h/2)*zoom+12;
@@ -73,7 +74,7 @@
     originalDown(e)
   };
   const originalInsert=insertShape;
-  insertShape=function(k){originalInsert(k);selected=p().items.at(-1);selected.diagramName=k;selected.originalSrc=selected.src;const w=Math.min(280,c.clientWidth*.60)/zoom;resizeItem(selected,w,w*.60);selected.points[0]={x:(c.clientWidth/2-ox)/zoom-w/2,y:(c.clientHeight/2-oy)/zoom-w*.30};change()};
+  insertShape=function(k){originalInsert(k);selected=p().items.at(-1);selected.diagramName=k;selected.originalSrc=selected.src;const w=Math.min(280,c.clientWidth*.60)/zoom;resizeItem(selected,w,w*.60);selected.points[0]={x:(c.clientWidth/2-ox)/zoom-w/2,y:(c.clientHeight/2-oy)/zoom-w*.30};window.P4FBoardStudio?.prepare(selected,k);change()};
   $('file').onchange=()=>{
     const f=$('file').files[0];$('file').value='';if(!f)return;if(f.size>5e6)return status('Choose an image under 5 MB');
     const sourceBoard=board,sourcePage=p(),r=new FileReader();
@@ -106,15 +107,23 @@
     let doc;
     if(origin&&origin.startsWith('data:image/svg+xml;charset=utf-8,')){try{doc=new DOMParser().parseFromString(decodeURIComponent(origin.split(',').slice(1).join(',')),'image/svg+xml');const values=new Set();doc.querySelectorAll('[fill],[stroke]').forEach(n=>['fill','stroke'].forEach(a=>{let v=n.getAttribute(a);if(/^#[0-9a-f]{6}$/i.test(v||''))values.add(v)}));if(values.size){const h=document.createElement('h4');h.textContent='Diagram colours';panel.append(h);const cols=document.createElement('div');cols.className='sb-object-colours';panel.append(cols);for(const v of Array.from(values).slice(0,30)){const x=field(cols,v,'color',i.colourMap?.[v]||v);colorEdits.set(v,x)}}}catch{}}
     const buttons=document.createElement('div');buttons.className='sb-object-actions';panel.append(buttons);
-    make('Reset appearance',()=>{if(selected!==i)return;mutate(j=>{j.opacity=1;j.rotation=0;j.flipX=j.flipY=false;delete j.tint;delete j.colourMap;if(j.originalSrc)j.src=j.originalSrc});panel.close()},buttons);
+    make('Reset appearance',()=>{if(selected!==i)return;mutate(j=>{j.opacity=1;j.rotation=0;j.flipX=j.flipY=false;delete j.tint;delete j.colourMap;if(j.originalSrc)j.src=j.originalSrc;window.P4FBoardStudio?.refreshSource(j)});panel.close()},buttons);
     make('Cancel',()=>panel.close(),buttons);
     const apply=make('Apply',()=>{if(selected!==i||!valid()||i.locked)return panel.close();if(![w,h,rot].every(x=>Number.isFinite(x.valueAsNumber)))return;
       mutate(j=>{resizeItem(j,w.valueAsNumber,h.valueAsNumber);j.rotation=rot.valueAsNumber%360;j.opacity=Number(op.value)/100;j.flipX=flipX.checked;j.flipY=flipY.checked;j.tint=useTint.checked?tint.value:null;
-        if(doc&&colorEdits.size){j.originalSrc=origin;j.colourMap=Object.fromEntries([...colorEdits].map(([k,x])=>[k,x.value]));doc.querySelectorAll('[fill],[stroke]').forEach(node=>['fill','stroke'].forEach(attr=>{const v=node.getAttribute(attr);if(j.colourMap[v])node.setAttribute(attr,j.colourMap[v])}));j.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(doc.documentElement))}
+        if(doc&&colorEdits.size){j.originalSrc=origin;j.colourMap=Object.fromEntries([...colorEdits].map(([k,x])=>[k,x.value]));doc.querySelectorAll('[fill],[stroke]').forEach(node=>['fill','stroke'].forEach(attr=>{const v=node.getAttribute(attr);if(j.colourMap[v])node.setAttribute(attr,j.colourMap[v])}));j.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(doc.documentElement))}window.P4FBoardStudio?.refreshSource(j)
       });panel.close()},buttons);apply.classList.add('sb-primary');panel.showModal()
   }
   document.addEventListener('keydown',e=>{if(!valid()||document.querySelector('dialog[open]')||/INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement?.tagName||''))return;
     if(e.key==='Escape'){selected=null;draw()}else if((e.key==='Delete'||e.key==='Backspace')&&!selected.locked){e.preventDefault();erase.click()}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)&&!selected.locked){e.preventDefault();mutate(i=>{const d=e.shiftKey?10:1;const a=i.points[0];a.x+=(e.key==='ArrowLeft'?-d:e.key==='ArrowRight'?d:0);a.y+=(e.key==='ArrowUp'?-d:e.key==='ArrowDown'?d:0)})}
   });
+  window.P4FBoardSelection={
+    current:()=>valid()?selected:null,
+    mutate:fn=>{if(valid()&&!selected.locked)mutate(fn)},
+    select:i=>{if(!p().items.includes(i))return;selected=i;choose('select');draw()},
+    addControl:(label,key,fn)=>make(label,()=>{if(valid())fn(selected)},toolbar,key),
+    refresh,
+    toolbar
+  };
   refresh();
 })();
