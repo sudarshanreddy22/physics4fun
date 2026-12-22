@@ -1,0 +1,46 @@
+.sketchDialog{box-sizing:border-box;width:min(900px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);overflow:auto;border:1px solid #e2dced;border-radius:20px;background:#fff;color:#2b2341;padding:20px;box-shadow:0 18px 60px #23163d29}
+.sketchDialog::backdrop{background:#24203960;backdrop-filter:blur(3px)}
+.sketchDialog [hidden]{display:none!important}
+.sketchHeading{display:flex;align-items:center;gap:11px}
+.sketchHeading h2{margin:0;font-size:21px;font-weight:750;letter-spacing:-.025em}
+.sketchHeadingIcon{width:40px;height:40px;border-radius:12px;background:#f0eaff;display:grid;place-items:center}
+.sketchHeadingIcon svg{width:28px;height:28px}
+.sketchClose{margin-left:auto!important;width:36px;display:grid;place-items:center;border:0;background:#f5f2f9;padding:6px!important}
+.sketchClose svg{width:22px;height:22px}
+.sketchIntro{margin:8px 0 17px;color:#645979;font-size:13px}
+.sketchBody{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:20px}
+.sketchLeft,.sketchRight{min-width:0}
+.sketchModes{display:flex;gap:5px;padding:4px;background:#f3f0f8;border-radius:12px;margin-bottom:10px}
+.sketchModes button{flex:1;border:0;background:transparent;font-weight:650;min-height:38px;color:#665779;white-space:normal;padding:6px}
+.sketchModes button.active{background:white;color:#5630a7;box-shadow:0 1px 5px #33245915}
+.sketchPadWrap{position:relative;width:100%;aspect-ratio:5/3;overflow:hidden;border:1px solid #ded6ed;border-radius:13px;background:#faf9fd radial-gradient(#d9d1e9 1px,transparent 1px) 0 0/18px 18px}
+.sketchPadWrap canvas.sketchPad{display:block;position:static;width:100%;height:100%;touch-action:none;cursor:crosshair;max-width:none;background:transparent}
+.sketchPadWrap.isReadOnly .sketchPad{cursor:default}
+.sketchPadHint{position:absolute;inset:0;display:grid;place-items:center;color:#887b9e;pointer-events:none;font-weight:650}
+.sketchPadActions{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sketchPadActions button{padding:8px 10px;font-size:12px;font-weight:650}
+.sketchPadActions .sketchPrimary{margin-left:auto}
+.sketchDialog button:disabled{opacity:.46;cursor:not-allowed}
+.sketchDialog .sketchPrimary{background:#633bb6;color:#fff;border:1px solid #633bb6;font-weight:650}
+.sketchDialog .sketchPrimary:not(:disabled):hover{background:#4e279a}
+.sketchInkFields{margin-bottom:10px}
+.sketchInkFields p{margin:6px 0}
+.sketchFilters{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}
+.sketchField{display:grid;gap:4px;min-width:0;font-size:11px;font-weight:700;color:#6b5c80}
+.sketchField input,.sketchField select{width:100%;min-width:0;height:38px;border-color:#e4ddeb;padding:7px;color:#302441;font-size:13px}
+.sketchMatchStatus{font-size:12px;min-height:17px;color:#6b5c80;margin:10px 0}
+.sketchCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:310px;overflow:auto;padding:1px 3px 3px 1px;align-content:start}
+.sketchDialog .sketchCard{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;min-height:100px;padding:9px;border:1px solid #e6e1ee;border-radius:12px;background:#fff;color:#2d2441}
+.sketchDialog .sketchCard:hover,.sketchDialog .sketchCard.isSelected{border-color:#7951c8;background:#f2edff}
+.sketchDialog .sketchCard.isSelected{box-shadow:inset 0 0 0 1px #7951c8}
+.sketchThumb{display:grid;place-items:center;width:100%;height:62px;overflow:hidden;background:#fff;border-radius:7px}
+.sketchThumb img{width:100%;height:100%;object-fit:contain}
+.sketchCard strong{font-size:12px;line-height:1.2}
+.sketchCard small{font-size:10px;color:#746a85}
+.sketchFoot{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #eee8f4;flex-wrap:wrap}
+.sketchNote{font-size:11px;color:#766986;line-height:1.5}
+.sketchFoot .sketchNote{margin-right:auto}
+.sketchFoot button{min-height:38px;padding:8px 12px}
+@media(max-width:640px){.sketchDialog{padding:14px;width:calc(100vw - 16px);max-height:calc(100dvh - 16px);border-radius:15px}.sketchBody{grid-template-columns:1fr;gap:12px}.sketchPadWrap{max-height:260px}.sketchCards{max-height:225px;grid-template-columns:repeat(3,minmax(0,1fr))}.sketchThumb{height:52px}.sketchFoot{position:sticky;bottom:-14px;background:#fff;padding:10px 0}.sketchFoot .sketchNote{width:100%}.sketchHeading h2{font-size:19px}}
+@media(max-width:350px){.sketchCards{grid-template-columns:repeat(2,minmax(0,1fr))}.sketchModes button{font-size:12px}}
+@media print{.sketchDialog{display:none!important}}

@@ -22,6 +22,7 @@
   const deleteIcon=()=>path('M6.1 7.3h11.8l-.9 13a1.4 1.4 0 0 1-1.4 1.2H8.4A1.4 1.4 0 0 1 7 20.3Z',C.red)+rect(4,5,16,2.8,C.coral,1)+rect(9,2.5,6,3.7,C.red,1)+line('M10 10v7m4-7v7','#fff',1.45);
   const rotate=(main,accent)=>path('M3.3 4.1 3 11.5l7.5-.2-2.7-2.7A5.7 5.7 0 1 1 7 16l-3 1.9a9.2 9.2 0 1 0 1.2-11.6Z',main)+circle(13.1,12.1,2.5,accent);
   const g={
+    sketch:line('M2 18c1.3-5 3.1-7.6 5.8-5.8 2 1.4.8 4.8 3.1 4.6',C.berry,2.2)+path('M9.7 4.1 21 4.1v12.4H9.7Z',C.lavender)+rect(12,6.4,6.7,7.7,C.white,1.1)+path('m20.4 15 .8 2.4 2.4.8-2.4.8-.8 2.4-.8-2.4-2.4-.8 2.4-.8Z',C.teal)+path('m3.2 5.1.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8Z',C.coral),
     new:doc(C.violet,C.lavender)+circle(18.5,18.2,4.3,C.teal)+plus(18.5,18.2,C.white,1.6),
     saved:path('M2.5 6a2 2 0 0 1 2-2h5L12 7h7.5a2 2 0 0 1 2 2v10a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 19Z',C.deep)+path('M3.4 9.2h17.7a1 1 0 0 1 .9 1.2l-2.2 9.1a1.4 1.4 0 0 1-1.4 1H4a1.5 1.5 0 0 1-1.5-1.5Z',C.lavender)+rect(6.6,12,9.2,2.1,C.violet,.7),
     save:save(C.teal,C.mint),
