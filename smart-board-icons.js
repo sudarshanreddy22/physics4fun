@@ -51,7 +51,7 @@ const g={
  close:path('M5 5l14 14 M19 5 5 19'),
  exit:path('M11 3H4v18h7 M9 12h13 M17 7l5 5-5 5'),
  add:doc+path('M9 15h6m-3-3v6'),
- prev:path('m15 5-7 7 7 7'),next:path('m9 5 7 7-7 7'),
+ prev:path('m15 5-7 7 7 7'),next:path('m9 5 7 7-7 7'),pageUp:path('m5 15 7-7 7 7'),pageDown:path('m5 9 7 7 7-7'),
  zoomin:zoom(true),zoomout:zoom(false),
  palette:path('M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3c0-4.4-4-8.2-9-8.2z')+circle(7,10,1)+circle(10,6.7,1)+circle(15,7,1)+circle(17.5,11,1),
  settings:circle(12,12,3)+path('M12 2v3 M12 19v3 M2 12h3 M19 12h3 M5 5l2 2m10 10 2 2M5 19l2-2m10-10 2-2')+circle(12,12,8),

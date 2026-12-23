@@ -17,15 +17,42 @@ const parking=el('div','sb-tool-parking');parking.hidden=true;rail.replaceChildr
 const quick=el('div','sb-quick-tools'),categories=el('div','sb-tool-categories');quick.setAttribute('aria-label','Writing tools');categories.setAttribute('aria-label','Tool groups');rail.append(quick,categories,parking);
 // Move the real organizer button, retaining its account-scoped book/chapter/page behavior.
 const notes=document.getElementById('sb-books');if(notes){notes.classList.remove('sb-books-launch');notes.classList.add('iconButton','sb-group-trigger');notes.dataset.iconKey='file';notes.setAttribute('aria-label','Notes, books and chapters');mark(notes,'Notes');categories.append(notes)}
-// The original fullscreen command belongs in the bottom dock, not a nested group.
-const full=findByKey('full');if(full){full.title='Full screen';full.setAttribute('aria-label','Full screen');full.classList.add('studioDockTool','sb-fullscreen');icons.render(full,'full');const dock=document.querySelector('.studioPageBar')||document.querySelector('footer');dock.append(full);document.addEventListener('fullscreenchange',()=>{const active=!!document.fullscreenElement;full.title=active?'Exit full screen':'Full screen';full.setAttribute('aria-label',full.title);full.setAttribute('aria-pressed',String(active));full.classList.toggle('active',active)})}
-
-const quickKeys=[['pen','Pen'],['highlight','Marker'],['erase','Eraser'],['lasso','Lasso'],['undo','Undo'],['redo','Redo'],['shapes','Shapes'],['pan','Pan']];
+// Teaching controls belong in a compact bottom dock. Keep the actual command
+// elements rather than adding proxies, so history, saving and keyboard shortcuts remain intact.
+const dock=window.P4FBoardDock,footer=document.querySelector('footer'),pagebar=dock.pagebar;
+footer.classList.add('sb-primary-dock');const primaryRow=el('div','sb-primary-controls'),writing=el('div','sb-dock-group sb-write-group'),selection=el('div','sb-dock-group sb-selection-group'),history=el('div','sb-dock-group sb-history-group');
+primaryRow.append(writing,selection,history);footer.prepend(primaryRow);
+const dockControls=[];
+function dockButton(b,label,icon,into){
+ if(!b)return null;b.title=label;b.setAttribute('aria-label',label);b.dataset.toolCaption=label;icons.render(b,icon||b.dataset.iconKey||b.dataset.tool);b.classList.add('sb-dock-button');into.append(b);dockControls.push(b);return b
+}
+const pen=dockButton(findByKey('pen'),'Write','pen',writing);
+dockButton(findByKey('highlight'),'Marker','highlight',writing);
+const brush=dockButton(findByKey('areaerase'),'Erase','erase',writing);
+const eraserSettings=el('button','');eraserSettings.type='button';dockButton(eraserSettings,'Eraser size','settings',writing);
+const eraserPanel=dock.popover('studio-eraser-panel','Eraser settings',eraserSettings);
+const eraserSizeRow=el('div','studioEraserSizeRow'),minus=el('button','', '−'),plus=el('button','', '+'),slider=el('input',''),value=el('output','studioEraserValue'),sample=el('div','studioEraserSample');
+minus.type=plus.type='button';minus.setAttribute('aria-label','Decrease eraser size');plus.setAttribute('aria-label','Increase eraser size');slider.type='range';slider.min='8';slider.max='120';slider.step='2';slider.setAttribute('aria-label','Eraser diameter in pixels');eraserSizeRow.append(minus,slider,plus,value);eraserPanel.content.append(eraserSizeRow,sample);
+const diameter=el('span','studioEraserCircle');sample.append(diameter);
+function size(valuePx){const n=window.P4FBoardEraser.setSize(valuePx);slider.value=String(n);value.textContent=n+' px';diameter.style.width=diameter.style.height=n+'px';minus.disabled=n<=8;plus.disabled=n>=120;eraserSettings.title='Eraser size · '+n+' px';eraserSettings.setAttribute('aria-label',eraserSettings.title)}
+slider.oninput=()=>size(slider.value);minus.onclick=()=>size(window.P4FBoardEraser.size-4);plus.onclick=()=>size(window.P4FBoardEraser.size+4);size(window.P4FBoardEraser.size);
+const eraseModes=el('div','studioEraserModes');eraserPanel.content.append(eraseModes);
+const brushMode=el('button','', 'Brush eraser');brushMode.type='button';brushMode.onclick=()=>{choose('areaerase');dock.closePanel(true)};eraseModes.append(brushMode);
+const objectErase=findByKey('erase');if(objectErase){objectErase.title='Erase whole object';objectErase.onclick=(()=>{const original=objectErase.onclick;return()=>{original?.call(objectErase);dock.closePanel(true)}})();dockButton(objectErase,'Erase object','erase',eraseModes)}
+const selectAreaMode=el('button','', 'Select area');selectAreaMode.type='button';selectAreaMode.onclick=()=>{choose('lasso');dock.closePanel(true)};eraseModes.append(selectAreaMode);
+const selectionBtn=dockButton(findByKey('lasso'),'Select area','lasso',selection);
+const deleteSelected=window.P4FBoardAreaSelection.deleteButton;dockButton(deleteSelected,'Delete area','objTrash',selection);
+dockButton(findByKey('select'),'Select','select',selection);dockButton(findByKey('pan'),'Move','pan',selection);
+dockButton(findByKey('undo'),'Undo','undo',history);dockButton(findByKey('redo'),'Redo','redo',history);
+dockButton(findByKey('save'),'Save','save',history);
+const full=findByKey('full');if(full){dockButton(full,'Full screen','full',pagebar);full.classList.add('studioDockTool','sb-fullscreen');document.addEventListener('fullscreenchange',()=>{const active=!!document.fullscreenElement;full.title=active?'Exit full screen':'Full screen';full.setAttribute('aria-label',full.title);full.setAttribute('aria-pressed',String(active));full.classList.toggle('active',active);full.querySelector('.sb-tool-caption').textContent=active?'Exit full':'Full screen'})}
+for(const [id,label,icon] of [['prev','Previous','pageUp'],['next','Next','pageDown'],['add','Add page','add']]){const b=$(id);b.title=label;b.dataset.toolCaption=label;icons.render(b,icon);b.classList.add('sb-dock-button')}
+const quickKeys=[['shapes','Shapes']];
 for(const [k,label] of quickKeys){const b=findByKey(k);if(b){mark(b,label);quick.append(b)}}
 const groups=[
- {name:'Files',icon:'files',items:[['new','New chapter'],['save','Save'],['saveas','Save copy'],['edit','Rename'],['import','Import file'],['out','Export'],['drive','Google Drive'],['trash','Recycle bin']]},
+ {name:'Files',icon:'files',items:[['new','New chapter'],['saveas','Save copy'],['edit','Rename'],['import','Import file'],['out','Export'],['drive','Google Drive'],['trash','Recycle bin']]},
  {name:'Insert',icon:'insert',items:[['images2D','2D images'],['images3D','3D models'],['image','Upload image'],['canva','Canva designs'],['mindMap','Mind map'],['text','Text on board'],['math','Math & text'],['dictionary','Dictionary']]},
- {name:'Edit',icon:'tools',items:[['select','Select object'],['areaerase','Area eraser'],['clear','Clear page'],['layers','Layers']]},
+ {name:'Edit',icon:'tools',items:[['clear','Clear page'],['layers','Layers']]},
  {name:'Teach',icon:'teach',items:[['studio','Teaching studio'],['lab','Simulations'],['classroom','Classroom'],['ai','AI assistant'],['resource','Resources'],['replay','Replay lesson'],['laser','Laser pointer']]},
  {name:'View',icon:'view',items:[['screen','Presentation'],['remote','Mobile remote'],['more','Page tools']]}
 ];
@@ -55,7 +82,17 @@ document.addEventListener('pointerdown',e=>{if(current&&!drawer.contains(e.targe
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current&&!document.querySelector('dialog[open]'))hide(true)});
 const priorChoose=choose;
 function activeGroup(){for(const g of records)g.trigger.classList.toggle('sb-has-active',!!g.grid.querySelector('button.active:not([hidden])'))}
-choose=function(t){priorChoose(t);activeGroup()};activeGroup();
+let uiSignature='';
+function refreshDock(){
+ const stamp=[tool,board.id,board.index,board.pages.length,p()?.bg,undo.length,redo.length].join('|');
+ if(stamp===uiSignature)return;uiSignature=stamp;
+ for(const b of dockControls){if(!b.dataset.tool||['undo','redo'].includes(b.dataset.tool))continue;const active=b===brush?['areaerase','erase'].includes(tool):b.dataset.tool===tool;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}
+ const undoButton=dockControls.find(b=>b.dataset.tool==='undo'),redoButton=dockControls.find(b=>b.dataset.tool==='redo');if(undoButton)undoButton.disabled=!undo.length;if(redoButton)redoButton.disabled=!redo.length;
+ brushMode.classList.toggle('active',tool==='areaerase');selectAreaMode.classList.toggle('active',tool==='lasso');
+ dock.syncDock()
+}
+choose=function(t){priorChoose(t);activeGroup();refreshDock()};activeGroup();
+const priorDraw=draw,priorChange=change;draw=function(){const result=priorDraw();refreshDock();return result};change=function(){const result=priorChange();refreshDock();return result};refreshDock();
 // Context controls remain in their existing selection strip; expose tooltips for each icon.
 for(const b of document.querySelectorAll('.sb-object-bar button')){if(!b.getAttribute('aria-label')&&b.title)b.setAttribute('aria-label',b.title)}
 })();
