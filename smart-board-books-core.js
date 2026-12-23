@@ -23,7 +23,7 @@ function curriculumSubject(name,curriculum,grade){
  return 'physics';
 }
 const subjectOf=(book,id)=>book?.subjects?.find(s=>s.id===id);
-const newPage=(title='Page 1',bg='White')=>({title:clean(title)||'Page 1',bg,items:[]});
+const newPage=(title='Page 1',bg='Black')=>({title:clean(title)||'Page 1',bg,items:[]});
 function chapter(id,book,name,curriculum='',folder){
  const subjectId=folder?.id||curriculumSubject(name,curriculum,book.grade),subjectName=folder?.name||subjectOf(book,subjectId)?.name||defaultSubjects(book.grade).find(s=>s.id===subjectId)?.name||'General';
  return {id,bookId:book.id,grade:book.grade||'',curriculum:clean(curriculum,80),subjectId,subjectName,name:clean(name)||'Untitled chapter',index:0,pages:[newPage()]};

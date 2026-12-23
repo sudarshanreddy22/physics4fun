@@ -61,6 +61,7 @@
   function positionPanel(){
     if(!openPanel)return;
     const {panel,trigger}=openPanel,anchor=trigger.getBoundingClientRect(),base=footer.getBoundingClientRect(),width=panel.offsetWidth;
+    const strip=footer.querySelector('.sb-dock-strip');if(strip){const bounds=strip.getBoundingClientRect();if(anchor.right<=bounds.left||anchor.left>=bounds.right){closePanel();return}}
     const left=Math.max(6,Math.min(window.innerWidth-width-6,anchor.left+anchor.width/2-width/2));panel.style.left=(left-base.left)+'px'
   }
   function togglePanel(record){
@@ -82,7 +83,7 @@
     const b=button(bgGrid,name+' background',()=>{if(bg.value!==name){bg.value=name;bg.dispatchEvent(new Event('change',{bubbles:true}))}syncBackground();closePanel(true)},'studioBgChoice');b.dataset.background=name;
     const sample=make('span','studioBgSample');sample.dataset.pattern=name;sample.style.backgroundColor=color;b.replaceChildren(sample,make('span','',name))
   }
-  function syncBackground(){const name=p()?.bg||'White';bgSwatch.dataset.pattern=name;bgSwatch.style.backgroundColor=backgroundColors[name]||'#fff';bgToggle.title='Board background · '+name;bgToggle.setAttribute('aria-label',bgToggle.title);for(const b of bgGrid.children){const selected=b.dataset.background===name;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))}}
+  function syncBackground(){const name=p()?.bg||'Black';bgSwatch.dataset.pattern=name;bgSwatch.style.backgroundColor=backgroundColors[name]||'#fff';bgToggle.title='Board background · '+name;bgToggle.setAttribute('aria-label',bgToggle.title);for(const b of bgGrid.children){const selected=b.dataset.background===name;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))}}
   // One shared palette panel, opened by the explicitly labelled Thin/Thick colour buttons.
   const paletteAnchor=make('button'),palette=popover('studio-ink-palette','Ink palette',paletteAnchor),paletteTitle=palette.heading;
   swatches.classList.add('studioPaletteSwatches');palette.content.append(swatches);
@@ -135,9 +136,9 @@
   const objectBar=P4FBoardSelection.toolbar;footer.before(objectBar);
   for(const b of objectBar.querySelectorAll('button')){let key={'Smaller':'objSmaller','Larger':'objLarger','Rotate 15°':'objRotate','Size, colours & appearance':'objStyle','Layer order':'objLayer','Duplicate':'objCopy','Lock diagram':'objLock','Unlock diagram':'objUnlock','Delete diagram':'objTrash','Deselect':'deselect','Label diagram':'objLabel','Colour Indian states':'objMap','Edit mind map':'mindMap','3D view':'obj3D'}[b.title];newIcon(b,key||'more')}
   // Every user has two local writing presets, with explicit fallback switching.
-  const presetKey='p4f-smart-board-stylus-v2';
-  const defaults={thin:{color:'#2059c9',width:2.5},thick:{color:'#d93647',width:8},active:'thin',pressure:true,alternate:true,penOnly:false};
-  let settings=clone(defaults);try{const data=JSON.parse(localStorage.getItem(presetKey)||'null');if(data){for(const k of ['thin','thick']){let v=data[k];if(v&&/^#[0-9a-f]{6}$/i.test(v.color)&&Number.isFinite(v.width))settings[k]={color:v.color,width:Math.max(1,Math.min(35,v.width))}}settings.active=data.active==='thick'?'thick':'thin';for(const k of ['pressure','alternate','penOnly'])if(typeof data[k]==='boolean')settings[k]=data[k]}}catch{}
+  const presetKey='p4f-smart-board-stylus-v3',legacyPresetKey='p4f-smart-board-stylus-v2';
+  const defaults={thin:{color:'#ffffff',width:2.5},thick:{color:'#ffff00',width:8},active:'thin',pressure:true,alternate:true,penOnly:false};
+  let settings=clone(defaults);try{const stored=localStorage.getItem(presetKey),legacy=!stored;const data=JSON.parse(stored||localStorage.getItem(legacyPresetKey)||'null');if(data){for(const k of ['thin','thick']){let v=data[k];if(v&&/^#[0-9a-f]{6}$/i.test(v.color)&&Number.isFinite(v.width))settings[k]={color:legacy&&v.color.toLowerCase()===(k==='thin'?'#2059c9':'#d93647')?defaults[k].color:v.color,width:Math.max(1,Math.min(35,v.width))}}settings.active=data.active==='thick'?'thick':'thin';for(const k of ['pressure','alternate','penOnly'])if(typeof data[k]==='boolean')settings[k]=data[k]}}catch{}
   const persist=()=>{try{localStorage.setItem(presetKey,JSON.stringify(settings))}catch{}};
   const presetButtons={},tipColors={};
   for(const [key,label] of [['thin','Thin tip'],['thick','Thick tip']]){
@@ -154,8 +155,8 @@
   function activate(k){settings.active=k;if(tool!=='pen')choose('pen');updatePresets();persist()}
   function setColor(value){settings[settings.active].color=value;if(!['pen','highlight'].includes(tool))choose('pen');updatePresets();persist()}
   colorField.oninput=()=>setColor(colorField.value);widthField.oninput=()=>{settings[settings.active].width=Number(widthField.value);updatePresets();persist()};
-  swatches.replaceChildren();for(const [label,value] of [['Black','#111827'],['White','#ffffff'],['Violet','#6d28d9'],['Blue','#2059c9'],['Red','#d93647'],['Orange','#ef8c24'],['Teal','#0d9488'],['Green','#16a34a'],['Pink','#db2777'],['Yellow','#f8ce39']]){const b=button(swatches,label+' ink',()=>{setColor(value);closePanel()},'studioInk');b.dataset.ink=value;b.style.background=value;b.textContent=''}
-  updatePresets();syncBackground();
+  swatches.replaceChildren();for(const [label,value] of [['Black','#111827'],['White','#ffffff'],['Violet','#6d28d9'],['Blue','#2059c9'],['Red','#d93647'],['Orange','#ef8c24'],['Teal','#0d9488'],['Green','#16a34a'],['Pink','#db2777'],['Yellow','#ffff00']]){const b=button(swatches,label+' ink',()=>{setColor(value);closePanel()},'studioInk');b.dataset.ink=value;b.style.background=value;b.textContent=''}
+  updatePresets();syncBackground();persist();
   const penSettings=make('dialog','studioDialog studioPenSettings');body.append(penSettings);
   paths.settings='M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2 2m8.8 8.8 2 2M18.4 5.6l-2 2M7.6 16.4l-2 2M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z';
   const ps=button(palette.content,'Stylus settings',()=>{closePanel();openPenSettings()},'studioDockSettings');ps.innerHTML=window.P4FBoardIcons.svg('settings')+'<span>Stylus settings</span>';
@@ -213,7 +214,7 @@
   function finish(e,aborted=false){const wasPinch=!!pinch;touches.delete(e.pointerId);if(wasPinch){if(touches.size<2)pinch=null;if(!touches.size){suppressTouch=false;activePointer=null;activeType=''}return}if(suppressTouch){if(!touches.size){suppressTouch=false;activePointer=null;activeType=''}return}if(e.pointerId!==activePointer)return;if(aborted)cancel(e);else up(e);activePointer=null;activeType=''}
   c.onpointerup=e=>finish(e);c.onpointercancel=e=>finish(e,true);c.addEventListener('lostpointercapture',e=>{if(activePointer===e.pointerId)finish(e,true)});
   function syncDock(){syncBackground();const i=board.index,n=board.pages.length;$('prev').disabled=i<=0;$('next').disabled=i>=n-1;previewToggle.setAttribute('aria-label','Page '+(i+1)+' of '+n+' · open preview');for(const [k,b] of Object.entries(presetButtons)){const active=settings.active===k&&['pen','highlight'].includes(tool);b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}}
-  window.P4FBoardDock={popover,closePanel,togglePanel,syncDock,get pagebar(){return pagebar},get writingDock(){return dock},get presets(){return presets}};
+  window.P4FBoardDock={popover,closePanel,togglePanel,positionPanel,syncDock,get pagebar(){return pagebar},get writingDock(){return dock},get presets(){return presets}};
   const updateDock=()=>{body.style.setProperty('--studio-dock-height',footer.offsetHeight+'px');positionPanel();positionHandle()};
   if('ResizeObserver' in window)new ResizeObserver(updateDock).observe(footer);
   addEventListener('resize',updateDock);updateDock();

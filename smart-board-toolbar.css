@@ -224,3 +224,45 @@ body.sb-compact-tools footer.sb-primary-dock .studioPageBar .sb-dock-button{disp
 @media(max-width:700px){body.sb-compact-tools footer.sb-primary-dock .studioPageBar .sb-dock-button{width:37px!important;min-width:37px!important;flex-basis:37px!important;height:37px!important;min-height:37px!important}}
 @media(max-width:380px){body.sb-compact-tools footer.sb-primary-dock .studioPageBar .sb-dock-button{width:34px!important;min-width:34px!important;flex-basis:34px!important}}
 @media(max-height:430px) and (orientation:landscape){body.sb-compact-tools footer.sb-primary-dock .studioPageBar .sb-dock-button{width:36px!important;min-width:36px!important;flex-basis:36px!important;height:34px!important;min-height:34px!important}}
+
+/* Single-row teaching dock: scroll only the controls on narrow displays, never the popup. */
+body.sb-compact-tools > header[hidden]{display:none!important}
+body.sb-compact-tools .studioRail .sb-labelled-tool,
+body.sb-compact-tools .studioRail .sb-group-trigger,
+body.sb-compact-tools .studioRail #sb-books{border:0!important;outline:none;box-shadow:none!important;background:transparent!important;color:var(--sb-tool-violet)!important}
+body.sb-compact-tools .studioRail .sb-labelled-tool:hover{background:#f5f0ff!important}
+body.sb-compact-tools .studioRail .sb-labelled-tool:is(.active,[aria-expanded=true]),body.sb-compact-tools .studioRail #sb-books[aria-expanded=true]{background:var(--sb-tool-violet)!important;color:#fff!important}
+body.sb-compact-tools .studioRail .sb-labelled-tool:focus-visible{outline:2px solid #8b5cf6;outline-offset:-2px}
+body.sb-compact-tools .studioRail .sb-labelled-tool.sb-toolbar-exit{margin-top:5px}
+.sb-board-info{display:grid;gap:5px;padding:8px 11px;background:#faf7ff;border-bottom:1px solid #ede5fa;color:#4c1d95;font-size:11px}
+.sb-board-info label{font-weight:650}
+.sb-board-info #name{width:100%;min-width:0;padding:5px 8px;border:1px solid #ddd6fe;border-radius:7px;background:white;color:#4c1d95}
+.sb-board-status{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:10px}
+.sb-board-status #status,.sb-board-status #sb-sync{white-space:normal;max-width:none;color:#6d28d9}
+body.sb-compact-tools footer.sb-primary-dock{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow:visible!important;padding:4px!important;min-width:0}
+.sb-dock-strip{display:flex;align-items:center;flex:0 1 auto;flex-wrap:nowrap;gap:5px;max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;scrollbar-color:#c4b5fd transparent;touch-action:pan-x;padding:1px 2px}
+.sb-dock-strip:focus-visible{outline:2px solid #8b5cf6;outline-offset:-2px;border-radius:7px}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip :is(.sb-primary-controls,.sb-dock-group,.studioWritingDock,.studioPresets,.studioInkRow,.studioPagesRow,.studioPageBar){display:flex;flex:0 0 auto;flex-wrap:nowrap!important;min-width:max-content;max-width:none}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioPagesRow{width:auto}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip :is(.sb-dock-button,.studioPagePreview,.studioZoomToggle,.studioBackgroundToggle){border:0!important;box-shadow:none!important;color:var(--sb-tool-violet)!important;border-radius:7px!important;background:#fff!important}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip :is(.sb-dock-button,.studioPagePreview,.studioZoomToggle,.studioBackgroundToggle):is(.active,[aria-expanded=true],[aria-pressed=true]){color:#fff!important;background:var(--sb-tool-violet)!important}
+body.sb-compact-tools footer.sb-primary-dock .studioPagePreview[aria-expanded=true] #page{color:white}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip :is(.sb-dock-button,.studioPagePreview,.studioZoomToggle,.studioBackgroundToggle):not(:disabled):not(.active):hover{background:#f3edff!important}
+.sb-eraser-control{display:flex;align-items:stretch;flex:none;border-radius:8px;overflow:hidden;background:#f5f0ff}
+body.sb-compact-tools footer.sb-primary-dock .sb-eraser-control .sb-dock-button{border-radius:7px 0 0 7px!important}
+.sb-eraser-arrow{display:grid;place-items:center;flex:none;width:24px;min-width:24px;min-height:34px;border:0!important;border-left:1px solid #e9ddfb!important;border-radius:0 7px 7px 0!important;color:#6d28d9;background:#f5f0ff;padding:0!important}
+.sb-eraser-arrow svg{width:15px;height:15px}
+.sb-eraser-arrow[aria-expanded=true]{background:#6d28d9!important;color:white!important}
+.sb-eraser-arrow:focus-visible{outline:2px solid #8b5cf6;outline-offset:-2px}
+.sb-eraser-label{font-size:11px;font-weight:650;color:#6542a3}
+.sb-eraser-popover .studioDockPopoverBody{gap:8px}
+body.sb-compact-tools footer.sb-primary-dock .studioEraserModes .sb-eraser-mode{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%!important;min-width:0!important;min-height:54px!important;height:auto!important;padding:5px!important;border:0!important;border-radius:8px;background:#f5f0ff!important;color:#6d28d9!important}
+body.sb-compact-tools footer.sb-primary-dock .studioEraserModes .sb-eraser-mode.active{background:#6d28d9!important;color:#fff!important}
+.studioEraserModes .sb-eraser-mode svg{width:23px!important;height:23px!important}
+.studioEraserModes .sb-tool-caption{font-size:10px;white-space:normal;text-align:center}
+.studioEraserSizeRow.sb-size-disabled{opacity:.45}
+body.sb-compact-tools .studioCompactDock .presetNib{border-radius:5px;background:#4c1d95;padding:2px}
+body.sb-compact-tools .studioCompactDock .presetNib svg{width:100%;height:auto}
+body.sb-compact-tools .studioCompactDock .studioDockSettings{border:0;background:#f0e8ff;color:#6d28d9;font-weight:650}
+body.sb-compact-tools .studioCompactDock .studioDockSettings svg{width:21px;height:21px}
+@media(max-width:700px){.sb-dock-strip{gap:3px}.sb-eraser-arrow{width:24px;min-width:24px}.sb-board-info{padding:7px 10px}}
