@@ -128,3 +128,8 @@ body.sb-compact-tools .studioDockPopover .studioPaletteSwatches .studioInk[aria-
  body.sb-compact-tools .studioCompactDock .studioZoomToggle{min-width:36px;font-size:10px}
 }
 @media print{.studioDockPopover{display:none!important}}
+body.sb-compact-tools #sb-books{margin:0}
+body.sb-compact-tools #sb-books[aria-expanded=true]{background:var(--sb-tool-violet)!important;color:white!important}
+body.sb-compact-tools .sb-fullscreen{flex-shrink:0!important;color:#6d28d9!important;border:1px solid var(--sb-tool-line)!important}
+body.sb-compact-tools .sb-fullscreen.active{background:#ede5fb!important}
+@media(max-width:390px){body.sb-compact-tools .studioCompactDock{flex-wrap:wrap;justify-content:center}}

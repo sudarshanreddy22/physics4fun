@@ -1,14 +1,20 @@
-/* Reuses Physics4Fun's existing authenticated staff-only pptRemoteSessions rules. */
+/* Reuses Physics4Fun's shared consent-based remote transport. */
 (()=>{
 'use strict';let servicePromise,session=null;
 async function service(){if(servicePromise)return servicePromise;servicePromise=(async()=>{let modules;for(const [base,files] of [['https://www.gstatic.com/firebasejs/11.10.0/',['firebase-app.js','firebase-auth.js','firebase-firestore.js']],['https://cdn.jsdelivr.net/npm/firebase@11.10.0/',['app/+esm','auth/+esm','firestore/+esm']]]){try{modules=await Promise.race([Promise.all(files.map(f=>import(base+f))),new Promise((_,reject)=>setTimeout(()=>reject(Error('Firebase SDK timeout')),8500))]);break}catch{}}if(!modules)throw Error('Firebase SDK unavailable. Check internet access and reopen in your signed-in browser.');const [appSDK,authSDK,dbSDK]=modules,app=appSDK.getApps().length?appSDK.getApp():appSDK.initializeApp({apiKey:"AIzaSyA_aey0TuHl3aAOnt820wnp-Hzf4vardB4",authDomain:"physics4fun-eea28.firebaseapp.com",projectId:"physics4fun-eea28",appId:"1:614636504026:web:7d7ede9c97276a8fe336e3"}),auth=authSDK.getAuth(app);await Promise.race([auth.authStateReady(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Sign-in restoration timed out')),12000))]);return {auth,db:dbSDK.getFirestore(app),sdk:dbSDK,authSDK}})().catch(e=>{servicePromise=null;throw e});return servicePromise}
 async function account(){return (await service()).auth.currentUser}
-const id=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');
-async function stop(){const s=session;session=null;if(!s)return;clearInterval(s.timer);clearTimeout(s.expiry);s.off?.();s.authOff?.();await s.sdk.deleteDoc(s.ref)}
-async function host(board){if(session)return {url:session.url};const {auth,db,sdk,authSDK}=await service(),user=auth.currentUser;if(!user)throw Error('Sign in to Physics4Fun as a teacher or administrator first.');const sid=id(),ref=sdk.doc(db,'pptRemoteSessions',sid),url=new URL('smart-board-remote.html',location.href);url.searchParams.set('v','14');url.hash=sid;let prev=board.state(),signature=JSON.stringify(prev);await sdk.setDoc(ref,{owner:user.uid,expires:sdk.Timestamp.fromMillis(Date.now()+7200000),state:prev,command:null});let s={ref,sdk,url:url.href,last:'',timer:null};session=s;
-s.off=sdk.onSnapshot(ref,snap=>{if(session!==s)return;if(!snap.exists()){clearInterval(s.timer);s.off?.();session=null;return}const data=snap.data();if(data.owner!==user.uid||data.state?.deck!=='smart-board')return;const cmd=data.command;if(cmd?.id&&cmd.id!==s.last){s.last=cmd.id;board.apply(cmd)}},e=>{console.warn('Smart Board remote disconnected',e.message);stop().catch(()=>{})});
-s.authOff=authSDK.onAuthStateChanged(auth,u=>{if(!u||u.uid!==user.uid)stop().catch(()=>{})});s.timer=setInterval(()=>{if(session!==s)return;const state=board.state(),sig=JSON.stringify(state);if(sig===signature)return;signature=sig;sdk.updateDoc(ref,{state}).catch(()=>{signature='';})},650);s.expiry=setTimeout(()=>stop().catch(()=>{}),7200000);return{url:s.url}}
-async function connect(sessionId,onState,onError){if(!/^[a-f0-9]{32}$/.test(sessionId))throw Error('Invalid pairing link');const {auth,db,sdk,authSDK}=await service(),user=auth.currentUser;if(!user)throw Error('Open Physics4Fun and sign in with the same teacher or administrator account, then reopen this pairing link.');const ref=sdk.doc(db,'pptRemoteSessions',sessionId);let ready=false,closed=false,queue=Promise.resolve(),off,authOff;const disconnect=()=>{closed=true;ready=false;off?.();authOff?.()};off=sdk.onSnapshot(ref,snap=>{if(closed)return;const data=snap.data();if(!snap.exists()||data?.owner!==user.uid||data.state?.deck!=='smart-board'||data.expires?.toMillis()<Date.now()){disconnect();onError('Session ended or expired. Pair again on the board.');return}ready=true;onState(data.state)},e=>{disconnect();onError(e.code==='permission-denied'?'Cannot access session. Sign in with the same staff account and pair again.':e.message)});authOff=authSDK.onAuthStateChanged(auth,u=>{if(u?.uid!==user.uid){disconnect();onError('Signed out. Pair again.')}});return{get ready(){return ready&&!closed},send(cmd){if(!ready||closed)return Promise.reject(Error('Remote is not connected'));queue=queue.catch(()=>{}).then(()=>{if(closed)throw Error('Remote disconnected');return sdk.updateDoc(ref,{command:{...cmd,id:id()}})});return queue},disconnect}}
+async function access(){if(!window.P4FRemoteAccess)await import('/remote-access.js?v=15');return window.P4FRemoteAccess}
+async function stop(){const previous=session;if(previous){await previous.stop();if(session===previous)session=null}}
+async function host(board){
+ if(session&&!session.closed)return session;
+ const {auth,db,sdk,authSDK}=await service(),user=auth.currentUser;
+ if(!user)throw Error('Sign in to Physics4Fun as a teacher or administrator first.');
+ session=await (await access()).createHost({sdk,db,auth,authSDK,user,state:board.state,apply:cmd=>board.apply(cmd),path:'smart-board-remote.html',onPending:()=>window.P4FNext?.openRemote(),onEnded:()=>{session=null}});
+ return session;
+}
+async function connect(sessionId,onState,onError,onStatus=()=>{}){
+ const {auth,db,sdk,authSDK}=await service(),user=auth.currentUser;
+ return (await access()).connect({sdk,db,auth,authSDK,user,id:sessionId,onState,onError,onStatus,deck:value=>value==='smart-board'});
+}
 window.P4FBoardCloud={service,account,host,stop,connect,qr:url=>window.P4FBoardQR(url)};
 })();
-

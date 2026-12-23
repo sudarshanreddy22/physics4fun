@@ -15,6 +15,11 @@ const drawer=el('section','sb-tool-drawer');drawer.id='sb-tool-drawer';drawer.hi
 const top=el('div','sb-tool-drawer-head'),title=el('strong','','Tools');title.id='sb-tool-drawer-title';const close=el('button','sb-tool-drawer-close','×');close.type='button';close.setAttribute('aria-label','Close tool group');top.append(title,close);drawer.append(top);body.append(drawer);
 const parking=el('div','sb-tool-parking');parking.hidden=true;rail.replaceChildren();
 const quick=el('div','sb-quick-tools'),categories=el('div','sb-tool-categories');quick.setAttribute('aria-label','Writing tools');categories.setAttribute('aria-label','Tool groups');rail.append(quick,categories,parking);
+// Move the real organizer button, retaining its account-scoped book/chapter/page behavior.
+const notes=document.getElementById('sb-books');if(notes){notes.classList.remove('sb-books-launch');notes.classList.add('iconButton','sb-group-trigger');notes.dataset.iconKey='file';notes.setAttribute('aria-label','Notes, books and chapters');mark(notes,'Notes');categories.append(notes)}
+// The original fullscreen command belongs in the bottom dock, not a nested group.
+const full=findByKey('full');if(full){full.title='Full screen';full.setAttribute('aria-label','Full screen');full.classList.add('studioDockTool','sb-fullscreen');icons.render(full,'full');const dock=document.querySelector('.studioPageBar')||document.querySelector('footer');dock.append(full);document.addEventListener('fullscreenchange',()=>{const active=!!document.fullscreenElement;full.title=active?'Exit full screen':'Full screen';full.setAttribute('aria-label',full.title);full.setAttribute('aria-pressed',String(active));full.classList.toggle('active',active)})}
+
 const quickKeys=[['pen','Pen'],['highlight','Marker'],['erase','Eraser'],['lasso','Lasso'],['undo','Undo'],['redo','Redo'],['shapes','Shapes'],['pan','Pan']];
 for(const [k,label] of quickKeys){const b=findByKey(k);if(b){mark(b,label);quick.append(b)}}
 const groups=[
@@ -22,7 +27,7 @@ const groups=[
  {name:'Insert',icon:'insert',items:[['images2D','2D images'],['images3D','3D models'],['image','Upload image'],['canva','Canva designs'],['mindMap','Mind map'],['text','Text on board'],['math','Math & text'],['dictionary','Dictionary']]},
  {name:'Edit',icon:'tools',items:[['select','Select object'],['areaerase','Area eraser'],['clear','Clear page'],['layers','Layers']]},
  {name:'Teach',icon:'teach',items:[['studio','Teaching studio'],['lab','Simulations'],['classroom','Classroom'],['ai','AI assistant'],['resource','Resources'],['replay','Replay lesson'],['laser','Laser pointer']]},
- {name:'View',icon:'view',items:[['screen','Presentation'],['remote','Mobile remote'],['full','Full screen'],['more','Page tools']]}
+ {name:'View',icon:'view',items:[['screen','Presentation'],['remote','Mobile remote'],['more','Page tools']]}
 ];
 let current=null;
 const records=[];
@@ -35,7 +40,7 @@ for(const group of groups){
  const trigger=el('button','sb-group-trigger');trigger.type='button';trigger.title=group.name+' tools';trigger.setAttribute('aria-label',group.name+' tools');trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',drawer.id);mark(trigger,group.name);icons.render(trigger,group.icon);categories.append(trigger);drawer.append(grid);
  const record={name:group.name,grid,trigger};records.push(record);trigger.onclick=()=>show(record)
 }
-// The file-library alias is kept for compatibility; Notes has its own always-visible header button.
+// The file-library alias is kept for compatibility; Notes now lives in the left toolbar.
 const saved=findByKey('saved');if(saved)parking.append(saved);
 const exit=findByKey('close');if(exit){exit.title='Return to AI Studio';exit.setAttribute('aria-label',exit.title);icons.render(exit,'exit');exit.classList.add('sb-toolbar-exit');header.append(exit)}
 // Keep every original command available, even if a future feature adds an unmapped tool.

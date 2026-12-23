@@ -184,7 +184,7 @@ $('edit').onclick=()=>{openActiveNotes();renameChapter(board)};
 $('saveas').onclick=()=>{openActiveNotes();inlineName('Save chapter copy',board.name+' copy',name=>{save();const copy=clone(board);copy.id=crypto.randomUUID();copy.name=name;delete copy.deletedAt;activate(copy)})};
 for(const b of document.querySelectorAll('button')){if(b.title==='Recycle bin'||b.getAttribute('aria-label')==='Recycle bin'){b.onclick=()=>{trash=true;setPanelOpen(true)}}if(b.title==='Page tools'||b.getAttribute('aria-label')==='Page tools'){b.onclick=openActiveNotes}}
 $('add').onclick=()=>{snapshot();board.pages.push(C.newPage('Page '+(board.pages.length+1),p().bg));board.index=board.pages.length-1;change()};
-$('close').onclick=async()=>{save();await track('Close Smart Board');sync?.drain();location.assign((role==='admin'?'admin.html':'teacher.html')+'#aiStudio')};
+$('close').onclick=async()=>{save();await track('Close Smart Board');sync?.drain();await Promise.race([window.P4FBoardCloud?.stop().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);location.assign((role==='admin'?'admin.html':'teacher.html')+'#aiStudio')};
 // Record tool/control activation without collecting typed text, pointer coordinates,
 // student names, or the private notes themselves. Canvas content is recorded on commit.
 document.addEventListener('click',event=>{

@@ -317,6 +317,81 @@ allow list: if false;
 allow update: if staff() && resource.data.owner == request.auth.uid && resource.data.expires > request.time && valid(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','command']);
 allow delete: if staff() && resource.data.owner == request.auth.uid;
 }
+// V2 remote pairing: an unlisted invitation never exposes lesson state. Only the host
+// or the specifically approved active account can read state/write commands.
+function remoteRegistered(){
+  return request.auth != null && (admin() ||
+    (exists(/databases/$(database)/documents/schools/$(request.auth.uid)) &&
+      get(/databases/$(database)/documents/schools/$(request.auth.uid)).data.status == 'active') ||
+    active());
+}
+function remoteStaff(){return request.auth != null && (admin() || (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && teacher()));}
+function remoteLive(d){return d.expires is timestamp && d.expires > request.time;}
+function remoteExpire(d){return remoteLive(d) && d.expires <= request.time + duration.value(2,'h') + duration.value(1,'m');}
+function remoteCommand(c){return c is map && c.id is string && c.id.matches('^[a-f0-9]{32}$') &&
+  c.sender == request.auth.uid && c.kind in ['prev','next','jump','angle','rotation','mode','reverse','reset','blank','clear','pointer','ink'];}
+match /remoteSessionsV2/{id} {
+  function host(d){return remoteStaff() && d.owner == request.auth.uid;}
+  function controller(d){return remoteRegistered() && (d.owner == request.auth.uid || d.controller == request.auth.uid);}
+  function invitation(){return getAfter(/databases/$(database)/documents/remotePairingsV2/$(id)).data;}
+  allow create: if remoteStaff() && id.matches('^[a-f0-9]{32}$') &&
+    request.resource.data.keys().hasAll(['owner','controller','expires','state','command']) &&
+    request.resource.data.keys().hasOnly(['owner','controller','expires','state','command']) &&
+    request.resource.data.owner == request.auth.uid && request.resource.data.controller == null &&
+    remoteExpire(request.resource.data) && request.resource.data.state is map && request.resource.data.command == null;
+  allow get: if remoteLive(resource.data) && controller(resource.data);
+  allow list: if false;
+  allow update: if remoteLive(resource.data) && (
+    (host(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['state','command','controller']) &&
+      request.resource.data.state is map && (request.resource.data.command == resource.data.command || request.resource.data.command == null) &&
+      (request.resource.data.controller == resource.data.controller ||
+       (resource.data.controller == null && invitation().owner == request.auth.uid && invitation().status == 'approved' &&
+        request.resource.data.controller == invitation().candidate && invitation().candidate is string))) ||
+    (controller(resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['command']) &&
+      resource.data.command == null && remoteCommand(request.resource.data.command))
+  );
+  allow delete: if host(resource.data);
+  match /private/{note} {
+    function sessionOwner(){return remoteStaff() && get(/databases/$(database)/documents/remoteSessionsV2/$(id)).data.owner == request.auth.uid;}
+    allow get: if note == 'notes' && sessionOwner();
+    allow list: if false;
+    allow create, update: if note == 'notes' && remoteStaff() &&
+      getAfter(/databases/$(database)/documents/remoteSessionsV2/$(id)).data.owner == request.auth.uid &&
+      request.resource.data.keys().hasOnly(['text']) && request.resource.data.text is string && request.resource.data.text.size() <= 3000;
+    allow delete: if note == 'notes' && sessionOwner();
+  }
+}
+match /remotePairingsV2/{id} {
+  function owner(d){return remoteStaff() && d.owner == request.auth.uid;}
+  function session(){return getAfter(/databases/$(database)/documents/remoteSessionsV2/$(id)).data;}
+  allow create: if remoteStaff() && id.matches('^[a-f0-9]{32}$') &&
+    request.resource.data.keys().hasAll(['owner','expires','pairUntil','status','candidate','name','email','photo']) &&
+    request.resource.data.keys().hasOnly(['owner','expires','pairUntil','status','candidate','name','email','photo']) &&
+    request.resource.data.owner == request.auth.uid && remoteExpire(request.resource.data) &&
+    request.resource.data.pairUntil is timestamp && request.resource.data.pairUntil > request.time &&
+    request.resource.data.pairUntil <= request.time + duration.value(6,'m') &&
+    request.resource.data.status == 'waiting' && request.resource.data.candidate == null &&
+    request.resource.data.name == '' && request.resource.data.email == '' && request.resource.data.photo == '' &&
+    session().owner == request.auth.uid && session().expires == request.resource.data.expires;
+  allow get: if remoteLive(resource.data) && (owner(resource.data) ||
+    (remoteRegistered() && (resource.data.candidate == request.auth.uid ||
+      (resource.data.status == 'waiting' && resource.data.pairUntil > request.time))));
+  allow list: if false;
+  allow update: if remoteLive(resource.data) && (
+    (remoteRegistered() && resource.data.status == 'waiting' && resource.data.pairUntil > request.time &&
+      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','candidate','name','email','photo']) &&
+      request.resource.data.status == 'pending' && request.resource.data.candidate == request.auth.uid &&
+      request.resource.data.name == request.auth.token.get('name','') &&
+      request.resource.data.email == request.auth.token.get('email','') &&
+      request.resource.data.photo == request.auth.token.get('picture','')) ||
+    (owner(resource.data) && resource.data.status == 'pending' &&
+      request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+      request.resource.data.status in ['approved','rejected'] &&
+      (request.resource.data.status == 'rejected' || session().controller == resource.data.candidate))
+  );
+  allow delete: if owner(resource.data);
+}
+
 // Live polls: unlisted, expiring, restricted to roster members; no student answer leakage.
 match /liveClassrooms/{id} {
   function classStaff(){return admin() || teacher();}

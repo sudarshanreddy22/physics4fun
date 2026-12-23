@@ -50,3 +50,14 @@ body dialog.p4f-remote-pair .pair-copy, body dialog.p4f-remote-pair .pair-retry 
   .pair-qr { grid-row:1/5; width:min(190px,48dvh) }
   .pair-status,.pair-info,.pair-actions,.pair-feedback,.pair-link { grid-column:2 }
 }
+.p4f-remote-pair .pair-request{border:1px solid #ddd0f5;background:#faf7ff;border-radius:12px;padding:10px;display:grid;gap:9px;width:100%;text-align:left}
+.p4f-remote-pair .pair-request[hidden],.p4f-remote-pair .pair-avatar[hidden],.p4f-remote-pair .pair-initial[hidden]{display:none!important}
+.pair-person{display:flex;gap:10px;align-items:center;min-width:0}
+.pair-person>div{display:grid;min-width:0;text-align:left;gap:3px}
+.pair-person strong,.pair-person small{overflow-wrap:anywhere}.pair-person small{color:#6b587f;font-size:12px}
+.pair-avatar,.pair-initial{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none}
+.pair-initial{display:grid;place-items:center;background:#e9ddfd;color:#542597;font-weight:800;font-size:20px}
+.pair-request-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pair-request-actions button{min-height:42px;border-radius:9px;font-weight:700;cursor:pointer}
+.pair-approve{background:#682bc3!important;color:#fff!important;border:1px solid #682bc3!important}
+.pair-decline{background:#fff!important;color:#542597!important;border:1px solid #d9c8f2!important}

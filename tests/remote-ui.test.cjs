@@ -27,9 +27,9 @@ function harness({failStart=false,failClipboard=false}={}){
 test('both hosts open the same pairing UI and preserve the original cloud pairing APIs',()=>{
  assert.match(read('smart-board-next.js'),/P4FRemotePairing\.open\(\{title:'Smart Board remote',start:\(\)=>window\.P4FBoardCloud\.host/);
  assert.match(read('ppt-remote-engine.js'),/P4FRemotePairing\.open\(\{title:'Presentation remote',start:startPairing,stop:endPairing,qr:pairingQR\}/);
- assert.match(read('smart-board.html'),/remote-pairing\.js\?v=1/);
- assert.match(read('smart-board-cloud.js'),/url\.hash=sid/);
- assert.match(read('ppt-remote-engine.js'),/ppt-remote\.html\?v=14#/);
+ assert.match(read('smart-board.html'),/remote-pairing\.js\?v=15/);
+ assert.match(read('remote-access.js'),/url\.hash=id/);
+ assert.match(read('ppt-remote-engine.js'),/path:'\/ppt-remote\.html'/);
 });
 test('pairing starts automatically; copy, close, end, and restart have distinct behavior',async()=>{
  const h=harness();h.open();await h.settle();const d=h.current(),q=s=>d.querySelector(s);
