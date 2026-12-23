@@ -1,0 +1,52 @@
+/* One compact, accessible pairing dialog for presentations and Smart Board. */
+body dialog.p4f-remote-pair {
+  position:fixed; inset:0; margin:auto; width:min(340px,calc(100vw - 24px));
+  max-width:calc(100vw - 24px); max-height:calc(100dvh - 20px);
+  box-sizing:border-box; padding:0; border:1px solid #ddd6fe; border-radius:18px;
+  overflow:auto; background:#fff; color:#2e1065; font:14px/1.4 system-ui,sans-serif;
+  box-shadow:0 20px 65px #2e10654d; text-align:center;
+}
+body dialog.p4f-remote-pair::backdrop { background:#24113e80; backdrop-filter:blur(2px) }
+body dialog.p4f-remote-pair:not([open]) { display:none }
+.p4f-remote-pair * { box-sizing:border-box }
+body .p4f-remote-pair .pair-header {
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  padding:10px 13px; background:#4c1d95; color:#fff; text-align:left;
+}
+.pair-header strong { display:block; color:#fff; font-size:16px; font-weight:750; line-height:1.25 }
+.pair-header span { display:block; color:#e9d5ff; font-size:11px; margin-top:2px }
+body dialog.p4f-remote-pair button {
+  font:650 13px/1.2 system-ui,sans-serif; min-height:40px; border:1px solid #d8c9f5;
+  border-radius:10px; padding:8px 12px; background:#fff; color:#5b21b6; cursor:pointer;
+  margin:0; box-shadow:none; white-space:nowrap; touch-action:manipulation;
+}
+body dialog.p4f-remote-pair .pair-close {
+  width:36px; min-height:36px; padding:0; display:grid; place-items:center;
+  font-size:25px; background:transparent; border:1px solid #ffffff55!important; color:#fff;
+}
+body dialog.p4f-remote-pair button:focus-visible { outline:3px solid #a78bfa; outline-offset:2px }
+body dialog.p4f-remote-pair button:disabled { opacity:.5; cursor:default }
+.pair-body { display:grid; gap:10px; padding:14px; justify-items:center }
+.pair-status { display:flex; align-items:center; justify-content:center; gap:6px; color:#6942a3; font-size:12px; font-weight:650; margin:0 }
+.pair-status::before { content:""; width:7px; height:7px; border-radius:50%; background:#a78bfa }
+.pair-status[data-state=ready]::before { background:#16a34a }
+.pair-status[data-state=error]::before { background:#dc2626 }
+.pair-status[data-state=error] { color:#9f1239 }
+.pair-qr { display:grid; place-items:center; width:min(228px,calc(100vw - 64px),39dvh); min-height:76px; aspect-ratio:1; border:1px solid #e9e0f8; border-radius:13px; padding:3px; background:#fff; }
+.pair-qr canvas { display:block; width:100%!important; max-width:100%; height:auto!important; image-rendering:pixelated; }
+.pair-qr:empty::before { content:"Preparing QR…"; font-size:13px; color:#76678f }
+.pair-info { display:grid; gap:3px; justify-items:center; width:100% }
+.pair-info strong { font-size:15px; color:#37205f }
+.pair-info p { margin:0; font-size:12px; color:#67587e; line-height:1.4 }
+.pair-actions { display:grid; grid-template-columns:1fr 1fr; width:100%; gap:8px }
+body dialog.p4f-remote-pair .pair-copy, body dialog.p4f-remote-pair .pair-retry { background:#6d28d9; color:#fff; border-color:#6d28d9!important }
+.pair-retry { grid-column:1/-1 }
+.pair-link { width:100%; min-width:0; font:12px system-ui; padding:8px; border:1px solid #ddd6fe; border-radius:8px; color:#4c1d95 }
+.pair-feedback { margin:0; font-size:11px; color:#74628e; min-height:15px }
+.p4f-remote-pair [hidden] { display:none!important }
+@media (orientation:landscape) and (max-height:480px) {
+  body dialog.p4f-remote-pair { width:min(500px,calc(100vw - 24px)) }
+  .pair-body { grid-template-columns:auto minmax(0,1fr); align-items:center; gap:6px 12px; padding:10px }
+  .pair-qr { grid-row:1/5; width:min(190px,48dvh) }
+  .pair-status,.pair-info,.pair-actions,.pair-feedback,.pair-link { grid-column:2 }
+}

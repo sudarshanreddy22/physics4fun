@@ -1008,4 +1008,4 @@ $$('[data-direct-sound]').forEach(b=>b.onclick=()=>{const el=b.closest('.sound-v
 let last=0,previous=null;function frame(ms){const active=$('.slide.active');if(active!==previous){stopAudio();for(const a of labs)if(a.el.closest('.slide')!==active)a.stop();previous=active}const dt=Math.min(.08,(ms-last)/1000||0);last=ms;if(!document.hidden){const a=labs.find(x=>x.el.closest('.slide')===active);a?.tick(dt)}requestAnimationFrame(frame)}requestAnimationFrame(frame);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAudio();labs.forEach(x=>x.stop())}});
 })();
-</script><script type="module" src="/ppt-remote-engine.js?v=13"></script></body></html>
+</script><script type="module" src="/ppt-remote-engine.js?v=14"></script></body></html>

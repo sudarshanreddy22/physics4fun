@@ -1,0 +1,95 @@
+/* Shared full-screen handheld remote layout. No page scaling or page scrolling. */
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f3effa;color:#32234d;font:14px/1.3 system-ui,sans-serif}
+body{display:flex;justify-content:center}
+.remote-shell{display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto auto;gap:8px;width:min(100%,520px);height:100dvh;padding: max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));min-height:0;overflow:hidden}
+.remote-header{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#4c1d95;color:#fff;border-radius:14px;padding:10px 12px;min-width:0}
+.remote-header>div{min-width:0}.remote-header h1{font-size:17px;line-height:1.2;letter-spacing:-.3px;margin:0;font-weight:750;white-space:nowrap}
+.remote-header p{font-size:11px;color:#f1e7ff;margin:3px 0 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:flex;align-items:center;gap:5px}
+.remote-header p::before{content:"";width:7px;height:7px;border-radius:50%;background:#c4b5fd;flex:none}
+.remote-header p[data-connected=true]::before{background:#6ee7a0}
+.remote-header p.error::before{background:#fda4af}
+button,select,input{font:inherit;min-width:0}
+.remote-shell button,.remote-shell select{border:1px solid #e1d6f3;border-radius:11px;background:#fff;color:#5727a3;min-height:40px;padding:7px 8px;font-size:12px;font-weight:670;touch-action:manipulation}
+.remote-shell button{cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;line-height:1.12}
+.remote-shell button:disabled,.remote-shell select:disabled{opacity:.5;cursor:default}
+.remote-shell button:active:not(:disabled){background:#ede4ff}
+.remote-shell :is(button,select,input,summary):focus-visible{outline:2px solid #a78bfa;outline-offset:2px}
+.remote-shell button.primary,.remote-shell button.active{background:#6d28d9;color:white;border-color:#6d28d9}
+.remote-shell .disconnect{background:transparent;border-color:#ffffff55;color:#fff;font-size:12px;padding:8px 9px;min-height:36px;flex:none}
+.remote-shell svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.remote-login{display:block;color:#5b21b6;font-weight:650;font-size:12px;text-align:center;padding:6px;background:#fff;border-radius:8px;text-decoration:none}
+.remote-nav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:stretch}
+.remote-nav button{min-height:48px;font-size:14px}
+.remote-nav select{width:100%;height:34px;padding:3px 5px;text-align:center;font-weight:650;font-size:12px}
+.remote-page{display:grid;align-content:center;gap:1px;min-width:0;width:clamp(105px,34vw,170px);text-align:center;color:#4c1d95;background:#fff;border:1px solid #e4daf5;border-radius:12px;padding:3px}
+.remote-page strong{font-size:12px;line-height:1.15}.remote-page select{border:0;min-height:24px;height:24px;background:#f5f1fc}
+.remote-tools{display:grid;gap:5px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.remote-tools button,.remote-actions button{flex-direction:column;gap:3px;min-height:46px;padding:5px 2px;font-size:11px}
+.remote-tools svg,.remote-actions svg{width:20px;height:20px}
+.remote-pad-wrap{min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px}
+.remote-pad-label{display:flex;align-items:center;justify-content:space-between;gap:6px;color:#665780;font-size:11px;font-weight:650;padding:0 2px}
+.remote-pad-label strong{color:#492578;font-size:12px}
+.remote-pad-space{min-height:0;display:grid;place-items:center;container-type:size}
+.remote-pad{position:relative;width:100%;height:100%;min-height:0;border:1px solid #d9cbee;border-radius:12px;background:#fff;overflow:hidden;touch-action:none;box-shadow:0 4px 16px #42206f0d}
+.remote-pad canvas,.remote-pad iframe{position:absolute;inset:0;width:100%;height:100%;border:0;touch-action:none}
+.remote-pad iframe{pointer-events:none}
+.ppt-shell .remote-pad{height:auto;aspect-ratio:16/9;width:min(100%,calc(100cqh * 16 / 9));max-height:100%}
+.remote-ink{display:flex;align-items:center;gap:6px;min-width:0;background:#fff;border:1px solid #e6dcf5;border-radius:11px;padding:5px 8px}
+.remote-ink input[type=color]{width:34px;height:35px;border:1px solid #ddd0ef;border-radius:8px;background:white;padding:3px;flex:none}
+.remote-ink input[type=range]{width:100%;margin:0;accent-color:#6d28d9}
+.remote-ink select{min-height:35px;padding:5px;flex:1}
+.remote-ink .swatches{display:flex;gap:5px;align-items:center}
+.remote-ink button.swatch{padding:0;width:22px;height:22px;min-height:22px;border:1px solid #aa9cbf;border-radius:50%;flex:none}
+.remote-ink button.swatch.active{outline:2px solid #6d28d9;outline-offset:2px}
+.remote-ink .size-wrap{display:flex;align-items:center;gap:3px;min-width:52px;flex:1}
+.remote-ink .size-wrap span{font-size:11px;color:#4c1d95;font-weight:650;min-width:16px}
+.remote-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.remote-actions .mode-button{background:#f4edff;font-size:10px;min-height:44px}
+.remote-actions .mode-button:last-child{background:#fff}
+.remote-secondary{position:relative;min-height:0}
+.remote-secondary summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:5px;color:#5727a3;font-size:12px;font-weight:700;cursor:pointer;background:#fff;border:1px solid #e1d6f3;border-radius:10px;padding:9px 11px}
+.remote-secondary summary::-webkit-details-marker{display:none}
+.remote-secondary summary::after{content:"＋";font-size:15px}
+.remote-secondary[open] summary::after{content:"−"}
+.remote-secondary[open]{position:fixed;inset:auto max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));max-width:500px;margin:auto;background:#fff;border-radius:13px;border:1px solid #d6c4f3;box-shadow:0 8px 35px #43207c44;z-index:20}
+.remote-secondary[open] summary{background:#6d28d9;color:#fff;border-color:#6d28d9}
+.remote-sim-content{max-height:42dvh;overflow:auto;padding:9px;display:grid;gap:7px}
+.remote-sim-content label{display:grid;gap:3px;font-size:12px;font-weight:600;color:#4c1d95}
+.remote-sim-content label span{display:flex;justify-content:space-between}
+.remote-sim-content input{width:100%;accent-color:#6d28d9}
+.remote-sim-content .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.remote-shell [hidden]{display:none!important}
+#private{position:absolute;inset:0;z-index:4;background:white;padding:10px;display:flex;flex-direction:column;gap:8px}
+#notes{flex:1;overflow:auto;white-space:pre-wrap;color:#36254b}
+#typed{width:100%;height:32px;padding:5px 8px;border-radius:8px;border:1px solid #d9cbee}
+.ppt-shell{grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+.board-shell{grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto}
+.remote-shell:has(.remote-login:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto}
+.board-shell:has(.remote-login:not([hidden])){grid-template-rows:auto auto auto auto minmax(0,1fr) auto auto auto}
+@media(max-width:380px){.remote-shell{gap:5px;padding-left:7px;padding-right:7px}.remote-ink{gap:4px;padding:5px}.remote-ink .swatches{gap:4px}.remote-ink button.swatch{width:19px;height:19px;min-height:19px}.remote-header h1{font-size:16px}}
+@media(max-height:650px){.remote-shell{gap:5px}.remote-header{padding:7px 10px}.remote-nav button{min-height:42px}.remote-actions button,.remote-tools button{min-height:39px;gap:1px}.remote-actions svg,.remote-tools svg{width:17px;height:17px}.remote-ink{padding:3px 6px}.remote-secondary summary{padding:6px 9px}}
+@media(orientation:landscape) and (max-height:600px){
+ .remote-shell,.remote-shell:has(.remote-login:not([hidden])){max-width:900px;grid-template-columns:minmax(190px,1fr) minmax(0,1.5fr);grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:5px 8px}
+ .remote-header{grid-column:1/-1}.remote-login{grid-column:1/-1}
+ .remote-nav{grid-column:1;grid-row:2}.remote-ink{grid-column:1;grid-row:3}
+ .remote-tools,.remote-actions{grid-column:1}.remote-pad-wrap{grid-column:2;grid-row:2/6}.remote-secondary{grid-column:1}
+ .board-shell .remote-tools{grid-row:3}.board-shell .remote-ink{grid-row:4;align-self:start}.board-shell .remote-actions{grid-row:5}
+ .board-shell .remote-secondary:not([hidden]){position:fixed;right:10px;bottom:10px;left:auto;width:180px;z-index:10}
+ .board-shell .remote-secondary[open]{width:min(380px,90vw)}
+ .ppt-shell .remote-actions{grid-row:4;align-content:start}.ppt-shell .remote-secondary{grid-row:5}
+ .remote-shell:has(.remote-login:not([hidden])) .remote-login{position:fixed;top:58px;left:10px;right:10px;z-index:30;box-shadow:0 3px 15px #43207c33}
+ .remote-ink button.swatch{width:16px;height:16px;min-height:16px}.remote-ink .swatches{gap:3px}
+}
+.remote-pad-wrap:has(#typed:not([hidden])){grid-template-rows:auto auto minmax(0,1fr)}
+#dynamicSim{display:grid;gap:6px}
+.ppt-writing{display:grid;gap:5px;min-height:0}
+.ppt-writing .remote-tools.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.ppt-writing .remote-tools.six button{font-size:10px;white-space:nowrap}
+.ppt-writing .remote-ink{justify-content:space-between}
+.ppt-writing .remote-ink select{max-width:130px}
+@media(orientation:landscape) and (max-height:600px){
+ .ppt-writing{grid-column:1;grid-row:3}
+ .ppt-writing .remote-tools.six{gap:3px}
+ .ppt-writing .remote-tools.six button{font-size:9px;padding:3px 1px}
+}
