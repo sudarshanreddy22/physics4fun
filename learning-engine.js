@@ -1649,7 +1649,11 @@ function worksheetSolutionMethods(q){
    if(Array.isArray(q.solutionSteps)&&q.solutionSteps.length){
      return '<div class="p4f-solution-steps">'+q.solutionSteps.map((step,i)=>'<section class="p4f-solution-step"><span class="p4f-step-number">'+(i+1)+'</span><div class="p4f-step-copy">'+(typeof step==='string'?mathify(step):mathify(step.text||''))+'</div></section>').join('')+'</div>';
    }
-   const clean=String(solution||'').replace(/<br\s*\/?>(?=.)/gi,' ');
+   const raw=String(solution||'');
+   // Rich solutions are complete HTML/MathJax fragments. Splitting them at
+   // punctuation can close a question card early and nest subsequent cards.
+   if (/<\/?[a-z][\w:-]*(?:\s|\/?>)/i.test(raw) || /\\[([]|\$\$/.test(raw)) return formatIITSolution(raw);
+   const clean=raw;
    const parts=clean.split(/(?<=[.!?])\s+(?=[A-Z0-9])/).map(x=>x.trim()).filter(Boolean);
    if(parts.length<2)return formatIITSolution(clean);
    return '<div class="p4f-solution-steps">'+parts.map((part,i)=>'<section class="p4f-solution-step"><span class="p4f-step-number">'+(i+1)+'</span><div class="p4f-step-copy">'+formatIITSolution(part)+'</div></section>').join('')+'</div>';
@@ -1850,6 +1854,7 @@ function toggleIITCardAnswer(event, card) {
 }
 
 function finalizeQuestionCards(wrap, qArray) {
+  syncIITSingleViewport(wrap);
   applyOptionsLayout(wrap);
   updateIITPracticeMeta(qArray);
   if (window.MathJax && typeof MathJax.typesetPromise === 'function') {
@@ -1888,46 +1893,53 @@ function renderIITObjective(data, wrap) {
 
 /* Global ☰ Multi-Questions / 🎯 Single Question toggle — lives once in the top tab bar,
    persists across Notes/PPTs/Competitive Exams/Premier Institutes/Others/Worksheets/Levels/Institutes. */
-/* v9: Scope navigation to the rendered worksheet rather than a stale panel.
-   Force the selected card visible even if a theme/section CSS rule overrides display. */
+/* The active section owns one set of question nodes. Never fall back to
+   hidden worksheets from another section, or clone interactive cards. */
 function activeQuestionCardsRoot() {
-  if (CUR.section === 'iitoth') return document.getElementById('iitOthBody');
-  if (CUR.section === 'iitexamples') return document.getElementById('iitExamplesBody');
-  const candidates = [
-    document.getElementById('iitOthBody'),
-    document.getElementById('iitExamplesBody'),
-    document.getElementById('panel-' + (CUR.section || '')),
-    document.getElementById('content')
-  ];
-  for (const node of candidates) {
-    if (node && node.querySelector('.iit-q-card') && node.getClientRects().length) return node;
-  }
-  return candidates.find(node => node && node.querySelector('.iit-q-card')) || document.getElementById('content');
+  const ids = {iitoth:'iitOthBody', iitexamples:'iitExamplesBody', iitcomp:'compExamBody',
+    objective:'objective-content-wrap', others:'othersBody'};
+  return document.getElementById(ids[CUR.section] || 'panel-' + (CUR.section || '')) || null;
+}
+function iitQuestionContainer(root) {
+  return root?.querySelector('.iit-questions') || null;
+}
+function iitQuestionCards(root) {
+  const container = iitQuestionContainer(root);
+  return container ? Array.from(container.children).filter(card=>card.matches('.iit-q-card[data-qidx]')) : [];
+}
+function resetIITCardSolution(card) {
+  if (!card || !['iitoth','iitexamples'].includes(CUR.section)) return;
+  worksheetSolutionView(card,false);
+  card.querySelectorAll('.explanation,.iit-example-solution,.iit-answer-wrap').forEach(box=>{
+    box.classList.remove('show');
+    box.style.setProperty('display','none','important');
+    box.setAttribute('aria-hidden','true');
+  });
+  const indicator=card.querySelector('.iit-desc-reveal');
+  if(indicator)indicator.textContent='▶';
 }
 function revealActiveQuestionCard(root, index, mode) {
-  if (!root) return;
-  const cards = [...root.querySelectorAll('.iit-q-card')];
-  if (!cards.length) return;
-  if (index < 0 || index >= cards.length) index = 0;
-  cards.forEach((card, pos) => {
-    const show = mode === 'list' || pos === index;
-    card.style.setProperty('display', show ? 'flex' : 'none', 'important');
-    card.hidden = false;
-    if (show) {
-      card.style.removeProperty('visibility');
-      card.style.removeProperty('opacity');
-    }
+  const container = iitQuestionContainer(root);
+  if (!container) return null;
+  const cards = iitQuestionCards(root);
+  const single = mode === 'practice';
+  const selected = single ? cards.find(card=>Number(card.dataset.qidx)===index) : null;
+  const previous = cards.find(card=>card.dataset.iitCurrent==='true');
+  if (previous && previous!==selected) resetIITCardSolution(previous);
+  container.dataset.iitView=single?'practice':'list';
+  container.classList.toggle('iit-single-viewport',single);
+  container.hidden=false;
+  container.style.setProperty('display','block','important');
+  cards.forEach(card=>{
+    const current=card===selected;
+    const show=!single || current;
+    if(card.hidden===show)card.hidden=!show;
+    if(current)card.dataset.iitCurrent='true';else delete card.dataset.iitCurrent;
+    card.style.setProperty('display',show?'flex':'none','important');
+    if(show){card.style.removeProperty('visibility');card.style.removeProperty('opacity');}
   });
-  const questions = cards[0].closest('.iit-questions');
-  if (questions) {
-    questions.hidden = false;
-    questions.style.setProperty('display', 'block', 'important');
-    questions.style.removeProperty('visibility');
-    questions.style.removeProperty('opacity');
-  }
+  return selected;
 }
-/* v10: A dedicated single-question viewport avoids conflicts with card-level
-   visibility rules and asynchronous question rendering. */
 function iitSolutionSwitchHTML(){
   if(!['iitoth','iitexamples'].includes(CUR.section)) return '';
   const on=solutionViewOn();
@@ -1964,52 +1976,29 @@ function applyIITSolutionState(root,card){
 function toggleIITSolutionSwitch(button){
   setSolutionView(!solutionViewOn());
   const root=button.closest('#iitOthBody,#iitExamplesBody')||activeQuestionCardsRoot();
-  const card=root && (root.querySelector('.iit-single-viewport .iit-q-card')||root.querySelector('.iit-questions .iit-q-card[data-qidx="'+IIT_PRACTICE.index+'"]'));
+  const card=iitQuestionCards(root).find(c=>Number(c.dataset.qidx)===IIT_PRACTICE.index);
   applyIITSolutionState(root,card);
 }
 function syncIITManualSolution(card,open){
-  if(!card.closest('.iit-single-viewport') || !['iitoth','iitexamples'].includes(CUR.section))return;
+  if(IIT_PRACTICE.mode!=='practice' || card.dataset.iitCurrent!=='true' || !['iitoth','iitexamples'].includes(CUR.section))return;
 
   setSolutionView(open);
   applyIITSolutionState(activeQuestionCardsRoot(),card);
 }
 function syncIITSingleViewport(root) {
-  if (!root) return;
-  const container = root.querySelector('.iit-questions');
-  if (!container) return;
-  const cards = Array.from(container.querySelectorAll('.iit-q-card'));
-  if (!cards.length) return;
-  let host = root.querySelector('.iit-single-viewport');
-  if (!host) {
-    host = document.createElement('div');
-    host.className = 'iit-single-viewport';
-    container.insertAdjacentElement('afterend', host);
+  const card=revealActiveQuestionCard(root,IIT_PRACTICE.index,IIT_PRACTICE.mode);
+  if(card){
+    p4fPlaceQuestionTools(card);
+    applyIITSolutionState(root,card);
+    syncVectorWorksheetSpace(root);
   }
-  if (IIT_PRACTICE.mode !== 'practice') {
-    host.replaceChildren();
-    host.style.display = 'none';
-    container.style.setProperty('display', 'block', 'important');
-    return;
-  }
-  const idx = Math.max(0, Math.min(IIT_PRACTICE.index, cards.length - 1));
-  const selected = cards[idx];
-  const cloned=selected.cloneNode(true);host.replaceChildren(cloned);p4fPlaceQuestionTools(cloned);
-  const visible = host.firstElementChild;
-  host.style.setProperty('display', 'block', 'important');
-  host.style.setProperty('visibility', 'visible', 'important');
-  visible.hidden = false;
-  visible.style.setProperty('display', 'flex', 'important');
-  visible.style.setProperty('visibility', 'visible', 'important');
-  visible.style.setProperty('opacity', '1', 'important');
-  container.style.setProperty('display', 'none', 'important');
-  applyIITSolutionState(root,visible);
-  syncVectorWorksheetSpace(root);
+  return card;
 }
 /* Measure the actual available area below the navigation bar, rather than
    guessing the header height. Never size other worksheets this way. */
 function syncVectorWorksheetSpace(root = document.getElementById('iitOthBody')) {
   const host = root?.querySelector('.iit-single-viewport');
-  const card = host?.querySelector(':scope > .vector-ws1-card');
+  const card = host?.querySelector(':scope > .vector-ws1-card[data-iit-current="true"]');
   if(!card || IIT_PRACTICE.mode!=='practice')return;
   requestAnimationFrame(()=>{
     if(!card.isConnected || card.getBoundingClientRect().width===0)return;
@@ -2026,11 +2015,10 @@ function setGlobalViewMode(mode) {
   IIT_PRACTICE.mode = mode;
 
   const activePanel = activeQuestionCardsRoot();
-  const cards = activePanel ? activePanel.querySelectorAll('.iit-q-card') : [];
+  const cards = iitQuestionCards(activePanel);
 
-  if (IIT_PRACTICE.index >= cards.length || IIT_PRACTICE.index < 0) IIT_PRACTICE.index = 0;
+  if (!cards.some(card=>Number(card.dataset.qidx)===IIT_PRACTICE.index)) IIT_PRACTICE.index = 0;
 
-  revealActiveQuestionCard(activePanel, IIT_PRACTICE.index, mode);
   syncIITSingleViewport(activePanel);
 
   const practiceNav = activePanel ? activePanel.querySelector('#iitPracticeNav') : document.getElementById('iitPracticeNav');
@@ -2072,19 +2060,14 @@ function jumpToIITQuestion(idx) {
   const data=currentIITArray();
   if(!Array.isArray(data) || !data.length) return;
 
+  if(!Number.isInteger(idx))return;
   idx=Math.max(0,Math.min(idx,data.length-1));
-  IIT_PRACTICE.index=idx;
-
   const activePanel=activeQuestionCardsRoot();
-  revealActiveQuestionCard(activePanel, idx, IIT_PRACTICE.mode);
+  if(!iitQuestionCards(activePanel).some(c=>Number(c.dataset.qidx)===idx))return;
+  IIT_PRACTICE.index=idx;
   syncIITSingleViewport(activePanel);
-
-  const palette=activePanel ? activePanel.querySelectorAll('#iitPalette .iit-palette-num') : [];
-  palette.forEach((el,i)=>el.classList.toggle('current',i===idx));
-
   updateIITPracticeMeta(data);
-  const dot=palette[idx];
-  if(dot) dot.scrollIntoView({behavior:'auto',block:'nearest',inline:'center'});
+  scrollIITPaletteIntoView();
 
   const content=document.getElementById('content');
   if(content) content.scrollTop=0;
@@ -2099,13 +2082,21 @@ function activeIITQuestionPanel() {
 }
 function scrollIITPaletteIntoView() {
   const panel = activeIITQuestionPanel();
-  const el = panel?.querySelectorAll('#iitPalette .iit-palette-num')[IIT_PRACTICE.index];
-  if (el) el.scrollIntoView({ behavior:'smooth', block:'nearest', inline:'center' });
+  const palette=panel?.querySelector('#iitPalette');
+  const el=palette?.querySelectorAll('.iit-palette-num')[IIT_PRACTICE.index];
+  if(!el)return;
+  const frame=palette.getBoundingClientRect(), dot=el.getBoundingClientRect();
+  palette.scrollLeft += dot.left + dot.width/2 - frame.left - frame.width/2;
 }
 function updateIITPracticeMeta(data) {
   const q = data[IIT_PRACTICE.index]; if (!q) return;
   const total = data.length;
   const panel = activeIITQuestionPanel();
+  panel?.querySelectorAll('#iitPalette .iit-palette-num').forEach((el,i)=>{
+    const current=i===IIT_PRACTICE.index;
+    el.classList.toggle('current',current);
+    if(current)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');
+  });
   const prog = panel?.querySelector('#iitNavProgress');
   if (prog) {
     const wsLabel = q.paper || '';
@@ -2538,6 +2529,7 @@ async function renderIITExamplesView() {
   ACTIVE_QARRAY = examplesForTab;
   IIT_PRACTICE.index = 0;
   bodyWrap.innerHTML = (calculus ? calculusExamplesTabs() : '') + buildIITExamplesHTML(examplesForTab);
+  syncIITSingleViewport(bodyWrap);
   updateIITPracticeMeta(examplesForTab);
   typesetMathSafe(bodyWrap);
   updateGlobalToggleAvailability('iitexamples');
@@ -2794,8 +2786,6 @@ function renderIITOthLevel() {
   try { finalizeQuestionCards(bodyWrap, qArray); }
   catch (err) { console.warn('Worksheet formatting failed; navigation retained:', err); }
   setGlobalViewMode(IIT_PRACTICE.mode);
-  revealActiveQuestionCard(bodyWrap, IIT_PRACTICE.index, IIT_PRACTICE.mode);
-  syncIITSingleViewport(bodyWrap);
   updateIITPracticeMeta(qArray);
 }
 
