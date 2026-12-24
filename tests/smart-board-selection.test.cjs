@@ -4,8 +4,8 @@ test('area selections can move freely, clone independently, delete and ignore lo
  const code=file.slice(file.indexOf('const originalDraw=draw;'),file.indexOf('// Presentation tools:'));
  const page={items:[{type:'pen',width:2,points:[{x:10,y:10},{x:20,y:20}]},{type:'pen',width:2,points:[{x:100,y:100},{x:120,y:120}],locked:true}],hiddenLayers:[]};
  const controls={};let snapshots=0,changes=0;
- const node=()=>({hidden:false,style:{},append(){}}),canvas={setPointerCapture(){},addEventListener(){}},ctx=new Proxy({},{get:()=>()=>{},set:()=>true});
- const s={p:()=>page,c:canvas,ctx,sel:{current:()=>null},editSim:{},refreshInline(){},el:node,document:{body:{append(){}}},button(root,label,action){const n=node();controls[label]=action;return n},selectedItems:[],lasso:null,special:null,groupDrag:null,tool:'lasso',zoom:1,ox:0,oy:0,devicePixelRatio:1,draw(){},paint(){},change(){changes++;s.draw()},snapshot(){snapshots++},clone:i=>JSON.parse(JSON.stringify(i)),point:e=>({x:e.clientX,y:e.clientY}),hit:()=>0,requestAnimationFrame:()=>1,cancelAnimationFrame(){},clearTimeout(){},setTimeout(){},draft:null,magic:false,M:{}};
+ const node=()=>({hidden:false,style:{},append(){},setAttribute(){}}),canvas={setPointerCapture(){},addEventListener(){}},ctx=new Proxy({},{get:()=>()=>{},set:()=>true});
+ const s={window:{P4FBoardDockCore:require('../smart-board-dock-core.js')},choose(t){s.tool=t},p:()=>page,c:canvas,ctx,sel:{current:()=>null},editSim:{},refreshInline(){},el:node,document:{body:{append(){}}},button(root,label,action){const n=node();controls[label]=action;return n},selectedItems:[],lasso:null,special:null,groupDrag:null,tool:'lasso',zoom:1,ox:0,oy:0,devicePixelRatio:1,draw(){},paint(){},change(){changes++;s.draw()},snapshot(){snapshots++},clone:i=>JSON.parse(JSON.stringify(i)),point:e=>({x:e.clientX,y:e.clientY}),hit:()=>0,requestAnimationFrame:()=>1,cancelAnimationFrame(){},clearTimeout(){},setTimeout(){},draft:null,magic:false,M:{}};
  canvas.onpointerdown=canvas.onpointermove=canvas.onpointerup=canvas.onpointercancel=()=>{};
  vm.runInNewContext(code,s);
  const ev=(x,y)=>({pointerId:1,pointerType:'mouse',button:0,clientX:x,clientY:y});
@@ -16,3 +16,4 @@ test('area selections can move freely, clone independently, delete and ignore lo
  controls['Select all']();assert.equal(s.selectedItems.length,2);
  controls.Delete();assert.equal(page.items.length,1);assert.equal(page.items[0].locked,true);assert.equal(snapshots,4);assert.equal(changes,4);
 });
+

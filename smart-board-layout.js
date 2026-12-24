@@ -56,7 +56,7 @@
   // Non-modal, anchored colour and zoom panels keep every original input and event handler.
   let openPanel=null;
   function closePanel(focus=false){
-    if(!openPanel)return;const previous=openPanel;openPanel=null;previous.panel.hidden=true;previous.trigger.setAttribute('aria-expanded','false');if(focus)previous.trigger.focus()
+    if(!openPanel)return;const previous=openPanel;openPanel=null;previous.panel.hidden=true;previous.trigger.setAttribute('aria-expanded','false');if(focus)previous.trigger.focus();if(previous.panel.id==='studio-ink-palette')updatePresets()
   }
   function positionPanel(){
     if(!openPanel)return;
@@ -78,12 +78,14 @@
   const backgroundColors={White:'#ffffff',Black:'#191919',Green:'#174c38',Grid:'#ffffff',Ruled:'#ffffff',Dots:'#ffffff',Ivory:'#fff5db',Blue:'#e5f1ff'};
   const bgToggle=button(row,'Board background',()=>{},'studioDockTool studioBackgroundToggle');
   const bgSwatch=make('span','studioBgSwatch'),bgCaption=make('span','studioDockCaption','Board');bgToggle.replaceChildren(bgSwatch,bgCaption);
-  const background=popover('studio-background-panel','Board background',bgToggle),bgGrid=make('div','studioBackgroundGrid');background.content.append(bgGrid,bg);bg.hidden=true;
+  const background=popover('studio-background-panel','Board background',bgToggle),bgGrid=make('div','studioBackgroundGrid');background.content.append(bgGrid,bg);bg.hidden=true;const openBackground=bgToggle.onclick;bgToggle.onclick=()=>{syncBackground();openBackground()};
   for(const [name,color] of Object.entries(backgroundColors)){
-    const b=button(bgGrid,name+' background',()=>{if(bg.value!==name){bg.value=name;bg.dispatchEvent(new Event('change',{bubbles:true}))}syncBackground();closePanel(true)},'studioBgChoice');b.dataset.background=name;
+    const b=button(bgGrid,name+' background',()=>{setBackground(name);closePanel(true)},'studioBgChoice');b.dataset.background=name;
     const sample=make('span','studioBgSample');sample.dataset.pattern=name;sample.style.backgroundColor=color;b.replaceChildren(sample,make('span','',name))
   }
-  function syncBackground(){const name=p()?.bg||'Black';bgSwatch.dataset.pattern=name;bgSwatch.style.backgroundColor=backgroundColors[name]||'#fff';bgToggle.title='Board background · '+name;bgToggle.setAttribute('aria-label',bgToggle.title);for(const b of bgGrid.children){const selected=b.dataset.background===name;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))}}
+  function setBackground(name){const page=p();if(!page||!Object.hasOwn(backgroundColors,name))return;/* The notebook page, not the transient colour field, is authoritative. */if(page.bg!==name){window.P4FBoardInk?.flush();snapshot();page.bg=name;bg.value=name;change()}syncBackground()}
+  bg.onchange=()=>setBackground(bg.value);
+  function syncBackground(){const name=Object.hasOwn(backgroundColors,p()?.bg)?p().bg:'Black';bg.value=name;bgSwatch.dataset.pattern=name;bgSwatch.style.backgroundColor=backgroundColors[name]||'#fff';bgToggle.title='Board background · '+name;bgToggle.setAttribute('aria-label',bgToggle.title);for(const b of bgGrid.children){const selected=b.dataset.background===name;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))}}
   // One shared palette panel, opened by the explicitly labelled Thin/Thick colour buttons.
   const paletteAnchor=make('button'),palette=popover('studio-ink-palette','Ink palette',paletteAnchor),paletteTitle=palette.heading;
   swatches.classList.add('studioPaletteSwatches');palette.content.append(swatches);
@@ -122,7 +124,7 @@
     pagePreviewObserver?.disconnect();pageList.replaceChildren();
     if('IntersectionObserver' in window)pagePreviewObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;const b=entry.target,i=Number(b.dataset.page);if(board.pages[i])b.querySelector('.studioPageThumbHolder').replaceChildren(thumbnail(board.pages[i]));pagePreviewObserver.unobserve(b)}},{root:pagesPanel.panel});
     for(const [index,page] of board.pages.entries()){
-      const b=button(pageList,'Open '+(page.title||'Page '+(index+1)),()=>{board.index=index;change();closePanel(true)},'studioPageChoice');b.dataset.page=String(index);b.classList.toggle('active',index===board.index);b.setAttribute('aria-current',index===board.index?'page':'false');
+      const b=button(pageList,'Open '+(page.title||'Page '+(index+1)),()=>{board.index=index;change();syncBackground();closePanel(true)},'studioPageChoice');b.dataset.page=String(index);b.classList.toggle('active',index===board.index);b.setAttribute('aria-current',index===board.index?'page':'false');
       const holder=make('span','studioPageThumbHolder'),caption=make('span','studioPageTitle',page.title||'Page '+(index+1));b.replaceChildren(holder,caption);if(pagePreviewObserver)pagePreviewObserver.observe(b);else holder.append(thumbnail(page))
     }
   }
@@ -140,21 +142,21 @@
   const defaults={thin:{color:'#ffffff',width:2.5},thick:{color:'#ffff00',width:8},active:'thin',pressure:true,alternate:true,penOnly:false};
   let settings=clone(defaults);try{const stored=localStorage.getItem(presetKey),legacy=!stored;const data=JSON.parse(stored||localStorage.getItem(legacyPresetKey)||'null');if(data){for(const k of ['thin','thick']){let v=data[k];if(v&&/^#[0-9a-f]{6}$/i.test(v.color)&&Number.isFinite(v.width))settings[k]={color:legacy&&v.color.toLowerCase()===(k==='thin'?'#2059c9':'#d93647')?defaults[k].color:v.color,width:Math.max(1,Math.min(35,v.width))}}settings.active=data.active==='thick'?'thick':'thin';for(const k of ['pressure','alternate','penOnly'])if(typeof data[k]==='boolean')settings[k]=data[k]}}catch{}
   const persist=()=>{try{localStorage.setItem(presetKey,JSON.stringify(settings))}catch{}};
-  const presetButtons={},tipColors={};
+  const presetButtons={},tipColors={};let paletteTip='thin';
   for(const [key,label] of [['thin','Thin tip'],['thick','Thick tip']]){
-    const group=make('div','studioTipControl');presets.append(group);
+    const group=make('div','studioTipControl');group.dataset.tip=key;presets.append(group);
     const b=button(group,label,()=>{closePanel();activate(key)},'studioPreset');presetButtons[key]=b;
-    const colour=button(group,label+' colour and thickness',()=>{if(openPanel===palette&&palette.trigger===colour){closePanel(true);return}closePanel();activate(key);palette.trigger=colour;togglePanel(palette)},'studioTipColor');
+    const colour=button(group,label+' colour and thickness',()=>{if(openPanel===palette&&palette.trigger===colour){closePanel(true);return}closePanel();paletteTip=key;palette.trigger=colour;togglePanel(palette);updatePresets()},'studioTipColor');
     colour.setAttribute('aria-controls',palette.panel.id);colour.setAttribute('aria-expanded','false');const dot=make('span','studioTipColorDot');colour.replaceChildren(dot);tipColors[key]={button:colour,dot}
   }
   const widthValue=make('span','studioWidthValue');widthField.step='.5';widthGroup.append(widthValue);
   function updatePresets(){
-    for(const [k,b] of Object.entries(presetButtons)){let p=settings[k],label=k==='thin'?'Thin tip':'Thick tip';b.classList.toggle('active',settings.active===k&&['pen','highlight'].includes(tool));b.setAttribute('aria-pressed',String(settings.active===k&&['pen','highlight'].includes(tool)));b.title=label+' · '+p.width+' px';b.setAttribute('aria-label',label+', '+p.width+' pixels, '+p.color);b.innerHTML='<span class="presetNib" style="--ink:'+p.color+';--thick:'+Math.min(10,p.width)+'px">'+window.P4FBoardIcons.penTip(p.color,k==='thick')+'<i></i></span><span class="presetCaption"><strong>'+(k==='thin'?'Thin':'Thick')+'</strong><small>'+p.width+' px</small></span>';tipColors[k].dot.style.backgroundColor=p.color;tipColors[k].button.title=label+' colour and thickness';tipColors[k].button.setAttribute('aria-label',label+' colour and thickness, '+p.color)}
-    colorField.value=settings[settings.active].color;widthField.value=settings[settings.active].width;widthValue.textContent=settings[settings.active].width+' px';paletteTitle.textContent=(settings.active==='thin'?'Thin tip':'Thick tip')+' colours';for(const b of swatches.children)b.setAttribute('aria-pressed',String(b.dataset.ink===settings[settings.active].color))
+    for(const [k,b] of Object.entries(presetButtons)){let p=settings[k],label=k==='thin'?'Thin tip':'Thick tip';b.classList.toggle('active',settings.active===k&&['pen','highlight'].includes(tool));b.setAttribute('aria-pressed',String(settings.active===k&&['pen','highlight'].includes(tool)));b.title=label+' · '+p.width+' px';b.setAttribute('aria-label',label+', '+p.width+' pixels, '+p.color);b.innerHTML='<span class="presetNib" style="--ink:'+p.color+';--thick:'+Math.min(10,p.width)+'px">'+window.P4FBoardIcons.penTip(p.color,k==='thick')+'</span><span class="presetCaption"><strong>'+(k==='thin'?'Thin':'Thick')+'</strong><small>'+p.width+' px</small></span>';tipColors[k].dot.style.backgroundColor=p.color;tipColors[k].button.title=label+' colour and thickness';tipColors[k].button.setAttribute('aria-label',label+' colour and thickness, '+p.color)}
+    const editing=openPanel===palette?paletteTip:settings.active,tip=settings[editing];colorField.value=tip.color;widthField.value=tip.width;widthValue.textContent=tip.width+' px';paletteTitle.textContent=(editing==='thin'?'Thin tip':'Thick tip')+' colours';for(const b of swatches.children)b.setAttribute('aria-pressed',String(b.dataset.ink===tip.color))
   }
   function activate(k){settings.active=k;if(tool!=='pen')choose('pen');updatePresets();persist()}
-  function setColor(value){settings[settings.active].color=value;if(!['pen','highlight'].includes(tool))choose('pen');updatePresets();persist()}
-  colorField.oninput=()=>setColor(colorField.value);widthField.oninput=()=>{settings[settings.active].width=Number(widthField.value);updatePresets();persist()};
+  function setColor(value){const k=openPanel===palette?paletteTip:settings.active;settings[k].color=value;updatePresets();persist()}
+  colorField.oninput=()=>setColor(colorField.value);widthField.oninput=()=>{settings[openPanel===palette?paletteTip:settings.active].width=Number(widthField.value);updatePresets();persist()};
   swatches.replaceChildren();for(const [label,value] of [['Black','#111827'],['White','#ffffff'],['Violet','#6d28d9'],['Blue','#2059c9'],['Red','#d93647'],['Orange','#ef8c24'],['Teal','#0d9488'],['Green','#16a34a'],['Pink','#db2777'],['Yellow','#ffff00']]){const b=button(swatches,label+' ink',()=>{setColor(value);closePanel()},'studioInk');b.dataset.ink=value;b.style.background=value;b.textContent=''}
   updatePresets();syncBackground();persist();
   const penSettings=make('dialog','studioDialog studioPenSettings');body.append(penSettings);
@@ -221,4 +223,5 @@
   // Tool icons that were added dynamically by file and object dialogs reuse the new palette.
   draw();
 })();
+
 

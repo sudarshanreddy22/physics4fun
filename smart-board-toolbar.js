@@ -31,6 +31,8 @@ function dockButton(b,label,icon,into){
  if(!b)return null;b.title=label;b.setAttribute('aria-label',label);b.dataset.toolCaption=label;icons.render(b,icon||b.dataset.iconKey||b.dataset.tool);b.classList.add('sb-dock-button');into.append(b);dockControls.push(b);return b
 }
 const pen=dockButton(findByKey('pen'),'Write','pen',writing);
+// Keep both nibs next to Write, rather than separating them from the writing tools.
+writing.append(dock.presets);
 dockButton(findByKey('highlight'),'Marker','highlight',writing);
 const eraserControl=el('div','sb-eraser-control');writing.append(eraserControl);
 const brush=dockButton(findByKey('areaerase'),'Erase','erase',eraserControl);
@@ -115,3 +117,4 @@ const priorDraw=draw,priorChange=change;draw=function(){const result=priorDraw()
 // Context controls remain in their existing selection strip; expose tooltips for each icon.
 for(const b of document.querySelectorAll('.sb-object-bar button')){if(!b.getAttribute('aria-label')&&b.title)b.setAttribute('aria-label',b.title)}
 })();
+

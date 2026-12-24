@@ -39,7 +39,7 @@ function environment(legacy=null,withToolbar=false){
  const window={innerWidth:390,P4FBoardDockCore:require('../smart-board-dock-core.js'),P4FBoardIcons:{render(b,k){if(b){b.classList.add('iconButton');b.dataset.iconKey=k}},svg:()=>'<svg/>',penTip:(c)=>'<svg stroke="'+c+'"/>'}};
  const document={body,documentElement:html,getElementById:$,querySelector:s=>html.querySelector(s),querySelectorAll:s=>html.querySelectorAll(s),createElement:tag=>new Node(tag),addEventListener:(k,fn)=>{events.set(k,[...(events.get(k)||[]),fn])}};
  class MutationObserver{constructor(fn){this.fn=fn}observe(n){observers.set(n,[...(observers.get(n)||[]),this.fn])}}
- const s={window,document,MutationObserver,$,board,p:()=>board.pages[board.index],change(){s.draw()},images:new Map(),innerHeight:700,innerWidth:390,Event:class{constructor(type){this.type=type}},setTimeout,c:canvas,P4FBoardSelection:{toolbar:obj},paths:{},iconize(){},choose(t){s.tool=t},tool:'pen',paint(){},draw(){const r=$('reset');if(r)r.textContent=Math.round(s.zoom*100)+'%'},zoom:1,ox:0,oy:0,addEventListener(){},clone:structuredClone,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},point:()=>({x:0,y:0}),console};
+ const s={window,document,MutationObserver,$,board,p:()=>board.pages[board.index],change(){s.draw()},snapshot(){s.snapshots=(s.snapshots||0)+1},images:new Map(),innerHeight:700,innerWidth:390,Event:class{constructor(type){this.type=type}},setTimeout,c:canvas,P4FBoardSelection:{toolbar:obj},paths:{},iconize(){},choose(t){s.tool=t},tool:'pen',paint(){},draw(){const r=$('reset');if(r)r.textContent=Math.round(s.zoom*100)+'%'},zoom:1,ox:0,oy:0,addEventListener(){},clone:structuredClone,localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},point:()=>({x:0,y:0}),console};
  $('bg').onchange=()=>{board.pages[board.index].bg=$('bg').value};
  vm.runInNewContext(read('smart-board-layout.js'),s);
  if(withToolbar){
@@ -75,14 +75,16 @@ test('compact responsive dock hides colour panels, keeps two preset icons, and p
  const css=read('smart-board-toolbar.css'),html=read('smart-board.html');
  assert.match(css,/\.sb-dock-strip\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/);
  assert.match(css,/\.studioDockPopover\[hidden\]\{display:none!important\}/);assert.match(css,/@media\(max-width:560px\)/);
- assert.match(css,/studioTipControl/);assert.match(css,/studioBackgroundToggle/);assert.match(html,/smart-board-layout\.js\?v=dock17/);
+ assert.match(css,/studioTipControl/);assert.match(css,/studioBackgroundToggle/);assert.match(html,/smart-board-layout\.js\?v=dock18/);
 });
 
 test('board background is independent of both tips and page preview is a working page picker',()=>{
  const {$,footer,s}=environment(),bg=footer.querySelector('.studioBackgroundToggle'),palette=$('studio-ink-palette'),panel=$('studio-background-panel');
  bg.click();assert.equal(panel.hidden,false);assert.equal(palette.hidden,true);panel.querySelectorAll('.studioBgChoice').find(b=>b.dataset.background==='Ivory').click();
- assert.equal(s.board.pages[0].bg,'Ivory');assert.equal(panel.hidden,true);assert.equal($('color').value,'#ffffff');
- const preview=footer.querySelector('.studioPagePreview');preview.click();const pagePanel=$('studio-page-panel');assert.equal(pagePanel.hidden,false);pagePanel.querySelectorAll('.studioPageChoice')[1].click();assert.equal(s.board.index,1);assert.equal(pagePanel.hidden,true);
+ assert.equal(s.board.pages[0].bg,'Ivory');assert.equal($('bg').value,'Ivory');assert.equal(s.snapshots,1);assert.equal(panel.hidden,true);assert.equal($('color').value,'#ffffff');
+ bg.click();panel.querySelectorAll('.studioBgChoice').find(b=>b.dataset.background==='Ivory').click();assert.equal(s.snapshots,1);
+ const preview=footer.querySelector('.studioPagePreview');preview.click();const pagePanel=$('studio-page-panel');assert.equal(pagePanel.hidden,false);pagePanel.querySelectorAll('.studioPageChoice')[1].click();assert.equal(s.board.index,1);assert.equal(pagePanel.hidden,true);assert.equal($('bg').value,'Green');
+ bg.click();panel.querySelectorAll('.studioBgChoice').find(b=>b.dataset.background==='Ivory').click();assert.equal(s.board.pages[1].bg,'Ivory');assert.equal(s.snapshots,2);
 });
 test('dragging the glass handle saves position without toggling the rail',()=>{
  const {body,store}=environment(),handle=body.querySelector('.studioCollapse'),before=Number.parseFloat(handle.style.top);
@@ -119,4 +121,17 @@ test('split eraser popup switches mode, adjusts brush size and reuses selected m
  s.choose('pen');brush.click();assert.equal(s.tool,'erase');assert.equal(panel.hidden,true);
  arrow.click();modes[2].click();assert.equal(s.tool,'lasso');assert.equal(size.disabled,true);
  modes[0].click();assert.equal(s.tool,'areaerase');assert.equal(size.disabled,false);assert.equal(size.value,'54');
+});
+
+
+test('editing the alternate stylus does not activate it or change the selected background',()=>{
+ const {$,footer,swatches,store,s}=environment(),colors=footer.querySelectorAll('.studioTipColor'),presets=footer.querySelectorAll('.studioPreset');
+ assert.equal($('color').value,'#ffffff');colors[1].click();assert.equal($('color').value,'#ffff00');
+ swatches.children.find(n=>n.dataset.ink==='#d93647').click();assert.equal($('color').value,'#ffffff');assert.equal(s.board.pages[0].bg,'White');
+ assert.equal(JSON.parse(store.get('p4f-smart-board-stylus-v3')).active,'thin');
+ presets[1].click();assert.equal($('color').value,'#d93647');assert.equal(s.board.pages[0].bg,'White');
+});
+test('both colour-separated nibs sit inside the writing group beside Write',()=>{
+ const {footer}=environment(null,true),writing=footer.querySelector('.sb-write-group');
+ assert.equal(writing.querySelectorAll('.studioPreset').length,2);assert.ok(writing.querySelector('[data-tool="pen"]'));assert.ok(!writing.contains(footer.querySelector('.studioBackgroundToggle')));
 });

@@ -90,6 +90,10 @@ const g={
 };
 function svg(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+(Object.hasOwn(g,k)?g[k]:g.more)+'</svg>'}
 function render(b,k='more'){if(!b)return;const title=b.title||b.getAttribute('aria-label')||b.textContent.trim()||k;b.title=title;b.setAttribute('aria-label',title);b.classList.add('iconButton');b.innerHTML=svg(k);b.dataset.iconKey=k;if(b.dataset.toolCaption){const label=document.createElement('span');label.className='sb-tool-caption';label.textContent=b.dataset.toolCaption;b.append(label)}}
-function penTip(ink,thick){ink=/^#[0-9a-f]{6}$/i.test(ink)?ink:'#6d28d9';return '<svg viewBox="0 0 24 24" fill="none" stroke="'+ink+'" stroke-width="'+(thick?2.5:1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+g.pen+'</svg>'}
+// Distinct two-dimensional stylus nibs; the body stays violet, the nib/trace
+// show the selected ink (white and yellow remain legible on the violet inset).
+function penTip(ink,thick){ink=/^#[0-9a-f]{6}$/i.test(ink)?ink:'#6d28d9';return '<svg viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><g transform="rotate(38 16 15)"><rect x="12" y="2.5" width="8" height="17" rx="3.1" fill="#ede9fe" stroke="#a78bfa" stroke-width="1.1"/><path d="M13.5 6h5v9h-5z" fill="#8b5cf6"/><path d="M12 18.5h8l-1.5 3.5h-5z" fill="#c4b5fd"/>'+ (thick?'<path d="M13.3 21.8h5.4v4.4l-2.7 2.3-2.7-2.3z" fill="'+ink+'" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/>':'<path d="M14 21.8h4L16 28z" fill="'+ink+'" stroke="#fff" stroke-opacity=".55" stroke-width=".7"/>')+'</g><path d="M4 27h12" stroke="'+ink+'" stroke-width="'+(thick?3.7:1.5)+'" stroke-linecap="round"/></svg>'}
+
 window.P4FBoardIcons={svg,render,penTip};
 })();
+

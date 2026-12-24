@@ -9,7 +9,7 @@ test('outline icons are distinct and cover writing, grouped tools, and teaching 
 test('compact toolbar preserves actual button callbacks, reaches all controls, and exposes labelled groups',()=>{
  const html=read('smart-board.html'),js=read('smart-board-toolbar.js'),css=read('smart-board-toolbar.css');
  assert.ok(html.indexOf('smart-board-toolbar.js')>html.indexOf('smart-board-books.js'));
- for(const k of ['pen','highlight','erase','lasso','undo','redo','shapes','pan'])assert.ok(js.includes("['"+k+"',"));
+ for(const k of ['pen','highlight','lasso','undo','redo','pan'])assert.ok(js.includes("findByKey('"+k+"')"));assert.match(js,/modeButton\('erase'/);assert.match(js,/\['shapes','Shapes'\]/);
  for(const k of ['Files','Insert','Edit','Teach','View'])assert.ok(js.includes("name:'"+k+"'"));
  assert.match(js,/grid.append\(b\)/);assert.doesNotMatch(js,/cloneNode\(/);
  assert.match(js,/leftovers=controls.filter/);assert.match(js,/drawer.addEventListener\('click'/);
@@ -22,5 +22,6 @@ test('the left toolbar remains a single vertical column on every screen size',()
  assert.match(css,/--studio-rail:58px/);assert.match(css,/--studio-rail:54px/);
  assert.match(css,/@media\(max-height:470px\)/);assert.match(css,/overflow-x:hidden/);
  assert.match(css,/\.sb-tool-grid\{display:grid;grid-template-columns:repeat\(2,/);
- assert.match(html,/smart-board-toolbar\.css\?v=single-column2/);
+ assert.match(html,/smart-board-toolbar\.css\?v=dock18/);
 });
+

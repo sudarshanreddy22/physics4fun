@@ -266,3 +266,42 @@ body.sb-compact-tools .studioCompactDock .presetNib svg{width:100%;height:auto}
 body.sb-compact-tools .studioCompactDock .studioDockSettings{border:0;background:#f0e8ff;color:#6d28d9;font-weight:650}
 body.sb-compact-tools .studioCompactDock .studioDockSettings svg{width:21px;height:21px}
 @media(max-width:700px){.sb-dock-strip{gap:3px}.sb-eraser-arrow{width:24px;min-width:24px}.sb-board-info{padding:7px 10px}}
+
+
+/* Writing-first, single-row dock. The split nib controls sit directly beside Write. */
+body.sb-compact-tools footer.sb-primary-dock{background:#fff!important;border-color:#dcd0f3!important;border-radius:13px!important;box-shadow:0 4px 18px #3c1b741f!important;padding:5px!important}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip{gap:8px;padding:1px 2px;align-items:center}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .sb-dock-group{gap:3px}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .sb-dock-group+.sb-dock-group{border-left:1px solid #e4d9f5;padding-left:6px}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioWritingDock{padding-left:6px}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioPresets{gap:3px;align-items:stretch;margin:0 2px}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl{display:flex;align-items:center;border:1px solid #e1d6f5;border-radius:10px;padding:2px;gap:0;background:#faf7ff;overflow:hidden;flex:none}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl:has(.studioPreset.active){border-color:#8657d1;background:#f0e9ff;box-shadow:inset 0 0 0 1px #d5bfff}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl .studioPreset{height:40px;min-height:40px;min-width:59px;width:auto;display:flex;align-items:center;justify-content:center;gap:5px;padding:2px 4px;border:0!important;border-radius:7px!important;background:transparent!important;color:#4c1d95!important;box-shadow:none!important}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl .studioPreset.active{background:#e8dbfd!important}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetNib{display:grid;place-items:center;flex:none;width:30px;height:30px;background:#4c1d95;border-radius:8px;padding:2px;box-shadow:0 1px 2px #32145b30}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetNib svg{width:27px;height:27px}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetCaption{display:flex;flex-direction:column;gap:2px;text-align:left}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetCaption strong{font-size:10px;line-height:1;font-weight:750}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetCaption small{font-size:9px;line-height:1;color:#74599d}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipColor{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex:none;width:24px;min-width:24px;min-height:36px;height:36px;padding:2px;border:0;border-left:1px solid #dfd1f8;background:transparent!important;border-radius:0 7px 7px 0}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipColorDot{width:14px;height:14px;box-shadow:0 0 0 1px #a78bca;border:1px solid white}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipColor::after{margin-top:0;width:5px;height:5px}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipColor[aria-expanded=true]{background:#e8dbfd!important}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .sb-dock-button:is(.active,[aria-pressed=true]):not(:disabled):hover{background:#6d28d9!important;color:white!important}
+body.sb-compact-tools footer.sb-primary-dock .studioBackgroundToggle .studioBgSwatch{width:25px;height:21px;border-radius:5px;box-shadow:0 0 0 1px #d6c2f1}
+body.sb-compact-tools footer.sb-primary-dock .studioBackgroundToggle[aria-expanded=true] .studioBgSwatch{border-color:#fff}
+@media(max-width:700px){
+ body.sb-compact-tools footer.sb-primary-dock{padding:3px!important}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip{gap:4px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .sb-dock-group{gap:2px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .sb-dock-group+.sb-dock-group{padding-left:3px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl{border-radius:8px;padding:1px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl .studioPreset{min-width:46px;height:35px;min-height:35px;gap:3px;padding:1px 2px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetNib{width:24px;height:24px;border-radius:6px;padding:1px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetNib svg{width:22px;height:22px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetCaption strong{font-size:8.5px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetCaption small{font-size:8px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipColor{width:20px;min-width:20px;min-height:32px;height:32px}
+ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipColorDot{width:12px;height:12px}
+}

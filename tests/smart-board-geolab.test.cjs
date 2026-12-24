@@ -58,6 +58,43 @@ test('GeoLab is loaded after Smart Board controls; external map services do not 
  assert.doesNotMatch(script,/maps\.googleapis\.com|api\.mapbox\.com|access_token=|api[_-]?key=/i);
  assert.match(script,/map\.setTerrain\(/);
  assert.match(script,/geoLab:meta/);
- assert.match(script,/Reopen GeoLab map/);
+ assert.match(script,/Interact with live map/);
  assert.match(fs.readFileSync('smart-board-next.js','utf8'),/GeoLab 3D — interactive maps/);
+});
+
+test('actual source polygon masking preserves multipolygon islands and source holes',()=>{
+ const geometry={type:'MultiPolygon',coordinates:[[rect(71,23,74,26),rect(72,24,73,25)],[rect(75,26,76,27)]]};
+ const mask=C.outsideMask(geometry);assert.equal(mask.features.length,1);
+ const m=mask.features[0].geometry;
+ assert.equal(m.type,'MultiPolygon');assert.equal(m.coordinates[0].length,3);assert.equal(m.coordinates.length,2);
+ assert.equal(C.contains(m,[71.5,23.5]),false);assert.equal(C.contains(m,[75.5,26.5]),false);
+ assert.equal(C.contains(m,[72.5,24.5]),true);assert.equal(C.contains(m,[77,28]),true);
+ assert.equal(C.outsideMask(null).features.length,0);
+});
+test('physical relief and actual DEM-derived contours are saved in the map object',()=>{
+ const model=C.cleanState({mode:'relief',contours:true,isolate:true,guide:false});
+ assert.equal(model.mode,'relief');assert.equal(model.contours,true);assert.equal(model.isolate,true);assert.equal(model.guide,false);
+ assert.deepEqual(C.contourInterval(12),[50,250]);assert.deepEqual(C.contourInterval(15),[10,50]);
+ assert.match(script,/maplibre-contour@0\.1\.0/);assert.match(script,/contourProtocolUrl/);
+ assert.match(script,/type:'color-relief'/);assert.match(script,/type:'hillshade'/);
+ assert.match(script,/C\.outsideMask/);
+ assert.match(script,/frame\.append\(bar,mapEl,message\)/);
+ assert.match(script,/openLive:item=>open\(item,true\)/);
+ assert.match(script,/geoInteractive:true/);
+});
+test('published mountain footprints are real irregular multipolygons and the Mount Abu camera is inside Aravalli',()=>{
+ const data=JSON.parse(fs.readFileSync('smart-board-geolab-mountains.json','utf8'));
+ assert.equal(data.source.license,'CC BY 4.0');assert.equal(data.features.length,9);
+ const aravalli=C.records(data).find(x=>x.id==='aravalli');
+ assert.ok(aravalli.geometry.coordinates.length>10);
+ assert.ok(aravalli.geometry.coordinates.flat(2).length>100);
+ assert.ok(C.contains(aravalli.geometry,C.places.find(x=>x.id==='aravalli').view));
+ assert.notEqual(aravalli.bounds[0][0],aravalli.bounds[1][0]);
+ assert.equal(C.contains(aravalli.geometry,aravalli.bounds[0]),false);
+ assert.match(script,/mountainBoundaries\(\)/);assert.match(script,/selectedNatural\|\|selectedDistrict\|\|selectedState/);
+ assert.match(script,/clip\('evenodd'\)/);
+ assert.match(script,/Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual/);
+ assert.match(script,/HLS_S30_Nadir_BRDF_Adjusted_Reflectance/);
+ assert.equal(C.cleanState({mode:'detail'}).mode,'detail');
+ assert.equal(C.cleanState({mode:'hls'}).mode,'hls');
 });
