@@ -86,3 +86,6 @@ exports.generatePaper = onRequest({
     res.json({questions});
   } catch {return fail(502,'Incomplete AI response. Try a smaller blueprint.');}
 });
+
+
+Object.assign(exports,require('./registration'));

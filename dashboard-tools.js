@@ -366,7 +366,8 @@ function paperServices(uid){
 function serviceHost(){let h=document.getElementById('p4fSettingsServices');if(!h){h=el('div');h.id='p4fSettingsServices';h.hidden=true;document.body.append(h)}return h}
 function settingsPage(parent){const h=serviceHost();parent.append(h);h.hidden=false;if(staff()){if(!ensureStudio())h.textContent='Connected services are loading…';else for(const n of [...h.childNodes])if(n.nodeType===3)n.remove()}else h.textContent='Connected services are available to authorised staff.';const prefs=box('Appearance & sync',parent);prefs.append(action('Toggle appearance',()=>document.querySelector('#p4fWorkspaceDisplay button[title*="theme" i],#p4fWorkspaceDisplay button[aria-label*="theme" i]')?.click()),action('Refresh sync',()=>{if(user)start(user.db,user.uid,user.profile,user.account)}));}
 function parkSettings(){const h=document.getElementById('p4fSettingsServices');if(h){h.hidden=true;document.body.append(h)}}
-function profilePage(parent){if(!user||!fs){parent.append(el('p','Loading profile…'));return}const p=box('',parent);p.append(el('h2',user.profile?.name||user.account?.displayName||'Profile'),el('p',user.account?.email||''),el('p',role()));if(!ui.admin)p.append(action('Account details',()=>ui.go('profileSummary')));editAvatar(user,p)}
+function profilePage(parent){if(!user||!fs){parent.append(el('p','Loading profile…'));return}const p=box('',parent);p.append(el('h2',user.profile?.name||user.account?.displayName||'Profile'),el('p',user.account?.email||''),el('p',role()));if(!ui.admin){window.P4FBulkRegistration?.showId(p,user.account,user.profile?.registrationId);p.append(action('Account details',()=>ui.go('profileSummary')))}editAvatar(user,p)}
+function bulkRegistration(parent){if(!user?.account||!staff()||!window.P4FBulkRegistration){parent.append(el('p','Registration tools are loading. Try again.'));return}window.P4FBulkRegistration.render(parent,user.account,ui.admin?'admin':'teacher')}
 function ensureStudio(){
   if(!user?.account||!staff()||!window.createPaperStudio)return null;
   user.studio??=window.createPaperStudio(user.account,paperServices(user.uid));
@@ -786,7 +787,7 @@ function nextFeature(parent,name,back=()=>ui.render()){
  const session=user;parent.replaceChildren();ui.openSubsection(name,back);
  window.P4FNext.mount(parent,name,{...session,role:role(),fs,read,write,streak,resume,go:ui.go,record:recordActivity,current:()=>user===session});return true;
 }
-window.p4fTools={nextFeature,studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
+window.p4fTools={bulkRegistration,nextFeature,studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
 })();
 
 

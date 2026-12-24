@@ -607,6 +607,7 @@ function render() {
   else if(id==='accountProfile')window.p4fTools?.profilePage(home);
   else if(id==='space'||id==='news'){
     if(admin&&id==='space')manageTools();
+    if(id==='space'&&(admin||teacher)){group('',home).append(button('Bulk Registration','users',()=>{home.replaceChildren();openSubsection('Bulk Registration',()=>render());window.p4fTools?.bulkRegistration(home);}));}
     window.p4fTools?.page(id);
     if(id==='space'&&(admin||teacher))group('',home).append(button('Doubts inbox','doubts',()=>go('staffDoubts')));
   }

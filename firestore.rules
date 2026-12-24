@@ -2,6 +2,9 @@ rules_version = '2';
 service cloud.firestore {
 match /databases/{database}/documents {
 function admin(){return request.auth != null && request.auth.token.admin == true;}
+// Registration IDs and import quotas are reserved by Firebase Admin only.
+match /registrationIds/{id} { allow read, write: if false; }
+match /bulkRegistrationUsage/{id} { allow read, write: if false; }
 match /schools/{uid} {
  allow get: if admin() || (request.auth != null && request.auth.uid == uid);
  allow list: if admin();
