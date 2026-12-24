@@ -169,6 +169,7 @@
       col.oninput=()=>{settings[key].color=col.value;updatePresets();persist()};wid.oninput=()=>{settings[key].width=Number(wid.value);n.textContent=wid.value+' px';updatePresets();persist()}
     }
     for(const [k,label] of [['pressure','Pressure-sensitive strokes'],['alternate','Use stylus eraser-end / barrel button for thick tip'],['penOnly','Pen only (ignore touch for writing)']]){let l=make('label','studioCheck',label),x=make('input');x.type='checkbox';x.checked=settings[k];x.onchange=()=>{settings[k]=x.checked;persist()};l.prepend(x);penSettings.append(l)}
+    if(typeof setBoardRenderMode==='function'){const group=make('label','penSettingsRow');group.append(make('strong','','Canvas performance'));const mode=make('select');mode.setAttribute('aria-label','Canvas performance');for(const [value,text] of [['auto','Auto (recommended)'],['fast','Maximum speed (IFP)'],['detail','High display detail']]){const opt=make('option','',text);opt.value=value;mode.append(opt)}mode.value=boardRenderMode;mode.onchange=()=>setBoardRenderMode(mode.value);group.append(mode);penSettings.append(group)}
     let hint=make('p','studioHint','Automatic tip switching depends on what the device reports to the browser. The two dock presets also work with mouse, touch and unsupported styluses.');penSettings.append(hint);
     button(penSettings,'Restore defaults',()=>{settings=clone(defaults);updatePresets();persist();openPenSettings()});button(penSettings,'Done',()=>penSettings.close(),'sb-primary');if(!penSettings.open)penSettings.showModal()
   }
@@ -180,6 +181,7 @@
     const weight=p=>w*(Number.isFinite(p.pressure)?(.48+Math.max(.08,Math.min(1,p.pressure))*1.04):1);
     if(ps.length<2){ctx.beginPath();ctx.arc(ps[0].x,ps[0].y,(variable?weight(ps[0]):w)/2,0,Math.PI*2);ctx.fill()}
     else if(variable&&i.type==='pen'){for(let j=1;j<ps.length;j++){const a=ps[j-1],b=ps[j];ctx.lineWidth=(weight(a)+weight(b))/2;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}
+    else if(i.inkRender==='direct'){ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);for(let j=1;j<ps.length;j++)ctx.lineTo(ps[j].x,ps[j].y);ctx.stroke()}
     else{ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(ps[0].x,ps[0].y);for(let j=1;j<ps.length-1;j++){const a=ps[j],b=ps[j+1];ctx.quadraticCurveTo(a.x,a.y,(a.x+b.x)/2,(a.y+b.y)/2)}ctx.lineTo(ps.at(-1).x,ps.at(-1).y);ctx.stroke()}ctx.restore()
   };
   const down=c.onpointerdown,movePointer=c.onpointermove,up=c.onpointerup,cancel=c.onpointercancel;let activePointer=null,activeType='',pinch=null,touches=new Map(),suppressTouch=false;
@@ -203,7 +205,7 @@
     activePointer=e.pointerId;activeType=e.pointerType;try{c.setPointerCapture(e.pointerId)}catch{}const writing=isWriting();
     if(writing){let k=(e.pointerType==='pen'&&settings.alternate&&(e.button===5||e.button===2||(e.buttons&32)!==0||(e.buttons&2)!==0))?'thick':settings.active;let preset=settings[k];colorField.value=preset.color;widthField.value=preset.width;}
     down(e);
-    if(writing&&draft){draft.points[0]=coords(e);draft.pressureStroke=settings.pressure&&e.pointerType==='pen'&&draft.type==='pen';draw()}
+    if(writing&&draft){draft.points[0]=coords(e);draft.pressureStroke=settings.pressure&&e.pointerType==='pen'&&draft.type==='pen';if(!window.P4FBoardInk?.isStarting?.())draw()}
     if(writing){colorField.value=settings[settings.active].color;widthField.value=settings[settings.active].width}
   };
   c.onpointermove=e=>{

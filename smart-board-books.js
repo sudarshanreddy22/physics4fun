@@ -43,7 +43,7 @@ function setPanelOpen(open){
  panel.hidden=!open;document.body.classList.toggle('sb-notes-open',open);bookButton.setAttribute('aria-expanded',String(open));
  if(open){searchBox.value='';if(document.body.classList.contains('next-focus'))document.querySelector('.next-focus-exit')?.click();renderNotes();track('Open notes organizer')}else{clearEditor();track('Close notes organizer')}
 }
-if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(c.width!==Math.round(c.clientWidth*devicePixelRatio)||c.height!==Math.round(c.clientHeight*devicePixelRatio))resize()}).observe(c);
+if(typeof ResizeObserver==='function')new ResizeObserver(()=>{const size=boardBackingSize();if(c.width!==size.width||c.height!==size.height||boardPixelRatio!==size.ratio)resize()}).observe(c);
 function clearEditor(){editor.hidden=true;editor.replaceChildren()}
 function formField(form,label,input){const wrap=make('label','sb-field');wrap.append(make('span','',label),input);form.append(wrap);return input}
 function selectList(items,value,aria){const s=make('select');s.setAttribute('aria-label',aria);for(const item of items)s.add(new Option(item.name,item.id));s.value=value;return s}
@@ -181,7 +181,7 @@ window.P4FBoardWorkspace={recordAction:track,filesChanged(next,previous){
  if(!ready)return;
  for(const [id,b] of Object.entries(next)){
   const old=previous[id];if(old===b)continue;
-  if(old&&JSON.stringify({...old,updated:0})===JSON.stringify({...b,updated:0}))continue;
+  if(old&&!(id===board.id&&window.P4FBoardInk?.isFlushing?.())&&JSON.stringify({...old,updated:0})===JSON.stringify({...b,updated:0}))continue;
   sync?.file(id,b);
   if(old&&!insideChange&&!b.deletedAt&&!old.deletedAt)track('Autosave chapter',b);
   if(b.deletedAt&&!old?.deletedAt)track('Move chapter to recycle bin',b);
@@ -205,7 +205,11 @@ change=function(){
  if(!ready){originalChange();return}
  const before=lastState;insideChange=true;
  try{originalChange()}finally{insideChange=false}
- const now=summary();track(C.difference(before,now,tool));lastState=now;if(!window.P4FBoardInk?.isCommitting()){refreshTitle();last();refreshNotes()}
+ const inkCommit=window.P4FBoardInk?.isCommitting();
+ // An append cannot change chapter structure. Update only this page's cheap activity
+ // metadata instead of traversing every page in the notebook on each pen release.
+ let now;if(inkCommit&&before?.id===board.id&&before.index===board.index&&before.pages.length===board.pages.length){const page=p();now={...before,pages:before.pages.slice()};now.pages[board.index]={title:page.title,bg:page.bg,itemCount:page.items.length,lastItemType:page.items.at(-1)?.type}}else now=summary();
+ track(C.difference(before,now,tool));lastState=now;if(!inkCommit){refreshTitle();last();refreshNotes()}
 };
 const originalRestore=restore;restore=function(from,to){if(from.length){track(from===undo?'Undo':'Redo');originalRestore(from,to)}};
 $('save').onclick=()=>{save();track('Manual save')};

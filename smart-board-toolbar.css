@@ -39,7 +39,7 @@ body.sb-compact-tools .studioPageBar .iconButton svg{width:21px;height:21px}
 body.sb-compact-tools .studioCollapse{transition:none;color:var(--sb-tool-deep);border-color:var(--sb-tool-line)}
 body.sb-compact-tools .next-card-icon,body.sb-compact-tools .visualPreview,body.sb-compact-tools .boardFileIcon{color:var(--sb-tool-violet)}
 body.sb-compact-tools .sb-object-bar{border-color:var(--sb-tool-line)}
-body.sb-compact-tools .fastInkCanvas{will-change:contents;pointer-events:none!important}
+body.sb-compact-tools .fastInkCanvas{pointer-events:none!important;contain:strict}
 @media(max-width:700px){
  :root{--studio-rail:54px}
  body.sb-compact-tools .studioRail{left:3px;top:3px;bottom:3px;padding:4px;gap:5px}

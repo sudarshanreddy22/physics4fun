@@ -75,7 +75,7 @@ test('compact responsive dock hides colour panels, keeps two preset icons, and p
  const css=read('smart-board-toolbar.css'),html=read('smart-board.html');
  assert.match(css,/\.sb-dock-strip\{[^}]*flex-wrap:nowrap[^}]*overflow-x:auto/);
  assert.match(css,/\.studioDockPopover\[hidden\]\{display:none!important\}/);assert.match(css,/@media\(max-width:560px\)/);
- assert.match(css,/studioTipControl/);assert.match(css,/studioBackgroundToggle/);assert.match(html,/smart-board-layout\.js\?v=dock18/);
+ assert.match(css,/studioTipControl/);assert.match(css,/studioBackgroundToggle/);assert.match(html,/smart-board-layout\.js\?v=ink2/);
 });
 
 test('board background is independent of both tips and page preview is a working page picker',()=>{

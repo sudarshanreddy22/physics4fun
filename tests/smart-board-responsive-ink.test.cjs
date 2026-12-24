@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-test('live pen moves do not redraw the previous page; final stroke paints once and defers save',()=>{
-  let redraws=0,finalPaints=0,saves=0,strokeSegments=0,timers=new Map(),tid=0,now=1000;
-  const makeCtx=()=>new Proxy({stroke(){strokeSegments++}},{get(t,k){return t[k]??(()=>{})},set(t,k,v){t[k]=v;return true}});
+test('live pen moves do not redraw the previous page; final stroke composites only the live ink and defers save',()=>{
+  let redraws=0,finalPaints=0,composites=0,saves=0,strokeSegments=0,timers=new Map(),tid=0,now=1000;
+  const makeCtx=()=>new Proxy({stroke(){strokeSegments++},drawImage(){composites++}},{get(t,k){return t[k]??(()=>{})},set(t,k,v){t[k]=v;return true}});
   const live={width:300,height:150,style:{},setAttribute(){},getContext:makeCtx};
   const page={bg:'White',items:[]},c={width:1000,height:700,after(){},addEventListener(){}};
   const sandbox={Date:{now:()=>now},document:{createElement:()=>live,addEventListener(){}},window:{addEventListener(){}},c,ctx:makeCtx(),board:{},draft:null,tool:'pen',zoom:1,ox:0,oy:0,devicePixelRatio:1,p:()=>page,paint(){finalPaints++},draw(){redraws++},save(){saves++},setTimeout(fn){timers.set(++tid,fn);return tid},clearTimeout(id){timers.delete(id)}};
@@ -13,8 +13,8 @@ test('live pen moves do not redraw the previous page; final stroke paints once a
   vm.runInNewContext(fs.readFileSync(__dirname+'/../smart-board-responsive-ink.js','utf8'),sandbox);
   c.onpointerdown({pointerId:1});for(let i=2;i<102;i++)c.onpointermove({pointerId:1,x:i,y:i});
   assert.equal(redraws,0);assert.equal(strokeSegments,100);
-  c.onpointerup({pointerId:1});assert.equal(finalPaints,1);assert.equal(page.items.length,1);assert.equal(redraws,0);assert.equal(saves,0);
-  assert.equal(timers.size,1);now+=600;for(const fn of [...timers.values()])fn();assert.equal(saves,1);
+  c.onpointerup({pointerId:1});assert.equal(finalPaints,0);assert.equal(composites,1);assert.equal(page.items.length,1);assert.equal(redraws,0);assert.equal(saves,0);
+  assert.equal(timers.size,1);now+=1500;for(const fn of [...timers.values()])fn();assert.equal(saves,1);
   c.onpointerdown({pointerId:2});c.onpointercancel({pointerId:2});assert.equal(page.items.length,1);assert.equal(redraws,1);
 });
 
@@ -48,4 +48,49 @@ test('activity summary avoids copying drawing arrays and cloud drain respects ac
  assert.match(source,/itemCount:page.items.length/);assert.doesNotMatch(source,/items:page.items.slice\(\)/);
  const sync=fs.readFileSync(__dirname+'/../smart-board-workspace-sync.js','utf8');
  assert.match(sync,/if\(writing\(\)\)\{schedule\(600\);return\}/);
+});
+
+
+const InkCore=require('../smart-board-ink-core.js');
+test('4K and high-DPI touch displays get bounded raster budgets without changing board coordinates',()=>{
+ const low={touch:true,memory:4,cores:4},w=3840,h=2160;
+ const fast=InkCore.backingSize(w,h,2,'auto',low);assert.deepEqual(fast,{ratio:.5,width:1920,height:1080});
+ const balanced=InkCore.backingSize(w,h,2,'auto',{touch:true,memory:8,cores:8});assert.deepEqual(balanced,{ratio:2/3,width:2560,height:1440});
+ const detail=InkCore.backingSize(w,h,2,'detail',low);assert.deepEqual(detail,{ratio:1,width:3840,height:2160});
+ assert.equal(InkCore.pixelRatio(1366,768,1,'auto',{}),1);
+ assert.ok(InkCore.backingSize(800,450,2,'auto',{}).ratio===2);
+ assert.deepEqual(InkCore.clippedRect({x:-10,y:20.4,r:55.1,b:300},200,200),{x:0,y:20,w:56,h:180});
+});
+test('raw/coalesced input deduplicates samples, retains pressure, rejects stale points and keeps the final position',()=>{
+ const stroke={pressureStroke:true,points:[{x:10,y:10,pressure:.5}]},state=InkCore.sampler({timeStamp:0});
+ const ev=(x,y,t,pressure=.5)=>({clientX:x,clientY:y,timeStamp:t,pressure}),point=e=>({x:e.clientX,y:e.clientY});
+ const a=ev(11,12,1,.6),b=ev(13,14,2,.7),c=ev(16,18,3,.8);
+ assert.equal(InkCore.appendSamples(stroke,a,state,point,1),1);
+ assert.equal(InkCore.appendSamples(stroke,{...c,getCoalescedEvents:()=>[a,b,c]},state,point,1),2);
+ assert.equal(InkCore.appendSamples(stroke,{...c,getCoalescedEvents:()=>[a,b,c]},state,point,1),0);
+ assert.equal(InkCore.appendSamples(stroke,ev(20,21,4,0),state,point,1),1);
+ assert.deepEqual(stroke.points.at(-1),{x:20,y:21,pressure:.8});
+ assert.equal(stroke.points.length,5);
+});
+test('IFP direct raw input bypasses downstream UI redraws on a populated page; commits a bounded raster, saves only after idle',()=>{
+ let uiUpdates=0,baseMoves=0,redraws=0,saves=0,painted=0,now=1000,timerId=0,idleId=0,rects=[],strokes=0;
+ const timers=new Map(),idle=new Map(),listeners=new Map(),page={bg:'Black',items:Array.from({length:500},()=>({type:'pen',points:[{x:0,y:0}]}))};
+ const makeCtx=()=>new Proxy({stroke(){strokes++},drawImage(...args){rects.push({args,alpha:this.globalAlpha})}},{get(t,k){return t[k]??(()=>{})},set(t,k,v){t[k]=v;return true}});
+ const live={width:300,height:150,style:{},setAttribute(){},getContext:makeCtx};
+ const c={width:1920,height:1080,after(){},addEventListener(k,f){listeners.set(k,f)}};
+ const s={window:{P4FBoardInkCore:InkCore,addEventListener(){},requestIdleCallback(fn){idle.set(++idleId,fn);return idleId},cancelIdleCallback(id){idle.delete(id)}},Date:{now:()=>now},document:{createElement:()=>live,addEventListener(){}},c,ctx:makeCtx(),board:{id:'b'},draft:null,tool:'highlight',zoom:1,ox:0,oy:0,devicePixelRatio:2,boardPixelRatio:.5,p:()=>page,point:e=>({x:e.clientX,y:e.clientY}),paint(){painted++},draw(){redraws++},save(){saves++},setTimeout(fn){timers.set(++timerId,fn);return timerId},clearTimeout(id){timers.delete(id)}};
+ s.change=()=>{s.draw();s.save()};c.onpointerdown=e=>{s.draft={type:s.tool,width:10,color:'#ffff00',points:[s.point(e)]};if(!s.window.P4FBoardInk.isStarting())s.draw()};
+ c.onpointermove=()=>{baseMoves++;s.draw()};c.onpointerup=()=>{page.items.push(s.draft);s.draft=null;s.change()};c.onpointercancel=()=>{s.draft=null;s.draw()};
+ vm.runInNewContext(fs.readFileSync(__dirname+'/../smart-board-responsive-ink.js','utf8'),s);
+ const inner=s.draw;s.draw=()=>{uiUpdates++;inner()};
+ const ev=(x,y,t)=>({pointerId:1,pointerType:'touch',clientX:x,clientY:y,timeStamp:t});
+ c.onpointerdown(ev(100,100,1));
+ for(let i=2;i<=800;i++){const e=ev(100+i/2,100+i/4,i);listeners.get('pointerrawupdate')(e);c.onpointermove(e)}
+ assert.equal(s.draft.points.length,800);assert.equal(baseMoves,0);assert.equal(uiUpdates,0);assert.equal(redraws,0);assert.equal(strokes,799);
+ // A late image-load draw does not clear or rebuild the board during writing.
+ s.draw();assert.equal(redraws,0);
+ c.onpointerup(ev(501,300,801));assert.equal(page.items.length,501);assert.equal(painted,0);assert.equal(rects.length,1);assert.equal(rects[0].alpha,.25);
+ const [source,x,y,w,h]=rects[0].args;assert.equal(source,live);assert.ok(w<300&&h<200);assert.equal(saves,0);
+ now+=1500;for(const [id,f] of [...timers]){timers.delete(id);f()}assert.equal(saves,0);assert.equal(idle.size,1);
+ for(const [id,f] of [...idle]){idle.delete(id);f()}assert.equal(saves,1);assert.equal(redraws,1);
 });
