@@ -1,0 +1,37 @@
+/* Compact violet-and-white additions; the writing canvas and primary dock remain untouched. */
+.sb-ai-launch{position:fixed;right:14px;bottom:calc(var(--studio-dock-height,72px) + 16px);width:48px;height:48px;min-height:48px;display:grid;place-items:center;border:1px solid #b597f1;border-radius:50%;background:linear-gradient(145deg,#8555d7,#5423a1);box-shadow:0 5px 18px #3b226e65;color:white;z-index:21;padding:8px}
+.sb-ai-launch svg{width:29px;height:29px;filter:brightness(0) invert(1)}
+.sb-ai-launch:hover,.sb-ai-launch:focus-visible{background:#6d34b5;outline:2px solid #c7acf9;outline-offset:2px}
+.sb-ai-panel{position:fixed;right:14px;bottom:calc(var(--studio-dock-height,72px) + 76px);width:min(365px,calc(100vw - 12px));max-height:min(650px,calc(100dvh - 90px));display:flex;flex-direction:column;background:#fff;color:#38235a;border:1px solid #d6c3f6;border-radius:14px;overflow:hidden;box-shadow:0 14px 40px #20143966;z-index:22}
+.sb-ai-panel[hidden],.sb-ai-preview[hidden],.sb-note-search[hidden]{display:none!important}
+.sb-ai-heading{display:flex;align-items:center;gap:5px;padding:8px 10px;background:#6332b1;color:white}
+.sb-ai-handle{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;touch-action:none;cursor:grab;user-select:none}
+.sb-ai-handle small{font-size:10px;color:#e4d6ff}.sb-ai-heading button{border:0;background:#ffffff24;color:white;font-size:20px;width:30px;height:30px;line-height:1;padding:0;border-radius:6px}
+.sb-ai-body{padding:10px;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.sb-ai-field{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px;font-weight:600;color:#592f95}
+.sb-ai-field select,.sb-ai-field input,.sb-ai-field textarea{width:100%;min-width:0;color:#342447;background:#fff;border:1px solid #e0d3f1;border-radius:7px;padding:7px;font:inherit;font-size:13px;font-weight:400}
+.sb-ai-field textarea{resize:vertical;max-height:240px;min-height:54px}
+.sb-ai-columns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sb-ai-buttons{display:flex;flex-wrap:wrap;gap:5px}
+.sb-ai-buttons button,.sb-ai-body>button{font-size:12px;min-height:32px;border:1px solid #d9c8f1;color:#6b35b0;background:#fff;border-radius:7px;padding:5px 8px}
+.sb-ai-buttons button.sb-ai-primary,.sb-ai-body>button.sb-ai-primary{background:#6933b3;color:white;border-color:#6933b3;font-weight:600;flex:1}
+.sb-ai-buttons button:disabled{opacity:.5;cursor:not-allowed}
+.sb-ai-status,.sb-ai-note{margin:0;color:#554473;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.sb-ai-status{padding:7px;border-radius:6px;background:#f1eafb}
+.sb-ai-note{font-size:11px;color:#736283}
+.sb-ai-preview{display:block;max-height:110px;max-width:100%;object-fit:contain;border:1px solid #e6ddf3;border-radius:6px}
+.sb-note-search{width:100%;font-size:12px;min-height:34px;border:1px solid #dfd1f5;color:#41276e;background:#fff;border-radius:8px;padding:7px 9px}
+.sb-precision-dialog{width:min(380px,calc(100vw - 20px));max-height:85dvh;border:1px solid #e0d3f1;border-radius:14px;padding:10px;color:#44236f;background:#fff}
+.sb-precision-dialog::backdrop{background:#18112688}
+.next-focus .sb-ai-panel,.next-focus .sb-ai-launch{visibility:hidden!important}
+@media(max-width:550px){.sb-ai-launch{right:10px;width:42px;height:42px;min-height:42px}.sb-ai-panel{right:6px;bottom:calc(var(--studio-dock-height,72px) + 64px);max-height:calc(100dvh - var(--studio-dock-height,72px) - 78px)}}
+@media print{.sb-ai-panel,.sb-ai-launch,.sb-precision-dialog{display:none!important}}
+
+@media(min-width:1050px){body.sb-notes-open .sb-ai-launch,body.sb-notes-open .sb-ai-panel{right:calc(var(--sb-notes-width,318px) + 14px)}}
+#sb-notes .sb-note-search{width:calc(100% - 28px);margin:8px 14px;flex:none}
+.sb-live-classroom{display:grid;gap:9px}
+.sb-live-classroom .nl-card{border:1px solid #e1d5f2;border-radius:9px;padding:10px;display:grid;gap:7px}
+.sb-live-classroom .nl-card h3,.sb-live-classroom p{margin:0}
+.sb-live-classroom progress{width:100%;accent-color:#733abe}
+.sb-live-classroom .nl-formula{font-family:monospace;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+.sb-live-classroom .nl-muted{font-size:11px;color:#736283}

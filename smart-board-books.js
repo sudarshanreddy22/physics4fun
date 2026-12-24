@@ -23,7 +23,8 @@ const syncState=make('span','','Connecting…');syncState.id='sb-sync';syncState
 const panel=make('aside','sb-notes-panel');panel.id='sb-notes';panel.hidden=true;panel.setAttribute('aria-label','Notes organizer');
 const head=make('div','sb-notes-head');head.append(make('h2','','Notes'));btn(head,'Back to board',()=>setPanelOpen(false),'sb-back-board');panel.append(head);
 const editor=make('div','sb-notes-editor');editor.hidden=true;panel.append(editor);
-const nav=make('div','sb-notes-nav'),chapterCol=make('section','sb-notes-section'),pageCol=make('section','sb-notes-section'),foot=make('div','sb-notes-foot');panel.append(nav,chapterCol,pageCol,foot);document.body.append(panel);
+const searchBox=make('input','sb-note-search');searchBox.type='search';searchBox.placeholder='Search books, pages and typed notes';searchBox.setAttribute('aria-label','Search all notebooks');
+const nav=make('div','sb-notes-nav'),chapterCol=make('section','sb-notes-section'),pageCol=make('section','sb-notes-section'),foot=make('div','sb-notes-foot');panel.append(searchBox,nav,chapterCol,pageCol,foot);searchBox.oninput=()=>{clearEditor();renderNotes()};document.body.append(panel);
 let currentSubject='general',trash=false,structure='';
 const desktop=matchMedia('(min-width:1050px)');
 function folderFor(b){return C.boardSubject(b,bookOf(b.bookId)||bookOf('loose'),syllabus)}
@@ -40,7 +41,7 @@ function setCurrent(){currentBook=bookOf(board.bookId)?.id||'loose';currentSubje
 function setPanelOpen(open){
  if(!ready)return;
  panel.hidden=!open;document.body.classList.toggle('sb-notes-open',open);bookButton.setAttribute('aria-expanded',String(open));
- if(open){if(document.body.classList.contains('next-focus'))document.querySelector('.next-focus-exit')?.click();renderNotes();track('Open notes organizer')}else{clearEditor();track('Close notes organizer')}
+ if(open){searchBox.value='';if(document.body.classList.contains('next-focus'))document.querySelector('.next-focus-exit')?.click();renderNotes();track('Open notes organizer')}else{clearEditor();track('Close notes organizer')}
 }
 if(typeof ResizeObserver==='function')new ResizeObserver(()=>{if(c.width!==Math.round(c.clientWidth*devicePixelRatio)||c.height!==Math.round(c.clientHeight*devicePixelRatio))resize()}).observe(c);
 function clearEditor(){editor.hidden=true;editor.replaceChildren()}
@@ -97,11 +98,43 @@ function folderRow(label,items,value,onchange,create,rename){
  const add=btn(actions,'+',create);add.title='New '+label.toLowerCase();add.setAttribute('aria-label',add.title);
  const edit=btn(actions,'✎',rename);edit.title='Rename '+label.toLowerCase();edit.setAttribute('aria-label',edit.title);wrap.append(actions);return wrap
 }
+function copyChapter(b){
+ editorForm('Copy chapter to another book',form=>{const dest=selectList(books,b.bookId,'Destination book'),subject=selectList(bookOf(dest.value).subjects,folderFor(b).id,'Destination subject'),name=make('input');name.value=b.name+' copy';name.required=true;formField(form,'Book',dest);formField(form,'Subject',subject);formField(form,'Name',name);dest.onchange=()=>subject.replaceChildren(...bookOf(dest.value).subjects.map(x=>new Option(x.name,x.id)));return name},()=>{
+ const [dest,subject]=editor.querySelectorAll('select'),to=bookOf(dest.value),folder=C.subjectOf(to,subject.value),name=C.clean(editor.querySelector('input').value);if(!folder||!name)return 'Choose a destination and name.';
+ save();const next=clone(board.id===b.id?board:b);next.id=crypto.randomUUID();next.name=name;next.bookId=to.id;next.grade=to.grade;next.subjectId=folder.id;next.subjectName=folder.name;delete next.deletedAt;delete next.templateId;delete next.checkpoints;activate(next);track('Copy chapter to book',next)
+ },'Copy chapter')
+}
+function templatePage(){
+ const core=window.P4FBoardInnovationCore;if(!core)return;
+ editorForm('Add lesson template',form=>{const select=selectList(Object.keys(core.templates).map(name=>({id:name,name})),'Lesson outline','Template');formField(form,'Template',select);return select},()=>{
+ const name=editor.querySelector('select').value;const headings=core.templates[name];if(!headings)return 'Choose a template';
+ snapshot();const pg=C.newPage(name,p().bg),ink=['Black','Green'].includes(pg.bg)?'#ffffff':'#30244b';const left=(Math.max(85,c.clientWidth*.16)-ox)/zoom,top=(Math.max(110,c.clientHeight*.19)-oy)/zoom;
+ pg.items=headings.map((text,i)=>({type:'text',points:[{x:left,y:top+i*55/zoom}],text:text+' :',width:4/zoom,color:ink,layer:'text'}));board.pages.splice(board.index+1,0,pg);board.index++;change();track('Insert lesson template')
+ },'Add page')
+}
+function checkpointPanel(){
+ const core=window.P4FBoardInnovationCore;if(!core)return;
+ editorForm('Chapter checkpoints',form=>{
+  const input=make('input');input.placeholder='Before next lesson';input.maxLength=80;formField(form,'Checkpoint name',input);
+  const entries=make('div','sb-note-list');(board.checkpoints||[]).forEach(v=>{const row=make('div','sb-trash-row');row.append(make('strong','',v.label),make('small','',new Date(v.date).toLocaleString()));btn(row,'Restore',()=>inlineCheck('Restore checkpoint?', 'The current chapter pages will be replaced. Undo can restore the previous state.',()=>{snapshot();const restored=core.restored(board,v);board.pages=restored.pages;board.index=restored.index;$('name').value=restored.name;board.name=restored.name;change();track('Restore checkpoint');return true},'Restore'));entries.append(row)});
+  if(!entries.children.length)entries.append(make('p','sb-empty','No checkpoints saved.'));form.append(entries);return input
+ },()=>{const checkpoints=core.version(board,editor.querySelector('input').value);C.splitPayload({...board,checkpoints});snapshot();board.checkpoints=checkpoints;change();track('Save chapter checkpoint')},'Save checkpoint')
+}
 function renderNotes(){
  if(!ready)return;
  const book=bookOf(currentBook)||books[0];currentBook=book.id;
  const folder=C.subjectOf(book,currentSubject)||book.subjects[0];currentSubject=folder.id;
  nav.replaceChildren();chapterCol.replaceChildren();pageCol.replaceChildren();foot.replaceChildren();
+ searchBox.hidden=trash;
+ if(!trash&&searchBox.value.trim()&&window.P4FBoardInnovationCore){
+  chapterCol.append(make('h3','','Search results'));
+  const entries={...boards,[board.id]:board},matches=window.P4FBoardInnovationCore.search(entries,searchBox.value);
+  const list=make('div','sb-note-list');chapterCol.append(list);
+  for(const match of matches){const b=btn(list,match.title,()=>{searchBox.value='';switchTo(entries[match.id],match.index)},'sb-note-item');if(match.excerpt)b.append(make('small','',match.excerpt))}
+  if(!matches.length)list.append(make('p','sb-empty','No matching saved pages.'));
+  pageCol.append(make('p','sb-empty','Search includes page titles, inserted text and diagram names. Transcribe handwriting using Board Copilot to make it searchable.'));
+  btn(foot,'Clear search',()=>{searchBox.value='';renderNotes()});return
+ }
  if(trash){
   nav.append(make('h3','','Recycle bin'));btn(nav,'← All notes',()=>{trash=false;clearEditor();renderNotes()});
   for(const b of Object.values(boards).filter(x=>x.deletedAt)){
@@ -121,9 +154,9 @@ function renderNotes(){
  for(const b of items){const item=btn(cl,b.name,()=>activate(chapterOf(b.id)||newChapter(book,b.name,b,folder)),'sb-note-item'+(b.id===currentChapter?' sb-selected':''));if(b.curriculum||b.saved)item.append(make('small','',[b.curriculum,b.saved?b.pages.length+' page'+(b.pages.length===1?'':'s'):''].filter(Boolean).join(' · ')))}
  const current=chapterOf(currentChapter);
  if(current&&current.id===board.id&&current.bookId===book.id&&folderFor(current).id===folder.id){
-  const commands=make('div','sb-note-actions');btn(commands,'Rename',()=>renameChapter(current));btn(commands,'Move',()=>moveChapter(current));btn(commands,'Recycle',()=>recycleChapter(current));chapterCol.append(commands);
+  const commands=make('div','sb-note-actions');btn(commands,'Rename',()=>renameChapter(current));btn(commands,'Move',()=>moveChapter(current));btn(commands,'Copy to book',()=>copyChapter(current));btn(commands,'Checkpoints',checkpointPanel);btn(commands,'Recycle',()=>recycleChapter(current));chapterCol.append(commands);
   pageCol.append(make('h3','','Pages'));
-  const pa=make('div','sb-note-actions');pageActions(current,pa);pageCol.append(pa);
+  const pa=make('div','sb-note-actions');pageActions(current,pa);btn(pa,'+ Template',templatePage);pageCol.append(pa);
   const pl=make('div','sb-note-list');pageCol.append(pl);
   current.pages.forEach((pg,i)=>{const item=btn(pl,C.pageName(pg,i),()=>switchTo(current,i),'sb-note-item sb-page-item'+(i===current.index?' sb-selected':''));item.setAttribute('aria-current',i===current.index?'page':'false')})
  }else{pageCol.append(make('h3','','Pages'),make('p','sb-empty','Select a chapter to view its pages.'))}
@@ -232,3 +265,4 @@ async function initialize(){
 }
 initialize();
 })();
+

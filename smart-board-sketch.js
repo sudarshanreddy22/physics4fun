@@ -30,7 +30,7 @@
   const matchStatus=el('p','sketchMatchStatus');matchStatus.setAttribute('aria-live','polite');
   const cards=el('div','sketchCards');cards.setAttribute('aria-label','Matching diagrams');
   const foot=el('div','sketchFoot'),note=el('span','sketchNote','On-device matching · no AI account or internet required'),insert=button('Insert diagram',()=>apply(false),'sketchPrimary'),replace=button('Replace ink',()=>apply(true),'sketchPrimary');
-  left.append(modes,inkFields,padWrap,actions);right.append(fields,matchStatus,cards);shell.append(left,right);foot.append(note,insert,replace);dlg.append(heading,intro,shell,foot);document.body.append(dlg);
+  const simulate=button('Open live simulation',()=>{const id=window.P4FBoardLabs?.match(chosen?.name);if(id&&sourcePage===p()){dlg.close();window.P4FNext.openLab(null,null,id)}},'sketchPrimary');simulate.hidden=true;left.append(modes,inkFields,padWrap,actions);right.append(fields,matchStatus,cards);shell.append(left,right);foot.append(note,insert,replace,simulate);dlg.append(heading,intro,shell,foot);document.body.append(dlg);
   let mode='draw',strokes=[],availableInk=[],selectedInk=[],chosen=null,sourcePage=null,activeId=null,activeStroke=null,matchTimer=0;
   const drawable=entry=>entry.body||shapes[entry.name];
   function svgBody(entry){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+(entry.body?'0 0 100 100':'0 0 200 120')+'">'+drawable(entry)+'</svg>'}
@@ -52,7 +52,7 @@
     drawMode.setAttribute('aria-pressed',String(mode==='draw'));inkMode.setAttribute('aria-pressed',String(mode==='ink'));
     inkFields.hidden=mode!=='ink';undoStroke.hidden=clearStroke.hidden=mode==='ink';
     undoStroke.disabled=clearStroke.disabled=strokes.length===0;match.disabled=activeId!==null||!core.bounds(input());
-    insert.disabled=!chosen||activeId!==null;replace.hidden=mode!=='ink';replace.disabled=!chosen||!selectedInk.length||activeId!==null;
+    simulate.hidden=!window.P4FBoardLabs?.match(chosen?.name);simulate.disabled=activeId!==null;insert.disabled=!chosen||activeId!==null;replace.hidden=mode!=='ink';replace.disabled=!chosen||!selectedInk.length||activeId!==null;
   }
   function changed(){chosen=null;cards.replaceChildren();matchStatus.textContent=input().length?'Finding matching diagrams…':mode==='ink'?'No recent freehand pen strokes. Draw a sketch instead.':'Draw a sketch, or search for a diagram.';paintPad();syncActions();clearTimeout(matchTimer);matchTimer=setTimeout(()=>{if(dlg.open&&activeId===null)renderMatches()},180)}
   function switchMode(next){mode=next;activeId=null;activeStroke=null;if(mode==='ink'){availableInk=recent();count.replaceChildren();if(!availableInk.length){const empty=el('option','','No recent pen strokes');empty.value='0';count.append(empty)}else for(let i=1;i<=availableInk.length;i++){const op=el('option','',i+' stroke'+(i===1?'':'s'));op.value=String(i);count.append(op)}count.disabled=!availableInk.length;count.value='1';selectedInk=availableInk.slice(-1)}changed()}
@@ -89,3 +89,4 @@
     choose('select');selection.select(item);change();const name=chosen.name;dlg.close();status((replaceInk?'Sketch replaced with ':'Inserted ')+name+' · Undo to revert')
   }
 })();
+

@@ -245,3 +245,16 @@ test('staff teaching drafts use shared quota and validate supported mode',async(
  const result=await fixture({body,bodyText:'Lesson draft'})();assert.equal(result.res.code,200);assert.equal(result.reserved,1);
  const bad=await fixture({body:{...body,tool:'arbitrary'}})();assert.equal(bad.res.code,400);assert.equal(bad.reserved,0);
 });
+
+
+test('staff board handwriting uses only bounded PNG input and the shared allowance',async()=>{
+ const image='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR42mP8/x8AAwMCAO+a5WQAAAAASUVORK5CYII=';
+ const body={mode:'board-handwriting',language:'English',image};
+ const {res,calls,reserved}=await fixture({body,bodyText:'F = ma'})();
+ assert.equal(res.code,200);assert.equal(reserved,1);assert.equal(res.data.text,'F = ma');
+ const parts=JSON.parse(calls.at(-1).options.body).contents[0].parts;
+ assert.deepEqual(parts[1],{inlineData:{mimeType:'image/png',data:image}});
+ for(const opts of [{body:{...body,image:'AAAA'}},{body:{...body,language:'French'}},{body,role:'student'},{body,allow:false},{body:{...body,personalGeminiKey:'test-key-for-staff-only',freeTierConfirmed:true}}]){
+   const r=await fixture(opts)();assert.ok(r.res.code>=400);assert.equal(geminiCalls(r.calls).length,0);
+ }
+});
