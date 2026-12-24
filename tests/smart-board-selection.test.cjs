@@ -15,5 +15,8 @@ test('area selections can move freely, clone independently, delete and ignore lo
  canvas.onpointerdown(ev(65,79));canvas.onpointermove(ev(50,20));canvas.onpointerup(ev(50,20));assert.equal(page.items[2].points[0].x,50);assert.equal(page.items[0].points[0].x,43);
  controls['Select all']();assert.equal(s.selectedItems.length,2);
  controls.Delete();assert.equal(page.items.length,1);assert.equal(page.items[0].locked,true);assert.equal(snapshots,4);assert.equal(changes,4);
+ page.items.push({type:'image',w:40,h:30,width:1,points:[{x:200,y:200}]});controls['Select all']();controls['+']();const item=page.items[1];assert.equal(item.w,50);assert.equal(item.h,37.5);controls['−']();assert.equal(item.w,40);assert.equal(item.h,30);
+ const at={...item.points[0]};canvas.onpointerdown(ev(at.x+item.w+10,at.y+item.h+10));canvas.onpointermove(ev(at.x+item.w+60,at.y+item.h+60));canvas.onpointerup(ev(at.x+item.w+60,at.y+item.h+60));assert.ok(item.w>40);const width=item.w,height=item.h;
+ canvas.onpointerdown(ev(item.points[0].x+width+10,item.points[0].y+height+10));canvas.onpointermove(ev(item.points[0].x+width+35,item.points[0].y+height+35));canvas.onpointercancel(ev(0,0));assert.equal(item.w,width);assert.equal(item.h,height);
 });
 

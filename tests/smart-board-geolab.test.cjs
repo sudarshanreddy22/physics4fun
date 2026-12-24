@@ -78,7 +78,7 @@ test('physical relief and actual DEM-derived contours are saved in the map objec
  assert.match(script,/maplibre-contour@0\.1\.0/);assert.match(script,/contourProtocolUrl/);
  assert.match(script,/type:'color-relief'/);assert.match(script,/type:'hillshade'/);
  assert.match(script,/C\.outsideMask/);
- assert.match(script,/frame\.append\(bar,mapEl,message\)/);
+ assert.match(script,/frame\.append\(bar,surface,message\)/);
  assert.match(script,/openLive:item=>open\(item,true\)/);
  assert.match(script,/geoInteractive:true/);
 });

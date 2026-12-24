@@ -74,3 +74,50 @@ dialog.geo-dialog[open]{display:flex;flex-direction:column}
 .geo-live-map .maplibregl-ctrl-attrib{font-size:9px}
 @media(max-width:700px){.geo-live-bar{padding:3px 4px}.geo-live-bar strong{font-size:11px}.geo-live-actions button{min-height:25px;padding:3px 5px;font-size:10px}.geo-live-status{font-size:9px}}
 @media print{.geo-live-map{display:none!important}}
+
+/* A single large map/terrain stage; secondary teaching tools stay collapsed. */
+.geo-top{gap:8px;padding:9px 12px}
+.geo-top .geo-search input{min-height:40px;font-size:14px;border-radius:10px}
+.geo-top .geo-view-tab{min-height:40px;padding:7px 15px;font-size:13px;border-radius:10px}
+.geo-top .geo-view-tab[aria-pressed=true]{background:#6d28d9;color:#fff;border-color:#6d28d9}
+.geo-top .geo-view-tab[aria-pressed=false]{background:#fff;color:#5b21b6;border-color:#d7c4f3}
+.geo-nav{padding:5px 12px;background:#faf8ff;gap:8px}
+.geo-nav .geo-field{flex:1}
+.geo-nav .geo-field select{flex:1;max-width:none}
+.geo-advanced{position:relative;flex:none;background:#fff;border-bottom:1px solid #e9dffb;color:#5b21b6;font-size:12px}
+.geo-advanced summary{cursor:pointer;width:max-content;padding:7px 12px;font-weight:650}
+.geo-advanced .geo-tools{border:0;padding:5px 12px 10px;background:#faf8ff;max-height:25dvh;overflow:auto}
+.geo-viewport{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+.geo-surface{position:relative;flex:1 1 auto;min-height:0;min-width:0;overflow:hidden;background:#c2dce8}
+.geo-surface .geo-map,.geo-surface .geo-terrain{position:absolute;inset:0;width:100%;height:100%;min-height:0}
+.geo-surface [hidden],.geo-terrain [hidden]{display:none!important}
+.geo-info{flex:none;max-height:112px;overflow:auto;padding:6px 12px;border:0;border-top:1px solid #e5d7fb;display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#faf8ff}
+.geo-info .geo-message{width:100%;font-size:11px;margin:0;color:#6d5a87}
+.geo-place-info{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0;padding:0;border:0;width:100%}
+.geo-place-info strong,.geo-place-info small,.geo-place-info p{margin:0}
+.geo-place-info small{font-size:10px}
+.geo-place-info p{font-size:11px;flex:1;min-width:160px}
+.geo-place-info button{width:auto;margin:0;font-size:11px;min-height:27px}
+.geo-profile{max-width:310px}
+.geo-footer{padding:6px 12px}
+.geo-terrain{isolation:isolate;overflow:hidden;touch-action:none;background:#c2dce8;color:#282046}
+.geo-terrain-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+.geo-terrain-canvas:active{cursor:grabbing}
+.geo-terrain-canvas:focus-visible{outline:2px solid #8b5cf6;outline-offset:-3px}
+.geo-terrain-heading{position:absolute;top:10px;left:10px;max-width:calc(100% - 20px);padding:8px 11px;border-radius:10px;background:#fffffff0;box-shadow:0 2px 12px #26323824;pointer-events:none;font:12px/1.3 system-ui,sans-serif}
+.geo-terrain-heading strong{display:block;font-size:15px;color:#452288}.geo-terrain-heading small{display:block;margin-top:3px;color:#655779}
+.geo-terrain-message{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:82%;padding:12px 16px;border-radius:10px;background:#fffffff2;box-shadow:0 2px 15px #11243622;text-align:center;font:600 14px/1.4 system-ui,sans-serif}
+.geo-terrain-controls{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:4px;border-radius:12px;background:#fffffff0;max-width:calc(100% - 12px);overflow-x:auto;box-shadow:0 2px 14px #26323840;touch-action:pan-x}
+.geo-terrain-controls button{flex:none;min-width:36px;min-height:35px;padding:6px 9px;margin:0;border:0;border-radius:7px;color:#4c1d95;background:#f1e9ff;font:650 13px/1.2 system-ui,sans-serif;white-space:nowrap}
+.geo-terrain-controls button:first-child{color:white;background:#6d28d9}
+.geo-terrain-controls button:disabled{opacity:.45}
+.geo-terrain-credit{position:absolute;right:5px;bottom:3px;max-width:calc(100% - 10px);font:10px/1.2 system-ui,sans-serif;color:#30283d;background:#ffffffd9;border-radius:3px;padding:2px 4px;pointer-events:none}
+.geo-live-map .geo-surface{min-height:0;flex:1}
+.geo-live-map .geo-terrain-heading{padding:4px 7px;top:5px;left:5px}
+.geo-live-map .geo-terrain-heading strong{font-size:12px}.geo-live-map .geo-terrain-heading small{font-size:10px}
+.geo-live-map .geo-terrain-controls{bottom:18px;padding:3px}.geo-live-map .geo-terrain-controls button{min-height:27px;min-width:27px;font-size:10px;padding:4px 6px}
+.geo-live-map .geo-terrain-credit{font-size:8px}
+@media(max-width:700px){.geo-top{gap:4px;padding:5px 6px;flex-wrap:wrap}.geo-top .geo-search{flex:1 0 100%}.geo-top .geo-search input{min-height:34px}.geo-top .geo-view-tab{flex:1;min-height:33px;padding:6px 8px}.geo-nav{padding:4px 6px;gap:4px;flex-wrap:wrap;overflow:visible}.geo-nav .geo-field{flex:1;min-width:110px}.geo-field span{font-size:10px}.geo-nav .geo-field select{min-width:0;width:100%;font-size:11px}.geo-advanced .geo-tools{flex-wrap:wrap;overflow:auto}.geo-info{max-height:86px;padding:4px 7px}.geo-place-info p{display:none}.geo-footer{padding:4px 6px}.geo-terrain-heading{top:6px;left:6px;padding:6px 8px}.geo-terrain-heading strong{font-size:13px}.geo-terrain-controls{bottom:21px}.geo-terrain-controls button{min-height:32px;padding:5px 8px;font-size:12px}}
+/* Preserve MapLibre's layout while the independent 3D canvas is in front. */
+.geo-surface .geo-map[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+.geo-terrain-canvas{transition:opacity .13s ease}

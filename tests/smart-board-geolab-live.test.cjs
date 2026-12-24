@@ -34,11 +34,13 @@ class FakeMap{
  areTilesLoaded(){return true}getCanvas(){return this.canvas}project(q){return {x:((q[0]-68)/30)*660,y:((36-q[1])/28)*420}}
 }
 class Popup{setLngLat(){return this}setDOMContent(){return this}addTo(){return this}remove(){}}
-function env(){
+function env({dedicated=false,brokenMap=false}={}){
  const body=new Node('body'),head=new Node('head'),html=new Node('html');html.append(body,head);
  const c=new Node('canvas');body.append(c);const page={bg:'Black',items:[]},board={id:'b',index:0,pages:[page]};
  let selected=null,saves=0;
  const context={window:{P4FGeoLabCore:Core,P4FBoardIcons:{render(){}},P4FBoardUserId:'test',addEventListener(){},maplibregl:{Map:FakeMap,NavigationControl:class{},ScaleControl:class{},Popup},mlcontour:{DemSource:class{setupMaplibre(){}contourProtocolUrl(){return 'test-contours://{z}/{x}/{y}'}}}},document:{body,head,documentElement:html,createElement:t=>new Node(t),querySelector:()=>null,getElementById:()=>null,addEventListener(){}},P4FBoardPopups:{header:()=>new Node('header')},MutationObserver:class{observe(){}},Option:class extends Node{constructor(name,value){super('option');this.textContent=name;this.value=value}},AbortSignal,fetch:async url=>({ok:true,json:async()=>url.includes('mountains.json')?mountains:{version:8,sources:{},layers:[]},text:async()=>JSON.stringify({type:'FeatureCollection',features:[]})}),c,board,p:()=>page,zoom:1,ox:0,oy:0,tool:'pen',status(){},snapshot(){},change(){context.draw()},save(){saves++},choose(t){context.tool=t;context.draw()},draw(){},$:()=>new Node('button'),setTimeout:(f,t)=>t>2000?0:setTimeout(f,t),clearTimeout,requestAnimationFrame:f=>{setImmediate(f);return 1},cancelAnimationFrame(){},matchMedia:()=>({matches:false}),performance,console};
+ if(brokenMap)context.window.maplibregl.Map=class{constructor(){throw Error('Map unavailable')}};
+ if(dedicated)context.window.P4FGeoTerrain={create(host,opts){const model={ready:false,camera:{yaw:14,pitch:47,distance:1.65,relief:1.35},canvas:new Node('canvas'),credits:'Real DEM test',load:async(center,zoom,title,saved)=>{model.location=center;model.zoom=zoom;model.ready=true;if(saved)model.camera=saved;opts.onReady(true);return true},setContours(){},stop(){},orbit(){model.camera.yaw=180;opts.onChange()},reset(){},resize(){},dispose(){model.disposed=true}};host.append(model.canvas);context.model=model;return model}};
  context.window.P4FBoardSelection={current:()=>context.tool==='select'?selected:null,select(item){selected=item;context.choose('select')},mutate(fn){fn(selected);context.change()},addControl:()=>new Node('button')};
  vm.runInNewContext(fs.readFileSync('smart-board-geolab.js','utf8'),context);
  return {context,body,page,saves:()=>saves};
@@ -60,4 +62,13 @@ test('insert moves the running terrain map onto the page; controls change its ca
  const frame=all(body).find(n=>n.className==='geo-live-map');assert.ok(frame);assert.ok(frame.contains(map.container));assert.equal(dialog.open,false);assert.equal(map.removed,undefined);
  named(frame,'Contours').click();map.flyTo({center:[72.8,24.7],zoom:13,pitch:61});named(frame,'Write / close').click();
  assert.equal(context.tool,'pen');assert.equal(map.removed,true);assert.ok(!all(body).includes(frame));assert.equal(page.items[0].geoLab.contours,false);assert.ok(Math.abs(page.items[0].geoLab.center[0]-72.8)<1e-8);assert.ok(saves()>0);
+});
+
+test('a catalog place opens and saves the dedicated 3D mesh even when the 2D map renderer is unavailable',async()=>{
+ const {context,body,page}=env({dedicated:true,brokenMap:true});context.window.P4FGeoLab.open();for(let i=0;i<4;i++)await tick();
+ const dialog=all(body).find(n=>n.tagName==='dialog'),search=all(dialog).find(n=>n.placeholder==='Find hills, rivers, cities, states or districts');search.value='Aravali hills';search.oninput();named(dialog,'Aravalli Hills / Aravalli Range').click();for(let i=0;i<4;i++)await tick();
+ assert.deepEqual(Array.from(context.model.location),[72.78,24.65]);assert.ok(context.model.ready);assert.equal(named(dialog,'Insert live map').disabled,false);
+ await named(dialog,'Insert live map').click();assert.equal(page.items[0].geoLab.scene3d,true);assert.equal(page.items[0].geoInteractive,true);
+ const frame=all(body).find(n=>n.className==='geo-live-map');assert.ok(frame.contains(context.model.canvas));named(frame,'360°').click();named(frame,'Write / close').click();assert.equal(page.items[0].geoLab.sceneCamera.yaw,180);assert.ok(context.model.disposed);
+ context.window.P4FGeoLab.openLive(page.items[0]);for(let i=0;i<4;i++)await tick();assert.equal(context.model.camera.yaw,180);
 });

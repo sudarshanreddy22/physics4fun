@@ -305,3 +305,12 @@ body.sb-compact-tools footer.sb-primary-dock .studioBackgroundToggle[aria-expand
  body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipColor{width:20px;min-width:20px;min-height:32px;height:32px}
  body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipColorDot{width:12px;height:12px}
 }
+
+/* Fit the rail to the visible icons; scroll only when the screen is genuinely short. */
+body.sb-compact-tools .studioRail{bottom:auto!important;height:max-content;min-height:0;max-height:calc(100dvh - 10px);overflow-y:auto;align-self:flex-start}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetNib{background:#f0e8ff;border:1px solid #e0d1fc;border-radius:8px;box-shadow:none;padding:0}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetNib svg{width:28px;height:28px}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl{background:#fff;border-color:#e2d5fa}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl:has(.studioPreset.active){background:#f4edff;border-color:#8750d6;box-shadow:none}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl .studioPreset.active{background:#e9dcff!important}
+@media(max-width:700px){body.sb-compact-tools .studioRail{max-height:calc(100dvh - 6px)}body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetNib svg{width:22px;height:22px}}

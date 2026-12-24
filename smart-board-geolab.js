@@ -52,7 +52,7 @@ function boundary(level){
 }
 const dialog=el('dialog','geo-dialog');dialog.setAttribute('aria-label','GeoLab 3D');document.body.append(dialog);
 let active=null;
-function stopSession({persist=true}={}){if(!active)return;const s=active;active=null;s.stopMotion();if(persist&&s.inline)s.persist?.(true);clearTimeout(s.persistTimer);s.map?.remove();s.map=null;s.inline?.remove();s.inline=null}
+function stopSession({persist=true}={}){if(!active)return;const s=active;active=null;s.stopMotion();if(persist&&s.inline)s.persist?.(true);clearTimeout(s.persistTimer);s.viewer?.dispose();s.map?.remove();s.map=null;s.inline?.remove();s.inline=null}
 dialog.addEventListener('close',()=>{if(!dialog.open&&!active?.inline)stopSession()});
 const access=()=>document.documentElement.classList.contains('sb-authorized')&&!!window.P4FBoardUserId;
 function open(existing=null,live=false){
@@ -60,21 +60,22 @@ function open(existing=null,live=false){
  stopSession();const state=C.cleanState(existing?.geoLab),session={map:null,stopMotion:()=>{},owner:board.id,page:p(),uid:window.P4FBoardUserId,existing};active=session;
  const current=()=>active===session&&(dialog.open||!!session.inline)&&access()&&session.uid===window.P4FBoardUserId;
  dialog.replaceChildren(P4FBoardPopups.header(dialog,'GeoLab 3D','sb-popup-head geo-head'));const body=el('div','geo-body');dialog.append(body);
- const top=el('div','geo-top'),nav=el('div','geo-nav'),tools=el('div','geo-tools'),viewport=el('div','geo-viewport'),mapEl=el('div','geo-map'),aside=el('div','geo-info'),footer=el('div','geo-footer');body.append(top,nav,tools,viewport,footer);viewport.append(mapEl,aside);
+ const top=el('div','geo-top'),nav=el('div','geo-nav'),tools=el('div','geo-tools'),viewport=el('div','geo-viewport'),mapEl=el('div','geo-map'),surface=el('div','geo-surface'),terrainEl=el('div','geo-terrain'),aside=el('div','geo-info'),footer=el('div','geo-footer'),advanced=el('details','geo-advanced');advanced.append(el('summary','','Teaching tools'),tools);body.append(top,nav,advanced,viewport,footer);surface.append(mapEl,terrainEl);terrainEl.hidden=true;viewport.append(surface,aside);
  const searchWrap=el('div','geo-search'),search=el('input');search.type='search';search.placeholder='Find hills, rivers, cities, states or districts';search.setAttribute('aria-label','Search GeoLab places');const searchResults=el('div','geo-results');searchResults.hidden=true;searchWrap.append(search,searchResults);top.append(searchWrap);
- const world=button(top,'World',()=>goWorld()),india=button(top,'India',()=>goIndia(),'geo-primary');world.title='Return to the world map';india.title='Return to the India map';
- const stateSelect=label(nav,'State / UT',el('select')),districtSelect=label(nav,'District',el('select')),mode=label(nav,'Map',el('select'));
+ const world=button(nav,'World',()=>goWorld()),india=button(nav,'India',()=>goIndia(),'geo-primary');world.title='Return to the world map';india.title='Return to the India map';
+ const stateSelect=label(nav,'State / UT',el('select')),districtSelect=label(nav,'District',el('select')),mode=label(tools,'Map layer',el('select'));
  mode.append(option('Political / roads','map'),option('Physical relief (DEM)','relief'),option('Satellite detail · Landsat 2000','detail'),option('HLS satellite · dated 30 m','hls'),option('MODIS satellite · dated','satellite'));mode.value=state.mode==='dated'?'satellite':state.mode;
- const date=label(nav,'Imagery date',el('input'));date.type='date';date.min='2000-02-25';date.max=new Date(Date.now()-86400000).toISOString().slice(0,10);date.value=state.date;date.disabled=!['hls','satellite'].includes(mode.value);
+ const date=label(tools,'Imagery date',el('input'));date.type='date';date.min='2000-02-25';date.max=new Date(Date.now()-86400000).toISOString().slice(0,10);date.value=state.date;date.disabled=!['hls','satellite'].includes(mode.value);
  const info=el('p','geo-message','Loading open-source map…');info.setAttribute('role','status');aside.append(info);
  const placeInfo=el('div','geo-place-info');placeInfo.hidden=true;aside.append(placeInfo);
  const profile=el('div','geo-profile');profile.hidden=true;aside.append(profile);
  const activity=el('p','geo-activity');activity.hidden=true;aside.append(activity);
- const terrainBtn=button(tools,'3D terrain',()=>{if(!state.terrain){if(mode.value==='map'){mode.value='detail';baseData()}setTerrain(true)}else setTerrain(false);queueLiveSave()},'geo-primary');terrainBtn.setAttribute('aria-pressed',String(state.terrain));
+ const mapBtn=button(top,'Map',()=>showMap(),'geo-view-tab');mapBtn.setAttribute('aria-pressed','true');
+ const terrainBtn=button(top,'3D view',()=>{if(window.P4FGeoTerrain){if(!sceneActive())openTerrain();return}if(!state.terrain){if(mode.value==='map'){mode.value='detail';baseData()}setTerrain(true)}else setTerrain(false);queueLiveSave()},'geo-view-tab geo-primary');terrainBtn.setAttribute('aria-pressed',String(state.terrain));
  const contourBtn=button(tools,'Contours',()=>toggleContours(!state.contours));contourBtn.setAttribute('aria-pressed',String(state.contours));
  const isolateBtn=button(tools,'Region only',()=>toggleIsolation(!state.isolate));isolateBtn.setAttribute('aria-pressed',String(state.isolate));
  const guideBtn=button(tools,'Range guide',()=>{state.guide=!state.guide;guideBtn.setAttribute('aria-pressed',String(state.guide));refreshOverlays();queueLiveSave()});guideBtn.setAttribute('aria-pressed',String(state.guide));
- const orbitBtn=button(tools,'360° rotate',()=>orbit());const flyBtn=button(tools,'Flyover',()=>fly());const northBtn=button(tools,'North',()=>{stopMotion();m()?.easeTo({bearing:0,pitch:state.terrain?55:0,duration:700})});
+ const orbitBtn=button(top,'360°',()=>orbit());const flyBtn=button(tools,'Flyover',()=>fly());const northBtn=button(tools,'North',()=>{stopMotion();m()?.easeTo({bearing:0,pitch:state.terrain?55:0,duration:700})});
  const labelBtn=button(tools,'Labels',()=>{state.labels=!state.labels;applyLabels();labelBtn.setAttribute('aria-pressed',String(state.labels));queueLiveSave()});labelBtn.setAttribute('aria-pressed',String(state.labels));
  const measureBtn=button(tools,'Measure',()=>changeTool('measure'));const markBtn=button(tools,'Mark place',()=>changeTool('mark'));const drawBtn=button(tools,'Draw route',()=>changeTool('draw'));const quizBtn=button(tools,'Map quiz',()=>startQuiz());
  const clearBtn=button(tools,'Clear marks',()=>{state.annotations=[];state.measure=[];state.draw=[];profile.hidden=true;refreshOverlays();activity.hidden=true;changeTool('')});
@@ -86,15 +87,30 @@ function open(existing=null,live=false){
  for(const [txt,url] of [[SOURCE,'https://openfreemap.org/'],[TERRAIN,'https://github.com/tilezen/joerd/blob/master/docs/attribution.md'],[BOUNDARY,'https://www.geoboundaries.org/api'],[MOUNTAINS,'https://doi.org/10.48601/earthenv-t9k2-1407'],[NASA,'https://nasa-gibs.github.io/gibs-api-docs/']]){const a=el('a','',txt);a.href=url;a.target='_blank';a.rel='noopener noreferrer';refs.append(a)}refs.append(el('small','','Free public services may be unavailable. Administrative polygons are dated reference data, not an official legal boundary statement. Contours and physical colours derive from the DEM. GMBA mountain footprints are published research delineations (2022), not legal boundaries; low ridges may be omitted. Landsat 2000 is a historical 30-m annual composite; HLS dated imagery may have missing or cloudy scenes with Landsat/DEM beneath. MODIS is coarser. The 3D surface is elevation, not street-level photography.'));source.append(refs);footer.append(source);
  let ready=false,states=[],districts=[],stateRows=[],districtRows=[],statePending=false,districtPending=false,selectedState=null,selectedDistrict=null,selectedNatural=null,selectedPlace=C.places.find(x=>x.id===state.placeId)||null,tool='',quiz=null,raf=0,motionId=0,popup=null,errorOnce=false,labelLayers=[];
  const m=()=>session.map;
- const say=t=>{if(current()){info.textContent=t;if(session.liveStatus)session.liveStatus.textContent=t}};
+ const say=t=>{if(current()){if(session.scene&&session.viewer?.ready&&!/^(Drag the terrain|Opening real 3D)/.test(t))return;info.textContent=t;if(session.liveStatus)session.liveStatus.textContent=t}};
  const motionReduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
  const mapReady=()=>current()&&ready&&!!m();
- function stopMotion(){motionId++;cancelAnimationFrame(raf);if(m())m().stop();orbitBtn.textContent='360° rotate';flyBtn.textContent='Flyover';syncLiveControls()}
+ const sceneActive=()=>!!session.scene;
+ const sceneReady=()=>!!session.scene&&!!session.viewer?.ready;
+ const savedScene=state.scene3d?{center:state.sceneCenter,zoom:state.sceneZoom,camera:state.sceneCamera}:null;
+ function showMap(){if(!session.scene){if(mapReady()&&state.terrain)setTerrain(false);return}if(!mapReady()){info.textContent='Map tiles are not ready. You can continue exploring in 3D.';return}session.scene=false;state.scene3d=false;session.viewer?.stop();terrainEl.hidden=true;mapEl.hidden=false;mapBtn.setAttribute('aria-pressed','true');terrainBtn.setAttribute('aria-pressed','false');state.terrain=false;if(mapReady()){m().resize();setTerrain(false,false);const b=selectedNatural?.bounds||selectedPlace?.bounds;if(b)m().fitBounds(b,{padding:44,pitch:0,bearing:0,duration:500});else if(selectedPlace)m().flyTo({center:selectedPlace.center,zoom:selectedPlace.zoom,pitch:0,bearing:0,duration:500});else if(state.sceneCenter)m().flyTo({center:state.sceneCenter,zoom:state.sceneZoom,pitch:0,bearing:0,duration:500});if(state.contours)toggleContours(true)}setControls();syncLiveControls();queueLiveSave()}
+ function openTerrain(place=selectedPlace,restore=null){
+  if(!window.P4FGeoTerrain)return;
+  const center=restore?.center||place?.view||place?.center||selectedDistrict?.center||selectedState?.center||(mapReady()?(()=>{const q=m().getCenter();return [q.lng,q.lat]})():null);
+  if(!center){say('Search for a place first, or select a location on the map.');return}
+  const z=C.clamp(restore?.zoom||place?.localZoom||Math.max(10,Math.min(13,mapReady()?m().getZoom():12)),10,13);
+  stopMotion();popup?.remove();session.scene=true;state.scene3d=true;state.sceneCenter=center.slice();state.sceneZoom=z;state.title=place?.name||state.title;terrainEl.hidden=false;mapEl.hidden=true;mapBtn.setAttribute('aria-pressed','false');terrainBtn.setAttribute('aria-pressed','true');
+  try{if(!session.viewer)session.viewer=window.P4FGeoTerrain.create(terrainEl,{onReady:ok=>{if(!current())return;setControls();syncLiveControls();if(ok){say('Drag the terrain to rotate; pinch or use + / − to zoom.');queueLiveSave()}},onChange:()=>{if(sceneActive())queueLiveSave()}});
+   session.viewer.setContours(state.contours);setControls();syncLiveControls();session.viewer.load(center,z,place&&['aravalli','aravalli-south'].includes(place.id)?'Aravalli · Mount Abu area':state.title,restore?.camera).then(()=>{if(current()&&sceneActive())setControls()});say('Opening real 3D terrain of '+state.title+'…');
+  }catch(e){mapEl.hidden=false;terrainEl.hidden=true;session.scene=false;state.scene3d=false;mapBtn.setAttribute('aria-pressed','true');terrainBtn.setAttribute('aria-pressed','false');say('3D graphics could not initialize on this device. The map remains available.');setControls()}
+ }
+
+ function stopMotion(){motionId++;cancelAnimationFrame(raf);if(m())m().stop();session.viewer?.stop();orbitBtn.textContent=window.P4FGeoTerrain?'360°':'360° rotate';flyBtn.textContent='Flyover';syncLiveControls()}
  session.stopMotion=stopMotion;
- function setControls(){for(const b of [terrainBtn,contourBtn,isolateBtn,guideBtn,orbitBtn,flyBtn,northBtn,labelBtn,measureBtn,markBtn,drawBtn,quizBtn,clearBtn,clearColor,elevation,world,india])b.disabled=!ready;exaggeration.disabled=!ready||!state.terrain;saveBtn.disabled=!ready;mode.disabled=!ready;date.disabled=!ready||!['hls','satellite'].includes(mode.value);color.disabled=!ready}
+ function setControls(){for(const b of [isolateBtn,guideBtn,flyBtn,northBtn,labelBtn,measureBtn,markBtn,drawBtn,quizBtn,clearBtn,clearColor,elevation])b.disabled=!ready||sceneActive();for(const b of [world,india])b.disabled=!ready;mapBtn.disabled=!ready;terrainBtn.disabled=!ready&&!window.P4FGeoTerrain;orbitBtn.hidden=sceneActive()&&!!window.P4FGeoTerrain;orbitBtn.disabled=sceneActive()?!sceneReady():!ready;contourBtn.disabled=sceneActive()?!sceneReady():!ready;exaggeration.disabled=!ready||!state.terrain||sceneActive();saveBtn.disabled=sceneActive()?!sceneReady():!ready;mode.disabled=!ready||sceneActive();date.disabled=!ready||sceneActive()||!['hls','satellite'].includes(mode.value);color.disabled=!ready||sceneActive()}
  setControls();
- function goWorld(){if(!mapReady())return;stopMotion();clearFocus();toggleContours(false);mode.value='map';baseData();state.india=false;state.terrain=false;setTerrain(false,false);try{m().setProjection?.({type:'globe'})}catch{}m().easeTo({center:[20,10],zoom:1.5,bearing:0,pitch:0,duration:800});refreshOverlays();say('World map — choose India or search for a listed place.')}
- function goIndia(){if(!mapReady())return;stopMotion();clearFocus();state.india=true;state.terrain=false;setTerrain(false,false);try{m().setProjection?.({type:'mercator'})}catch{}m().fitBounds([[68,7],[97.4,36.7]],{padding:38,maxZoom:4.6,bearing:0,pitch:0,duration:800});refreshOverlays();loadStates();say('Choose a state, district or geographical feature.')}
+ function goWorld(){if(!mapReady())return;showMap();stopMotion();clearFocus();toggleContours(false);mode.value='map';baseData();state.india=false;state.terrain=false;setTerrain(false,false);try{m().setProjection?.({type:'globe'})}catch{}m().easeTo({center:[20,10],zoom:1.5,bearing:0,pitch:0,duration:800});refreshOverlays();say('World map — choose India or search for a listed place.')}
+ function goIndia(){if(!mapReady())return;showMap();stopMotion();clearFocus();state.india=true;state.terrain=false;setTerrain(false,false);try{m().setProjection?.({type:'mercator'})}catch{}m().fitBounds([[68,7],[97.4,36.7]],{padding:38,maxZoom:4.6,bearing:0,pitch:0,duration:800});refreshOverlays();loadStates();say('Choose a state, district or geographical feature.')}
  function clearFocus(){selectedState=null;selectedDistrict=null;selectedNatural=null;selectedPlace=null;state.stateId=state.districtId=state.placeId='';state.isolate=false;isolateBtn.setAttribute('aria-pressed','false');state.title='GeoLab map';districtRows=[];stateSelect.value='';districtSelect.value='';updateSelects();placeInfo.hidden=true;popup?.remove()}
  function updateSelects(){
   const selected=state.stateId;stateSelect.replaceChildren(option(statePending?'Loading states…':'Select state / UT',''),...stateRows.map(x=>option(x.name,x.id)));
@@ -102,11 +118,11 @@ function open(existing=null,live=false){
   const dist=state.districtId;districtSelect.replaceChildren(option(districtPending?'Loading districts…':'Select district',''),...districtRows.map(x=>option(x.name,x.id)));districtSelect.value=dist;districtSelect.disabled=!selectedState||!districtRows.length;
  }
  function showState(row,zoomTo=true){
-  if(!row)return;stopMotion();state.india=true;selectedState=row;state.stateId=row.id;selectedDistrict=null;state.districtId='';selectedPlace=null;selectedNatural=null;state.placeId='';state.title=row.name;state.isolate=!!row.geometry;isolateBtn.setAttribute('aria-pressed',String(state.isolate));placeInfo.hidden=true;popup?.remove();districtRows=[];
+  if(!row)return;showMap();stopMotion();state.india=true;selectedState=row;state.stateId=row.id;selectedDistrict=null;state.districtId='';selectedPlace=null;selectedNatural=null;state.placeId='';state.title=row.name;state.isolate=!!row.geometry;isolateBtn.setAttribute('aria-pressed',String(state.isolate));placeInfo.hidden=true;popup?.remove();districtRows=[];
   if(zoomTo&&mapReady()){try{m().setProjection?.({type:'mercator'})}catch{};state.terrain?setTerrain(true,false):m().easeTo({pitch:0,bearing:0,duration:0});row.bounds?m().fitBounds(row.bounds,{padding:45,maxZoom:8,duration:800}):m().flyTo({center:row.center,zoom:7,duration:1000})}
   refreshOverlays();updateSelects();loadDistricts(row);say('Selected '+row.name+'. Choose a district or search for a feature.');
  }
- function showDistrict(row,zoomTo=true){if(!row)return;stopMotion();selectedDistrict=row;state.districtId=row.id;selectedPlace=null;selectedNatural=null;state.placeId='';state.title=row.name+' district';state.isolate=!!row.geometry;isolateBtn.setAttribute('aria-pressed',String(state.isolate));popup?.remove();placeInfo.hidden=true;updateSelects();refreshOverlays();if(zoomTo&&mapReady()){row.bounds?m().fitBounds(row.bounds,{padding:48,maxZoom:11,duration:900}):m().flyTo({center:row.center,zoom:10,duration:900})}say('Selected '+row.name+' district. Tap 3D terrain to explore its relief.')}
+ function showDistrict(row,zoomTo=true){if(!row)return;showMap();stopMotion();selectedDistrict=row;state.districtId=row.id;selectedPlace=null;selectedNatural=null;state.placeId='';state.title=row.name+' district';state.isolate=!!row.geometry;isolateBtn.setAttribute('aria-pressed',String(state.isolate));popup?.remove();placeInfo.hidden=true;updateSelects();refreshOverlays();if(zoomTo&&mapReady()){row.bounds?m().fitBounds(row.bounds,{padding:48,maxZoom:11,duration:900}):m().flyTo({center:row.center,zoom:10,duration:900})}say('Selected '+row.name+' district. Tap 3D terrain to explore its relief.')}
  const fallbackStates=()=>C.states.map(x=>({...x,id:'fallback:'+C.norm(x.name)})).sort((a,b)=>a.name.localeCompare(b.name));
  const fallbackDistricts=row=>C.districtFallback.filter(x=>C.norm(x.state)===C.norm(row?.name)).map(x=>({...x,id:'fallback:'+C.norm(x.state)+':'+C.norm(x.name)}));
  async function loadStates(){
@@ -159,7 +175,7 @@ function open(existing=null,live=false){
  mode.onchange=baseData;date.onchange=()=>{if(['hls','satellite'].includes(mode.value))baseData()};
  function applyLabels(){const map=m();if(!ready||!map)return;for(const layer of labelLayers)if(map.getLayer(layer))map.setLayoutProperty(layer,'visibility',state.labels?'visible':'none');labelBtn.setAttribute('aria-pressed',String(state.labels));if(map.getLayer('geo-contour-labels'))map.setLayoutProperty('geo-contour-labels','visibility',state.contours&&state.labels?'visible':'none')}
  async function toggleContours(on){
-  if(!mapReady())return;state.contours=!!on;contourBtn.setAttribute('aria-pressed',String(on));syncLiveControls();
+  if(sceneActive()){state.contours=!!on;contourBtn.setAttribute('aria-pressed',String(on));session.viewer?.setContours(on);syncLiveControls();queueLiveSave();return}if(!mapReady())return;state.contours=!!on;contourBtn.setAttribute('aria-pressed',String(on));syncLiveControls();
   const map=m();if(!on){for(const id of ['geo-contour-lines','geo-contour-labels'])if(map.getLayer(id))map.setLayoutProperty(id,'visibility','none');queueLiveSave();return}
   if(mode.value==='map'){mode.value='relief';baseData()}
   try{
@@ -177,7 +193,7 @@ function open(existing=null,live=false){
   state.isolate=!!on;isolateBtn.setAttribute('aria-pressed',String(on));refreshOverlays();queueLiveSave();syncLiveControls();
  }
  function setTerrain(on,animate=true){
-  if(!mapReady())return;const map=m();stopMotion();state.terrain=!!on;terrainBtn.setAttribute('aria-pressed',String(on));terrainBtn.textContent=on?'2D view':'3D terrain';exaggeration.disabled=!on;
+  if(!mapReady())return;const map=m();stopMotion();state.terrain=!!on;terrainBtn.setAttribute('aria-pressed',String(on));terrainBtn.textContent=window.P4FGeoTerrain?'3D view':on?'2D view':'3D terrain';exaggeration.disabled=!on;
   if(on){try{map.setProjection?.({type:'mercator'})}catch{};ensureDEM();map.setTerrain({source:'geo-dem',exaggeration:state.exaggeration});if(animate)map.easeTo({pitch:60,zoom:Math.max(map.getZoom(),6),duration:900});say('3D elevation enabled. Drag or use 360° rotate. Relief multiplier '+state.exaggeration+'×.')}
   else{map.setTerrain(null);map.easeTo({pitch:0,duration:animate?700:0});say('2D map mode.')}syncLiveControls();queueLiveSave()
  }
@@ -207,11 +223,11 @@ function open(existing=null,live=false){
  function placeCard(place){
   selectedPlace=place;state.placeId=place.id;state.title=place.name;placeInfo.replaceChildren(el('strong','',place.name),el('small','',place.region),el('p','',place.desc||'Approximate teaching viewpoint.'));
   if(place.source){const a=el('a','','Teaching reference');a.href=place.source;a.target='_blank';a.rel='noopener noreferrer';placeInfo.append(a)}
-  button(placeInfo,'Explore in 3D',()=>localTerrain(place),'geo-primary');if(place.bounds||['aravalli-south','aravalli-north','eastern','western','himalaya','satpura','vindhya','nallamala'].includes(place.id))button(placeInfo,'View mapped range',()=>{stopMotion();const bounds=selectedNatural?.bounds||place.bounds;if(bounds)m()?.fitBounds(bounds,{padding:42,bearing:0,pitch:0,duration:850});else m()?.flyTo({center:place.center,zoom:place.zoom,pitch:0,bearing:0,duration:850})});
+  button(placeInfo,'Explore in 3D',()=>localTerrain(place),'geo-primary');if(place.bounds||['aravalli-south','aravalli-north','eastern','western','himalaya','satpura','vindhya','nallamala'].includes(place.id))button(placeInfo,'View mapped range',()=>{showMap();stopMotion();const bounds=selectedNatural?.bounds||place.bounds;if(bounds)m()?.fitBounds(bounds,{padding:42,bearing:0,pitch:0,duration:850});else m()?.flyTo({center:place.center,zoom:place.zoom,pitch:0,bearing:0,duration:850})});
   placeInfo.hidden=false;refreshOverlays();
  }
  async function loadMountain(place,fit=false){
-  if(!place)return;try{const rows=await mountainBoundaries();if(!mapReady()||selectedPlace?.id!==place.id)return;const record=rows.find(r=>r.id===place.id);if(!record)return;selectedNatural=record;if(fit)state.isolate=true;isolateBtn.setAttribute('aria-pressed',String(state.isolate));const note=el('small','geo-mountain-credit','GMBA 2022 research footprint (CC BY 4.0). This is a scientific mountain outline, not a legal boundary.');placeInfo.append(note);refreshOverlays();if(fit&&!state.terrain){m().fitBounds(record.bounds,{padding:42,bearing:0,pitch:0,duration:850,maxZoom:11});say('Mapped mountain footprint from the GMBA 2022 inventory. Explore in 3D for real contours.')}
+  if(!place)return;try{const rows=await mountainBoundaries();if(!mapReady()||selectedPlace?.id!==place.id)return;const record=rows.find(r=>r.id===place.id);if(!record)return;selectedNatural=record;if(fit)state.isolate=true;isolateBtn.setAttribute('aria-pressed',String(state.isolate));const note=el('small','geo-mountain-credit','GMBA 2022 research footprint (CC BY 4.0). This is a scientific mountain outline, not a legal boundary.');placeInfo.append(note);refreshOverlays();if(fit&&!state.terrain&&!sceneActive()){m().fitBounds(record.bounds,{padding:42,bearing:0,pitch:0,duration:850,maxZoom:11});say('Mapped mountain footprint from the GMBA 2022 inventory. Explore in 3D for real contours.')}
   }catch(e){if(current()&&selectedPlace?.id===place.id)say('Mountain outline data could not load. The free terrain remains available; no boundary is fabricated.')}
  }
  function pinPopup(place){
@@ -219,24 +235,24 @@ function open(existing=null,live=false){
   button(card,'Explore 3D',()=>{popup?.remove();localTerrain(place)},'geo-primary');popup=new window.maplibregl.Popup({closeButton:true,closeOnClick:false,maxWidth:'280px'}).setLngLat(place.view||place.center).setDOMContent(card).addTo(m());
  }
  function showPlace(place){
-  if(!mapReady())return;stopMotion();clearFocus();try{m().setProjection?.({type:'mercator'})}catch{};state.india=place.center[0]>68&&place.center[0]<98&&place.center[1]>7&&place.center[1]<36;placeCard(place);updateSelects();if(state.india)loadStates();loadMountain(place,true);
-  if(place.bounds){setTerrain(false,false);m().fitBounds(place.bounds,{padding:44,pitch:0,bearing:0,duration:950});say('Whole range located. Tap Explore in 3D to zoom to a representative hill section.')}
-  else{m().flyTo({center:place.center,zoom:place.zoom,pitch:state.terrain?60:0,duration:950});say('Located '+place.name+'. Open 3D terrain to examine it.')}
-  pinPopup(place);search.value=place.name;searchResults.hidden=true;
+  if(!mapReady()&&!window.P4FGeoTerrain)return;if(mapReady())showMap();stopMotion();clearFocus();try{m()?.setProjection?.({type:'mercator'})}catch{};state.india=place.center[0]>68&&place.center[0]<98&&place.center[1]>7&&place.center[1]<36;placeCard(place);updateSelects();if(state.india)loadStates();loadMountain(place,true);
+  if(mapReady()&&place.bounds){setTerrain(false,false);m().fitBounds(place.bounds,{padding:44,pitch:0,bearing:0,duration:950});say('Whole range located. Tap Explore in 3D to zoom to a representative hill section.')}
+  else if(mapReady()){m().flyTo({center:place.center,zoom:place.zoom,pitch:state.terrain?60:0,duration:950});say('Located '+place.name+'. Open 3D terrain to examine it.')}
+  search.value=place.name;searchResults.hidden=true;if(window.P4FGeoTerrain)openTerrain(place);else pinPopup(place);
  }
- function localTerrain(place){if(!mapReady())return;popup?.remove();mode.value='detail';baseData();setTerrain(true,false);const target=selectedNatural&&!C.contains(selectedNatural.geometry,place.view||place.center)?selectedNatural.center:(place.view||place.center);m().flyTo({center:target,zoom:place.localZoom||Math.max(place.zoom,12),pitch:68,bearing:-35,duration:1400});toggleContours(true);say('3D satellite terrain of '+place.name+' · Landsat 2000 draped on elevation. Rotate 360° or zoom closer to inspect ridges.')}
+ function localTerrain(place){if(window.P4FGeoTerrain){openTerrain(place);return}if(!mapReady())return;popup?.remove();mode.value='detail';baseData();setTerrain(true,false);const target=selectedNatural&&!C.contains(selectedNatural.geometry,place.view||place.center)?selectedNatural.center:(place.view||place.center);m().flyTo({center:target,zoom:place.localZoom||Math.max(place.zoom,12),pitch:68,bearing:-35,duration:1400});toggleContours(true);say('3D satellite terrain of '+place.name+' · Landsat 2000 draped on elevation. Rotate 360° or zoom closer to inspect ridges.')}
  function doSearch(){
   const q=C.norm(search.value);searchResults.replaceChildren();
   const list=C.find(search.value);for(const place of list.slice(0,12)){const b=button(searchResults,place.name,()=>showPlace(place));b.append(el('small','',place.region))}
   if(q){for(const row of stateRows.filter(x=>C.norm(x.name).includes(q)).slice(0,5))button(searchResults,row.name+' · state / UT',()=>{searchResults.hidden=true;showState(row)});
    const all=districts.length?districts:districtRows;for(const row of all.filter(x=>C.norm(x.name).includes(q)).slice(0,8))button(searchResults,row.name+' · district',()=>{searchResults.hidden=true;const parent=states.find(r=>C.contains(r.geometry,row.center));if(parent){selectedState=parent;state.stateId=parent.id;state.india=true;districtRows=C.districtsIn(parent,districts)}showDistrict(row)})}
-  if(!searchResults.children.length)searchResults.append(el('p','','No matching catalog entry. Pan the map or choose state/district.'));
+  if(!searchResults.children.length)searchResults.append(el('p','','No matching catalog entry. Pan or zoom the map, then tap any location to explore its 3D terrain.'));
   searchResults.hidden=false;
  }
  search.oninput=doSearch;search.onfocus=doSearch;search.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();searchResults.querySelector('button')?.click()}if(e.key==='Escape'){searchResults.hidden=true;e.stopPropagation()}};
  top.addEventListener('focusout',e=>{if(!searchWrap.contains(e.relatedTarget))searchResults.hidden=true});
  function orbit(){
-  if(!mapReady())return;if(orbitBtn.textContent==='Stop rotation'){stopMotion();return}
+  if(sceneActive()){session.viewer?.orbit();return}if(window.P4FGeoTerrain){openTerrain();return}if(!mapReady())return;if(orbitBtn.textContent==='Stop rotation'){stopMotion();return}
   if(!state.terrain){if(mode.value==='map'){mode.value='detail';baseData()}setTerrain(true,false)}const map=m();stopMotion();popup?.remove();map.setPitch(62);orbitBtn.textContent='Stop rotation';const id=++motionId,start=performance.now(),initial=map.getBearing();let last=0;
   if(motionReduced()){map.setBearing(initial+90);orbitBtn.textContent='360° rotate';syncLiveControls();say('Reduced-motion mode: view rotated 90°. Use the control again to continue.');return}
   const tick=t=>{if(!mapReady()||motionId!==id)return;const fraction=Math.min(1,(t-start)/14000);if(t-last>45||fraction===1){map.setBearing(initial+360*fraction);last=t}if(fraction<1)raf=requestAnimationFrame(tick);else{orbitBtn.textContent='360° rotate';syncLiveControls();say('360° terrain rotation completed.')}};raf=requestAnimationFrame(tick)
@@ -260,7 +276,7 @@ function open(existing=null,live=false){
   if(feature?.layer?.id==='geo-districts-fill'){const row=districtRows.find(r=>r.id===feature.properties.id);if(row){showDistrict(row);return}}
   if(feature?.layer?.id==='geo-states-fill'){const row=states.find(r=>r.id===feature.properties.id);if(row){showState(row);return}}
   const box=el('div','geo-popup'),name=feature?.properties?.label||'Selected location';box.append(el('strong','',name),el('p','',q[1].toFixed(4)+'°, '+q[0].toFixed(4)+'°'));if(state.terrain){const h=m().queryTerrainElevation?.(q);if(Number.isFinite(h))box.append(el('small','','Approx. elevation '+Math.round(h/state.exaggeration)+' m above sea level'))}
-  button(box,'Explore here in 3D',()=>{popup?.remove();if(mode.value==='map'){mode.value='detail';baseData()}setTerrain(true,false);m().flyTo({center:q,zoom:Math.max(m().getZoom(),12),pitch:65,duration:1000});toggleContours(true)},'geo-primary');popup?.remove();popup=new window.maplibregl.Popup({maxWidth:'230px'}).setLngLat(q).setDOMContent(box).addTo(m());
+  button(box,'Explore here in 3D',()=>{popup?.remove();if(window.P4FGeoTerrain){selectedPlace=null;state.placeId='';openTerrain({name,center:q,localZoom:Math.max(12,m().getZoom())});return}if(mode.value==='map'){mode.value='detail';baseData()}setTerrain(true,false);m().flyTo({center:q,zoom:Math.max(m().getZoom(),12),pitch:65,duration:1000});toggleContours(true)},'geo-primary');popup?.remove();popup=new window.maplibregl.Popup({maxWidth:'230px'}).setLngLat(q).setDOMContent(box).addTo(m());
  }
  function showProfile(){
   if(!mapReady()||state.measure.length<2){say('Use Measure and tap at least two points first.');return}
@@ -272,10 +288,11 @@ function open(existing=null,live=false){
  }
  function ownedPage(){return access()&&board.id===session.owner&&p()===session.page&&session.uid===window.P4FBoardUserId}
  function ownedItem(){return !!existing&&ownedPage()&&p().items.includes(existing)&&!existing.locked&&!(p().lockedLayers||[]).includes('diagrams')}
- function cameraMeta(){const map=m(),q=map.getCenter();return C.cleanState({...state,center:[((q.lng+180)%360+360)%360-180,q.lat],zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()})}
+ function cameraMeta(){const map=m(),q=map?.getCenter();return C.cleanState({...state,...(q?{center:[((q.lng+180)%360+360)%360-180,q.lat],zoom:map.getZoom(),pitch:map.getPitch(),bearing:map.getBearing()}:{}),scene3d:sceneActive(),sceneCamera:session.viewer?.camera||state.sceneCamera})}
  // Preview is strictly for export, offline or writing mode. The live object uses
  // the original camera, real boundary source and a functioning MapLibre canvas.
  function previewImage(){
+  if(sceneActive()){if(!sceneReady())return null;const cn=session.viewer.canvas,scale=Math.min(1,1000/cn.width,650/cn.height),width=Math.round(cn.width*scale),h=Math.round(cn.height*scale),out=el('canvas');out.width=width;out.height=h+42;const ctx=out.getContext('2d');ctx.drawImage(cn,0,0,width,h);ctx.fillStyle='#fff';ctx.fillRect(0,h,width,42);ctx.fillStyle='#39225f';ctx.font='bold 13px system-ui';ctx.fillText(state.title,8,h+15,width-16);ctx.font='10px system-ui';ctx.fillText(session.viewer.credits,8,h+30,width-16);return {src:out.toDataURL('image/jpeg',.84),width,height:h+42}}
   const map=m(),cn=map.getCanvas();if(!cn.width||!cn.height||!map.areTilesLoaded())return null;
   const region=selectedNatural||selectedDistrict||selectedState,cutout=!!(state.isolate&&region?.geometry&&map.getPitch()<.1);
   const scale=Math.min(1,(cutout?780:1000)/cn.width,(cutout?520:650)/cn.height),width=Math.round(cn.width*scale),h=Math.round(cn.height*scale),canvas=el('canvas');canvas.width=width;canvas.height=h+82;const ctx=canvas.getContext('2d');
@@ -288,31 +305,31 @@ function open(existing=null,live=false){
  }
  function syncLiveControls(){
   if(!session.inline)return;const buttons=session.liveButtons;if(session.liveHeading){session.liveHeading.textContent=state.title;session.liveHeading.title=state.title}
-  for(const b of Object.values(buttons))if(b.dataset.requiresMap==='yes')b.disabled=!ready;
-  buttons.terrain.textContent=state.terrain?'2D':'3D';buttons.terrain.setAttribute('aria-pressed',String(state.terrain));buttons.contours.setAttribute('aria-pressed',String(state.contours));buttons.region.setAttribute('aria-pressed',String(state.isolate));buttons.orbit.textContent=orbitBtn.textContent==='Stop rotation'?'Stop':'360°';
+  for(const b of Object.values(buttons))if(b.dataset.requiresMap==='yes')b.disabled=!ready;buttons.terrain.disabled=!ready&&!window.P4FGeoTerrain;buttons.orbit.disabled=sceneActive()?!sceneReady():!ready;buttons.contours.disabled=sceneActive()?!sceneReady():!ready;buttons.region.disabled=!ready||sceneActive();buttons.fit.disabled=sceneActive()?!sceneReady():!ready;
+  buttons.terrain.textContent=sceneActive()||state.terrain?'Map':'3D';buttons.terrain.setAttribute('aria-pressed',String(sceneActive()||state.terrain));buttons.contours.setAttribute('aria-pressed',String(state.contours));buttons.region.setAttribute('aria-pressed',String(state.isolate));buttons.orbit.textContent=orbitBtn.textContent==='Stop rotation'?'Stop':'360°';
  }
  function positionLive(){
   if(!session.inline||!existing)return;const r=c.getBoundingClientRect(),a=existing.points[0];
   const w=existing.w*zoom,h=existing.h*zoom,x=r.left+ox+a.x*zoom,y=r.top+oy+a.y*zoom;
   const key=[Math.round(x),Math.round(y),Math.round(w),Math.round(h)].join(':');if(session.positionKey===key)return;session.positionKey=key;
-  Object.assign(session.inline.style,{left:x+'px',top:y+'px',width:Math.max(80,w)+'px',height:Math.max(100,h)+'px'});m()?.resize();
+  Object.assign(session.inline.style,{left:x+'px',top:y+'px',width:Math.max(80,w)+'px',height:Math.max(100,h)+'px'});if(sceneActive())session.viewer?.resize();else m()?.resize();
  }
  function startInline(item){
   // The same live renderer and data sources are moved onto the selected board item,
   // not converted to a second map picture. Only one WebGL context stays open.
   existing=item;session.existing=item;const frame=el('section','geo-live-map');frame.setAttribute('aria-label','Interactive map on notebook page');
   const bar=el('div','geo-live-bar'),heading=el('strong','',state.title),views=el('div','geo-live-actions'),message=el('div','geo-live-status',info.textContent);message.setAttribute('role','status');heading.title=state.title;
-  bar.append(heading,views);frame.append(bar,mapEl,message);document.body.append(frame);session.inline=frame;session.liveStatus=message;session.liveHeading=heading;
+  bar.append(heading,views);frame.append(bar,surface,message);document.body.append(frame);session.inline=frame;session.liveStatus=message;session.liveHeading=heading;
   const action=(key,name,fn,requires=true)=>{const b=button(views,name,fn);if(requires)b.dataset.requiresMap='yes';session.liveButtons[key]=b;return b};
   session.liveButtons={};
-  action('terrain','3D',()=>{terrainBtn.click();syncLiveControls()});action('contours','Contours',()=>toggleContours(!state.contours));action('region','Region only',()=>toggleIsolation(!state.isolate));action('orbit','360°',()=>{orbit();syncLiveControls()});
-  action('fit','Fit',()=>{let region=selectedNatural||selectedDistrict||selectedState,place=selectedPlace;if(region?.bounds)m()?.fitBounds(region.bounds,{padding:22,duration:700,maxZoom:12});else if(place?.bounds)m()?.fitBounds(place.bounds,{padding:22,duration:700});else if(place)m()?.flyTo({center:place.view||place.center,zoom:place.localZoom||place.zoom,duration:700})});
+  action('terrain','3D',()=>{if(sceneActive())showMap();else terrainBtn.click();syncLiveControls()});action('contours','Contours',()=>toggleContours(!state.contours));action('region','Region only',()=>toggleIsolation(!state.isolate));action('orbit','360°',()=>{orbit();syncLiveControls()});
+  action('fit','Fit',()=>{if(sceneActive()){session.viewer?.reset();return}let region=selectedNatural||selectedDistrict||selectedState,place=selectedPlace;if(region?.bounds)m()?.fitBounds(region.bounds,{padding:22,duration:700,maxZoom:12});else if(place?.bounds)m()?.fitBounds(place.bounds,{padding:22,duration:700});else if(place)m()?.flyTo({center:place.view||place.center,zoom:place.localZoom||place.zoom,duration:700})});
   action('edit','Tools',()=>{const target=existing;stopSession();draw();if(p().items.includes(target)){selection.select(target);open(target)}},false);
   action('close','Write / close',()=>{stopSession();choose('pen');draw();status('Map view saved. Select the map to interact again.')},false);
-  session.position=positionLive;session.persist=persistLive;session.savedKey=JSON.stringify(existing.geoLab);session.previewPending=false;syncLiveControls();positionLive();if(dialog.open)dialog.close();requestAnimationFrame(()=>{if(current()){m()?.resize();syncLiveControls()}});
+  session.position=positionLive;session.persist=persistLive;session.savedKey=JSON.stringify(existing.geoLab);session.previewPending=false;syncLiveControls();positionLive();if(dialog.open)dialog.close();requestAnimationFrame(()=>{if(current()){if(sceneActive())session.viewer?.resize();else m()?.resize();syncLiveControls()}});
  }
  function persistLive(force=false){
-  if(!session.inline||!ownedItem()||!ready||!m())return;
+  if(!session.inline||!ownedItem()||(sceneActive()?!sceneReady():!ready||!m()))return;
   try{const meta=cameraMeta(),key=JSON.stringify(meta),changed=key!==session.savedKey;
    if(changed){existing.geoLab=meta;existing.diagramName=meta.title;session.savedKey=key;session.previewPending=true}
    let previewChanged=false;if(force||session.previewPending){try{const preview=previewImage();if(preview){previewChanged=existing.src!==preview.src;existing.src=existing.originalSrc=preview.src;session.previewPending=false}}catch{}}
@@ -324,7 +341,7 @@ function open(existing=null,live=false){
   session.persistTimer=setTimeout(()=>{if(current()&&session.inline)persistLive()},700);
  }
  async function saveMap(){
-  if(!mapReady())return;if(!ownedPage()){say('The active notebook changed. Reopen GeoLab from the required page.');return}
+  if(sceneActive()?!sceneReady():!mapReady())return;if(!ownedPage()){say('The active notebook changed. Reopen GeoLab from the required page.');return}
   if((p().hiddenLayers||[]).includes('diagrams')||(p().lockedLayers||[]).includes('diagrams')){say('Show and unlock the diagrams layer before inserting.');return}
   stopMotion();popup?.remove();
   try{
@@ -336,16 +353,16 @@ function open(existing=null,live=false){
    window.P4FBoardWorkspace?.recordAction('Insert interactive GeoLab map');startInline(existing);status('Live map inserted. Pan, zoom and rotate on the notebook page.')
   }catch(e){say(e.message||'Unable to insert live map.')}
  }
- if(live&&existing)startInline(existing);else dialog.showModal();
+ if(live&&existing)startInline(existing);else dialog.showModal();if(window.P4FGeoTerrain)loadStates();if(savedScene&&window.P4FGeoTerrain)openTerrain(selectedPlace,savedScene);else if(existing&&state.terrain&&selectedPlace&&window.P4FGeoTerrain)openTerrain(selectedPlace);
  (async()=>{try{
   const lib=await renderer();if(!current())return;let style=MAP_STYLE,localStyle=false;try{const r=await fetch(MAP_STYLE,{signal:AbortSignal.timeout(11000)});if(!r.ok)throw Error('Basemap unavailable');const json=await r.json();if(json.version!==8)throw Error('Bad style');style=json}catch{style=LOCAL_STYLE();localStyle=true;if(state.mode==='map'){state.mode='relief';mode.value='relief'}}if(!current())return;const map=new lib.Map({container:mapEl,style,center:state.center,zoom:state.zoom,pitch:state.terrain?state.pitch:0,bearing:state.bearing,maxPitch:75,maxZoom:16,attributionControl:true,canvasContextAttributes:{preserveDrawingBuffer:true},maxTileCacheSize:128});session.map=map;
   map.addControl(new lib.NavigationControl({visualizePitch:true}),'top-right');map.addControl(new lib.ScaleControl({maxWidth:100,unit:'metric'}),'bottom-left');
   map.on('error',e=>{if(!current()||errorOnce)return;errorOnce=true;retry.hidden=false;say(ready?'Some free map tiles could not load. Try another view or retry the connection.':'The public map service could not load. Retry or open the offline maps.')});
   map.on('load',()=>{
-   if(!current())return;try{ready=true;setupLayers();setControls();setTerrain(state.terrain,false);if(state.terrain)map.jumpTo({pitch:state.pitch||60,bearing:state.bearing});baseData();applyLabels();refreshOverlays();loadStates();if(state.contours)toggleContours(true);
+   if(!current())return;try{ready=true;setupLayers();setControls();setTerrain(sceneActive()?false:state.terrain,false);if(sceneActive()){terrainBtn.setAttribute('aria-pressed','true');mapBtn.setAttribute('aria-pressed','false')}if(state.terrain)map.jumpTo({pitch:state.pitch||60,bearing:state.bearing});baseData();applyLabels();refreshOverlays();loadStates();if(state.contours)toggleContours(true);
    if(selectedPlace){placeCard(selectedPlace);loadMountain(selectedPlace,false)}
    map.on('click',mapClick);map.on('moveend',()=>{if(state.contours)sayContour();queueLiveSave()});map.on('idle',()=>{if(session.inline&&session.previewPending)queueLiveSave()});const interrupt=()=>{if(orbitBtn.textContent==='Stop rotation'||flyBtn.textContent==='Stop flyover')stopMotion()};map.on('dragstart',interrupt);map.on('rotatestart',e=>{if(e.originalEvent)interrupt()});map.on('zoomstart',e=>{if(e.originalEvent)interrupt()});
-   map.resize();syncLiveControls();say(localStyle?'Street basemap unavailable. The free DEM, contours and geographic polygons remain available.':'Choose India → state → district, or search for Aravalli Hills. All map data uses free public services.');}catch(e){ready=false;setControls();retry.hidden=false;say('Map setup failed. Retry or use offline classroom maps.')}
+   map.resize();syncLiveControls();if(!sceneActive())say(localStyle?'Street basemap unavailable. The free DEM, contours and geographic polygons remain available.':'Choose India → state → district, or search for Aravalli Hills. All map data uses free public services.');}catch(e){ready=false;setControls();retry.hidden=false;say('Map setup failed. Retry or use offline classroom maps.')}
   });setTimeout(()=>{if(current()&&!ready){retry.hidden=false;say('Map loading is taking longer than expected. Use retry or offline classroom maps.')}},18000)
  }catch(e){if(current()){retry.hidden=false;say(e.message||'WebGL map unavailable. Use offline classroom maps.')}}})();
 }
