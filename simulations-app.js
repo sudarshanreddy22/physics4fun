@@ -71,7 +71,7 @@ function remoteState(){
  if(current.three)actions.push({key:'3d',label:mode3d?'Switch to 2D':'Switch to 3D',active:mode3d});
  if(!mode3d)actions.push({key:'labels',label:labels?'Hide labels':'Show labels',active:labels},{key:'style',label:realistic?'Diagram':'Realistic',active:realistic});
  if(mode3d)actions.push({key:'resetView',label:'Reset view'});
- return {...base,parameters,actions,rotation:mode3d?{yaw:Math.round(wrapYaw(degrees(camera.yaw))),pitch:Math.round(degrees(camera.pitch))}:null,results:current.read(values,elapsed).map(([k,v])=>[String(k),String(v)])};
+ return {...base,parameters,actions,rotation:mode3d?{yaw:Math.round(wrapYaw(degrees(camera.yaw))),pitch:Math.round(degrees(camera.pitch))}:null,results:current.read(values,elapsed).map(([k,v])=>({label:String(k),value:String(v)}))};
 }
 function applyRemote(cmd){
  if(authState.status!=='allowed'||!Auth.remoteContext()?.host||els.lab.hidden)return;
