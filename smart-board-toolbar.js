@@ -32,9 +32,9 @@ function dockButton(b,label,icon,into){
 }
 const pen=dockButton(findByKey('pen'),'Write','pen',writing);
 // Keep both nibs next to Write, rather than separating them from the writing tools.
-writing.append(dock.presets);
-dockButton(findByKey('highlight'),'Marker','highlight',writing);
-const eraserControl=el('div','sb-eraser-control');writing.append(eraserControl);
+writing.append(dock.presets,writingDock);
+const marker=findByKey('highlight');if(marker)parking.append(marker);
+const eraserControl=el('div','sb-eraser-control');selection.append(eraserControl);
 const brush=dockButton(findByKey('areaerase'),'Erase','erase',eraserControl);
 const eraserSettings=el('button','sb-eraser-arrow');eraserSettings.type='button';eraserSettings.title='Eraser settings';eraserSettings.setAttribute('aria-label','Eraser settings');eraserSettings.innerHTML=icons.svg('chevronDown');eraserControl.append(eraserSettings);
 const eraserPanel=dock.popover('studio-eraser-panel','Eraser settings',eraserSettings);
@@ -45,25 +45,25 @@ const modeButtons={};
 function setEraserMode(mode){
  eraserMode=mode;for(const [key,b] of Object.entries(modeButtons)){const selected=key===mode;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))}
  const adjustable=mode==='areaerase';slider.disabled=!adjustable;minus.disabled=!adjustable||window.P4FBoardEraser.size<=8;plus.disabled=!adjustable||window.P4FBoardEraser.size>=120;eraserSizeRow.classList.toggle('sb-size-disabled',!adjustable);
- brush.title='Erase · '+({areaerase:'Brush',erase:'Whole object',lasso:'Selected area'})[mode];brush.setAttribute('aria-label',brush.title);
+ brush.title='Erase · '+({areaerase:'Brush',erase:'Whole object',lasso:'Select & erase'})[mode];brush.setAttribute('aria-label',brush.title);
 }
-function modeButton(mode,label,icon,b=el('button','')){b.type='button';b.title=label;b.setAttribute('aria-label',label);b.dataset.toolCaption=label;icons.render(b,icon);b.classList.add('sb-eraser-mode');b.onclick=()=>{setEraserMode(mode);choose(mode)};eraseModes.append(b);modeButtons[mode]=b;return b}
+function modeButton(mode,label,icon,b=el('button','')){b.type='button';b.title=label;b.setAttribute('aria-label',label);b.dataset.toolCaption=label;icons.render(b,icon);b.classList.add('sb-eraser-mode');b.onclick=()=>{setEraserMode(mode);choose(mode);window.P4FBoardAreaSelection.setEraseOnSelect?.(mode==='lasso')};eraseModes.append(b);modeButtons[mode]=b;return b}
 const brushMode=modeButton('areaerase','Brush','erase');
 const objectErase=findByKey('erase');modeButton('erase','Whole object','objTrash',objectErase||undefined);
-const selectAreaMode=modeButton('lasso','Select area','lasso');
+const selectAreaMode=modeButton('lasso','Select & erase','lasso');
 const sizeLabel=el('span','sb-eraser-label','Brush size');
 const eraserSizeRow=el('div','studioEraserSizeRow'),minus=el('button','', '−'),plus=el('button','', '+'),slider=el('input',''),value=el('output','studioEraserValue');
 minus.type=plus.type='button';minus.setAttribute('aria-label','Decrease eraser size');plus.setAttribute('aria-label','Increase eraser size');slider.type='range';slider.min='8';slider.max='120';slider.step='2';slider.setAttribute('aria-label','Eraser diameter in pixels');eraserSizeRow.append(minus,slider,plus,value);eraserPanel.content.append(sizeLabel,eraserSizeRow);
 function size(valuePx){const n=window.P4FBoardEraser.setSize(valuePx);slider.value=String(n);value.textContent=n+' px';minus.disabled=eraserMode!=='areaerase'||n<=8;plus.disabled=eraserMode!=='areaerase'||n>=120}
 slider.oninput=()=>size(slider.value);minus.onclick=()=>size(window.P4FBoardEraser.size-4);plus.onclick=()=>size(window.P4FBoardEraser.size+4);size(window.P4FBoardEraser.size);setEraserMode(eraserMode);
-brush.onclick=()=>{choose(eraserMode);dock.closePanel()};
-const selectionBtn=dockButton(findByKey('lasso'),'Select area','lasso',selection);
+brush.onclick=()=>{if(eraserMode==='lasso'&&window.P4FBoardAreaSelection.hasSelection){window.P4FBoardAreaSelection.deleteButton.click();return}choose(eraserMode);window.P4FBoardAreaSelection.setEraseOnSelect?.(eraserMode==='lasso');dock.closePanel()};
+const selectionBtn=dockButton(findByKey('lasso'),'Select area','lasso',selection);selection.prepend(selectionBtn);
 const deleteSelected=window.P4FBoardAreaSelection.deleteButton;dockButton(deleteSelected,'Delete area','objTrash',selection);
-dockButton(findByKey('select'),'Select','select',selection);dockButton(findByKey('pan'),'Move','pan',selection);
+const objectSelect=dockButton(findByKey('select'),'Select','select',selection);selection.prepend(objectSelect);const pan=dockButton(findByKey('pan'),'Move','pan',selection);
 dockButton(findByKey('undo'),'Undo','undo',history);dockButton(findByKey('redo'),'Redo','redo',history);
 dockButton(findByKey('save'),'Save','save',history);
 const full=findByKey('full');if(full){dockButton(full,'Full screen','full',pagebar);full.classList.add('studioDockTool','sb-fullscreen');document.addEventListener('fullscreenchange',()=>{const active=!!document.fullscreenElement;full.title=active?'Exit full screen':'Full screen';full.setAttribute('aria-label',full.title);full.setAttribute('aria-pressed',String(active));full.classList.toggle('active',active);full.querySelector('.sb-tool-caption').textContent=active?'Exit full':'Full screen'})}
-for(const [id,label,icon] of [['prev','Previous','pageUp'],['next','Next','pageDown'],['add','Add page','add']]){const b=$(id);b.title=label;b.dataset.toolCaption=label;icons.render(b,icon);b.classList.add('sb-dock-button')}
+for(const [id,label,icon] of [['prev','Previous','prev'],['next','Next','next'],['add','Add page','add']]){const b=$(id);b.title=label;b.dataset.toolCaption=label;icons.render(b,icon);b.classList.add('sb-dock-button')}
 const quickKeys=[['shapes','Shapes']];
 for(const [k,label] of quickKeys){const b=findByKey(k);if(b){mark(b,label);quick.append(b)}}
 const groups=[
@@ -86,7 +86,7 @@ for(const group of groups){
 }
 // The file-library alias is kept for compatibility; Notes now lives in the left toolbar.
 const saved=findByKey('saved');if(saved)parking.append(saved);
-const exit=findByKey('close');if(exit){exit.title='Return to AI Studio';exit.setAttribute('aria-label',exit.title);exit.dataset.iconKey='exit';mark(exit,'Exit');exit.classList.add('sb-toolbar-exit');categories.append(exit)}
+const exit=findByKey('close');if(exit){exit.title='Return to AI Studio';exit.setAttribute('aria-label',exit.title);exit.dataset.iconKey='exit';dockButton(exit,'Exit','exit',footer);exit.classList.add('sb-toolbar-exit')}
 // Keep every original command available, even if a future feature adds an unmapped tool.
 const leftovers=controls.filter(b=>!used.has(b));
 const editGroup=records.find(g=>g.name==='Edit');
@@ -105,7 +105,7 @@ const priorChoose=choose;
 function activeGroup(){for(const g of records)g.trigger.classList.toggle('sb-has-active',!!g.grid.querySelector('button.active:not([hidden])'))}
 let uiSignature='';
 function refreshDock(){
- const stamp=[tool,eraserMode,board.id,board.index,board.pages.length,p()?.bg,undo.length,redo.length].join('|');
+ const stamp=[tool,eraserMode,board.id,board.index,board.pages.length,p()?.bg,p()?.pattern,board.backgroundImageScope,!!board.backgroundImage,undo.length,redo.length].join('|');
  if(stamp===uiSignature)return;uiSignature=stamp;
  for(const b of dockControls){if(!b.dataset.tool||['undo','redo'].includes(b.dataset.tool))continue;const active=b===brush?(tool==='areaerase'||tool==='erase'||tool==='lasso'&&eraserMode==='lasso'):b.dataset.tool===tool;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}
  const undoButton=dockControls.find(b=>b.dataset.tool==='undo'),redoButton=dockControls.find(b=>b.dataset.tool==='redo');if(undoButton)undoButton.disabled=!undo.length;if(redoButton)redoButton.disabled=!redo.length;

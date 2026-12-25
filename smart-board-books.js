@@ -16,7 +16,7 @@ function applyBooks(value){const list=Array.isArray(value)?value.map(normalizeBo
 function storeLibrary(){try{localStorage.setItem(libraryKey,JSON.stringify(books))}catch{status('Device storage full — cloud backup pending')}sync?.file('library',{books:clone(books)})}
 function track(action,b=board){if(ready&&sync&&validBoard(b))return sync.activity(C.activity(b,books,action));return Promise.resolve()}
 function last(){try{localStorage.setItem(lastKey,board.id)}catch{}}
-function summary(){return {id:board.id,name:$('name').value.trim()||board.name,bookId:board.bookId,subjectId:board.subjectId,index:board.index,pages:board.pages.map(page=>({title:page.title,bg:page.bg,itemCount:page.items.length,lastItemType:page.items.at(-1)?.type}))}}
+function summary(){return {id:board.id,name:$('name').value.trim()||board.name,backgroundImageScope:board.backgroundImageScope,backgroundImageTag:board.backgroundImage?.length,bookId:board.bookId,subjectId:board.subjectId,index:board.index,pages:board.pages.map(page=>({title:page.title,bg:page.bg,pattern:page.pattern,itemCount:page.items.length,lastItemType:page.items.at(-1)?.type}))}}
 const header=document.querySelector('header'),identity=header.querySelector('.boardIdentity')||header;
 const bookButton=btn(identity,'Notes',()=>setPanelOpen(panel.hidden),'sb-books-launch');bookButton.id='sb-books';bookButton.title='Organize notes';bookButton.setAttribute('aria-controls','sb-notes');bookButton.setAttribute('aria-expanded','false');
 const syncState=make('span','','Connecting…');syncState.id='sb-sync';syncState.setAttribute('role','status');header.append(syncState);
@@ -86,7 +86,7 @@ function recycleChapter(b){
  },'Recycle')
 }
 function pageActions(current,root){
- btn(root,'+ Page',()=>{snapshot();board.pages.push(C.newPage('Page '+(board.pages.length+1),p().bg));board.index=board.pages.length-1;change();track('Create page');renderNotes()},'sb-primary');
+ btn(root,'+ Page',()=>{snapshot();board.pages.push(C.newPage('Page '+(board.pages.length+1),p().bg,p().pattern));board.index=board.pages.length-1;change();track('Create page');renderNotes()},'sb-primary');
  btn(root,'Rename',()=>inlineName('Rename page',C.pageName(p(),board.index),name=>{snapshot();p().title=name;change()}));
  btn(root,'Duplicate',()=>{snapshot();const copy=clone(p());copy.title=C.pageName(p(),board.index)+' copy';board.pages.splice(board.index+1,0,copy);board.index++;change();track('Duplicate page');renderNotes()});
  btn(root,'Delete',()=>inlineCheck('Delete page?','Use Undo to restore it during this session.',()=>{if(board.pages.length<=1)return false;snapshot();board.pages.splice(board.index,1);board.index=Math.min(board.index,board.pages.length-1);change();return true})).disabled=board.pages.length<=1;
@@ -108,7 +108,7 @@ function templatePage(){
  const core=window.P4FBoardInnovationCore;if(!core)return;
  editorForm('Add lesson template',form=>{const select=selectList(Object.keys(core.templates).map(name=>({id:name,name})),'Lesson outline','Template');formField(form,'Template',select);return select},()=>{
  const name=editor.querySelector('select').value;const headings=core.templates[name];if(!headings)return 'Choose a template';
- snapshot();const pg=C.newPage(name,p().bg),ink=['Black','Green'].includes(pg.bg)?'#ffffff':'#30244b';const left=(Math.max(85,c.clientWidth*.16)-ox)/zoom,top=(Math.max(110,c.clientHeight*.19)-oy)/zoom;
+ snapshot();const pg=C.newPage(name,p().bg,p().pattern),ink=['Black','Green'].includes(pg.bg)?'#ffffff':'#30244b';const left=(Math.max(85,c.clientWidth*.16)-ox)/zoom,top=(Math.max(110,c.clientHeight*.19)-oy)/zoom;
  pg.items=headings.map((text,i)=>({type:'text',points:[{x:left,y:top+i*55/zoom}],text:text+' :',width:4/zoom,color:ink,layer:'text'}));board.pages.splice(board.index+1,0,pg);board.index++;change();track('Insert lesson template')
  },'Add page')
 }
@@ -208,7 +208,7 @@ change=function(){
  const inkCommit=window.P4FBoardInk?.isCommitting();
  // An append cannot change chapter structure. Update only this page's cheap activity
  // metadata instead of traversing every page in the notebook on each pen release.
- let now;if(inkCommit&&before?.id===board.id&&before.index===board.index&&before.pages.length===board.pages.length){const page=p();now={...before,pages:before.pages.slice()};now.pages[board.index]={title:page.title,bg:page.bg,itemCount:page.items.length,lastItemType:page.items.at(-1)?.type}}else now=summary();
+ let now;if(inkCommit&&before?.id===board.id&&before.index===board.index&&before.pages.length===board.pages.length){const page=p();now={...before,pages:before.pages.slice()};now.pages[board.index]={title:page.title,bg:page.bg,pattern:page.pattern,itemCount:page.items.length,lastItemType:page.items.at(-1)?.type}}else now=summary();
  track(C.difference(before,now,tool));lastState=now;if(!inkCommit){refreshTitle();last();refreshNotes()}
 };
 const originalRestore=restore;restore=function(from,to){if(from.length){track(from===undo?'Undo':'Redo');originalRestore(from,to)}};
@@ -220,7 +220,7 @@ $('saved').onclick=()=>{if(!panel.hidden&&!trash)setPanelOpen(false);else openAc
 $('edit').onclick=()=>{openActiveNotes();renameChapter(board)};
 $('saveas').onclick=()=>{openActiveNotes();inlineName('Save chapter copy',board.name+' copy',name=>{save();const copy=clone(board);copy.id=crypto.randomUUID();copy.name=name;delete copy.deletedAt;activate(copy)})};
 for(const b of document.querySelectorAll('button')){if(b.title==='Recycle bin'||b.getAttribute('aria-label')==='Recycle bin'){b.onclick=()=>{trash=true;setPanelOpen(true)}}if(b.title==='Page tools'||b.getAttribute('aria-label')==='Page tools'){b.onclick=openActiveNotes}}
-$('add').onclick=()=>{snapshot();board.pages.push(C.newPage('Page '+(board.pages.length+1),p().bg));board.index=board.pages.length-1;change()};
+$('add').onclick=()=>{snapshot();board.pages.push(C.newPage('Page '+(board.pages.length+1),p().bg,p().pattern));board.index=board.pages.length-1;change()};
 $('close').onclick=async()=>{save();await track('Close Smart Board');sync?.drain();await Promise.race([window.P4FBoardCloud?.stop().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);location.assign((role==='admin'?'admin.html':'teacher.html')+'#aiStudio')};
 // Record tool/control activation without collecting typed text, pointer coordinates,
 // student names, or the private notes themselves. Canvas content is recorded on commit.
@@ -263,10 +263,11 @@ async function initialize(){
   let initial=chapterOf(id)||Object.values(boards).filter(b=>!b.deletedAt).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   if(!initial){const book=bookOf('class-6')||books[0],general=C.proposals(book,syllabus)[0];initial=newChapter(book,general.name,general)}
   for(const b of Object.values(boards)){if(!b.bookId||!bookOf(b.bookId)){b.bookId='loose';b.grade=''}ensureFolder(b)}
-  ready=true;load(initial);save();document.documentElement.classList.add('sb-authorized');gate.hidden=true;sync?.drain();track('Open Smart Board');if(desktop.matches)setPanelOpen(true);
+  ready=true;load(initial);save();document.documentElement.classList.add('sb-authorized');gate.hidden=true;sync?.drain();track('Open Smart Board');setPanelOpen(false);
   service.authSDK.onAuthStateChanged(service.auth,x=>{if(x?.uid!==uid){ready=false;panel.hidden=true;document.body.classList.remove('sb-notes-open');sync?.stop();boards={};deny('Your session has ended. Sign in again to continue.')}});
  }catch(e){deny(e.code==='permission-denied'?'Your account cannot access Smart Board.':'Could not open Smart Board. Check your connection and sign in again.');console.warn('Smart Board access',e)}
 }
 initialize();
 })();
+
 

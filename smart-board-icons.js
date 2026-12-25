@@ -15,9 +15,9 @@ const monitor=rect(2.5,3,19,14)+path('M9 17l-1 4h8l-1-4 M6 21h12');
 const layer=path('M12 3 22 9l-10 6L2 9z M2 13l10 6 10-6 M2 17l10 6 10-6');
 const zoom=s=>circle(10,10,6.5)+path('m15 15 6 6 M7 10h6'+(s?' M10 7v6':''));
 const g={
- pen:path('m4 16 12-12 4 4L8 20l-5 1z M14 6l4 4 M4 16l4 4'),
+ pen:path('m4 16 12-12a2 2 0 0 1 3 0l1 1a2 2 0 0 1 0 3L8 20l-5 1z M13 7l4 4 M4 16l4 4')+path('M12 21h9'),
  highlight:path('m5 13 9-9 6 6-9 9z M7 15l4 4-5 1-2-2z M3 22h15'),
- erase:path('m4 12 9-9 8 8-9 9H8l-4-4a2 2 0 0 1 0-4z M8 8l8 8 M12 20h9'),
+ erase:path('m4 12 8-8a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-7 7H8l-4-4a3 3 0 0 1 0-4z M8 8l9 9 M12 20h9'),
  areaerase:path('M3 8V3h5 M16 3h5v5 M21 16v5h-5 M8 21H3v-5 m4-3 5-5 5 5-5 5z'),
  select:path('M4 3v17l5-5 4 7 3-2-4-7h8z'),
  lasso:path('M5 17c-4-2-3-9 2-12s13-2 14 4-6 9-11 7c-6-2-1-6 1-3s-2 8-6 9'),
@@ -51,7 +51,7 @@ const g={
  close:path('M5 5l14 14 M19 5 5 19'),
  exit:path('M11 3H4v18h7 M9 12h13 M17 7l5 5-5 5'),
  add:doc+path('M9 15h6m-3-3v6'),
- prev:path('m15 5-7 7 7 7'),next:path('m9 5 7 7-7 7'),pageUp:path('m5 15 7-7 7 7'),pageDown:path('m5 9 7 7 7-7'),
+ prev:path('m15 5-7 7 7 7'),next:path('m9 5 7 7-7 7'),pageUp:path('m15 5-7 7 7 7'),pageDown:path('m9 5 7 7-7 7'),
  zoomin:zoom(true),zoomout:zoom(false),
  palette:path('M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.4-3.4 2 2 0 0 1 1.4-3.4H18a3 3 0 0 0 3-3c0-4.4-4-8.2-9-8.2z')+circle(7,10,1)+circle(10,6.7,1)+circle(15,7,1)+circle(17.5,11,1),
  settings:path('M10 2h4l.8 3.1 2.1.9 2.8-1.6 2 3.5-2.2 2.3v2.6l2.2 2.3-2 3.5-2.8-1.6-2.1.9L14 21h-4l-.8-3.1-2.1-.9-2.8 1.6-2-3.5 2.2-2.3v-2.6L2.3 7.9l2-3.5L7.1 6l2.1-.9z')+circle(12,11.5,3.5),

@@ -23,7 +23,7 @@ function curriculumSubject(name,curriculum,grade){
  return 'physics';
 }
 const subjectOf=(book,id)=>book?.subjects?.find(s=>s.id===id);
-const newPage=(title='Page 1',bg='Black')=>({title:clean(title)||'Page 1',bg,items:[]});
+const newPage=(title='Page 1',bg='Black',pattern)=>({title:clean(title)||'Page 1',bg,...(pattern?{pattern}:{}),items:[]});
 function chapter(id,book,name,curriculum='',folder){
  const subjectId=folder?.id||curriculumSubject(name,curriculum,book.grade),subjectName=folder?.name||subjectOf(book,subjectId)?.name||defaultSubjects(book.grade).find(s=>s.id===subjectId)?.name||'General';
  return {id,bookId:book.id,grade:book.grade||'',curriculum:clean(curriculum,80),subjectId,subjectName,name:clean(name)||'Untitled chapter',index:0,pages:[newPage()]};
@@ -56,7 +56,7 @@ function difference(before,after,tool){
  if(before.index!==after.index)return 'Open page';
  const a=before.pages[before.index],b=after.pages[after.index];
  if(a.title!==b.title)return 'Rename page';
- if(a.bg!==b.bg)return 'Change background';
+ if(a.bg!==b.bg||a.pattern!==b.pattern||before.backgroundImageScope!==after.backgroundImageScope||before.backgroundImageTag!==after.backgroundImageTag)return 'Change background';
  const ac=a.itemCount??a.items?.length??0,bc=b.itemCount??b.items?.length??0;
  if(ac!==bc){
   if(!bc)return 'Clear page';
@@ -69,3 +69,4 @@ function difference(before,after,tool){
 const api={defaults,defaultSubjects,normalizeSubjects,curriculumSubject,subjectOf,boardSubject,clean,newPage,chapter,proposals,pageName,splitPayload,joinPayload,activity,difference};
 if(typeof module==='object'&&module.exports)module.exports=api;else g.P4FBoardBooksCore=api;
 })(typeof window==='object'?window:globalThis);
+

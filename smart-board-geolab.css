@@ -121,3 +121,21 @@ dialog.geo-dialog[open]{display:flex;flex-direction:column}
 /* Preserve MapLibre's layout while the independent 3D canvas is in front. */
 .geo-surface .geo-map[hidden]{display:block!important;visibility:hidden;pointer-events:none}
 .geo-terrain-canvas{transition:opacity .13s ease}
+
+
+/* Keep the essential view controls together and devote space to geography. */
+body.sb-studio-layout dialog.geo-dialog{width:min(1380px,calc(100vw - 16px));height:calc(100dvh - 16px);max-height:calc(100dvh - 16px)}
+.geo-top{gap:6px;align-items:center}
+.geo-top .geo-search{flex:1;min-width:180px}
+.geo-top .geo-view-tab{min-width:72px;flex:none;background:#f4efff;border-color:transparent}
+.geo-top .geo-view-tab[aria-pressed=true]{background:#6d28d9!important;border-color:#6d28d9!important;color:white!important}
+.geo-top>button:not(.geo-view-tab){background:#fff}
+.geo-surface{min-height:180px}
+.geo-surface .geo-map canvas,.geo-surface .geo-terrain-canvas{display:block;max-width:none;max-height:none}
+.geo-surface .geo-terrain:not([hidden]){display:block!important;z-index:2}
+.geo-surface .geo-map[hidden]{visibility:hidden!important;pointer-events:none}
+.geo-info{max-height:82px}
+.geo-info .geo-place-info{gap:5px;align-items:center}
+.geo-footer{gap:5px}
+.geo-advanced[open] .geo-tools{max-height:95px;overflow:auto}
+@media(max-width:700px){.geo-top .geo-search{flex-basis:100%}.geo-top .geo-view-tab{flex:1;min-width:0}.geo-top>button{flex:0 1 auto}.geo-info{max-height:70px}.geo-advanced[open] .geo-tools{max-height:72px}.geo-surface{min-height:125px}}

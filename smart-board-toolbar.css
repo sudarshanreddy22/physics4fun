@@ -314,3 +314,32 @@ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl{ba
 body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl:has(.studioPreset.active){background:#f4edff;border-color:#8750d6;box-shadow:none}
 body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl .studioPreset.active{background:#e9dcff!important}
 @media(max-width:700px){body.sb-compact-tools .studioRail{max-height:calc(100dvh - 6px)}body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .presetNib svg{width:22px;height:22px}}
+
+/* Attached, movable rail and compact classroom dock. */
+body.sb-compact-tools .studioRailFrame{position:fixed;z-index:6;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:0}
+body.sb-compact-tools .studioRailFrame .studioRail{position:relative;left:auto;top:auto;bottom:auto!important;align-self:center;margin:0;border-radius:0 12px 12px 0;border-left:0;overflow-y:auto;min-height:0;max-height:calc(100dvh - 85px);padding:4px}
+body.sb-compact-tools.studioRailHidden .studioRailFrame .studioRail{display:none;transform:none}
+body.sb-compact-tools .studioRailFrame .studioCollapse{position:relative;left:auto;top:auto;transform:none;width:29px;height:54px;margin:0 0 0 -1px;border:1px solid #cdb8ef;border-left:0;border-radius:0 12px 12px 0;background:#6d28d9!important;color:#fff;box-shadow:2px 2px 9px #2f126b33}
+body.sb-compact-tools .studioRailFrame .studioCollapse.sb-handle-dragging{background:#4c1d95!important}
+body.sb-compact-tools .sb-tool-drawer{top:clamp(8px,var(--rail-drawer-top,8px),calc(100dvh - 240px));left:calc(var(--studio-rail) + 34px);max-width:calc(100vw - var(--studio-rail) - 42px);max-height:calc(100dvh - 90px)}
+body.sb-compact-tools .studioRail .sb-labelled-tool svg{stroke-width:2.05}
+body.sb-compact-tools footer.sb-primary-dock{align-items:center;gap:3px}
+body.sb-compact-tools footer.sb-primary-dock > .sb-toolbar-exit{display:flex!important;flex-direction:column;align-items:center;justify-content:center;height:40px!important;min-height:40px!important;width:40px!important;min-width:40px!important;flex:none!important;gap:2px;color:#6d28d9!important;border:0!important;border-left:1px solid #e7dcfa!important;border-radius:7px;background:#fff!important}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioWritingDock{padding:0;border:0;gap:0}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioZoomToggle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.studioZoomToggle svg{width:21px;height:21px}
+.studioZoomRange{width:100%!important;padding:0!important;accent-color:#6d28d9}
+.sb-paper-label{font-size:11px;color:#58329a;display:block;margin:6px 0 3px}
+.studioPatternGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+.studioPatternGrid .studioBgChoice{min-width:0;padding:4px 2px;font-size:9px}
+:is(.studioBgSwatch,.studioBgSample)[data-pattern=Graph]{background-image:linear-gradient(#af9dc6a0 1px,transparent 1px),linear-gradient(90deg,#af9dc6a0 1px,transparent 1px),linear-gradient(#d9d0e9a0 1px,transparent 1px),linear-gradient(90deg,#d9d0e9a0 1px,transparent 1px);background-size:15px 15px,15px 15px,5px 5px,5px 5px}
+.sb-background-image{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.sb-background-image button,.sb-background-image select{font-size:11px;min-height:32px;padding:4px 6px}
+.sb-background-image small{flex-basis:100%;color:#6d5c88;font-size:11px}
+.sb-inline-text{position:fixed;z-index:11;width:min(330px,calc(100vw - 16px));padding:7px;background:white;border:1px solid #9873da;border-radius:10px;box-shadow:0 5px 20px #25114838;display:grid;gap:6px}
+.sb-inline-text textarea{width:100%;resize:vertical;min-height:64px;padding:8px;border:1px solid #d6c7f0;border-radius:6px;font:16px system-ui;color:#39245c;background:#faf7ff}
+.sb-inline-text>div{display:flex;justify-content:flex-end;gap:5px}
+.sb-inline-text button[type=submit]{background:#6d28d9;color:white}
+.sb-inline-text button:disabled{opacity:.45}
+.next-focus .studioRailFrame{display:none!important}
+@media print{.studioRailFrame,.sb-inline-text{display:none!important}}

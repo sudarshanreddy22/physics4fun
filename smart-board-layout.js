@@ -29,21 +29,23 @@
   choose=function(t){oldChoose(t);for(const b of toolButtons)b.classList.toggle('active',b.dataset.tool===t)};
   choose(tool);
   // Drag the glass handle vertically without accidentally opening/closing the rail.
-  const core=window.P4FBoardDockCore,handleKey='p4f-board-toolbar-handle-v1';
+  const core=window.P4FBoardDockCore,handleKey='p4f-board-toolbar-handle-v2';
+  const railFrame=make('div','studioRailFrame');rail.before(railFrame);railFrame.append(rail);body.classList.add('studioRailHidden');rail.id='studio-teaching-rail';
   let handlePosition=.5,handleDrag=null,suppressHandleClick=false;
   try{const value=localStorage.getItem(handleKey);if(value!==null&&!isNaN(Number(value)))handlePosition=Math.max(0,Math.min(1,Number(value)))}catch{}
-  const collapse=button(body,'Hide left toolbar',()=>{if(suppressHandleClick){suppressHandleClick=false;return}const hidden=body.classList.toggle('studioRailHidden');collapse.setAttribute('aria-expanded',String(!hidden));setCollapse(hidden);positionHandle()},'studioCollapse');
+  const collapse=button(railFrame,'Show left toolbar',()=>{if(suppressHandleClick){suppressHandleClick=false;return}const hidden=body.classList.toggle('studioRailHidden');collapse.setAttribute('aria-expanded',String(!hidden));setCollapse(hidden);positionHandle()},'studioCollapse');
   function setCollapse(hidden){collapse.innerHTML=window.P4FBoardIcons.svg(hidden?'next':'prev');collapse.title=(hidden?'Show':'Hide')+' left toolbar · drag up or down';collapse.setAttribute('aria-label',collapse.title)}
-  function handleInset(){const rect=footer.getBoundingClientRect();return rect.height&&rect.top>0&&rect.left<collapse.getBoundingClientRect().right?Math.max(0,innerHeight-rect.top+5):0}
-  function positionHandle(){collapse.style.top=core.handleY(handlePosition,innerHeight,collapse.offsetHeight||54,handleInset())+'px'}
-  function moveHandle(y){handlePosition=core.handleFraction(y,innerHeight,collapse.offsetHeight||54,handleInset());positionHandle()}
+  function handleInset(){const r=footer.getBoundingClientRect();return r.height&&r.top>0?Math.max(0,innerHeight-r.top+6):0}
+  function frameHeight(){return Math.max(collapse.offsetHeight||54,body.classList.contains('studioRailHidden')?0:rail.offsetHeight)}
+  function positionHandle(){rail.style.maxHeight=Math.max(54,innerHeight-handleInset()-16)+'px';const y=core.handleY(handlePosition,innerHeight,frameHeight(),handleInset());railFrame.style.top=y+'px';body.style.setProperty('--rail-drawer-top',Math.max(8,y-frameHeight()/2)+'px')}
+  function moveHandle(y){handlePosition=core.handleFraction(y,innerHeight,frameHeight(),handleInset());positionHandle()}
   function saveHandle(){try{localStorage.setItem(handleKey,String(handlePosition))}catch{}}
-  collapse.setAttribute('aria-expanded','true');setCollapse(false);
-  collapse.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;handleDrag={id:e.pointerId,start:e.clientY,offset:e.clientY-(collapse.getBoundingClientRect().top+collapse.offsetHeight/2),moved:false};collapse.setPointerCapture?.(e.pointerId)};
+  collapse.setAttribute('aria-controls',rail.id);collapse.setAttribute('aria-expanded','false');setCollapse(true);if('ResizeObserver' in window)new ResizeObserver(positionHandle).observe(rail);
+  collapse.onpointerdown=e=>{if(e.pointerType==='mouse'&&e.button!==0)return;handleDrag={id:e.pointerId,start:e.clientY,offset:e.clientY-(railFrame.getBoundingClientRect().top+railFrame.offsetHeight/2),moved:false};collapse.setPointerCapture?.(e.pointerId)};
   collapse.onpointermove=e=>{if(handleDrag?.id!==e.pointerId)return;if(!handleDrag.moved&&Math.abs(e.clientY-handleDrag.start)<6)return;handleDrag.moved=true;collapse.classList.add('sb-handle-dragging');moveHandle(e.clientY-handleDrag.offset)};
   function finishHandle(e){if(handleDrag?.id!==e.pointerId)return;if(handleDrag.moved){suppressHandleClick=true;saveHandle();setTimeout(()=>suppressHandleClick=false,350)}handleDrag=null;collapse.classList.remove('sb-handle-dragging')}
   collapse.onpointerup=finishHandle;collapse.onpointercancel=finishHandle;collapse.addEventListener('lostpointercapture',finishHandle);
-  collapse.onkeydown=e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const r=collapse.getBoundingClientRect();moveHandle(r.top+r.height/2+(e.key==='ArrowUp'?-24:24));saveHandle()};
+  collapse.onkeydown=e=>{if(e.key!=='ArrowUp'&&e.key!=='ArrowDown')return;e.preventDefault();const r=railFrame.getBoundingClientRect();moveHandle(r.top+r.height/2+(e.key==='ArrowUp'?-24:24));saveHandle()};
   addEventListener('resize',positionHandle);
   // Compact identity strip, writing palette, and page/zoom controls.
   const colorField=$('color'),widthField=$('width'),bg=$('bg'),swatches=document.querySelector('.swatches');
@@ -75,26 +77,32 @@
     const record={panel,content,heading,trigger};trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',id);trigger.onclick=()=>togglePanel(record);return record
   }
   // Separate controls: board background is independent of either stylus tip.
-  const backgroundColors={White:'#ffffff',Black:'#191919',Green:'#174c38',Grid:'#ffffff',Ruled:'#ffffff',Dots:'#ffffff',Ivory:'#fff5db',Blue:'#e5f1ff'};
+  const paper=window.P4FBoardBackground,backgroundColors=paper.colors;
   const bgToggle=button(row,'Board background',()=>{},'studioDockTool studioBackgroundToggle');
   const bgSwatch=make('span','studioBgSwatch'),bgCaption=make('span','studioDockCaption','Board');bgToggle.replaceChildren(bgSwatch,bgCaption);
-  const background=popover('studio-background-panel','Board background',bgToggle),bgGrid=make('div','studioBackgroundGrid');background.content.append(bgGrid,bg);bg.hidden=true;const openBackground=bgToggle.onclick;bgToggle.onclick=()=>{syncBackground();openBackground()};
+  const background=popover('studio-background-panel','Board background',bgToggle),bgGrid=make('div','studioBackgroundGrid'),patternGrid=make('div','studioBackgroundGrid studioPatternGrid');
+  background.content.append(make('strong','sb-paper-label','Colour'),bgGrid,make('strong','sb-paper-label','Pattern'),patternGrid,bg);bg.hidden=true;const openBackground=bgToggle.onclick;bgToggle.onclick=()=>{syncBackground();openBackground()};
   for(const [name,color] of Object.entries(backgroundColors)){
-    const b=button(bgGrid,name+' background',()=>{setBackground(name);closePanel(true)},'studioBgChoice');b.dataset.background=name;
-    const sample=make('span','studioBgSample');sample.dataset.pattern=name;sample.style.backgroundColor=color;b.replaceChildren(sample,make('span','',name))
+    const b=button(bgGrid,name+' background',()=>setBackground(name),'studioBgChoice');b.dataset.background=name;
+    const sample=make('span','studioBgSample');sample.style.backgroundColor=color;b.replaceChildren(sample,make('span','',name))
   }
-  function setBackground(name){const page=p();if(!page||!Object.hasOwn(backgroundColors,name))return;/* The notebook page, not the transient colour field, is authoritative. */if(page.bg!==name){window.P4FBoardInk?.flush();snapshot();page.bg=name;bg.value=name;change()}syncBackground()}
+  for(const name of paper.patterns){const b=button(patternGrid,name+' pattern',()=>setPattern(name),'studioBgChoice');b.dataset.paperPattern=name;const sample=make('span','studioBgSample');sample.dataset.pattern=name;b.replaceChildren(sample,make('span','',name==='Graph'?'Graph paper':name))}
+  const imageTools=make('div','sb-background-image'),upload=make('input'),scope=make('select'),imageStatus=make('small');upload.type='file';upload.accept='image/png,image/jpeg,image/webp,image/gif';upload.setAttribute('aria-label','Custom background image');for(const [value,label] of [['first','First page only'],['all','All pages']]){const opt=make('option','',label);opt.value=value;scope.append(opt)}scope.setAttribute('aria-label','Apply image to');const uploadBtn=button(imageTools,'Choose image',()=>upload.click());upload.hidden=true;const remove=button(imageTools,'Remove image',()=>{if(!board.backgroundImage)return;snapshot();delete board.backgroundImage;delete board.backgroundImageScope;change();syncBackground()});imageTools.append(scope,upload,imageStatus);background.content.append(make('strong','sb-paper-label','Custom image'),imageTools);
+  scope.onchange=()=>{if(board.backgroundImage){snapshot();board.backgroundImageScope=scope.value;change();syncBackground()}};
+  upload.onchange=async()=>{const f=upload.files[0],source=board;upload.value='';if(!f)return;if(f.size>15e6){imageStatus.textContent='Choose an image under 15 MB';return}const url=URL.createObjectURL(f);try{const im=new Image();im.src=url;await im.decode();if(board!==source)return;const bitmap=document.createElement('canvas'),scale=Math.min(1,1440/Math.max(im.width,im.height));bitmap.width=Math.max(1,Math.round(im.width*scale));bitmap.height=Math.max(1,Math.round(im.height*scale));const g=bitmap.getContext('2d');g.fillStyle=paper.resolve(p()).color;g.fillRect(0,0,bitmap.width,bitmap.height);g.drawImage(im,0,0,bitmap.width,bitmap.height);const src=bitmap.toDataURL('image/jpeg',.78);window.P4FBoardInk?.flush();snapshot();board.backgroundImage=src;board.backgroundImageScope=scope.value;change();syncBackground()}catch{imageStatus.textContent='Image could not be opened'}finally{URL.revokeObjectURL(url)}};
+  function setBackground(name){const page=p();if(!page||!Object.hasOwn(backgroundColors,name))return;const old=paper.resolve(page);if(old.name!==name){window.P4FBoardInk?.flush();snapshot();page.bg=name;page.pattern=old.pattern;const dark=['Black','Green','Slate','Violet'].includes(name),wasDark=['Black','Green','Slate','Violet'].includes(old.name);if(dark!==wasDark){const prior=wasDark?{thin:'#ffffff',thick:'#ffff00'}:{thin:'#251b38',thick:'#6d28d9'},next=dark?{thin:'#ffffff',thick:'#ffff00'}:{thin:'#251b38',thick:'#6d28d9'};for(const k of ['thin','thick'])if(settings[k].color===prior[k])settings[k].color=next[k];updatePresets();persist()}change()}syncBackground()}
+  function setPattern(name){const page=p(),old=paper.resolve(page);if(!paper.patterns.includes(name)||old.pattern===name)return;window.P4FBoardInk?.flush();snapshot();page.bg=old.name;page.pattern=name;change();syncBackground()}
   bg.onchange=()=>setBackground(bg.value);
-  function syncBackground(){const name=Object.hasOwn(backgroundColors,p()?.bg)?p().bg:'Black';bg.value=name;bgSwatch.dataset.pattern=name;bgSwatch.style.backgroundColor=backgroundColors[name]||'#fff';bgToggle.title='Board background · '+name;bgToggle.setAttribute('aria-label',bgToggle.title);for(const b of bgGrid.children){const selected=b.dataset.background===name;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))}}
+  function syncBackground(){const {name,color,pattern}=paper.resolve(p());bg.value=name;bgSwatch.dataset.pattern=pattern;bgSwatch.style.backgroundColor=color;bgToggle.title='Board background · '+name+' · '+pattern;bgToggle.setAttribute('aria-label',bgToggle.title);for(const b of bgGrid.children){const selected=b.dataset.background===name;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected))}for(const b of patternGrid.children){const selected=b.dataset.paperPattern===pattern;b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));b.children[0].style.backgroundColor=color}if(board.backgroundImage){scope.value=board.backgroundImageScope||'first';imageStatus.textContent=scope.value==='all'?'Image on all pages':'Image on first page'}else imageStatus.textContent='No custom image';remove.disabled=!board.backgroundImage}
   // One shared palette panel, opened by the explicitly labelled Thin/Thick colour buttons.
   const paletteAnchor=make('button'),palette=popover('studio-ink-palette','Ink palette',paletteAnchor),paletteTitle=palette.heading;
   swatches.classList.add('studioPaletteSwatches');palette.content.append(swatches);
   const paletteField=(label,control)=>{const l=make('label','studioPaletteField'),name=make('span','',label);l.append(name,control);palette.content.append(l);return l};
   paletteField('Custom colour',colorField);
   const widthGroup=make('div','studioStrokeWidth');widthGroup.append(widthField);paletteField('Thickness',widthGroup);
-  const zoomToggle=button(pagebar,'Zoom options',()=>{},'studioZoomToggle');zoomToggle.textContent='100%';
+  const zoomToggle=button(pagebar,'Zoom options',()=>{},'studioZoomToggle');const zoomIcon=make('span','studioZoomIcon'),zoomCaption=make('span','','100%');zoomIcon.innerHTML=window.P4FBoardIcons.svg('zoomin');zoomToggle.replaceChildren(zoomIcon,zoomCaption);
   const zoomPopup=popover('studio-zoom-panel','Zoom',zoomToggle);zoomPopup.panel.classList.add('studioZoomPopover');
-  const zoomControls=make('div','studioZoomControls');zoomControls.append($('zoomout'),$('reset'),$('zoomin'));zoomPopup.content.append(zoomControls);
+  const zoomControls=make('div','studioZoomControls');zoomControls.append($('zoomout'),$('reset'),$('zoomin'));zoomPopup.content.append(zoomControls);const zoomRange=make('input','studioZoomRange');zoomRange.type='range';zoomRange.min=25;zoomRange.max=600;zoomRange.step=5;zoomRange.value=100;zoomRange.setAttribute('aria-label','Board zoom percentage');zoomRange.oninput=()=>{const q=canvasCenter();zoomAt(Number(zoomRange.value)/100,q.x,q.y)};zoomPopup.content.append(zoomRange);
   const pageIndicator=$('page'),previewToggle=button(pagebar,'Page preview and navigation',()=>{},'studioPagePreview');
   pagebar.insertBefore(previewToggle,pageIndicator);previewToggle.replaceChildren(pageIndicator,make('span','studioDockCaption','Pages'));
   const pagesPanel=popover('studio-page-panel','Pages',previewToggle);pagesPanel.panel.classList.add('studioPagePanel');
@@ -106,8 +114,7 @@
     let x0=0,y0=0,x1=Math.max(1,c.clientWidth),y1=Math.max(1,c.clientHeight);
     for(const i of items){for(const q of i.points){if(!Number.isFinite(q.x)||!Number.isFinite(q.y))continue;x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)}const a=i.points[0];if(i.type==='image'){x1=Math.max(x1,a.x+(i.w||0));y1=Math.max(y1,a.y+(i.h||0))}}
     const scale=Math.min((thumb.width-6)/Math.max(1,x1-x0),(thumb.height-6)/Math.max(1,y1-y0)),dx=(thumb.width-(x1-x0)*scale)/2-x0*scale,dy=(thumb.height-(y1-y0)*scale)/2-y0*scale;
-    g.fillStyle=backgroundColors[page.bg]||'#fff';g.fillRect(0,0,thumb.width,thumb.height);g.save();g.translate(dx,dy);g.scale(scale,scale);
-    if(['Grid','Ruled','Dots'].includes(page.bg)&&scale*24>=3){g.fillStyle='#c3cad8';g.strokeStyle='#d4dbea';g.lineWidth=.5/scale;for(let y=Math.floor(y0/24)*24;y<y1;y+=24){if(page.bg==='Dots'){for(let x=Math.floor(x0/24)*24;x<x1;x+=24)g.fillRect(x,y,1/scale,1/scale)}else{g.beginPath();g.moveTo(x0,y);g.lineTo(x1,y);g.stroke()}}if(page.bg==='Grid')for(let x=Math.floor(x0/24)*24;x<x1;x+=24){g.beginPath();g.moveTo(x,y0);g.lineTo(x,y1);g.stroke()}}
+    const paperState=paper.resolve(page);g.fillStyle=paperState.color;g.fillRect(0,0,thumb.width,thumb.height);const src=paper.imageFor(board,page),im=src&&images.get(src);if(im?.complete&&im.naturalWidth){const f=Math.max(thumb.width/im.naturalWidth,thumb.height/im.naturalHeight);g.drawImage(im,(thumb.width-im.naturalWidth*f)/2,(thumb.height-im.naturalHeight*f)/2,im.naturalWidth*f,im.naturalHeight*f)}g.save();g.translate(dx,dy);g.scale(scale,scale);if(scale*24>=3)paper.paintPattern(g,paperState,x0,y0,x1,y1);
     for(const i of items){const a=i.points[0],b=i.points.at(-1);if(!a||!b||![a.x,a.y,b.x,b.y].every(Number.isFinite))continue;
       g.save();g.strokeStyle=g.fillStyle=i.color||'#583196';g.lineWidth=Math.max(.65/scale,Number(i.width)||2);g.lineCap=g.lineJoin='round';g.globalAlpha=i.type==='highlight'?.3:1;g.beginPath();
       if(i.type==='text'){g.font=Math.max(18,(i.width||4)*5)+'px system-ui';g.fillText(String(i.text||'').slice(0,160),a.x,a.y)}
@@ -130,7 +137,7 @@
   }
   const openPagePreview=previewToggle.onclick;previewToggle.onclick=()=>{if(pagesPanel.panel.hidden)renderPagePreview();openPagePreview()};
   $('reset').setAttribute('aria-label','Reset zoom to 100%');$('reset').title='Reset zoom to 100%';
-  const syncZoom=()=>{const text=$('reset').textContent||'100%';if(zoomToggle.textContent!==text)zoomToggle.textContent=text;zoomToggle.setAttribute('aria-label','Zoom '+text+' · open controls')};
+  const syncZoom=()=>{const text=$('reset').textContent||'100%';if(zoomCaption.textContent!==text)zoomCaption.textContent=text;zoomRange.value=String(Math.round(zoom*100));zoomToggle.setAttribute('aria-label','Zoom '+text+' · open controls')};
   if(typeof MutationObserver==='function')new MutationObserver(syncZoom).observe($('reset'),{childList:true,characterData:true,subtree:true});syncZoom();
   document.addEventListener('pointerdown',e=>{if(openPanel&&!openPanel.panel.contains(e.target)&&!openPanel.trigger.contains(e.target)&&!presets.contains(e.target))closePanel()},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openPanel&&!document.querySelector('dialog[open]')){closePanel(true);e.preventDefault()}});
@@ -191,7 +198,7 @@
   $('zoomin').onclick=()=>{let q=canvasCenter();zoomAt(zoom*1.2,q.x,q.y)};
   $('zoomout').onclick=()=>{let q=canvasCenter();zoomAt(zoom/1.2,q.x,q.y)};
   $('reset').onclick=()=>{zoom=1;ox=0;oy=0;draw()};
-  c.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&tool!=='pan')return;e.preventDefault();zoomAt(zoom*Math.exp(-e.deltaY*.002),e.clientX,e.clientY)},{passive:false});
+  c.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&tool!=='pan'&&openPanel!==zoomPopup)return;e.preventDefault();zoomAt(zoom*Math.exp(-e.deltaY*.002),e.clientX,e.clientY)},{passive:false});
   c.addEventListener('contextmenu',e=>e.preventDefault());
   const coords=e=>{let q=point(e);if(e.pointerType==='pen'&&Number.isFinite(e.pressure)&&e.pressure>0)q.pressure=e.pressure;return q};
   function touchPoint(e){return{x:e.clientX,y:e.clientY}}
@@ -225,5 +232,6 @@
   // Tool icons that were added dynamically by file and object dialogs reuse the new palette.
   draw();
 })();
+
 
 
