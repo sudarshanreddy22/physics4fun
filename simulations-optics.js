@@ -50,7 +50,7 @@ function draw(c,id,p,labels=true,realistic=true){
 }
 function scene3D(id,p){
  const s=solve(id,p),items=[],line=(a,b,color)=>items.push({kind:'line',a,b,color}),map=([x,y])=>[x*.1,y*.1,0],arrow=(a,b,color)=>items.push({kind:'arrow',a:map(a),b:map(b),color});
- line([-4,0,0],[4,0,0],'#8c9bad');arrow([-s.u,0],[-s.u,s.h],'#ffc15e');
+ line([-4,0,0],[4,0,0],'#8c9bad');for(const x of mirror(id)?[-s.f,-2*s.f]:[-p.focus,p.focus])items.push({kind:'sphere',at:[x*.1,0,0],r:.035,color:'#f6d998'});arrow([-s.u,0],[-s.u,s.h],'#ffc15e');
  // Rotatable wireframe of the actual optical surface, plus the meridional ray plane.
  const lens=!mirror(id),sign=converges(id)?1:-1;
  for(let side of lens?[-1,1]:[1])for(let j=1;j<=6;j++){const r=j*.18,x=lens?side*(.12+sign*.22*(1-r*r)): -sign*.30*r*r;for(let i=0;i<48;i++){const pt=k=>[x,r*Math.cos(k*Math.PI/24),r*Math.sin(k*Math.PI/24)];line(pt(i),pt(i+1),lens?'#72cde9':'#aebfce')}}
