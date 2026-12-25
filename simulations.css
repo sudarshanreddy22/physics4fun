@@ -70,3 +70,44 @@ html.lab-open,body.lab-open{height:100%;height:100dvh;overflow:hidden;overscroll
 .visual[data-sim="solar-system"]{background:#07121f url('/simulations-backgrounds.webp') no-repeat 100% 0;background-size:300% 200%}.spatial-legend{position:absolute;left:10px;right:10px;bottom:12px;pointer-events:none;color:#e2edf8;font-size:clamp(10px,1vw,14px);background:#09182ac9;padding:6px 10px;text-align:center;border-radius:8px}
 
 body:not(.lab-open) #fullscreen{display:none}
+
+/* Compact experiment library and persistent left-side, collapsible control rail. */
+#library{max-width:1440px;padding:clamp(10px,2vw,26px);margin:auto}
+#library .catalog{margin:0;padding:0;border:0;background:none;box-shadow:none}
+#library .section-title{margin:8px 0 12px}
+#library .section-title h1{font-size:clamp(19px,2vw,27px);margin:0;letter-spacing:-.035em}
+.library-toolbar{margin-bottom:18px;box-shadow:none;border-radius:12px}
+#library .cards{gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+#library .experiment{border-radius:12px;box-shadow:0 2px 8px #3214540d;overflow:hidden}
+#library .card-copy{padding:10px;gap:7px}
+#library .chapter-results{margin:8px 0;display:flex;flex-wrap:wrap;gap:8px}
+#library .chapter-results .button{white-space:normal;text-align:left}
+#lab .workbench{position:relative;grid-template-columns:clamp(205px,23vw,320px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:8px}
+#lab .controls{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:12px;overflow:auto;overscroll-behavior:contain;padding:12px;border-radius:10px;box-shadow:none}
+#lab .stage{grid-column:2;grid-row:1;border-radius:10px;overflow:hidden;min-width:0}
+#lab .rail-section{flex-shrink:0}
+#lab .parameters{grid-template-columns:1fr;gap:10px}
+#lab .statistics{margin-top:0;padding-top:8px}
+#lab .readouts{grid-template-columns:1fr;gap:5px}
+#lab .action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#lab .action-grid button{min-height:36px;padding:5px 3px;font-size:12px}
+#lab .stage-hint:empty{display:none}
+#lab .rail-toggle{position:absolute;z-index:4;left:calc(clamp(205px,23vw,320px) - 12px);top:50%;transform:translateY(-50%);width:24px;height:48px;border:1px solid #ded2f5;background:#6527b9;color:white;font-size:27px;font-weight:600;border-radius:8px;box-shadow:0 2px 8px #28114b30;line-height:1}
+#lab .rail-closed{grid-template-columns:24px minmax(0,1fr)}
+#lab .rail-closed .controls{display:none}
+#lab .rail-closed .rail-toggle{left:0}
+#lab.native-hidden .workbench{grid-template-columns:minmax(0,1fr)}
+#lab.native-hidden .stage{grid-column:1}
+#lab.native-hidden .rail-toggle{display:none}
+@media(max-width:760px){
+ #library .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #lab .workbench{grid-template-columns:clamp(132px,35vw,205px) minmax(0,1fr);gap:5px}
+ #lab .controls{padding:7px;gap:9px}
+ #lab .rail-toggle{left:calc(clamp(132px,35vw,205px) - 12px)}
+ #lab .rail-closed{grid-template-columns:24px minmax(0,1fr)}
+ #lab .rail-closed .rail-toggle{left:0}
+ #lab .action-grid{grid-template-columns:1fr}
+ #lab .parameter label{font-size:11px;flex-wrap:wrap}
+ #lab .readouts>div{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+ #lab .readouts strong{font-size:12px;white-space:normal}
+}

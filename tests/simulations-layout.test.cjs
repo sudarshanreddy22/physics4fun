@@ -11,7 +11,7 @@ test('every application ID exists once and selected scene keeps controls and rea
 test('full viewport layout has a non-scrolling shell, fixed left rail and portrait adaptation',()=>{
   assert.match(css,/html\.lab-open,body\.lab-open\{[^}]*100dvh[^}]*overflow:hidden/);
   assert.match(css,/\.workbench\{[^}]*grid-template-columns:clamp\(260px,24vw,400px\) minmax\(0,1fr\)/);
-  assert.match(css,/@media\(max-aspect-ratio:1\/1\)\{\.workbench\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(css,/#lab \.workbench\{[^}]*grid-template-columns:clamp\(132px,35vw,205px\) minmax\(0,1fr\)/);assert.match(css,/#lab \.rail-closed \.controls\{display:none\}/);assert.doesNotMatch(html,/class="hero"|id="filters"|Curriculum library/);
   assert.match(app,/classList\.add\('lab-open'\)/);
   assert.match(app,/classList\.remove\('lab-open'\)/);
   assert.match(app,/function launchNative\(id\)\{gate\(/);assert.doesNotMatch(app,/enterLabFullscreen/);assert.match(css,/\.controls\{grid-column:1;grid-row:1\}/);
