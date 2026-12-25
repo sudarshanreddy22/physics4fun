@@ -1,9 +1,68 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#5b21b6"><title>Simulations | Physics4Fun</title><link rel="stylesheet" href="/simulations.css?v=2"></head>
-<body><header class="top"><a class="brand" href="/" aria-label="Physics4Fun home"><span class="logo">⚛</span>Physics<span>4Fun</span></a><span class="divider"></span><strong>Simulations</strong><div class="spacer"></div><button id="libraryBack" class="button quiet" hidden>‹ All experiments</button><button id="fullscreen" class="button quiet" title="Full screen" aria-label="Full screen">⛶ <span>Full screen</span></button><button id="exit" class="button quiet" aria-label="Exit to website">× <span>Exit</span></button></header>
-<main id="library"><section class="hero"><div class="hero-copy"><div class="eyebrow"><span></span> INTERACTIVE PHYSICS LAB</div><h1>Discover physics<br><em>in action.</em></h1><p>Touch, move and experiment. See how the world really works.</p><button class="button primary" id="start">▶ Start exploring</button></div><div class="hero-scene" aria-hidden="true"><canvas id="heroCanvas" width="1000" height="600"></canvas></div></section>
-<section class="catalog"><div class="section-title"><h2>Choose an experiment</h2><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Find an experiment" aria-label="Find an experiment"></label></div><nav class="filters" id="filters" aria-label="Physics chapters"></nav><div id="cards" class="cards"></div><p id="empty" hidden>No matching experiments. Try another search.</p></section>
-<section class="catalog class-library"><div class="section-title"><h2>Chapter library</h2><span class="subtle">Existing curriculum simulations</span></div><div class="school-filters"><label>Board<select id="board"></select></label><label>Class<select id="grade"></select></label><label>Chapter<select id="chapter"></select></label><button class="button primary" id="loadChapter">Open chapter</button></div><div id="chapterResults" class="chapter-results" aria-live="polite"></div></section></main>
-<main id="lab" hidden><div class="lab-head"><button class="button quiet" id="back">‹ Experiments</button><div class="lab-title"><div id="labChapter" class="eyebrow"></div><h1 id="labTitle"></h1></div><button id="teach" class="button quiet" aria-pressed="false">▣ <span>Teach</span></button></div>
-<div class="workbench"><section class="stage" id="stage"><div class="stage-top"><span class="live"><i></i> LIVE EXPERIMENT</span><button id="vision" class="button glass" aria-pressed="true">◉ Labels</button><button id="view3d" class="button glass" hidden aria-pressed="false">◈ 3D</button></div><canvas id="scene" width="1000" height="600" aria-label="Interactive physics scene" tabindex="0"></canvas><canvas id="scene3d" width="1000" height="600" hidden aria-label="Interactive 3D orbit scene" tabindex="0"></canvas><iframe id="legacyFrame" title="Chapter simulation" sandbox="allow-scripts" hidden></iframe><div class="stage-hint" id="hint"></div><div id="readouts" class="readouts" aria-live="off"></div><div class="dock"><button id="play" class="button primary">▶ Play</button><button id="reset" class="button glass">↻ Reset</button><button id="speed" class="button glass" aria-label="Animation speed">1×</button><button id="detailsToggle" class="button glass" aria-expanded="false">⌑ Explore</button></div></section>
-<aside class="controls" id="controls"><div class="control-heading"><h2>Try it!</h2><span>Change the controls and watch.</span></div><div id="params"></div><div class="insight"><span class="insight-icon">✦</span><div><h3>What happens?</h3><p id="explain"></p></div></div><div id="details" hidden><div class="formula"><h3>Physics behind it</h3><p id="formula"></p></div><div class="challenge"><h3>Try a challenge</h3><p id="challenge"></p><button id="reveal" class="button quiet">Reveal answer</button><p id="answer" hidden></p></div></div></aside></div></main>
-<script src="/simulations-catalog.js?v=1"></script><script src="/simulations-core.js?v=1"></script><script src="/simulations-render.js?v=1"></script><script src="/simulations-app.js?v=2"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#5b21b6">
+<title>Simulations | Physics4Fun</title>
+<link rel="stylesheet" href="/simulations.css?v=3">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="Physics4Fun home"><span class="logo">⚛</span>Physics<span>4Fun</span></a>
+  <span class="divider"></span><strong class="library-title">Simulations</strong>
+  <button id="libraryBack" class="top-action" hidden aria-label="Back to experiments" title="Back to experiments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+  <div class="lab-title" id="selectedTitle" hidden><h1 id="labTitle"></h1><div id="labChapter"></div></div>
+  <div class="spacer"></div>
+  <button id="fullscreen" class="top-action" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg><span>Full screen</span></button>
+  <button id="exit" class="top-action" aria-label="Exit to website" title="Exit to website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Exit</span></button>
+</header>
+<main id="library">
+  <section class="hero">
+    <div class="hero-copy"><span class="eyebrow">Interactive physics lab</span><h1>Physics in action.</h1><p>Choose an experiment. Explore. Discover.</p><button class="button primary" id="start">Explore experiments <span aria-hidden="true">→</span></button></div>
+    <div class="hero-art" aria-hidden="true"><div class="hero-photo photo-space"></div><div class="hero-photo photo-light"></div><div class="hero-photo photo-motion"></div></div>
+  </section>
+  <section class="catalog">
+    <div class="section-title"><h2>Experiments</h2><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="search" type="search" placeholder="Search experiments" aria-label="Search experiments"></label></div>
+    <nav class="filters" id="filters" aria-label="Physics chapters"></nav>
+    <div id="cards" class="cards"></div><p id="empty" hidden>No matching experiments. Try another search.</p>
+  </section>
+  <section class="class-library catalog"><div class="section-title"><h2>Chapter library</h2></div><div class="school-filters"><label>Board<select id="board"></select></label><label>Class<select id="grade"></select></label><label>Chapter<select id="chapter"></select></label><button class="button primary" id="loadChapter">Open chapter</button></div><div id="chapterResults" class="chapter-results" aria-live="polite"></div></section>
+</main>
+<main id="lab" hidden>
+  <div class="workbench">
+    <section class="stage" id="stage" aria-label="Experiment area">
+      <div class="visual" id="visual">
+        <canvas id="scene" width="1000" height="600" aria-label="Interactive physics scene" tabindex="0"></canvas>
+        <canvas id="scene3d" width="1000" height="600" hidden aria-label="Interactive 3D orbit scene" tabindex="0"></canvas>
+        <iframe id="legacyFrame" title="Chapter simulation" sandbox="allow-scripts" hidden></iframe>
+      </div>
+      <div class="stage-hint" id="hint" role="status"></div>
+    </section>
+    <aside class="controls" id="controls" aria-label="Simulation controls and results">
+      <div class="rail-section">
+        <h2 class="rail-title">Controls</h2>
+        <div class="action-grid">
+          <button id="play" class="button primary"><span aria-hidden="true">▶</span> Play</button>
+          <button id="reset" class="button secondary"><span aria-hidden="true">↻</span> Reset</button>
+          <button id="speed" class="button secondary" aria-label="Animation speed">1×</button>
+          <button id="vision" class="button secondary" aria-pressed="true">Labels</button>
+          <button id="view3d" class="button secondary" hidden aria-pressed="false">3D</button>
+          <button id="detailsToggle" class="button secondary" aria-haspopup="dialog">ⓘ Learn</button>
+        </div>
+      </div>
+      <div class="rail-section parameters" id="params"></div>
+      <section class="rail-section statistics" aria-label="Live statistics">
+        <h2 class="rail-title">Live results</h2>
+        <div id="readouts" class="readouts" aria-live="off"></div>
+      </section>
+    </aside>
+  </div>
+</main>
+<dialog id="details" class="learn-dialog" aria-labelledby="detailHeading">
+  <header><h2 id="detailHeading">Understand the physics</h2><button class="top-action" id="closeDetails" aria-label="Close explanation">×</button></header>
+  <div class="dialog-content"><h3>What happens?</h3><p id="explain"></p><div class="formula"><h3>Formula</h3><p id="formula"></p></div><div class="challenge"><h3>Try a challenge</h3><p id="challenge"></p><button id="reveal" class="button primary">Reveal answer</button><p id="answer" hidden></p></div></div>
+</dialog>
+<script src="/simulations-catalog.js?v=1"></script><script src="/simulations-core.js?v=1"></script><script src="/simulations-render.js?v=3"></script><script src="/simulations-legacy-layout.js?v=1"></script><script src="/simulations-app.js?v=3"></script>
+</body>
+</html>

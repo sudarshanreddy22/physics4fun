@@ -1,0 +1,32 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..'),read=n=>fs.readFileSync(path.join(root,n),'utf8'),html=read('simulations.html'),css=read('simulations.css'),app=read('simulations-app.js'),render=read('simulations-render.js'),legacy=read('simulations-legacy-layout.js');
+test('every application ID exists once and selected scene keeps controls and readings in right rail',()=>{
+  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const m of app.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);
+  const rail=html.slice(html.indexOf('<aside class="controls"'),html.indexOf('</aside>'));
+  for(const id of ['play','reset','speed','vision','view3d','detailsToggle','params','readouts'])assert.ok(rail.includes('id="'+id+'"'),id);
+  assert.ok(rail.indexOf('id="params"')<rail.indexOf('id="readouts"'));
+});
+test('full viewport layout has a non-scrolling shell, fixed right rail and portrait adaptation',()=>{
+  assert.match(css,/html\.lab-open,body\.lab-open\{[^}]*100dvh[^}]*overflow:hidden/);
+  assert.match(css,/\.workbench\{[^}]*grid-template-columns:minmax\(0,1fr\) clamp/);
+  assert.match(css,/@media\(max-aspect-ratio:1\/1\)\{\.workbench\{grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(app,/classList\.add\('lab-open'\)/);
+  assert.match(app,/classList\.remove\('lab-open'\)/);
+  assert.match(app,/function launchNative\(id\)\{openNative\(id\);enterLabFullscreen\(\)\}/);
+  assert.match(app,/details'\)\.showModal\(\)/);
+});
+test('photo backgrounds are local and have fallback, and label toggles receive a boolean',()=>{
+  assert.ok(fs.statSync(path.join(root,'simulations-backgrounds.webp')).size>1000);
+  assert.match(render,/backgroundPhotos\.src='\/simulations-backgrounds\.webp'/);
+  assert.match(render,/if\(!backgroundReady/);
+  assert.match(render,/\(g,p,labels\);else/);
+  assert.match(render,/if\(id==='pendulum'\)pendulum\(g,p,t,state,labels\)/);
+});
+test('existing chapter layout wraps known content without modifying original experiment scripts',()=>{
+  assert.match(legacy,/scene\.append\(canvas\[0\]\)/);
+  assert.match(legacy,/rail\.append\(title,controls\[0\]\)/);
+  assert.match(legacy,/return '<!doctype html>'\+doc\.documentElement\.outerHTML/);
+  assert.match(legacy,/if\(unexpected\.length\)return html/);
+});
