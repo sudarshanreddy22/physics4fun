@@ -112,3 +112,40 @@ body:not(.lab-open) #fullscreen{display:none}
  #lab .readouts strong{font-size:12px;white-space:normal}
 }
 #lab.native-hidden .controls,#lab.native-hidden .stage-hint{display:none}
+
+/* Original classroom lab: clear visual field, compact tool groups, large touch targets. */
+#lab .stage{border-color:#cdd9e6;box-shadow:none;background:#f8fbfd}
+#lab .visual[data-diagram=true]:not([data-spatial=true]){background:#f5f9fc}
+#lab .controls{border-color:#dce3eb;border-radius:12px;background:#fff;gap:14px}
+#lab .parameter{border:0;border-bottom:1px solid #e5eaf0;padding:0 0 10px}
+#lab .parameter:last-child{border-bottom:0}
+#lab .parameter label{color:#34485b;font-size:13px}
+#lab .parameter output{background:#eef2fb;border-radius:6px;padding:3px 6px;color:#4e2392}
+#lab .action-grid button{min-height:40px;border-radius:8px;font-weight:700}
+#lab .readouts>div{background:#f0f5f9;border:0;border-radius:7px;padding:8px}
+.rotation-controls{background:#f3f6fc;border-radius:9px;padding:10px;display:grid;gap:7px;flex-shrink:0}
+.rotation-heading,.rotation-controls label{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#35465e;font-size:13px}
+.rotation-heading button{padding:4px 7px;min-height:30px;font-size:11px}
+.rotation-controls input{width:100%;accent-color:#7134cc}
+#remoteFeedback{position:fixed;z-index:50;left:50%;bottom:20px;transform:translateX(-50%);padding:10px 14px;max-width:92vw;background:#52318a;color:#fff;border-radius:9px;box-shadow:0 3px 12px #0003;font-size:13px}
+@media(max-width:760px){
+ #lab .workbench{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(110px,clamp(170px,43dvh,440px)) 30px minmax(0,1fr);gap:5px}
+ #lab .stage{grid-column:1;grid-row:1}
+ #lab .controls{grid-column:1;grid-row:3;min-height:0;padding:9px;gap:9px}
+ #lab .parameters{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #lab .action-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #lab .action-grid button{min-height:38px;font-size:12px}
+ #lab .readouts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #lab .readouts>div{padding:6px}
+ #lab .rail-toggle{position:static;grid-row:2;grid-column:1;justify-self:center;transform:none;width:auto;min-width:125px;height:28px;font-size:12px;border-radius:7px;padding:0 10px}
+ #lab .rail-closed{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 30px}
+ #lab.native-hidden .workbench{grid-template-rows:minmax(0,1fr)}
+ #lab .rotation-controls{grid-template-columns:1fr 1fr;column-gap:10px}
+ #lab .rotation-heading{grid-column:1/-1}
+ #lab .rotation-controls label{font-size:12px}
+ #lab .rotation-controls label[for=yaw]{grid-column:1;grid-row:2}
+ #lab .rotation-controls label[for=pitch]{grid-column:2;grid-row:2}
+ #lab .rotation-controls #yaw{grid-column:1;grid-row:3}
+ #lab .rotation-controls #pitch{grid-column:2;grid-row:3}
+}
+@media(max-width:360px){#lab .parameters{grid-template-columns:1fr}#lab .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
