@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5b21b6">
 <title>Simulations | Physics4Fun</title>
-<link rel="stylesheet" href="/simulations.css?v=3">
+<link rel="stylesheet" href="/simulations.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -18,24 +18,30 @@
   <button id="exit" class="top-action" aria-label="Exit to website" title="Exit to website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Exit</span></button>
 </header>
 <main id="library">
-  <section class="hero">
-    <div class="hero-copy"><span class="eyebrow">Interactive physics lab</span><h1>Physics in action.</h1><p>Choose an experiment. Explore. Discover.</p><button class="button primary" id="start">Explore experiments <span aria-hidden="true">→</span></button></div>
-    <div class="hero-art" aria-hidden="true"><div class="hero-photo photo-space"></div><div class="hero-photo photo-light"></div><div class="hero-photo photo-motion"></div></div>
+  <section class="library-toolbar" aria-label="Filter simulations">
+    <label>Grade<select id="level"><option value="all">All grades</option><option value="school">Grades 6–10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></label>
+    <label>Chapter<select id="topic"></select></label>
+    <label>Topic / experiment <input id="search" type="search" placeholder="Search topic…" aria-label="Search experiments"></label>
   </section>
+  <section class="hero">
+    <div class="hero-copy"><span class="eyebrow">Physics4Fun · Virtual laboratory</span><h1>Discover physics<br>in action.</h1><p>Launch a planet, bend light, build a field and explore real-world physics.</p><button class="button primary" id="start">Explore experiments <span aria-hidden="true">→</span></button></div>
+    <div class="hero-art" aria-hidden="true"><div class="hero-photo photo-space"></div><div class="hero-photo photo-field"></div><div class="hero-photo photo-vector"></div></div>
+  </section>
+  <section class="class-library catalog"><div class="section-title"><h2>Curriculum library</h2></div><div class="school-filters"><label>Board<select id="board"></select></label><label>Class<select id="grade"></select></label><label>Chapter<select id="chapter"></select></label><button class="button primary" id="loadChapter">Open chapter</button></div><div id="chapterResults" class="chapter-results" aria-live="polite"></div></section>
   <section class="catalog">
-    <div class="section-title"><h2>Experiments</h2><label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="search" type="search" placeholder="Search experiments" aria-label="Search experiments"></label></div>
+    <div class="section-title"><h2>Explore experiments</h2><span id="resultCount" class="result-count"></span></div>
     <nav class="filters" id="filters" aria-label="Physics chapters"></nav>
     <div id="cards" class="cards"></div><p id="empty" hidden>No matching experiments. Try another search.</p>
   </section>
-  <section class="class-library catalog"><div class="section-title"><h2>Chapter library</h2></div><div class="school-filters"><label>Board<select id="board"></select></label><label>Class<select id="grade"></select></label><label>Chapter<select id="chapter"></select></label><button class="button primary" id="loadChapter">Open chapter</button></div><div id="chapterResults" class="chapter-results" aria-live="polite"></div></section>
+
 </main>
 <main id="lab" hidden>
   <div class="workbench">
     <section class="stage" id="stage" aria-label="Experiment area">
       <div class="visual" id="visual">
         <canvas id="scene" width="1000" height="600" aria-label="Interactive physics scene" tabindex="0"></canvas>
-        <canvas id="scene3d" width="1000" height="600" hidden aria-label="Interactive 3D orbit scene" tabindex="0"></canvas>
-        <iframe id="legacyFrame" title="Chapter simulation" sandbox="allow-scripts" hidden></iframe>
+        <canvas id="scene3d" width="1000" height="600" hidden aria-label="Interactive rotatable 3D scene" tabindex="0"></canvas>
+        <div id="spatialLegend" class="spatial-legend" hidden></div><iframe id="legacyFrame" title="Chapter simulation" sandbox="allow-scripts" hidden></iframe>
       </div>
       <div class="stage-hint" id="hint" role="status"></div>
     </section>
@@ -59,10 +65,15 @@
     </aside>
   </div>
 </main>
+<dialog id="authDialog" class="learn-dialog auth-dialog" aria-labelledby="authHeading">
+<header><h2 id="authHeading">Sign in to explore</h2><button id="authClose" class="top-action" aria-label="Close sign-in prompt">×</button></header>
+<div class="dialog-content"><div class="auth-symbol" aria-hidden="true">⚛</div><p id="authMessage"></p><button id="authContinue" class="button primary">Sign in</button><button id="authRetry" class="button secondary" hidden>Try again</button></div>
+</dialog>
 <dialog id="details" class="learn-dialog" aria-labelledby="detailHeading">
   <header><h2 id="detailHeading">Understand the physics</h2><button class="top-action" id="closeDetails" aria-label="Close explanation">×</button></header>
   <div class="dialog-content"><h3>What happens?</h3><p id="explain"></p><div class="formula"><h3>Formula</h3><p id="formula"></p></div><div class="challenge"><h3>Try a challenge</h3><p id="challenge"></p><button id="reveal" class="button primary">Reveal answer</button><p id="answer" hidden></p></div></div>
 </dialog>
-<script src="/simulations-catalog.js?v=1"></script><script src="/simulations-core.js?v=1"></script><script src="/simulations-render.js?v=3"></script><script src="/simulations-legacy-layout.js?v=1"></script><script src="/simulations-app.js?v=3"></script>
+<script src="/simulations-catalog.js?v=1"></script><script src="/simulations-core.js?v=1"></script><script src="/simulations-render.js?v=3"></script><script src="/simulations-legacy-layout.js?v=1"></script><script src="/simulations-advanced.js?v=5"></script><script src="/simulations-advanced-render.js?v=5"></script><script src="/simulations-spatial.js?v=5"></script><script src="/simulations-auth.js?v=5"></script><script src="/simulations-app.js?v=5"></script>
 </body>
 </html>
+

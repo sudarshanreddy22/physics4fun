@@ -148,7 +148,7 @@ function openSimulations(){
  try{window.p4fTools?.capture();}catch{}
  const q=new URLSearchParams({from:admin?'admin':teacher?'teacher':'student',returnPath:location.pathname+'#learn'});
  try{if(typeof CUR!=='undefined'&&CUR.grade&&CUR.slug&&typeof parseGradeId==='function'){const [board,grade]=parseGradeId(CUR.grade);q.set('board',board);q.set('grade',grade);q.set('chapter',CUR.slug)}}catch{}
- location.assign('simulations.html?'+q);
+ location.assign('/Simulations/?'+q);
 }
 function openSmartBoard(){
  if(!(admin||teacher)||dash.hidden)return;

@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.join(__dirname,'..'),read=n=>fs.readFileSync(path.join(root,n),'utf8'),html=read('simulations.html'),css=read('simulations.css'),app=read('simulations-app.js'),render=read('simulations-render.js'),legacy=read('simulations-legacy-layout.js');
-test('every application ID exists once and selected scene keeps controls and readings in right rail',()=>{
+test('every application ID exists once and selected scene keeps controls and readings in left rail',()=>{
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length);
   for(const m of app.matchAll(/\$\('([^']+)'\)/g))assert.ok(ids.includes(m[1]),m[1]);
@@ -8,13 +8,13 @@ test('every application ID exists once and selected scene keeps controls and rea
   for(const id of ['play','reset','speed','vision','view3d','detailsToggle','params','readouts'])assert.ok(rail.includes('id="'+id+'"'),id);
   assert.ok(rail.indexOf('id="params"')<rail.indexOf('id="readouts"'));
 });
-test('full viewport layout has a non-scrolling shell, fixed right rail and portrait adaptation',()=>{
+test('full viewport layout has a non-scrolling shell, fixed left rail and portrait adaptation',()=>{
   assert.match(css,/html\.lab-open,body\.lab-open\{[^}]*100dvh[^}]*overflow:hidden/);
-  assert.match(css,/\.workbench\{[^}]*grid-template-columns:minmax\(0,1fr\) clamp/);
+  assert.match(css,/\.workbench\{[^}]*grid-template-columns:clamp\(260px,24vw,400px\) minmax\(0,1fr\)/);
   assert.match(css,/@media\(max-aspect-ratio:1\/1\)\{\.workbench\{grid-template-columns:minmax\(0,1fr\)/);
   assert.match(app,/classList\.add\('lab-open'\)/);
   assert.match(app,/classList\.remove\('lab-open'\)/);
-  assert.match(app,/function launchNative\(id\)\{openNative\(id\);enterLabFullscreen\(\)\}/);
+  assert.match(app,/function launchNative\(id\)\{gate\(/);assert.doesNotMatch(app,/enterLabFullscreen/);assert.match(css,/\.controls\{grid-column:1;grid-row:1\}/);
   assert.match(app,/details'\)\.showModal\(\)/);
 });
 test('photo backgrounds are local and have fallback, and label toggles receive a boolean',()=>{
