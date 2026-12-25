@@ -19,7 +19,7 @@ function render(s){if(closed)return;state=s;status('Connected');$('signIn').hidd
  for(const [i,p] of (s.parameters||[]).entries()){const e=$('parameters').querySelector('[data-index="'+i+'"]');if(!e)continue;if(p.type==='action'){e.textContent=p.label;continue}if(document.activeElement!==e){e.value=p.value;e.oninput()}}
  $('controls').hidden=!(s.parameters||[]).length;$('rotation').hidden=!s.rotation;
  if(s.rotation){for(const [id,v] of [['yaw',s.rotation.yaw],['pitch',s.rotation.pitch]]){const el=$(id);if(document.activeElement!==el)el.value=v;$(id+'Out').textContent=el.value+'°'}}
- $('results').hidden=!(s.results||[]).length;$('readouts').replaceChildren(...(s.results||[]).map(([k,v])=>{const d=make('div',k);d.append(make('strong',v));return d}));
+ $('results').hidden=!(s.results||[]).length;$('readouts').replaceChildren(...(s.results||[]).map(row=>{const [k,v]=Array.isArray(row)?row:[row.label,row.value];const d=make('div',k);d.append(make('strong',v));return d}));
 }
 for(const [id,i] of [['yaw',0],['pitch',1]]){$(id).oninput=()=>$(id+'Out').textContent=$(id).value+'°';$(id).onchange=()=>send({kind:'rotation',index:i,value:+$(id).value})}
 $('disconnect').onclick=()=>{closed=true;connection?.disconnect();connection=null;clear();status('Disconnected')};
