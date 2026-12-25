@@ -143,6 +143,13 @@ if(rightDrawer){
  }
 }
 
+function openSimulations(){
+ closeRightDrawer();
+ try{window.p4fTools?.capture();}catch{}
+ const q=new URLSearchParams({from:admin?'admin':teacher?'teacher':'student',returnPath:location.pathname+'#learn'});
+ try{if(typeof CUR!=='undefined'&&CUR.grade&&CUR.slug&&typeof parseGradeId==='function'){const [board,grade]=parseGradeId(CUR.grade);q.set('board',board);q.set('grade',grade);q.set('chapter',CUR.slug)}}catch{}
+ location.assign('simulations.html?'+q);
+}
 function openSmartBoard(){
  if(!(admin||teacher)||dash.hidden)return;
  closeRightDrawer();
@@ -301,11 +308,12 @@ function learn(assessing,parent=home,subtabs=false) {
     parent.append(filters);
   }
   const grid = group('',parent);
+  if(!assessing)grid.append(button('Simulations',4,openSimulations));
   for (const src of menu.querySelectorAll(':scope > button[data-section]')) {
     const key = src.dataset.section.replace(/^btn-(iit-)?/,'');
     const mock = ['mock','practice'].includes(key) || /mock test/i.test(src.textContent);
     if (mock !== assessing) continue;
-    const tile = button(mock?'Mock Tests':key==='worksheets'?'Worksheets':src.textContent.trim(),sections[key]??2,()=>src.click());
+    const tile = button(mock?'Mock Tests':key==='worksheets'?'Worksheets':key==='sim'?'Chapter Simulations':src.textContent.trim(),sections[key]??2,()=>src.click());
     tile.disabled = !mock && src.disabled;
     if(mock&&src.disabled)tile.onclick=()=>emptyMocks();
     tile.dataset.resource=key;
@@ -465,7 +473,7 @@ function studioSubsections(){
     studioMode='create';home.classList.remove('studioHome');home.replaceChildren();
     const grid=group('',home);
     for(const [mode,label,icon] of views)grid.append(button(label,icon,()=>mode==='aiTools'?showAiTools(menuView):mode==='creations'?(window.p4fTools?.nextFeature(home,'AI Creations',menuView)||window.P4FUI.alert('Account tools are loading. Try again shortly.')):show(mode)));
-    if(admin||teacher){grid.append(button('Smart Board',null,openSmartBoard));}
+    if(admin||teacher){grid.append(button('Smart Board',null,openSmartBoard));grid.append(button('Simulations',4,openSimulations));}
     placeBack(home,'aiStudio');syncDashboardDownload();
   }
   function show(mode){
