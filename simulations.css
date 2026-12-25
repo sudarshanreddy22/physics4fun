@@ -149,3 +149,14 @@ body:not(.lab-open) #fullscreen{display:none}
  #lab .rotation-controls #pitch{grid-column:2;grid-row:3}
 }
 @media(max-width:360px){#lab .parameters{grid-template-columns:1fr}#lab .readouts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Bright classroom workspace, with natural experiment colours. */
+#lab .visual[data-diagram=true]:not([data-spatial=true])::before{display:none}
+#lab .visual[data-diagram=true]:not([data-spatial=true]){background:#edf5fa}
+#lab .controls{background:#f9fbfd;border:1px solid #cbd8e3}
+#lab .parameter input[type=range],#lab .rotation-controls input{accent-color:#2879b9}
+#lab #reset{background:#f59e0b;color:#172033;border-color:#d97706}
+#lab .readouts>div{background:#fff;border:1px solid #dce6ed}
+#lab .action-grid button{box-shadow:none}
+#lab .stage{border-radius:8px}
+@media(max-width:760px),(max-aspect-ratio:1/1){#lab .workbench{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(110px,43dvh) 30px minmax(0,1fr)}#lab .stage{grid-column:1;grid-row:1}#lab .controls{grid-column:1;grid-row:3;min-height:0}#lab .rail-toggle{position:static;grid-column:1;grid-row:2;transform:none;justify-self:center;width:auto;min-width:125px;height:28px;font-size:12px}#lab .rail-closed{grid-template-rows:minmax(0,1fr) 30px}#lab.native-hidden .workbench{grid-template-rows:minmax(0,1fr)}}
