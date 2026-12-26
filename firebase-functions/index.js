@@ -89,3 +89,4 @@ exports.generatePaper = onRequest({
 
 
 Object.assign(exports,require('./registration'));
+Object.assign(exports,require('./billing'));

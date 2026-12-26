@@ -6,6 +6,9 @@ const NS='http://www.w3.org/2000/svg',P='p4f-ui-',make=(t,txt,cls)=>{const n=doc
 document.documentElement.classList.add('p4f-unified-ui');
 let serial=0,queue=[],active=null;
 const paths={
+ payment:'M3 5h18v14H3zM3 10h18M7 15h3M15 15h2',
+ school:'M2 9l10-6 10 6H2 M5 10v9 M10 10v9 M15 10v9 M20 10v9 M2 21h20',
+ bulk:'M4 3h11v7H4zM4 7h11M9 3v7M4 14h6M4 18h5M17 13v8M13 17h8',
  ai:'M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6L12 2Z',
  maths:'M4 3h16v18H4zM7 8h4m-2-2v4m5-2h3M7 16h4m3-2 3 4m0-4-3 4',
  book:'M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15M6 8h3m-3 4h3m6-4h3m-3 4h3',
@@ -40,7 +43,7 @@ const paths={
  mic:'M9 3h6v10a3 3 0 0 1-6 0zM5 11v2a7 7 0 0 0 14 0v-2M12 20v2'
 };
 function kind(name){const s=String(name).toLowerCase();
- const rules=[[/maths4physics|maths|formula|equation/,'maths'],[/flashcard/,'flash'],[/mind map|knowledge map/,'mind'],[/presentation|ppt|smart board|classroom/,'slides'],[/simulation|laboratory|experiment|3d knowledge/,'lab'],[/play|game|challenge/,'game'],[/streak|achievement|award/,'trophy'],[/security|permission/,'shield'],[/settings|integration|control centre/,'settings'],[/profile|account/,'profile'],[/ai studio|assistant|tutor|generate|blueprint|ai feedback|automatic remarks/,'ai'],[/doubt|chat|ask p4f/,'chat'],[/notification/,'bell'],[/progress|analytics|mastery|performance|history|insights|comparison|difficulty/,'chart'],[/assign|users|students|teachers|school/,'users'],[/paper library|library|resource|notebook|bookmark/,'folder'],[/planner|calendar/,'calendar'],[/notes|learn|book|revision/,'book'],[/worksheet|paper|test|assessment|practice|report/,'clipboard'],[/voice|listen/,'mic'],[/search/,'search'],[/download|offline/,'download'],[/refresh/,'refresh'],[/delete|trash/,'trash'],[/save/,'save'],[/back/,'back'],[/close/,'close'],[/menu/,'menu']];
+ const rules=[[/subscription|payment|invoice/,'payment'],[/bulk registration/,'bulk'],[/school/,'school'],[/maths4physics|maths|formula|equation/,'maths'],[/flashcard/,'flash'],[/mind map|knowledge map/,'mind'],[/presentation|ppt|smart board|classroom/,'slides'],[/simulation|laboratory|experiment|3d knowledge/,'lab'],[/play|game|challenge/,'game'],[/streak|achievement|award/,'trophy'],[/security|permission/,'shield'],[/settings|integration|control centre/,'settings'],[/profile|account/,'profile'],[/ai studio|assistant|tutor|generate|blueprint|ai feedback|automatic remarks/,'ai'],[/doubt|chat|ask p4f/,'chat'],[/notification/,'bell'],[/progress|analytics|mastery|performance|history|insights|comparison|difficulty/,'chart'],[/assign|users|students|teachers|school/,'users'],[/paper library|library|resource|notebook|bookmark/,'folder'],[/planner|calendar/,'calendar'],[/notes|learn|book|revision/,'book'],[/worksheet|paper|test|assessment|practice|report/,'clipboard'],[/voice|listen/,'mic'],[/search/,'search'],[/download|offline/,'download'],[/refresh/,'refresh'],[/delete|trash/,'trash'],[/save/,'save'],[/back/,'back'],[/close/,'close'],[/menu/,'menu']];
  return rules.find(([r])=>r.test(s))?.[1]||'file';
 }
 function node(tag,attrs={}){const n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));return n}
@@ -70,7 +73,7 @@ function next(){
 function enqueue(message,confirm,options={}){return new Promise(resolve=>{queue.push({message:String(message??''),confirm,title:options.title,label:options.label,resolve});if(document.body)next();else document.addEventListener('DOMContentLoaded',next,{once:true})})}
 // Existing branded assets and scientific diagrams remain unchanged. Only decorate
 // small UI glyphs inside controls or known icon wrappers, never diagrams/charts.
-const controlSelector='button svg, a svg, .p4f-icon svg, .ps-icon-wrap svg, .hubRecentIcon svg, .activityFieldLabel svg, .activityArt svg, .p4f-title-glyph';
+const controlSelector='.p4f-vicon svg, .hubAlertGlyph svg, button svg, a svg, .p4f-icon svg, .ps-icon-wrap svg, .hubRecentIcon svg, .activityFieldLabel svg, .activityArt svg, .p4f-title-glyph';
 function styleGlyph(svg){
  if(svg.classList.contains('p4f-depth-icon')||svg.classList.contains('p4f-header-glyph')||svg.dataset.p4fGlyph||svg.closest('math,mjx-container,.ps-brand-icon,.p4f-google-icon,[data-brand],.mathjax,.p4f-message-dialog,.smart-board,.smartBoard'))return;
  if(svg.querySelector('image,foreignObject,text,defs,linearGradient,radialGradient,filter'))return;
@@ -80,7 +83,7 @@ function styleGlyph(svg){
  svg.dataset.p4fGlyph='true';
  // Match the same violet depth treatment without changing the original geometry.
  svg.classList.add('p4f-ui-glyph');const id=P+'glyph-'+(++serial),defs=node('defs'),grad=node('linearGradient',{id,x1:'0',y1:'0',x2:'1',y2:'1'});
- for(const [offset,color] of [['0','#f3e8ff'],['.23','#c084fc'],['.55','#8b5cf6'],['1','#5b21b6']])grad.append(node('stop',{offset,'stop-color':color}));
+ for(const [offset,color] of [['0','#e9d5ff'],['.22','#b66df9'],['.55','#7c3aed'],['1','#4c1d95']])grad.append(node('stop',{offset,'stop-color':color}));
  defs.append(grad);svg.prepend(defs);svg.style.setProperty('--p4f-glyph-paint','url(#'+id+')');
  const shapes=svg.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon');
  for(const shape of shapes){const cs=getComputedStyle(shape);if(cs.stroke!=='none'){shape.classList.add('p4f-stroked-glyph')}else if(cs.fill!=='none'&&cs.fill!=='transparent'){shape.classList.add('p4f-filled-glyph')}}

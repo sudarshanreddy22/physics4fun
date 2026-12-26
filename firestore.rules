@@ -6,6 +6,11 @@ function admin(){return request.auth != null && request.auth.token.admin == true
 match /registrationIds/{id} { allow read, write: if false; }
 match /bulkRegistrationUsage/{id} { allow read, write: if false; }
 match /schools/{uid} {
+ allow update: if request.auth != null && request.auth.uid == uid
+ && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mobile'])
+ && request.resource.data.mobile.matches('^[6-9][0-9]{9}$')
+ && request.auth.token.phone_number == '+91' + request.resource.data.mobile;
+
  allow get: if admin() || (request.auth != null && request.auth.uid == uid);
  allow list: if admin();
  allow create: if request.auth != null && request.auth.uid == uid
@@ -22,17 +27,39 @@ match /schools/{uid} {
  allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['pending','active','rejected','disabled'];
  allow delete: if false;
 }
+match /billing/plans {
+ allow get: if request.auth != null;
+ allow write: if false;
+}
+match /billingOrders/{id} {
+ allow read: if admin();
+ allow write: if false;
+}
+function paidAccess() {
+ let plan = /databases/$(database)/documents/billing/plans;
+ let sub = /databases/$(database)/documents/subscriptions/$(request.auth.uid);
+ return !exists(plan) || !get(plan).data.get(member().role, {}).get('enabled', false)
+ || (exists(sub) && (get(sub).data.get('paidUntil', timestamp.date(2000,1,1)) > request.time
+ || get(sub).data.startedAt + duration.value(member().role == 'teacher' ? 3 : 7, 'd') > request.time));
+}
 match /subscriptions/{uid} {
  allow get: if admin() || (request.auth != null && request.auth.uid == uid);
  allow list: if admin();
  allow create: if request.auth != null && request.auth.uid == uid
  && request.resource.data.keys().hasOnly(['status','startedAt','trialDays'])
  && request.resource.data.status == 'trial' && request.resource.data.startedAt == request.time
- && request.resource.data.trialDays == 7
- && (exists(/databases/$(database)/documents/users/$(uid)) && get(/databases/$(database)/documents/users/$(uid)).data.status == 'active' || exists(/databases/$(database)/documents/schools/$(uid)) && get(/databases/$(database)/documents/schools/$(uid)).data.status == 'active');
+ && ((exists(/databases/$(database)/documents/users/$(uid)) && active()
+ && request.resource.data.trialDays == (member().role == 'teacher' ? 3 : 7))
+ || (!exists(/databases/$(database)/documents/users/$(uid)) && request.resource.data.trialDays == 7
+ && exists(/databases/$(database)/documents/schools/$(uid)) && get(/databases/$(database)/documents/schools/$(uid)).data.status == 'active'));
  allow update, delete: if false;
 }
 match /users/{uid}{
+ allow update: if request.auth != null && request.auth.uid == uid
+ && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mobile'])
+ && request.resource.data.mobile.matches('^[6-9][0-9]{9}$')
+ && request.auth.token.phone_number == '+91' + request.resource.data.mobile;
+
 allow get: if admin() || (request.auth != null && request.auth.uid == uid);
 allow list: if admin();
 allow create: if request.auth != null && request.auth.uid == uid
@@ -80,8 +107,8 @@ function publishedPaperValid(d){
     && d.updatedAt == request.time;
 }
 match /publishedPapers/{id}{
-  allow read: if admin() || (teacher() && resource.data.owner == request.auth.uid)
-    || (active() && member().role == 'student' && resource.data.board in studentBoards() && resource.data.grade == member().grade);
+  allow read: if admin() || (request.auth != null && paidAccess() && ((teacher() && resource.data.owner == request.auth.uid)
+    || (active() && member().role == 'student' && resource.data.board in studentBoards() && resource.data.grade == member().grade)));
   allow create: if (admin() || teacher()) && request.resource.data.owner == request.auth.uid
     && publishedPaperValid(request.resource.data);
   allow update: if (admin() || teacher()) && resource.data.owner == request.auth.uid
@@ -107,7 +134,7 @@ match /learningDoubts/{id}{
   allow delete: if false;
 }
 match /content/{id}{
-allow read: if admin() || (teacher() && (resource.data.createdBy == request.auth.uid || resource.data.status == 'published')) || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board in studentBoards() && resource.data.grade == member().grade);
+allow read: if admin() || (request.auth != null && paidAccess() && ((teacher() && (resource.data.createdBy == request.auth.uid || resource.data.status == 'published')) || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board in studentBoards() && resource.data.grade == member().grade)));
 allow delete: if admin();
 allow create: if (admin() || teacher()) && request.resource.data.createdBy == request.auth.uid
 && request.resource.data.keys().hasOnly(['board','grade','subject','chapter','title','url','status','createdAt','updatedAt','createdBy'])
@@ -127,7 +154,7 @@ allow read: if admin() || (request.auth != null && request.auth.uid == uid);
 allow write: if admin();
 }
 match /lessons/{id}{
-allow read: if admin() || assigned(resource.data) || (teacher() && resource.data.status == 'published') || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board in studentBoards() && resource.data.grade == member().grade);
+allow read: if admin() || (request.auth != null && paidAccess() && (assigned(resource.data) || (teacher() && resource.data.status == 'published') || (active() && member().role == 'student' && resource.data.status == 'published' && resource.data.board in studentBoards() && resource.data.grade == member().grade)));
 allow create: if (admin() || assigned(request.resource.data)) && lessonValid(request.resource.data) && request.resource.data.createdBy == request.auth.uid;
 allow update: if (admin() || (assigned(resource.data) && assigned(request.resource.data))) && lessonValid(request.resource.data) && request.resource.data.createdBy == resource.data.createdBy;
 allow delete: if admin();

@@ -71,6 +71,8 @@ const uniqueArt={
 'active accounts':'<circle cx="64" cy="62" r="43" fill="url(#p4f0D)"/><circle cx="61" cy="57" r="43" fill="url(#p4f0V)"/><path d="M38 57l15 16 30-34" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>',
 'pending teachers':'<path d="M35 19h58v12H35zM35 89h58v12H35z" fill="url(#p4f0D)"/><path d="M42 31h44q0 18-22 29 22 11 22 29H42q0-18 22-29-22-11-22-29" fill="url(#p4f0W)" stroke="#7c3aed" stroke-width="3"/><path d="M49 40h30L64 54zM49 83l15-16 15 16z" fill="url(#p4f0V)"/>'
 };
+uniqueArt.subscription=uniqueArt.subscriptions;
+uniqueArt['subscription management']=uniqueArt.payments;
 function originalStyleArt(label){const key=String(label).trim().toLowerCase();let body=uniqueArt[key];if(!body&&/^(registered|active|pending) schools$/.test(key)){body=uniqueArt.schools;const mark=key.startsWith('active')?'✓':key.startsWith('pending')?'…':'#';body+='<circle cx="100" cy="85" r="18" fill="url(#p4f0D)" stroke="#fff" stroke-width="2"/><text x="100" y="92" text-anchor="middle" font-size="22" font-weight="bold" fill="#fff">'+mark+'</text>'}if(!body)return null;return art[0].slice(0,art[0].indexOf('<path'))+body+'</svg>'}
 function sharedVioletPalette(){
  if(document.getElementById('p4fSharedVioletArt'))return;
@@ -129,7 +131,7 @@ function go(hash) {
   render();
 }
 const tabs = [
-  ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin||teacher?'AI Studio':'Doubts',admin||teacher?'✦':'doubts',admin||teacher?'aiStudio':'doubts'], [admin?'Overview':'Progress',9,'overview'],
+  ['Learn',0,'learn'], ['Assessments',6,'assessments'], [admin||teacher?'AI Studio':'Doubts',admin||teacher?'✦':'doubts',admin||teacher?'aiStudio':'doubts'], ['Progress',9,'overview'],
   [admin?'Manage':teacher?'Classroom':'My Space',admin?'users':teacher?'teacher':'bookmark','space']
 ];
 if(!admin&&!teacher){tabs.splice(2,1);tabs[2][0]='My Progress';bar.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';}
@@ -175,51 +177,46 @@ function group(title,parent=home) {
   parent.append(grid);
   return grid;
 }
-function overview() {
-  const grid = group('Overview');
-  for (const [label,key,icon] of [
-    ['Students','studentMetric','cap'],['Teachers','teacherMetric','teacher'],
-    ['Active Accounts','activeMetric','active'],['Pending Teachers','pendingCount','pending'],
-    ['Registered Users','userCount','users'],['Saved Resources','resourceCount',2]
-  ]) {
-    const metric = byId(key);
-    const tile = button(label,icon,()=>key==='resourceCount'?go('resourcePanel'):metric.closest('.stat').click());
-    const count = document.createElement('strong');
-    count.textContent = metric.textContent;
-    tile.lastChild.append(count);
-    grid.append(tile);
-  }
-  const schoolCounts=[];
-  for(const label of ['Registered Schools','Active Schools','Pending Schools']){
-    const tile=button(label,'users',()=>{go('space');home.replaceChildren();openSubsection('Schools',()=>render());window.p4fSchools?.(home)});
-    const count=document.createElement('strong');count.textContent='—';tile.lastChild.append(count);grid.append(tile);schoolCounts.push(count);
-  }
-  window.p4fSchoolMetrics?.().then(values=>schoolCounts.forEach((n,i)=>n.textContent=String(values[i]))).catch(()=>{});
+function snapshot(items){
+ const strip=document.createElement('div');strip.className='progressStrip';
+ for(const [label,value,path] of items){
+  const card=document.createElement('div'),number=document.createElement('strong'),caption=document.createElement('small');
+  number.textContent=value;caption.textContent=label;
+  card.append(P4FUI.icon(label,path),number,caption);strip.append(card);
+ }
+ home.append(strip);return strip;
+}
+function overview(){
+ const read=id=>byId(id)?.textContent||'—';
+ const strip=snapshot([
+  ['Students',read('studentMetric'),'M2 8l10-5 10 5-10 5z M6 11v6l6 3 6-3v-6 M22 8v7'],
+  ['Teachers',read('teacherMetric'),'M10 4h11v12H11 M14 8h4 M5 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M2 21v-4q0-4 4-4t4 4v4'],
+  ['Schools','…','M2 9l10-6 10 6H2 M5 10v9 M10 10v9 M15 10v9 M20 10v9 M2 21h20']
+ ]);
+ window.p4fSchoolMetrics?.().then(values=>strip.lastChild.querySelector('strong').textContent=values[0]).catch(()=>strip.lastChild.querySelector('strong').textContent='—');
+ group('Account activity').append(button('Users','users',()=>go('activity')),button('Pending teachers ('+read('pendingCount')+')','pending',()=>byId('pendingCount').closest('.stat').click()),
+ button('Schools','users',()=>{home.replaceChildren();openSubsection('Schools',render);window.p4fSchools(home)}),
+ button('Saved resources ('+read('resourceCount')+')',2,()=>go('resourcePanel')));
 }
 function manageTools() {
  const accounts=group('Accounts & access');
- accounts.append(button('Schools','users',()=>{home.replaceChildren();openSubsection('Schools',()=>render());window.p4fSchools?.(home)}),button('Users','users',()=>go('activity')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
+ accounts.append(button('Subscription Management','users',()=>{
+  home.replaceChildren();openSubsection('Subscription Management',render);window.p4fTools.manageSubscriptions(home);
+ }),button('Schools','users',()=>{home.replaceChildren();openSubsection('Schools',()=>render());window.p4fSchools?.(home)}),button('Users','users',()=>go('activity')),button('Assign Students','users',()=>window.p4fTools?.openAssignments()),button('User Requests',7,()=>go('requestsPanel')));
  const content=group('Content & communication');
  for(const [label,id,icon] of [['Content Hub','resourcePanel',2],['Bookmarks','bookmarksPanel','bookmark'],['Question Reports','reportsPanel',5]])content.append(button(label,icon,()=>go(id)));
 }
 function progress() {
   if (admin) {overview();return;}
   if (teacher) {
-    const grid = group('Teaching progress');
-    for (const [label,metric,icon] of [
-      ['My resources','totalMetric',2],['Chapters represented','chapterMetric',0],
-      ['Draft resources','extraMetric',5]
-    ]) {
-      const card = button(label,icon,()=>go('resourcePanel'));
-      const value = document.createElement('strong');
-      value.textContent = byId(metric).textContent;
-      card.lastChild.append(value);
-      grid.append(card);
-    }
-    const tools = group('Teaching tools');
-    tools.append(button('Manage questions',8,()=>go('questionManagement')),
-      button('Add resource',5,()=>go('editor')));
-    group('Activity').append(button('My activity & student history',9,()=>go('activity')));
+    snapshot([
+      ['Resources',byId('totalMetric').textContent,'M3 5h7l3 3h8v12H3z M3 11h18'],
+      ['Chapters',byId('chapterMetric').textContent,'M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3z M12 6v15'],
+      ['Drafts',byId('extraMetric').textContent,'M5 3h10l4 4v5 M5 3v18h6 M13 18l7-7 2 2-7 7-3 1z']
+    ]);
+    group('Class activity').append(button('Student history',9,()=>go('activity')),
+     button('Doubts inbox','doubts',()=>go('staffDoubts')),button('My resources',2,()=>go('resourcePanel')),
+     button('Manage questions',8,()=>go('questionManagement')));
   } else {
     window.p4fTools?.studentProgress(home);
   }
@@ -527,7 +524,7 @@ const header=document.querySelector('body>header'), headerTools=byId('p4fWorkspa
 const headerTitle=document.createElement('strong');headerTitle.id='p4fSectionTitle';
 const headerActions=document.createElement('div');headerActions.id='p4fSectionActions';
 if(header&&headerTools&&menuToggle){header.append(backButton,headerTitle,headerActions,headerTools,menuToggle);header.classList.add('p4f-right-shell');const drawer=byId('workspaceNav');const close=document.createElement('button');close.id='p4fDrawerClose';close.type='button';close.setAttribute('aria-label','Close menu');close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.onclick=()=>{if(document.documentElement.classList.contains('p4f-dashboard-open'))menuToggle.click()};drawer?.prepend(close);menuToggle.setAttribute('aria-label','Open right-side menu');}
-const titleMap={overview:admin?'Overview':teacher?'Progress':'My Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':teacher?'Activity':'My Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results',studentReview:'Review & Improve'};
+const titleMap={overview:admin||teacher?'Progress':'My Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':teacher?'Activity':'My Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results',studentReview:'Review & Improve'};
 let subsection=null;let pendingHeaderActions=[];
 const dashboardDownload=document.createElement('a');
 dashboardDownload.id='p4fDashboardDownload';dashboardDownload.href='/downloads';dashboardDownload.title='Downloads';dashboardDownload.setAttribute('aria-label','Downloads');
@@ -590,6 +587,9 @@ backButton.onclick=()=>{
 function render() {
   const legacy=document.getElementById('notifications'),legacyPanel=document.getElementById('notificationsPanel');if(legacy&&legacyPanel&&legacy.parentElement!==legacyPanel)legacyPanel.append(legacy);
   subsection=null;pendingHeaderActions=[];
+  if(!admin&&window.P4FMembership?.locked&&(!['accountProfile','profileSummary','news','settings'].includes(route())||!panel.hidden)){
+    panel.hidden=true;dash.style.display='';history.replaceState(null,'','#accountProfile');
+  }
   const id = route()==='notificationsPanel'?'news':route();
   if(id!==backRoute){if(!returning){backTrail.push(backRoute);if(backTrail.length>40)backTrail.shift();}returning=false;backRoute=id;}
   if(admin&&adminMainRoutes.includes(id)&&panel.hidden)adminParent=id;
@@ -604,7 +604,7 @@ function render() {
   home.classList.toggle('studioHome',!home.hidden&&id==='aiStudio'&&(admin||teacher));
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
-    const active = admin&&!viewing&&!adminMainRoutes.includes(id)?tabs[i][2]===adminParent:id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':['staffDoubts','studentAssignments','userPanel','doubts'].includes(id)?'space':id==='studentReview'?'overview':id)===tabs[i][2];
+    const active = id==='news'?false:admin&&!viewing&&!adminMainRoutes.includes(id)?tabs[i][2]===adminParent:id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':['staffDoubts','studentAssignments','userPanel','doubts'].includes(id)?'space':id==='studentReview'?'overview':id)===tabs[i][2];
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
@@ -625,7 +625,7 @@ function render() {
   else if(id==='aiStudio'&&(admin||teacher)) studioSubsections();
   else if(id==='doubts'||id==='staffDoubts') { window.p4fTools?.doubts(home); if(id==='doubts'&&!admin&&!teacher){const practice=document.createElement('a');practice.href='guided-practice.html';practice.target='_blank';practice.rel='noopener';practice.textContent='✦ Guided Practice · Hints & Mistake Book';practice.style.cssText='display:block;padding:12px;margin:8px 0;border:1px solid currentColor;border-radius:12px;text-align:center';home.append(practice);} }
   else if (id==='learn'||id==='assessments') {learn(id==='assessments');window.p4fTools?.decorate();if(id==='assessments'&&!admin&&!teacher){group('').append(button('Review & Improve',8,()=>go('studentReview')));window.p4fTools?.publishedPapers(home);}}
-  else if (id==='overview') {if(admin||teacher)window.p4fTools?.summary();progress();nextLevel(home,admin?'admin':teacher?'teacher':'student',id);}
+  else if (id==='overview') {progress();if(!admin&&!teacher)nextLevel(home,'student',id);}
   else {
     const profile = group('Admin Profile');
     const name = document.createElement('p');

@@ -251,9 +251,9 @@ function summary(){
 function showPosts(parent){
   const seen=new Set(read('seen'));parent.replaceChildren();
   if(error)parent.append(el('p',error));
-  const posts=activePosts();
-  if(!posts.length&&!error){const empty=el('div',undefined,'hubEmptyNews');empty.append(el('strong','No announcements'),el('small','New notices will appear here.'));parent.append(empty);}
-  if(posts.some(x=>!seen.has(postKey(x)))){
+  const posts=activePosts().filter(x=>parent.dataset.mode!=='unread'||!seen.has(postKey(x)));
+  if(!posts.length&&!error&&parent.dataset.mode==='notices'){const empty=el('div',undefined,'hubEmptyNews');empty.append(el('strong','No announcements'),el('small','New notices will appear here.'));parent.append(empty);}
+  if(!parent.closest('.hubUnifiedFeed')&&posts.some(x=>!seen.has(postKey(x)))){
     const header=el('div',undefined,'p4f-history-heading');header.append(el('strong',posts.filter(x=>!seen.has(postKey(x))).length+' unread'),action('Mark all read',()=>{write('seen',[...new Set([...posts.map(postKey),...read('seen')])].slice(0,500));updateOnly()}));parent.append(header);
   }
   for(const x of posts){
@@ -366,7 +366,11 @@ function paperServices(uid){
 function serviceHost(){let h=document.getElementById('p4fSettingsServices');if(!h){h=el('div');h.id='p4fSettingsServices';h.hidden=true;document.body.append(h)}return h}
 function settingsPage(parent){const h=serviceHost();parent.append(h);h.hidden=false;if(staff()){if(!ensureStudio())h.textContent='Connected services are loading…';else for(const n of [...h.childNodes])if(n.nodeType===3)n.remove()}else h.textContent='Connected services are available to authorised staff.';const prefs=box('Appearance & sync',parent);prefs.append(action('Toggle appearance',()=>document.querySelector('#p4fWorkspaceDisplay button[title*="theme" i],#p4fWorkspaceDisplay button[aria-label*="theme" i]')?.click()),action('Refresh sync',()=>{if(user)start(user.db,user.uid,user.profile,user.account)}));}
 function parkSettings(){const h=document.getElementById('p4fSettingsServices');if(h){h.hidden=true;document.body.append(h)}}
-function profilePage(parent){if(!user||!fs){parent.append(el('p','Loading profile…'));return}const p=box('',parent);p.append(el('h2',user.profile?.name||user.account?.displayName||'Profile'),el('p',user.account?.email||''),el('p',role()));if(!ui.admin){window.P4FBulkRegistration?.showId(p,user.account,user.profile?.registrationId);p.append(action('Account details',()=>ui.go('profileSummary')))}editAvatar(user,p)}
+function profilePage(parent){if(!user||!fs){parent.append(el('p','Loading profile…'));return}const p=box('',parent);p.append(el('h2',user.profile?.name||user.account?.displayName||'Profile'),el('p',user.account?.email||''),el('p',role()));if(!ui.admin){window.P4FBulkRegistration?.showId(p,user.account,user.profile?.registrationId);p.append(action('Account details',()=>ui.go('profileSummary')))}
+ const ctx={...user,fs,role:role()};
+ if(!ui.admin)P4FMembership.details(p,ctx);
+ P4FMembership.mobile(p,ctx);
+ editAvatar(user,p)}
 function bulkRegistration(parent){if(!user?.account||!staff()||!window.P4FBulkRegistration){parent.append(el('p','Registration tools are loading. Try again.'));return}window.P4FBulkRegistration.render(parent,user.account,ui.admin?'admin':'teacher')}
 function ensureStudio(){
   if(!user?.account||!staff()||!window.createPaperStudio)return null;
@@ -530,7 +534,7 @@ function health(parent){
 }
 function whatsNew(parent){
   parent.replaceChildren();
-  if(!updates.length)parent.append(el('p','No saved resource updates available.'));
+  if(!updates.length&&parent.dataset.mode==='updates')parent.append(el('p','No saved resource updates available.'));
   for(const x of updates.slice(0,25)){
     const row=box('',parent);
     row.append(el('small',x.tag+' · '+fmt(x.time)),el('strong',x.title),el('p',[x.board,x.grade,x.chapter,x.status].filter(Boolean).join(' · ')));
@@ -576,9 +580,29 @@ async function assignmentPage(parent){
 }
 function showActionAlerts(parent){
  parent.replaceChildren();const seen=new Set(read('seen'));
- const items=actionAlerts.filter(x=>!parent.dataset.unread||!seen.has(x.key));
- if(!items.length){parent.append(el('p','No action notifications.','hubQuiet'));return;}
- for(const item of items){const row=action('',()=>{write('seen',[...new Set([item.key,...read('seen')])].slice(0,500));updateOnly();ui.go(item.route)},'hubAlertRow');const glyph=el('span',undefined,'hubAlertGlyph');glyph.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v13H8l-4 4zM8 9h8M8 13h5"/></svg>';row.append(glyph,el('strong',item.title),el('span',seen.has(item.key)?'›':'●  ›','hubAlertEnd'));parent.append(row);}
+ const items=actionAlerts.filter(x=>!parent.dataset.unread||!seen.has(x.key)||parent.dataset.open===x.key);
+ if(!items.length&&!error&&!activePosts().some(x=>!parent.dataset.unread||!seen.has(postKey(x)))&&
+    (parent.dataset.unread||!updates.length)&&!ui.admin&&['all','unread'].includes(parent.dataset.mode))
+   parent.append(el('p',parent.dataset.unread?'You’re all caught up.':'No notifications yet.'));
+ for(const item of items){
+  const expanded=parent.dataset.open===item.key;
+  const row=action('',()=>{
+   write('seen',[...new Set([item.key,...read('seen')])].slice(0,500));
+   parent.dataset.open=expanded?'':item.key;
+   updateOnly();
+   if(!item.detail&&item.route!=='news')ui.go(item.route);
+  },'hubAlertRow');
+  const glyph=el('span',undefined,'hubAlertGlyph');
+  glyph.append(P4FUI.icon(item.title,item.detail?'M2 8l10-5 10 5-10 5z M6 11v6l6 3 6-3v-6 M22 8v7':'M4 4h16v13H8l-4 4zM8 9h8M8 13h5'));
+  if(item.detail||item.route==='news')row.setAttribute('aria-expanded',String(expanded));
+  row.append(glyph,el('strong',item.title),el('span',(seen.has(item.key)?'':'●  ')+(expanded?'⌄':'›'),'hubAlertEnd'));
+  parent.append(row);
+  if(expanded&&(item.detail||item.route==='news')){
+   const detail=el('div',undefined,'alertDetail');
+   detail.append(el('strong',item.detail||'Review your current curriculum in Profile.'),action(item.detail?'Open learning resources':'Open profile',()=>ui.go(item.detail?'learn':'accountProfile')));
+   parent.append(detail);
+  }
+ }
 }
 
 function parkNotifications(){const legacy=document.getElementById('notifications');const panel=document.getElementById('notificationsPanel');if(legacy&&panel&&legacy.parentElement!==panel)panel.append(legacy);}
@@ -587,7 +611,7 @@ function page(id){
  if(id==='news'){
  const nav=el('div',undefined,'hubNoticeTabs'), feed=el('div',undefined,'hubUnifiedFeed');ui.home.append(nav,feed);
  const legacy=document.getElementById('notifications');const alerts=el('div');alerts.dataset.actionAlerts='';const posts=el('div');posts.dataset.news='';const changes=el('div');changes.dataset.updates='';feed.append(alerts,posts,changes);if(legacy)feed.append(legacy);
- const tabs=[];function select(mode){for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===mode));alerts.hidden=mode==='updates'||mode==='accounts'||mode==='requests';posts.hidden=!['all','notices','unread'].includes(mode);changes.hidden=!['all','updates'].includes(mode);if(legacy){legacy.hidden=mode==='updates'||mode==='notices';const buttons=legacy.querySelectorAll('.noticeTabs button');const wanted=mode==='unread'?'unread':mode==='accounts'?'registrations':mode==='requests'?'requests':'all';[...buttons].find(b=>b.textContent.trim().toLowerCase().startsWith(wanted))?.click();}if(mode==='unread')alerts.dataset.unread='1';else delete alerts.dataset.unread;showActionAlerts(alerts);showPosts(posts);whatsNew(changes);}
+ const tabs=[];function select(mode){posts.dataset.mode=changes.dataset.mode=alerts.dataset.mode=mode;delete alerts.dataset.open;for(const [key,b] of tabs)b.setAttribute('aria-pressed',String(key===mode));alerts.hidden=mode==='updates'||mode==='accounts'||mode==='requests';posts.hidden=!['all','notices','unread'].includes(mode);changes.hidden=!['all','updates'].includes(mode);if(legacy){legacy.hidden=mode==='updates'||mode==='notices';const buttons=legacy.querySelectorAll('.noticeTabs button');const wanted=mode==='unread'?'unread':mode==='accounts'?'registrations':mode==='requests'?'requests':'all';[...buttons].find(b=>b.textContent.trim().toLowerCase().startsWith(wanted))?.click();}if(mode==='unread')alerts.dataset.unread='1';else delete alerts.dataset.unread;showActionAlerts(alerts);showPosts(posts);whatsNew(changes);}
  for(const [key,label] of [['all','All'],['unread','Unread'],['notices','Notices'],...(legacy?[['accounts','Accounts'],['requests','Requests']]:[]),['updates','Updates']]){const b=action(label,()=>select(key));tabs.push([key,b]);nav.append(b)}
  select(newsMode==='updates'?'updates':'all');
  if(ui.admin)ui.headerAction?.('Publish notice','M12 5v14M5 12h14',()=>{ui.home.replaceChildren();ui.openSubsection?.('Publish notice',()=>ui.render());centre(ui.home)});
@@ -724,6 +748,7 @@ function editAvatar(session,parent){
 const avatarCSS=el('style');avatarCSS.textContent='.p4fAvatarBadge,.p4fAvatarPreview{display:grid!important;place-items:center;overflow:hidden;border-radius:50%!important;background:#ede9fe!important;color:#6d28d9!important;padding:0!important;font-weight:700;flex-shrink:0}.p4fAvatarBadge{width:44px!important;height:44px!important;min-height:44px!important;margin:0 0 5px!important}.p4fAvatarPreview{width:80px;height:80px;font-size:34px;margin:8px auto}.p4fAvatarBadge img,.p4fAvatarPreview img{width:100%;height:100%;object-fit:cover}.p4fAvatarDialog{box-sizing:border-box;width:min(92vw,390px);max-height:85vh;overflow:auto;background:white;color:#29203d;border:1px solid #ddd0fa;border-radius:14px;padding:14px;z-index:99999;font:13px system-ui}.p4fAvatarDialog::backdrop{background:#21133b88}.p4fAvatarHeader,.p4fAvatarFooter{display:flex;align-items:center;justify-content:space-between;gap:8px}.p4fAvatarChoices{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.p4fAvatarDialog button{background:#ede9fe!important;color:#6d28d9!important;border:1px solid #ddd0fa!important;border-radius:8px!important;padding:7px!important;min-height:34px!important}.p4fAvatarChoices button{font-size:22px!important}.p4fAvatarChoices button[aria-pressed=true],.p4fAvatarFooter button:last-child{background:#7135ce!important;color:white!important}.p4fAvatarDialog input{width:100%;font-size:12px}.p4fAvatarDialog p{margin:7px 0}.p4fAvatarDialog small{display:block;margin:6px 0}';avatarCSS.textContent+='#accountMenu .p4f-menu-identity button.p4fAvatarBadge{display:flex!important;align-items:center!important;justify-content:center!important;width:56px!important;min-width:56px!important;max-width:56px!important;height:56px!important;min-height:56px!important;max-height:56px!important;aspect-ratio:1!important;flex:0 0 56px!important;border-radius:50%!important;overflow:hidden!important;margin:0 auto 8px!important;padding:0!important;border:2px solid #c4a5ff!important}#accountMenu .p4f-menu-identity .p4fAvatarBadge img{display:block!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:cover!important;border-radius:50%!important}.p4fAvatarDialog .p4fAvatarPreview{width:116px;height:116px}.p4fAvatarDialog .p4fAvatarChoices{grid-template-columns:repeat(5,minmax(0,1fr))}.p4fCropControls:not([hidden]){display:grid;gap:4px;padding:7px;background:#f5f0ff;border-radius:8px}.p4fCropControls label{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:6px}.p4fCropControls input{accent-color:#7135ce}.p4fAvatarDialog input[type=file]::file-selector-button{background:#ede9fe;color:#7135ce;border:0;border-radius:6px;padding:8px}';avatarCSS.textContent+="#accountMenu #ps-drive-panel,#accountMenu #ps-gemini-panel{background:#fff!important;color:#29203d!important;padding:9px!important;margin:6px 0!important;border:1px solid #e2d8f5!important;border-radius:10px!important;line-height:1.3!important;font-size:12px!important}#accountMenu .ps-drive-head,#accountMenu .ps-integration-head{gap:6px!important;align-items:center!important}#accountMenu #ps-drive-panel h3{font-size:13px!important;margin:0!important}#accountMenu #ps-drive-state,#accountMenu #ps-gemini-state{font-size:10px!important;color:#7135ce!important}#accountMenu .ps-drive-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px!important}#accountMenu #ps-drive-panel button,#accountMenu #ps-gemini-panel button{font-size:11px!important;min-height:30px!important;padding:4px 6px!important;border-radius:6px!important;background:#f1ebff!important;color:#6731bf!important;border:1px solid #ddd0f5!important;letter-spacing:0!important}#accountMenu #ps-drive-panel button[hidden],#accountMenu #ps-gemini-panel button[hidden]{display:none!important}#accountMenu #ps-drive-connect::before,#accountMenu #ps-gemini-connect::before{content:'↻ ';}#accountMenu #ps-drive-choose::before{content:'▱ ';}#accountMenu #ps-drive-disconnect::before,#accountMenu #ps-gemini-disconnect::before{content:'⏻ ';}#accountMenu #ps-drive-retry::before{content:'✓ ';}#accountMenu #ps-gemini-form{gap:4px!important}#accountMenu #ps-personal-key{min-height:32px!important;padding:5px!important;font-size:12px!important}#accountMenu #ps-gemini-message,#accountMenu #ps-drive-panel small{font-size:10px!important;letter-spacing:0!important;line-height:1.3!important}#accountMenu #ps-gemini-panel label{font-size:11px!important;letter-spacing:0!important}#accountMenu #ps-gemini-panel a{font-size:11px!important;color:#7135ce!important}";avatarCSS.textContent+="#workspaceNav nav a[href=\"#overview\"],#workspaceNav nav a[href=\"#profileSummary\"],#workspaceNav nav a[href=\"#practiceResults\"],#workspaceNav nav a[href=\"#questionManagement\"],#workspaceNav nav a[href=\"#editor\"],body:has(#overviewPanel) #workspaceNav nav a{display:none!important}body:has(#overviewPanel) #workspaceNav nav{display:none!important}#workspaceNav .workspaceBottom{display:none!important}#workspaceNav #accountMenu{padding:8px 10px!important}#workspaceNav #p4fIntegratedResources{padding:4px 10px!important}#workspaceNav .profileHeading{font-size:14px!important;padding:5px 0!important}#workspaceNav #p4fLibraryMenu select{min-height:34px!important;padding:5px 8px!important;font-size:12px!important}#workspaceNav #p4fLibraryMenu label{font-size:11px!important;margin:4px 0!important}#workspaceNav #ps-drive-panel,#workspaceNav #ps-gemini-panel{padding:8px!important;margin:5px 0!important;box-shadow:none!important}#workspaceNav .ps-drive-actions{display:flex!important;flex-wrap:wrap;gap:4px!important}#workspaceNav #ps-drive-panel button,#workspaceNav #ps-gemini-panel button{width:auto!important;flex:0 0 auto!important;min-width:30px!important;min-height:30px!important;padding:4px 7px!important;font-size:11px!important}#workspaceNav #ps-drive-panel button[hidden],#workspaceNav #ps-gemini-panel button[hidden]{display:none!important}#workspaceNav #ps-drive-panel button::before,#workspaceNav #ps-gemini-panel button::before{display:inline-block;font-size:15px;line-height:1;vertical-align:middle;margin-right:3px}#workspaceNav #ps-gemini-form{display:grid;gap:4px!important}#workspaceNav #ps-gemini-connect{justify-self:start}#workspaceNav #ps-gemini-message{margin-top:4px!important}#workspaceNav .ps-drive-icon svg,#workspaceNav .ps-gemini-mark svg{width:22px!important;height:22px!important}";avatarCSS.textContent+=`html body #accountMenu .p4f-menu-identity{display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;gap:5px!important}html body #accountMenu .p4f-menu-identity button.p4fAvatarBadge{width:108px!important;height:108px!important;min-width:108px!important;max-width:108px!important;min-height:108px!important;max-height:108px!important;border:3px solid #bca1ef!important;margin:6px auto!important;font-size:32px!important}#accountMenu .p4f-account-row{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:8px!important;width:100%!important}#accountMenu .p4f-account-row small{flex-basis:100%;text-align:center}#accountMenu .p4fEditProfile{color:#eee5ff!important;background:transparent!important;border:0!important;font-size:12px!important}#p4fSettingsServices[hidden]{display:none!important}#p4fSettingsServices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}#p4fSettingsServices>div,#p4fSettingsServices>section{min-width:0;box-sizing:border-box}#roleHome section.p4fAvatarDialog{width:100%;max-height:none;margin:0 auto;max-width:560px;overflow:visible}`;document.head.append(avatarCSS);
 
 function stop(preserveStudio=false){
+ window.P4FMembership?.reset();
  avatarDialog?.remove();avatarBadge?.remove();avatarBadge=null;avatarState={kind:'avatar',value:'default'};
   if(!preserveStudio){user?.studio?.disconnectDrive?.();assignmentTeacher=''}
   unsub.forEach(fn=>fn());unsub=[];clearInterval(clock);clearInterval(captureTimer);
@@ -738,6 +763,7 @@ async function start(db,uid,profile,account){
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
     if(user!==session)return;
+    if(!ui.admin)P4FMembership.begin({...session,role:role(),fs},ui.render).then(off=>{if(off){if(user===session)unsub.push(off);else off()}});
     mountAvatar(session);
     if(['settings','accountProfile'].includes(ui?.route()))ui.render();
     fs.getDoc(fs.doc(db,'users',uid,'preferences','avatar')).then(s=>{if(user===session&&s.exists()){avatarState=s.data();if(avatarBadge)paintAvatar(avatarBadge,avatarState,session)}}).catch(()=>{});
@@ -773,7 +799,7 @@ async function start(db,uid,profile,account){
       if(profile.board)watch('papers',fs.query(fs.collection(db,'publishedPapers'),fs.where('board','in',studentBoards(profile.board)),fs.where('grade','==',String(profile.grade))),(x,id)=>[{key:'paper:'+id+':'+stamp(x.updatedAt),title:'New assessment: '+(x.title||'Published paper'),route:'assessments'}]);
     }
     if(ui.admin)watch('doubts',fs.collection(db,'learningDoubts'),(x,id)=>x.status==='open'?[{key:'doubt:'+id,title:'New student doubt',route:'staffDoubts'}]:[]);
-    if(ui.teacher){watch('assignment',fs.doc(db,'teachingAssignments',uid),(x,id)=>[{key:'assignment:'+id+':'+JSON.stringify([x.board,x.grade,x.subject]),title:'Teaching assignment: '+x.grade+' · '+x.subject,route:'space'}]);}
+    if(ui.teacher){watch('assignment',fs.doc(db,'teachingAssignments',uid),(x,id)=>[{key:'assignment:'+id+':'+JSON.stringify([x.board,x.grade,x.subject]),title:'Teaching assignment: '+x.grade+' · '+x.subject,detail:[x.board,'Class '+x.grade,x.subject].filter(Boolean).join(' · '),route:'learn'}]);}
     const ref=fs.collection(db,'announcements');
     const q=ui.admin?ref:fs.query(ref,fs.where('audience','in',['all',role()]),fs.where('grade','in',ui.teacher?['all']:['all',String(profile.grade)]));
     unsub.push(fs.onSnapshot(q,s=>{
@@ -787,7 +813,10 @@ function nextFeature(parent,name,back=()=>ui.render()){
  const session=user;parent.replaceChildren();ui.openSubsection(name,back);
  window.P4FNext.mount(parent,name,{...session,role:role(),fs,read,write,streak,resume,go:ui.go,record:recordActivity,current:()=>user===session});return true;
 }
-window.p4fTools={bulkRegistration,nextFeature,studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
+window.p4fTools={manageSubscriptions(parent){
+ if(ui.admin&&user&&fs)P4FMembership.manage(parent,{...user,fs,role:role()});
+ else parent.textContent='Account loading. Open this section again shortly.';
+},bulkRegistration,nextFeature,studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
 })();
 
 

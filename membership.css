@@ -1,0 +1,30 @@
+html body :is(#roleHome,#root) .memberCard,html body #roleHome .alertDetail{
+ display:grid!important;gap:10px!important;min-width:0;box-sizing:border-box;width:100%;margin:8px 0!important;padding:14px!important;
+ border:1px solid #ded4fa!important;border-radius:16px!important;background:#fff!important;color:#271944!important;
+ text-align:left;overflow-wrap:anywhere;box-shadow:0 3px 12px #49138908
+}
+html body .memberCard :is(h3,p,small,label){margin:0!important;line-height:1.45;color:#463860;font-size:14px}
+html body .memberCard h3{display:flex;gap:8px;align-items:center;color:#5017aa;font-size:16px}
+.memberCard h3 svg{width:30px;height:30px}
+.memberCard>div:not([hidden]),.memberCard label{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+html body .memberCard>div[hidden]{display:none!important}
+html body .memberCard input:not([type=checkbox]){min-width:0;width:100%;flex:1 1 114px;box-sizing:border-box;background:white!important;color:#28154f!important;min-height:42px;padding:8px;border:1px solid #cdbcf1;border-radius:10px;font:inherit}
+html body .memberCard input[type=checkbox]{width:18px;height:18px;accent-color:#6d28d9}
+html body :is(#roleHome,#root) :is(.memberCard,.alertDetail) button{background:linear-gradient(115deg,#5621bc,#792ee5)!important;color:white!important;font-size:14px!important;min-height:42px!important;border-radius:10px!important;padding:8px 12px!important;border:0!important;width:auto!important}
+.memberCard button:disabled{opacity:.55}
+.memberAdmin{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(275px,100%),1fr));gap:8px}
+.memberAdmin .memberCard:last-child{grid-column:1/-1}
+.memberAdmin .memberCard section p{padding:10px 0;border-top:1px solid #ede9fe}
+#roleHome .progressStrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+#roleHome .progressStrip>div{display:grid;justify-items:center;align-content:center;gap:4px;background:linear-gradient(150deg,#fff 40%,#f2ecff);padding:14px 2px;border:1px solid #ded4fa;border-radius:16px;color:#4c1d95}
+#roleHome .progressStrip svg{width:36px;height:36px}
+#roleHome .progressStrip strong{font:750 24px/1.15 system-ui;font-variant-numeric:tabular-nums}
+#roleHome .progressStrip small{font:600 12px/1.4 system-ui;color:#574075}
+html body #roleHome .hubUnifiedFeed .hubAlertGlyph svg{width:30px!important;height:30px!important}
+html body #roleHome .hubUnifiedFeed :is([data-news],[data-action-alerts],[data-updates]):empty{display:none!important}
+html body #roleHome .hubUnifiedFeed .hubAlertRow[aria-expanded=true]{border-color:#7c3aed!important;background:#efe7ff!important}
+html body #roleHome .hubUnifiedFeed .hubAlertEnd{font-size:18px}
+html body :is(#roleHome .homeGrid button,#root .tile,#roleHome .p4f-next-grid button){border-radius:14px!important;border:1px solid #ded4fa!important;box-shadow:0 2px 5px #4c1d950a!important}
+html body :is(#roleHome .homeGrid button,#root .tile,#roleHome .p4f-next-grid button):focus-visible{outline:3px solid #a78bfa;outline-offset:1px}
+html body :is(#roleHome .homeGrid button,#root .tile,#roleHome .p4f-next-grid button) svg{width:40px!important;height:40px!important;flex-shrink:0;filter:drop-shadow(0 2px 2px #531ca226)}
+@media(max-width:480px){html body :is(#roleHome .homeGrid button,#root .tile,#roleHome .p4f-next-grid button) svg{width:33px!important;height:33px!important}}
