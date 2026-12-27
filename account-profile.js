@@ -79,14 +79,62 @@ function curriculum(parent,ctx){
  const unsubscribe=ctx.fs.onSnapshot(ctx.fs.doc(ctx.db,'userRequests',ctx.uid),snap=>{if(c.isConnected&&!snap.metadata.hasPendingWrites)display(snap.exists()?snap.data():null)},()=>{if(c.isConnected){msg.textContent='Cannot load request status. Refresh to retry.';ready=false;sync()}});
  const cleanup=new MutationObserver(()=>{if(!c.isConnected){unsubscribe();cleanup.disconnect()}});cleanup.observe(document.body,{childList:true,subtree:true});
 }
+const personalFieldLimits={name:100,state:100,gender:24,contactEmail:254,representative:100,address:300};
+const personalFields={student:['name','state','gender','contactEmail'],teacher:['name','state','gender'],school:['representative','address']};
+function buildProfilePatch(role,baseline,values){
+ const patch={};
+ for(const key of personalFields[role]||[]){
+  if(!Object.hasOwn(values,key))continue;
+  const value=String(values[key]??'').trim(),original=String(baseline[key]??'').trim();
+  if(value===original)continue;
+  if(value.length>personalFieldLimits[key])throw Error('This field is too long: '+key+'.');
+  if(['name','representative','state'].includes(key)&&!value)throw Error('Please enter '+(key==='name'?'your full name':key)+'.');
+  if(key==='gender'&&!['Male','Female','Other','Prefer not to say'].includes(value))throw Error('Choose a gender option, or keep the previous value.');
+  if(key==='contactEmail'&&value&&!/^[^\s@]+@[^\s@]+$/.test(value))throw Error('Enter a valid contact email.');
+  patch[key]=value;
+ }
+ return patch
+}
+async function savePersonalDetails(ctx,baseline,values){
+ const patch=buildProfilePatch(ctx.role,baseline,values);
+ if(Object.keys(patch).length===0)return {changed:false,patch};
+ await ctx.fs.updateDoc(ctx.fs.doc(ctx.db,ctx.role==='school'?'schools':'users',ctx.uid),patch);
+ return {changed:true,patch};
+}
 function personal(parent,ctx){
- const c=card(parent,'Personal details'),f=e('form',undefined,'p4fa-form');const {profile,role,account,fs,db,uid}=ctx;
+ const c=card(parent,'Personal details'),f=e('form',undefined,'p4fa-form');const {profile,role,account}=ctx;
  const school=role==='school',staff=role==='admin',nameKey=school?'representative':'name',fields={};
- function add(key,label,value,max,type){const [l,i]=field(label,value,max,type);fields[key]=i;f.append(l)}
- if(!staff){add(nameKey,school?'Representative':'Full name',profile[nameKey]||(!school?account.displayName:''),100);
- if(school)add('address','Address',profile.address,300);else{add('state','State',profile.state,100);const [l,s]=option('Gender',['Male','Female','Other','Prefer not to say'],profile.gender);s.required=false;fields.gender=s;f.append(l);if(role==='student')add('contactEmail','Contact email',profile.contactEmail||account.email,254,'email')}
- const save=e('button','Save details','p4fa-primary');save.type='submit';f.append(save);c.append(f);const msg=status(c);
- f.onsubmit=async ev=>{ev.preventDefault();if(save.disabled)return;const patch={};for(const [k,v] of Object.entries(fields)){if(k==='gender'&&!v.value)continue;patch[k]=v.value.trim()}if(!patch[nameKey]||(!school&&!patch.state)){msg.textContent=school?'Enter a representative name.':'Enter a name and state.';return}save.disabled=true;try{await fs.updateDoc(fs.doc(db,school?'schools':'users',uid),patch);Object.assign(profile,patch);ctx.onProfile?.(profile);msg.textContent='Profile saved.'}catch(err){msg.textContent='Profile not saved. '+(err.code||'Please retry.')}finally{save.disabled=false}};
+ const values=()=>Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v.value]));
+ function add(key,label,value,max,type){const [l,i]=field(label,value,max,type);i.required=key===nameKey;fields[key]=i;f.append(l)}
+ if(!staff){
+  add(nameKey,school?'Representative':'Full name',profile[nameKey]||(!school?account.displayName:''),100);
+  if(school)add('address','Address',profile.address,300);
+  else{
+   add('state','State',profile.state,100);
+   const [l,s]=option('Gender',['Male','Female','Other','Prefer not to say'],profile.gender);s.required=false;fields.gender=s;f.append(l);
+   if(role==='student')add('contactEmail','Contact email',profile.contactEmail||account.email,254,'email');
+  }
+  // Compare edited form values, not the entire historical profile document.
+  // Missing or malformed legacy fields must not block unrelated edits.
+  let baseline=values();
+  const save=e('button','Save details','p4fa-primary');save.type='submit';f.append(save);c.append(f);const msg=status(c);
+  f.onsubmit=async ev=>{
+   ev.preventDefault();if(save.disabled)return;
+   const submitted=values();let timer;
+   try{
+    const patch=buildProfilePatch(role,baseline,submitted);
+    if(!Object.keys(patch).length){msg.textContent='No changes to save.';return}
+    save.disabled=true;save.textContent='Saving…';Object.values(fields).forEach(i=>i.disabled=true);
+    msg.textContent='Saving your details…';msg.dataset.state='pending';
+    timer=setTimeout(()=>{if(c.isConnected)msg.textContent='Waiting for Firebase to confirm the save…'},6000);
+    const result=await savePersonalDetails(ctx,baseline,submitted);
+    Object.assign(profile,result.patch);baseline={...submitted};ctx.onProfile?.(profile);
+    msg.dataset.state='approved';msg.textContent='Profile details saved.';
+   }catch(err){
+    msg.dataset.state='rejected';
+    msg.textContent=err.code==='permission-denied'?'Firebase denied this profile update. No details were changed. Please ask the administrator to check profile permissions.':err.code==='unavailable'?'Cloud connection unavailable. Your edits are still here; try saving again.':(err.message||'Profile not saved. Please retry.');
+   }finally{clearTimeout(timer);save.disabled=false;save.textContent='Save details';Object.values(fields).forEach(i=>i.disabled=false)}
+  };
  }else c.append(e('strong',profile.name||account.displayName||'Administrator'));
  const email=e('div',undefined,'p4fa-current');email.append(e('small','Sign-in email'),e('strong',account.email||profile.email||'—'));c.append(email)
 }
@@ -141,6 +189,6 @@ function avatarEditor(parent,ctx){
  const cleanup=new MutationObserver(()=>{if(!cardEl.isConnected){source?.close();cleanup.disconnect()}});cleanup.observe(document.body,{childList:true,subtree:true});
 }
 function profile(parent,ctx){const wrap=e('div',undefined,'p4fa-profile');parent.append(wrap);avatarEditor(wrap,ctx);personal(wrap,ctx);if(ctx.role!=='admin')curriculum(wrap,ctx);return wrap}
-const api={boards,grades,avatars,targetValid,targetLabel,canSubmit,submitRequest,avatarRef,validAvatar,cleanAvatar,deviceRead,loadAvatar,saveAvatar,paint,row,card,icon,profile};
+const api={boards,grades,avatars,targetValid,targetLabel,canSubmit,submitRequest,buildProfilePatch,savePersonalDetails,avatarRef,validAvatar,cleanAvatar,deviceRead,loadAvatar,saveAvatar,paint,row,card,icon,profile};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else global.P4FAccount=api;
 })(typeof window!=='undefined'?window:globalThis);
