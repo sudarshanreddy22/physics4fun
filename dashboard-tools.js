@@ -731,7 +731,7 @@ function paintAvatar(target,state,session){window.P4FAccount?.paint(target,state
 function openAccountPage(id){ui.go(id)}
 function mountAvatar(session){
  const A=window.P4FAccount,identity=document.querySelector('#accountMenu .p4f-menu-identity');if(!identity||!A)return;
- avatarBadge=action('',()=>openAccountPage('accountProfile'),'p4fAvatarBadge');avatarBadge.title='Change profile picture';avatarBadge.setAttribute('aria-label','Change profile picture');identity.prepend(avatarBadge);paintAvatar(avatarBadge,avatarState,session);
+ avatarState=A.deviceRead({...session,role:role()})?.state||avatarState;avatarBadge=action('',()=>openAccountPage('accountProfile'),'p4fAvatarBadge');avatarBadge.title='Change profile picture';avatarBadge.setAttribute('aria-label','Change profile picture');identity.prepend(avatarBadge);paintAvatar(avatarBadge,avatarState,session);
  const row=identity.querySelector('.p4f-account-row');if(row){row.querySelector('.p4fEditProfile')?.remove();const edit=action('Edit profile',()=>openAccountPage('accountProfile'),'p4fEditProfile');edit.prepend(A.icon('profile'));const logout=row.querySelector('.p4f-menu-logout');if(logout){logout.replaceChildren(A.icon('logout'),document.createTextNode('Sign out'));row.insertBefore(edit,logout)}else row.append(edit)}
 }
 function stop(preserveStudio=false){
@@ -753,7 +753,7 @@ async function start(db,uid,profile,account){
     if(!ui.admin)P4FMembership.begin({...session,role:role(),fs},ui.render).then(off=>{if(off){if(user===session)unsub.push(off);else off()}});
     mountAvatar(session);
     if(['settings','accountProfile'].includes(ui?.route()))ui.render();
-    fs.getDoc(fs.doc(db,'users',uid,'preferences','avatar')).then(s=>{if(user===session&&s.exists()){avatarState=s.data();paintAvatar(avatarBadge,avatarState,session)}}).catch(()=>{});
+    window.P4FAccount?.loadAvatar({...session,fs,role:role()}).then(result=>{if(user===session){avatarState=result.state;paintAvatar(avatarBadge,avatarState,session)}}).catch(()=>{});
     if(!ui.admin)unsub.push(fs.onSnapshot(fs.doc(db,'users',uid),snap=>{if(user!==session||!snap.exists()||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;const p=snap.data();if(String(p.grade||'')!==String(session.profile.grade||'')||String(p.board||'')!==String(session.profile.board||'')||p.status!==session.profile.status||p.role!==session.profile.role){location.reload();return}Object.assign(session.profile,p);const name=document.getElementById('accountName');if(name)name.textContent=p.name||session.account.email;paintAvatar(avatarBadge,avatarState,session)},()=>{}));
     const signed=Date.parse(session.account?.metadata?.lastSignInTime||'');
     if(Number.isFinite(signed)){
