@@ -25,6 +25,13 @@ match /schools/{uid} {
  && request.resource.data.address is string && request.resource.data.address.size() <= 300
  && request.resource.data.udise is string && request.resource.data.udise.size() <= 20;
  allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status in ['pending','active','rejected','disabled'];
+ allow update: if request.auth != null && request.auth.uid == uid && resource.data.status == 'active'
+ && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['representative','address'])
+ && request.resource.data.representative is string && request.resource.data.representative.size() > 0 && request.resource.data.representative.size() <= 100
+ && request.resource.data.address is string && request.resource.data.address.size() <= 300;
+ allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['board'])
+ && validAcademicBoard(request.resource.data.board);
+
  allow delete: if false;
 }
 match /billing/plans {
@@ -78,8 +85,13 @@ allow update: if admin()
 && (request.resource.data.role != 'student' || (request.resource.data.keys().hasAll(['board','grade']) && request.resource.data.board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','AP State with IIT Foundation','ICSE with IIT Foundation','Cambridge with IIT Foundation','ICSE','State Board'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']))
 && (!('board' in request.resource.data) || request.resource.data.board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','AP State with IIT Foundation','ICSE with IIT Foundation','Cambridge with IIT Foundation','ICSE','State Board'])
 && (!('grade' in request.resource.data) || request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']);
-allow update: if request.auth != null && request.auth.uid == uid && resource.data.role == 'teacher' && resource.data.status in ['active','pending'] && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','board','grade','state']) && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100 && request.resource.data.gender in ['Male','Female','Other','Prefer not to say'] && request.resource.data.board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','AP State with IIT Foundation','ICSE with IIT Foundation','Cambridge with IIT Foundation','ICSE','State Board'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12'] && request.resource.data.state is string && request.resource.data.state.size() > 0 && request.resource.data.state.size() <= 100;
-allow update: if request.auth != null && request.auth.uid == uid && resource.data.role == 'student' && resource.data.status == 'active' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','contactEmail','state']) && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100 && request.resource.data.state is string && request.resource.data.state.size() <= 100 && request.resource.data.contactEmail is string && request.resource.data.contactEmail.size() <= 254;
+allow update: if request.auth != null && request.auth.uid == uid
+ && (resource.data.role == 'teacher' && resource.data.status in ['active','pending'] || resource.data.role == 'student' && resource.data.status == 'active')
+ && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name','gender','state','contactEmail'])
+ && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 100
+ && request.resource.data.state is string && request.resource.data.state.size() > 0 && request.resource.data.state.size() <= 100
+ && (!('gender' in request.resource.data) || request.resource.data.gender in ['Male','Female','Other','Prefer not to say'])
+ && (!('contactEmail' in request.resource.data) || (request.resource.data.contactEmail is string && request.resource.data.contactEmail.size() <= 254));
 allow delete: if false;
 }
 function member(){return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;}
@@ -160,10 +172,41 @@ allow update: if (admin() || (assigned(resource.data) && assigned(request.resour
 allow delete: if admin();
 }
 
+// Academic changes are private requests; only a secure custom-claim admin decides.
+function validAcademicBoard(board) {
+ return board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','AP State with IIT Foundation','ICSE with IIT Foundation','Cambridge with IIT Foundation','ICSE','State Board'];
+}
+function schoolRequest(uid) {
+ return exists(/databases/$(database)/documents/schools/$(uid)) && get(/databases/$(database)/documents/schools/$(uid)).data.status == 'active';
+}
 match /userRequests/{uid}{
-allow read: if admin() || (request.auth != null && request.auth.uid == uid);
-allow create, update: if active() && member().role == 'student' && request.auth.uid == uid && request.resource.data.keys().hasOnly(['board','grade','status','updatedAt']) && request.resource.data.board in ['CBSE','AP State','CBSE with IIT Foundation','CISCE Cambridge','CISCE Cambridge with IIT Foundation','AP State with IIT Foundation','ICSE with IIT Foundation','Cambridge with IIT Foundation','ICSE','State Board'] && request.resource.data.grade in ['1','2','3','4','5','6','7','8','9','10','11','12'] && request.resource.data.status == 'pending' && request.resource.data.updatedAt == request.time;
-allow update, delete: if admin();
+ function validRequest() {
+  let d = request.resource.data;
+  return request.auth != null && request.auth.uid == uid
+   && d.keys().hasOnly(['board','grade','status','updatedAt','scope'])
+   && d.keys().hasAll(['board','grade','status','updatedAt'])
+   && validAcademicBoard(d.board) && d.status == 'pending' && d.updatedAt == request.time
+   && (d.get('scope','user') == 'school'
+       ? (schoolRequest(uid) && d.grade == '' && d.board != get(/databases/$(database)/documents/schools/$(uid)).data.board)
+       : (!('scope' in d) && ((active() && member().role in ['student','teacher']) || (member().role == 'teacher' && member().status == 'pending'))
+        && d.grade in ['1','2','3','4','5','6','7','8','9','10','11','12']
+        && (d.board != member().get('board','') || d.grade != member().get('grade',''))));
+ }
+ function approvedMatches() {
+  let d = resource.data;
+  return d.get('scope','user') == 'school'
+   ? getAfter(/databases/$(database)/documents/schools/$(uid)).data.board == d.board
+   : (getAfter(/databases/$(database)/documents/users/$(uid)).data.board == d.board
+      && getAfter(/databases/$(database)/documents/users/$(uid)).data.grade == d.grade);
+ }
+ allow read: if admin() || (request.auth != null && request.auth.uid == uid);
+ allow create: if validRequest();
+ allow update: if (resource.data.status in ['approved','rejected'] && validRequest())
+  || (admin() && resource.data.status == 'pending'
+      && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','decidedAt'])
+      && request.resource.data.status in ['approved','rejected'] && request.resource.data.decidedAt == request.time
+      && (request.resource.data.status == 'rejected' || approvedMatches()));
+ allow delete: if false;
 }
 match /users/{uid}/questionBookmarks/{id}{
 allow read, delete: if request.auth != null && request.auth.uid == uid;
@@ -193,7 +236,17 @@ match /users/{uid}/preferences/avatar {
  && request.resource.data.keys().hasOnly(['kind','value','updatedAt'])
  && request.resource.data.keys().hasAll(['kind','value','updatedAt'])
  && request.resource.data.value is string
- && ((request.resource.data.kind == 'avatar' && request.resource.data.value in ['default','atom','rocket','book','star','planet','bulb','robot','leaf'])
+ && ((request.resource.data.kind == 'avatar' && request.resource.data.value in ['default','atom','rocket','book','star','planet','bulb','robot','leaf','astronaut','scientist','owl','fox','panda','cat','tiger','dolphin','butterfly','telescope','magnet'])
+ || (request.resource.data.kind == 'photo' && request.resource.data.value.size() <= 100000 && request.resource.data.value.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')))
+ && request.resource.data.updatedAt == request.time;
+}
+match /schools/{uid}/preferences/avatar {
+ allow get: if request.auth != null && request.auth.uid == uid;
+ allow create, update: if request.auth != null && request.auth.uid == uid && get(/databases/$(database)/documents/schools/$(uid)).data.status == 'active'
+ && request.resource.data.keys().hasOnly(['kind','value','updatedAt'])
+ && request.resource.data.keys().hasAll(['kind','value','updatedAt'])
+ && request.resource.data.value is string
+ && ((request.resource.data.kind == 'avatar' && request.resource.data.value in ['default','atom','rocket','book','star','planet','bulb','robot','leaf','astronaut','scientist','owl','fox','panda','cat','tiger','dolphin','butterfly','telescope','magnet'])
  || (request.resource.data.kind == 'photo' && request.resource.data.value.size() <= 100000 && request.resource.data.value.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+')))
  && request.resource.data.updatedAt == request.time;
 }

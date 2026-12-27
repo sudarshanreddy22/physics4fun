@@ -508,7 +508,7 @@ function studioHome(){
   home.append(switcher,pane);show(studioMode);
 }
 function route() {
-  return location.hash.slice(1) || 'overview';
+  const id=location.hash.slice(1)||'overview';return id==='profileSummary'||id==='adminProfile'?'accountProfile':id;
 }
 const adminMainRoutes=['overview','learn','assessments','aiStudio','space'];
 let adminParent='overview';
