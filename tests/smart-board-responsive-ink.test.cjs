@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-test('live pen moves do not redraw the previous page; final stroke composites only the live ink and defers save',()=>{
+test('normal pen moves render on the permanent canvas without copying or replaying the page and defer save',()=>{
   let redraws=0,finalPaints=0,composites=0,saves=0,strokeSegments=0,timers=new Map(),tid=0,now=1000;
   const makeCtx=()=>new Proxy({stroke(){strokeSegments++},drawImage(){composites++}},{get(t,k){return t[k]??(()=>{})},set(t,k,v){t[k]=v;return true}});
   const live={width:300,height:150,style:{},setAttribute(){},getContext:makeCtx};
@@ -13,7 +13,7 @@ test('live pen moves do not redraw the previous page; final stroke composites on
   vm.runInNewContext(fs.readFileSync(__dirname+'/../smart-board-responsive-ink.js','utf8'),sandbox);
   c.onpointerdown({pointerId:1});for(let i=2;i<102;i++)c.onpointermove({pointerId:1,x:i,y:i});
   assert.equal(redraws,0);assert.equal(strokeSegments,100);
-  c.onpointerup({pointerId:1});assert.equal(finalPaints,0);assert.equal(composites,1);assert.equal(page.items.length,1);assert.equal(redraws,0);assert.equal(saves,0);
+  c.onpointerup({pointerId:1});assert.equal(finalPaints,0);assert.equal(composites,0);assert.equal(page.items.length,1);assert.equal(redraws,0);assert.equal(saves,0);
   assert.equal(timers.size,1);now+=1500;for(const fn of [...timers.values()])fn();assert.equal(saves,1);
   c.onpointerdown({pointerId:2});c.onpointercancel({pointerId:2});assert.equal(page.items.length,1);assert.equal(redraws,1);
 });
@@ -55,7 +55,8 @@ const InkCore=require('../smart-board-ink-core.js');
 test('4K and high-DPI touch displays get bounded raster budgets without changing board coordinates',()=>{
  const low={touch:true,memory:4,cores:4},w=3840,h=2160;
  const fast=InkCore.backingSize(w,h,2,'auto',low);assert.deepEqual(fast,{ratio:.5,width:1920,height:1080});
- const balanced=InkCore.backingSize(w,h,2,'auto',{touch:true,memory:8,cores:8});assert.deepEqual(balanced,{ratio:2/3,width:2560,height:1440});
+ const balanced=InkCore.backingSize(w,h,2,'auto',{touch:true,memory:8,cores:8});assert.deepEqual(balanced,{ratio:.5,width:1920,height:1080});
+ const desktop=InkCore.backingSize(w,h,2,'auto',{touch:false,memory:8,cores:8});assert.deepEqual(desktop,{ratio:2/3,width:2560,height:1440});
  const detail=InkCore.backingSize(w,h,2,'detail',low);assert.deepEqual(detail,{ratio:1,width:3840,height:2160});
  assert.equal(InkCore.pixelRatio(1366,768,1,'auto',{}),1);
  assert.ok(InkCore.backingSize(800,450,2,'auto',{}).ratio===2);
@@ -93,4 +94,29 @@ test('IFP direct raw input bypasses downstream UI redraws on a populated page; c
  const [source,x,y,w,h]=rects[0].args;assert.equal(source,live);assert.ok(w<300&&h<200);assert.equal(saves,0);
  now+=1500;for(const [id,f] of [...timers]){timers.delete(id);f()}assert.equal(saves,0);assert.equal(idle.size,1);
  for(const [id,f] of [...idle]){idle.delete(id);f()}assert.equal(saves,1);assert.equal(redraws,1);
+});
+
+test('opaque IFP pen responds during input without overlay allocation work, copies or redraw; cancellation and conversion rebuild safely',()=>{
+ const page={bg:'Black',items:[]},handlers=new Map(),timers=new Map();let timer=0,now=1000,redraws=0,paints=0,saves=0,convert=false;
+ const calls={main:[],overlay:[]};const context=name=>new Proxy({},{get(t,k){return t[k]??((...args)=>calls[name].push([k,...args]))},set(t,k,v){t[k]=v;return true}});
+ const main=context('main'),overlay=context('overlay'),live={width:300,height:150,style:{},setAttribute(){},getContext:()=>overlay};
+ const c={width:1920,height:1080,after(){},addEventListener(k,f){handlers.set(k,f)}};
+ const s={window:{P4FBoardInkCore:InkCore,addEventListener(){}},Date:{now:()=>now},document:{createElement:()=>live,addEventListener(){}},c,ctx:main,board:{id:'ifp'},draft:null,tool:'pen',zoom:1,ox:0,oy:0,devicePixelRatio:1,boardPixelRatio:.5,p:()=>page,point:e=>({x:(e.clientX-s.ox)/s.zoom,y:(e.clientY-s.oy)/s.zoom}),paint(){paints++},draw(){redraws++},save(){saves++},setTimeout(fn){timers.set(++timer,fn);return timer},clearTimeout(id){timers.delete(id)}};
+ s.change=()=>{s.draw();s.save()};c.onpointerdown=e=>{s.draft={type:'pen',width:4,color:'#ffffff',points:[s.point(e)]};if(!s.window.P4FBoardInk.isStarting())s.draw()};
+ c.onpointermove=()=>{throw Error('input should bypass UI and old move handler')};c.onpointerup=()=>{if(convert){s.draft.type='line';s.draft.points=[s.draft.points[0],s.draft.points.at(-1)]}page.items.push(s.draft);s.draft=null;s.change()};c.onpointercancel=()=>{s.draft=null;s.draw()};
+ vm.runInNewContext(fs.readFileSync(__dirname+'/../smart-board-responsive-ink.js','utf8'),s);
+ const event=(x,y,t,id=7)=>({pointerId:id,pointerType:'touch',clientX:x,clientY:y,timeStamp:t,cancelable:true,preventDefault(){}});
+ c.onpointerdown(event(64,64,1));assert.equal(live.hidden,true);assert.ok(calls.main.some(x=>x[0]==='arc'));assert.equal(calls.overlay.length,0);
+ for(let i=2;i<=1000;i++){const e=event(64+i,64+i/2,i);handlers.get('pointerrawupdate')(e);c.onpointermove(e)}
+ assert.equal(s.draft.points.length,1000);assert.equal(calls.main.filter(x=>x[0]==='stroke').length,999);assert.equal(redraws,0);assert.equal(saves,0);
+ c.onpointerup(event(1065,565,1001));assert.equal(page.items[0].points.at(-1).x,1065);assert.equal(calls.main.filter(x=>x[0]==='drawImage').length,0);assert.equal(calls.overlay.length,0);assert.equal(redraws,0);assert.equal(paints,0);
+ c.onpointerdown(event(100,100,1101));c.onpointercancel(event(100,100,1102));assert.equal(redraws,1);assert.equal(page.items.length,1);
+ convert=true;c.onpointerdown(event(100,100,1200));c.onpointermove(event(200,200,1201));c.onpointerup(event(300,300,1202));assert.equal(page.items[1].type,'line');assert.equal(redraws,2);assert.equal(live.hidden,true);
+ now+=1500;for(const [id,f] of [...timers]){timers.delete(id);f()}assert.equal(saves,1);
+});
+test('board requests opaque desynchronized rendering and deploys fresh ink assets',()=>{
+ const html=fs.readFileSync(__dirname+'/../smart-board.html','utf8');
+ assert.match(html,/getContext\('2d',\{alpha:false,desynchronized:true\}\)/);
+ assert.match(html,/smart-board-responsive-ink\.js\?v=ifp3/);
+ assert.match(html,/smart-board-ink-core\.js\?v=ifp3/);
 });

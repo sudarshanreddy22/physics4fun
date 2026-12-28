@@ -103,12 +103,14 @@ document.addEventListener('pointerdown',e=>{if(current&&!drawer.contains(e.targe
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&current&&!document.querySelector('dialog[open]'))hide(true)});
 const priorChoose=choose;
 function activeGroup(){for(const g of records)g.trigger.classList.toggle('sb-has-active',!!g.grid.querySelector('button.active:not([hidden])'))}
-let uiSignature='';
+let uiSignature='',historySignature='';
 function refreshDock(){
- const stamp=[tool,eraserMode,board.id,board.index,board.pages.length,p()?.bg,p()?.pattern,board.backgroundImageScope,!!board.backgroundImage,undo.length,redo.length].join('|');
+ // Ordinary strokes only change whether undo/redo is available. Do not touch the
+ // entire dock, background selectors and preset buttons after every pen lift.
+ const historyStamp=[!!undo.length,!!redo.length].join('|');if(historyStamp!==historySignature){historySignature=historyStamp;const undoButton=dockControls.find(b=>b.dataset.tool==='undo'),redoButton=dockControls.find(b=>b.dataset.tool==='redo');if(undoButton)undoButton.disabled=!undo.length;if(redoButton)redoButton.disabled=!redo.length}
+ const stamp=[tool,eraserMode,board.id,board.index,board.pages.length,p()?.bg,p()?.pattern,board.backgroundImageScope,!!board.backgroundImage].join('|');
  if(stamp===uiSignature)return;uiSignature=stamp;
  for(const b of dockControls){if(!b.dataset.tool||['undo','redo'].includes(b.dataset.tool))continue;const active=b===brush?(tool==='areaerase'||tool==='erase'||tool==='lasso'&&eraserMode==='lasso'):b.dataset.tool===tool;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}
- const undoButton=dockControls.find(b=>b.dataset.tool==='undo'),redoButton=dockControls.find(b=>b.dataset.tool==='redo');if(undoButton)undoButton.disabled=!undo.length;if(redoButton)redoButton.disabled=!redo.length;
  for(const [key,b] of Object.entries(modeButtons)){b.classList.toggle('active',key===eraserMode);b.setAttribute('aria-pressed',String(key===eraserMode))}
  dock.syncDock()
 }

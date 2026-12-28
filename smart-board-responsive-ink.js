@@ -1,11 +1,11 @@
-/* IFP ink: direct raw/coalesced pointer input, bounded compositing and idle-only autosave. */
+/* IFP ink: immediate opaque pen raster, raw/coalesced input and idle-only autosave. */
 (()=>{
 'use strict';
-const live=document.createElement('canvas');live.className='fastInkCanvas';live.setAttribute('aria-hidden','true');c.after(live);
+const live=document.createElement('canvas');live.className='fastInkCanvas';live.setAttribute('aria-hidden','true');live.hidden=true;c.after(live);
 const lc=live.getContext('2d',{alpha:true,desynchronized:true})||live.getContext('2d');if(!lc){live.remove();return}
 const core=window.P4FBoardInkCore;
 const fullDraw=draw,baseChange=change,baseDown=c.onpointerdown,baseMove=c.onpointermove,baseUp=c.onpointerup,baseCancel=c.onpointercancel;
-let eventInk=false,starting=false,committing=null,active=null,shown=null,count=0,style='',panKey='',saveTimer=0,idleSave=0,pendingBoard=null,dirty=null,lastInput=0,serial=0,pendingFull=false,flushing=false;
+let eventInk=false,starting=false,committing=null,active=null,shown=null,count=0,style='',panKey='',saveTimer=0,idleSave=0,pendingBoard=null,dirty=null,direct=false,lastInput=0,serial=0,pendingFull=false,flushing=false;
 const ratio=()=>typeof boardPixelRatio==='number'?boardPixelRatio:devicePixelRatio;
 const viewKey=()=>[c.width,c.height,zoom,ox,oy,ratio()].join(':');
 const writing=i=>i&&(i.type==='pen'||i.type==='highlight');
@@ -16,23 +16,33 @@ window.P4FBoardInk={isBusy:busy,isStarting:()=>starting,isCommitting:()=>!!commi
 function clip(rect){if(core)return core.clippedRect(rect,live.width,live.height);if(!rect)return null;const x=Math.max(0,Math.floor(rect.x)),y=Math.max(0,Math.floor(rect.y)),r=Math.min(live.width,Math.ceil(rect.r)),b=Math.min(live.height,Math.ceil(rect.b));return r>x&&b>y?{x,y,w:r-x,h:b-y}:null}
 function reset(){
  const r=clip(dirty);if(r){lc.setTransform(1,0,0,1,0,0);lc.clearRect(r.x,r.y,r.w,r.h)}
- dirty=null;shown=null;count=0;style='';panKey='';
+ dirty=null;shown=null;count=0;style='';panKey='';direct=false;if(!live.hidden)live.hidden=true;
 }
 function resizeLive(){if(live.width!==c.width||live.height!==c.height){live.width=c.width;live.height=c.height;dirty=null;reset()}}
 function bounds(q,i,d){const x=(q.x*zoom+ox)*d,y=(q.y*zoom+oy)*d,r=Math.max(2,weight(i,q)*zoom*d/2+3);if(!dirty)dirty={x:x-r,y:y-r,r:x+r,b:y+r};else{dirty.x=Math.min(dirty.x,x-r);dirty.y=Math.min(dirty.y,y-r);dirty.r=Math.max(dirty.r,x+r);dirty.b=Math.max(dirty.b,y+r)}}
 function ink(){
- resizeLive();const i=draft;if(!writing(i)||!i.points.length||(p().hiddenLayers||[]).includes(i.layer||'ink')){reset();return}
+ resizeLive();const i=draft;
+ if(!writing(i)||!i.points.length||(p().hiddenLayers||[]).includes(i.layer||'ink')){if(direct){fullScene();return}reset();return}
  const currentStyle=[i.color,i.width,i.pressureStroke,i.type].join(':'),view=viewKey(),d=ratio();
  if(shown!==i||style!==currentStyle||panKey!==view||count>i.points.length){
-  reset();shown=i;style=currentStyle;panKey=view;live.style.opacity=i.type==='highlight'?'.25':'1';
-  lc.setTransform(d*zoom,0,0,d*zoom,d*ox,d*oy);lc.strokeStyle=lc.fillStyle=i.color;lc.lineCap=lc.lineJoin='round';
+  // A direct pen cannot be erased independently from its backing scene.
+  if(direct){fullScene();return}
+  reset();shown=i;style=currentStyle;panKey=view;
+  // Opaque writing hits the displayed canvas itself: no alpha layer, full-screen
+  // blend, readback, animation-frame wait or pen-up bitmap copy. Highlighter
+  // still needs a separate surface to avoid accumulating opacity at its joins.
+  direct=i.type==='pen';if(!direct){live.hidden=false;live.style.opacity='.25'}
  }
- const ps=i.points;
- if(!count){bounds(ps[0],i,d);lc.beginPath();lc.arc(ps[0].x,ps[0].y,weight(i,ps[0])/2,0,Math.PI*2);lc.fill();count=1}
- if(count>=ps.length)return;
- if(!i.pressureStroke){lc.lineWidth=Math.max(1,i.width||2);lc.beginPath();lc.moveTo(ps[count-1].x,ps[count-1].y);for(let n=count;n<ps.length;n++){const q=ps[n];bounds(q,i,d);lc.lineTo(q.x,q.y)}lc.stroke()}
- else for(let n=count;n<ps.length;n++){const a=ps[n-1],b=ps[n];bounds(b,i,d);lc.lineWidth=(weight(i,a)+weight(i,b))/2;lc.beginPath();lc.moveTo(a.x,a.y);lc.lineTo(b.x,b.y);lc.stroke()}
- count=ps.length;
+ const ps=i.points;if(count>=ps.length)return;
+ const g=direct?ctx:lc;
+ g.save();try{
+  g.setTransform(d*zoom,0,0,d*zoom,d*ox,d*oy);g.strokeStyle=g.fillStyle=i.color;g.lineCap=g.lineJoin='round';g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  if(!count){if(!direct)bounds(ps[0],i,d);g.beginPath();g.arc(ps[0].x,ps[0].y,weight(i,ps[0])/2,0,Math.PI*2);g.fill();count=1}
+  if(count>=ps.length)return;
+  if(!i.pressureStroke){g.lineWidth=Math.max(1,i.width||2);g.beginPath();g.moveTo(ps[count-1].x,ps[count-1].y);for(let n=count;n<ps.length;n++){const q=ps[n];if(!direct)bounds(q,i,d);g.lineTo(q.x,q.y)}g.stroke()}
+  else for(let n=count;n<ps.length;n++){const a=ps[n-1],b=ps[n];if(!direct)bounds(b,i,d);g.lineWidth=(weight(i,a)+weight(i,b))/2;g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke()}
+  count=ps.length;
+ }finally{g.restore()}
 }
 function fullScene(){
  resizeLive();pendingFull=false;
@@ -83,6 +93,9 @@ if(typeof load==='function'){const baseLoad=load;load=function(b){if(pendingBoar
 function commitInk(g){
  if(viewKey()!==g.view||g.page.bg!==g.bg){fullScene();return}
  const i=g.item,r=clip(dirty),rendered=writing(i)&&shown===i&&count===i.points.length&&panKey===viewKey();
+ // The normal pen is already on the permanent canvas; shape recognition
+ // or visibility changes may invalidate it and must rebuild, never leave ghosts.
+ if(direct){if(!rendered||i.type!=='pen'||(p().hiddenLayers||[]).includes(i.layer||'ink'))fullScene();else reset();return}
  // The preview is already rasterized. Composite only its dirty rectangle into the
  // permanent canvas rather than walking every point again at pen-up.
  if(rendered&&r){

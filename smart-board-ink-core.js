@@ -5,7 +5,9 @@ const MODES=['auto','fast','detail'];
 function pixelRatio(width,height,dpr=1,mode='auto',device={}){
  const w=Math.max(1,Number(width)||1),h=Math.max(1,Number(height)||1),native=Math.max(.1,Math.min(8,Number(dpr)||1));
  const constrained=device.touch&&((Number(device.memory)>0&&Number(device.memory)<=4)||(Number(device.cores)>0&&Number(device.cores)<=4));
- const pixels=mode==='detail'?3840*2160:mode==='fast'||mode==='auto'&&constrained?1920*1080:2560*1440;
+ // Interactive flat panels may report plenty of RAM yet have a slow 4K compositor.
+ const largeTouch=device.touch&&w>=1280&&h>=720;
+ const pixels=mode==='detail'?3840*2160:mode==='fast'||mode==='auto'&&(constrained||largeTouch)?1920*1080:2560*1440;
  return Math.min(native,Math.sqrt(pixels/(w*h)));
 }
 function backingSize(width,height,dpr,mode,device){const ratio=pixelRatio(width,height,dpr,mode,device);return {ratio,width:Math.max(1,Math.floor(width*ratio)),height:Math.max(1,Math.floor(height*ratio))}}
