@@ -1,5 +1,5 @@
 /* Compact, opaque tool surfaces keep the canvas clear and avoid compositing blur during writing. */
-:root{--sb-tool-violet:#6d28d9;--sb-tool-deep:#4c1d95;--sb-tool-line:#ddd6fe;--sb-tool-light:#f5f3ff;--studio-rail:58px}
+:root{--sb-tool-violet:#6d28d9;--sb-tool-deep:#4c1d95;--sb-tool-line:#ddd6fe;--sb-tool-light:#f5f3ff;--studio-rail:52px}
 body.sb-compact-tools :is(header,footer,.studioRail,.studioCollapse,.sb-object-bar,.next-inline-sim){backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#fff;box-shadow:none}
 body.sb-compact-tools .studioRail{top:5px;bottom:5px;left:5px;width:var(--studio-rail);padding:5px;gap:5px;border:1px solid var(--sb-tool-line);border-radius:11px;justify-content:flex-start;transition:none;scrollbar-width:thin;overflow-x:hidden}
 .sb-quick-tools,.sb-tool-categories{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;align-content:start;flex-shrink:0}
@@ -41,7 +41,7 @@ body.sb-compact-tools .next-card-icon,body.sb-compact-tools .visualPreview,body.
 body.sb-compact-tools .sb-object-bar{border-color:var(--sb-tool-line)}
 body.sb-compact-tools .fastInkCanvas{pointer-events:none!important;contain:strict}
 @media(max-width:700px){
- :root{--studio-rail:54px}
+ :root{--studio-rail:50px}
  body.sb-compact-tools .studioRail{left:3px;top:3px;bottom:3px;padding:4px;gap:5px}
  .sb-quick-tools,.sb-tool-categories{gap:3px}
  body.sb-compact-tools .studioRail .sb-labelled-tool{height:42px!important;min-height:42px!important}
@@ -317,7 +317,7 @@ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl .s
 
 /* Attached, movable rail and compact classroom dock. */
 body.sb-compact-tools .studioRailFrame{position:fixed;z-index:6;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;gap:0}
-body.sb-compact-tools .studioRailFrame .studioRail{position:relative;left:auto;top:auto;bottom:auto!important;align-self:center;margin:0;border-radius:0 12px 12px 0;border-left:0;overflow-y:auto;min-height:0;max-height:calc(100dvh - 85px);padding:4px}
+body.sb-compact-tools .studioRailFrame .studioRail{position:relative;left:auto;top:auto;bottom:auto!important;align-self:center;margin:0;border-radius:0 12px 12px 0;border-left:0;overflow-y:auto;min-height:0;max-height:calc(100dvh - 85px);padding:3px 2px}
 body.sb-compact-tools.studioRailHidden .studioRailFrame .studioRail{display:none;transform:none}
 body.sb-compact-tools .studioRailFrame .studioCollapse{position:relative;left:auto;top:auto;transform:none;width:29px;height:54px;margin:0 0 0 -1px;border:1px solid #cdb8ef;border-left:0;border-radius:0 12px 12px 0;background:#6d28d9!important;color:#fff;box-shadow:2px 2px 9px #2f126b33}
 body.sb-compact-tools .studioRailFrame .studioCollapse.sb-handle-dragging{background:#4c1d95!important}

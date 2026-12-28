@@ -239,7 +239,7 @@ document.addEventListener('change',event=>{
 },true);
 const remoteApply=window.P4FNext?.apply;if(remoteApply)window.P4FNext.apply=function(cmd){if(ready&&typeof cmd?.kind==='string')track('Remote: '+C.clean(cmd.kind,70));return remoteApply.call(this,cmd)};
 window.addEventListener('pagehide',()=>{if(ready){save();sync?.drain()}});
-function deny(message){gate.replaceChildren(make('strong','',message));const a=make('a','','Return to Physics4Fun');a.href='index.html';gate.append(a);btn(gate,'Try again',()=>location.reload());document.documentElement.classList.remove('sb-authorized')}
+function deny(message){gate.hidden=false;gate.setAttribute('aria-busy','false');gate.removeAttribute('aria-label');gate.setAttribute('role','alert');gate.replaceChildren(make('strong','',message));const a=make('a','','Return to Physics4Fun');a.href='index.html';gate.append(a);btn(gate,'Try again',()=>location.reload());document.documentElement.classList.remove('sb-authorized')}
 async function initialize(){
  try{
   const service=await window.P4FBoardCloud.service(),u=service.auth.currentUser;
@@ -263,7 +263,7 @@ async function initialize(){
   let initial=chapterOf(id)||Object.values(boards).filter(b=>!b.deletedAt).sort((a,b)=>(b.updated||0)-(a.updated||0))[0];
   if(!initial){const book=bookOf('class-6')||books[0],general=C.proposals(book,syllabus)[0];initial=newChapter(book,general.name,general)}
   for(const b of Object.values(boards)){if(!b.bookId||!bookOf(b.bookId)){b.bookId='loose';b.grade=''}ensureFolder(b)}
-  ready=true;load(initial);save();document.documentElement.classList.add('sb-authorized');gate.hidden=true;sync?.drain();track('Open Smart Board');setPanelOpen(false);
+  ready=true;load(initial);save();document.documentElement.classList.add('sb-authorized');gate.setAttribute('aria-busy','false');gate.hidden=true;sync?.drain();track('Open Smart Board');setPanelOpen(false);
   service.authSDK.onAuthStateChanged(service.auth,x=>{if(x?.uid!==uid){ready=false;panel.hidden=true;document.body.classList.remove('sb-notes-open');sync?.stop();boards={};deny('Your session has ended. Sign in again to continue.')}});
  }catch(e){deny(e.code==='permission-denied'?'Your account cannot access Smart Board.':'Could not open Smart Board. Check your connection and sign in again.');console.warn('Smart Board access',e)}
 }
