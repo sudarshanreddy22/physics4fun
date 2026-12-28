@@ -45,8 +45,8 @@ function environment(legacy=null,withToolbar=false){
  if(withToolbar){
   const rail=body.querySelector('.studioRail');for(const k of ['lasso','areaerase'])node('button',rail).dataset.tool=k;
   let diameter=36;window.P4FBoardEraser={get size(){return diameter},setSize(n){diameter=window.P4FBoardDockCore.eraserSize(n);return diameter}};
-  window.P4FBoardAreaSelection={deleteButton:node('button',body,'delete-selected')};
-  s.undo=[];s.redo=[];
+  window.P4FBoardAreaSelection={deleteButton:node('button',body,'delete-selected'),eraseOnSelect:false,setEraseOnSelect(v){this.eraseOnSelect=!!v}};
+  const oldChoose=s.choose;s.choose=t=>{oldChoose(t);window.P4FBoardAreaSelection.eraseOnSelect=false};s.undo=[];s.redo=[];const clear=rail.querySelector('[data-tool="clear"]');clear.onclick=()=>{s.clearCalls=(s.clearCalls||0)+1};
   const notes=node('aside',body,'sb-notes');node('div',notes,null,'sb-notes-editor');node('input',header,'name');node('span',header,'sb-sync');node('button',header,'sb-books');
   vm.runInNewContext(read('smart-board-toolbar.js'),s);
  }
@@ -119,7 +119,7 @@ test('split eraser popup switches mode, adjusts brush size and reuses selected m
  size.value='54';size.oninput();assert.equal(s.window.P4FBoardEraser.size,54);
  modes[1].click();assert.equal(s.tool,'erase');assert.equal(size.disabled,true);assert.equal(modes[1].getAttribute('aria-pressed'),'true');
  s.choose('pen');brush.click();assert.equal(s.tool,'erase');assert.equal(panel.hidden,true);
- arrow.click();modes[2].click();assert.equal(s.tool,'lasso');assert.equal(size.disabled,true);
+ arrow.click();modes[2].click();assert.equal(s.tool,'lasso');assert.equal(size.disabled,true);assert.equal(brush.getAttribute('aria-pressed'),'true');assert.equal(strip.querySelector('[data-tool="lasso"]').getAttribute('aria-pressed'),'false');
  modes[0].click();assert.equal(s.tool,'areaerase');assert.equal(size.disabled,false);assert.equal(size.value,'54');
 });
 
@@ -136,3 +136,11 @@ test('both colour-separated nibs sit inside the writing group beside Write',()=>
  assert.equal(writing.querySelectorAll('.studioPreset').length,2);assert.ok(writing.querySelector('[data-tool="pen"]'));assert.ok(writing.contains(footer.querySelector('.studioBackgroundToggle')));
 });
 
+
+
+test('Clear all is a single visible bottom-dock command using its original callback',()=>{
+ const {footer,body,s}=environment(null,true),clear=footer.querySelector('[data-tool="clear"]');
+ assert.ok(clear);assert.equal(clear.title,'Clear all content on this page');assert.equal(clear.dataset.iconKey,'clearAll');
+ assert.equal(body.querySelectorAll('[data-tool="clear"]').length,1);clear.click();assert.equal(s.clearCalls,1);
+ const lasso=footer.querySelector('[data-tool="lasso"]');assert.equal(lasso.title,'Freehand lasso selection');
+});

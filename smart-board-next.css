@@ -43,3 +43,11 @@
 
 .next-group-bar{max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;gap:4px}
 .next-group-bar .next-resize-button{min-width:33px;font-size:18px;line-height:1;color:#6d28d9;background:#f1e8ff;border:1px solid #dcc8fc;font-weight:700}
+
+
+/* Touch-sized selection controls, with the existing violet/white theme. */
+body.sb-compact-tools .next-group-bar{gap:5px;padding:5px 8px}
+body.sb-compact-tools .next-group-bar button{min-height:39px;min-width:42px;padding:5px 9px;color:#5b21b6;border-color:#e0d4f7;border-radius:8px;touch-action:manipulation}
+body.sb-compact-tools .next-group-bar button:disabled{opacity:.38}
+body.sb-compact-tools .next-group-bar strong{color:#4c1d95;font-size:12px}
+@media(max-width:600px){body.sb-compact-tools .next-group-bar{gap:3px;padding:4px;max-width:calc(100vw - 12px)}body.sb-compact-tools .next-group-bar strong{width:100%;text-align:center}body.sb-compact-tools .next-group-bar button{min-height:36px;padding:4px 7px}}

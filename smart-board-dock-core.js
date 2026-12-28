@@ -44,5 +44,43 @@ function sweep(a,b,radius){
  if(!a)return [b];const distance=Math.hypot(b.x-a.x,b.y-a.y),n=clamp(Math.ceil(distance/Math.max(1,radius*.65)),1,120);
  return Array.from({length:n},(_,i)=>interpolate(a,b,(i+1)/n));
 }
-return {eraserSize,handleY,handleFraction,clipStroke,sweep};
+// Freehand selection uses the actual closed path, including concave regions.
+function lassoBounds(points){
+ if(!points?.length)return null;
+ let x=Infinity,y=Infinity,r=-Infinity,b=-Infinity;
+ for(const p of points){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return null;x=Math.min(x,p.x);y=Math.min(y,p.y);r=Math.max(r,p.x);b=Math.max(b,p.y)}
+ return {x,y,w:r-x,h:b-y};
+}
+function pointInLasso(p,poly){
+ let inside=false;
+ for(let j=poly.length-1,i=0;i<poly.length;j=i++){
+  const a=poly[j],b=poly[i],dx=b.x-a.x,dy=b.y-a.y,px=p.x-a.x,py=p.y-a.y,len2=dx*dx+dy*dy;
+  if(len2>1e-16&&Math.abs(dx*py-dy*px)<=1e-7*Math.sqrt(len2)&&px*dx+py*dy>=-1e-7&&px*dx+py*dy<=len2+1e-7)return true;
+  if((a.y>p.y)!==(b.y>p.y)&&p.x<a.x+dx*(p.y-a.y)/dy)inside=!inside;
+ }
+ return inside;
+}
+function segmentInLasso(a,b,poly){
+ const dx=b.x-a.x,dy=b.y-a.y;if(Math.hypot(dx,dy)<1e-8)return true;
+ // A segment whose endpoints are inside may still cross a concave notch.
+ // Split it at polygon crossings and check the midpoint of every interval.
+ const ts=[0,1];
+ for(let j=poly.length-1,i=0;i<poly.length;j=i++){
+  const u=poly[j],v=poly[i],ex=v.x-u.x,ey=v.y-u.y,det=dx*ey-dy*ex;
+  if(Math.abs(det)<1e-10)continue;
+  const x=u.x-a.x,y=u.y-a.y,t=(x*ey-y*ex)/det,k=(x*dy-y*dx)/det;
+  if(t>0&&t<1&&k>=-1e-8&&k<=1+1e-8)ts.push(t);
+ }
+ ts.sort((a,b)=>a-b);
+ for(let i=1;i<ts.length;i++){if(ts[i]-ts[i-1]<1e-8)continue;const t=(ts[i]+ts[i-1])/2;if(!pointInLasso({x:a.x+t*dx,y:a.y+t*dy},poly))return false}
+ return true;
+}
+function lassoContains(poly,bounds,points,closed=false){
+ if(!bounds||poly.length<3||!points?.length)return false;
+ const b=lassoBounds(points);if(!b||b.x<bounds.x-1e-7||b.y<bounds.y-1e-7||b.x+b.w>bounds.x+bounds.w+1e-7||b.y+b.h>bounds.y+bounds.h+1e-7)return false;
+ if(!points.every(q=>pointInLasso(q,poly)))return false;
+ for(let i=1;i<points.length;i++)if(!segmentInLasso(points[i-1],points[i],poly))return false;
+ return !closed||segmentInLasso(points.at(-1),points[0],poly);
+}
+return {eraserSize,handleY,handleFraction,clipStroke,sweep,lassoBounds,lassoContains};
 });

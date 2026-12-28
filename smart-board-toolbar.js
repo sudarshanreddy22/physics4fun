@@ -47,7 +47,7 @@ function setEraserMode(mode){
  const adjustable=mode==='areaerase';slider.disabled=!adjustable;minus.disabled=!adjustable||window.P4FBoardEraser.size<=8;plus.disabled=!adjustable||window.P4FBoardEraser.size>=120;eraserSizeRow.classList.toggle('sb-size-disabled',!adjustable);
  brush.title='Erase · '+({areaerase:'Brush',erase:'Whole object',lasso:'Select & erase'})[mode];brush.setAttribute('aria-label',brush.title);
 }
-function modeButton(mode,label,icon,b=el('button','')){b.type='button';b.title=label;b.setAttribute('aria-label',label);b.dataset.toolCaption=label;icons.render(b,icon);b.classList.add('sb-eraser-mode');b.onclick=()=>{setEraserMode(mode);choose(mode);window.P4FBoardAreaSelection.setEraseOnSelect?.(mode==='lasso')};eraseModes.append(b);modeButtons[mode]=b;return b}
+function modeButton(mode,label,icon,b=el('button','')){b.type='button';b.title=label;b.setAttribute('aria-label',label);b.dataset.toolCaption=label;icons.render(b,icon);b.classList.add('sb-eraser-mode');b.onclick=()=>{setEraserMode(mode);choose(mode);window.P4FBoardAreaSelection.setEraseOnSelect?.(mode==='lasso');refreshDock()};eraseModes.append(b);modeButtons[mode]=b;return b}
 const brushMode=modeButton('areaerase','Brush','erase');
 const objectErase=findByKey('erase');modeButton('erase','Whole object','objTrash',objectErase||undefined);
 const selectAreaMode=modeButton('lasso','Select & erase','lasso');
@@ -56,9 +56,11 @@ const eraserSizeRow=el('div','studioEraserSizeRow'),minus=el('button','', '−')
 minus.type=plus.type='button';minus.setAttribute('aria-label','Decrease eraser size');plus.setAttribute('aria-label','Increase eraser size');slider.type='range';slider.min='8';slider.max='120';slider.step='2';slider.setAttribute('aria-label','Eraser diameter in pixels');eraserSizeRow.append(minus,slider,plus,value);eraserPanel.content.append(sizeLabel,eraserSizeRow);
 function size(valuePx){const n=window.P4FBoardEraser.setSize(valuePx);slider.value=String(n);value.textContent=n+' px';minus.disabled=eraserMode!=='areaerase'||n<=8;plus.disabled=eraserMode!=='areaerase'||n>=120}
 slider.oninput=()=>size(slider.value);minus.onclick=()=>size(window.P4FBoardEraser.size-4);plus.onclick=()=>size(window.P4FBoardEraser.size+4);size(window.P4FBoardEraser.size);setEraserMode(eraserMode);
-brush.onclick=()=>{if(eraserMode==='lasso'&&window.P4FBoardAreaSelection.hasSelection){window.P4FBoardAreaSelection.deleteButton.click();return}choose(eraserMode);window.P4FBoardAreaSelection.setEraseOnSelect?.(eraserMode==='lasso');dock.closePanel()};
-const selectionBtn=dockButton(findByKey('lasso'),'Select area','lasso',selection);selection.prepend(selectionBtn);
-const deleteSelected=window.P4FBoardAreaSelection.deleteButton;dockButton(deleteSelected,'Delete area','objTrash',selection);
+brush.onclick=()=>{if(eraserMode==='lasso'&&window.P4FBoardAreaSelection.hasSelection){window.P4FBoardAreaSelection.deleteButton.click();return}choose(eraserMode);window.P4FBoardAreaSelection.setEraseOnSelect?.(eraserMode==='lasso');refreshDock();dock.closePanel()};
+const selectionBtn=dockButton(findByKey('lasso'),'Lasso','lasso',selection);if(selectionBtn){selection.prepend(selectionBtn);selectionBtn.title='Freehand lasso selection';selectionBtn.setAttribute('aria-label','Freehand lasso selection')}
+// Leave the original Delete in the selection actions alongside Clone and resize.
+const clearAll=dockButton(findByKey('clear'),'Clear all','clearAll',selection);
+if(clearAll){clearAll.title='Clear all content on this page';clearAll.setAttribute('aria-label',clearAll.title)}
 const objectSelect=dockButton(findByKey('select'),'Select','select',selection);selection.prepend(objectSelect);const pan=dockButton(findByKey('pan'),'Move','pan',selection);
 dockButton(findByKey('undo'),'Undo','undo',history);dockButton(findByKey('redo'),'Redo','redo',history);
 dockButton(findByKey('save'),'Save','save',history);
@@ -69,7 +71,7 @@ for(const [k,label] of quickKeys){const b=findByKey(k);if(b){mark(b,label);quick
 const groups=[
  {name:'Files',icon:'files',items:[['new','New chapter'],['saveas','Save copy'],['edit','Rename'],['import','Import file'],['out','Export'],['drive','Google Drive'],['trash','Recycle bin']]},
  {name:'Insert',icon:'insert',items:[['images2D','2D images'],['images3D','3D models'],['image','Upload image'],['canva','Canva designs'],['mindMap','Mind map'],['text','Text on board'],['math','Math & text'],['dictionary','Dictionary']]},
- {name:'Edit',icon:'tools',items:[['clear','Clear page'],['layers','Layers']]},
+ {name:'Edit',icon:'tools',items:[['layers','Layers']]},
  {name:'Teach',icon:'teach',items:[['studio','Teaching studio'],['lab','Simulations'],['classroom','Classroom'],['ai','AI assistant'],['resource','Resources'],['replay','Replay lesson'],['laser','Laser pointer']]},
  {name:'View',icon:'view',items:[['screen','Presentation'],['remote','Mobile remote'],['more','Page tools']]}
 ];
@@ -108,9 +110,10 @@ function refreshDock(){
  // Ordinary strokes only change whether undo/redo is available. Do not touch the
  // entire dock, background selectors and preset buttons after every pen lift.
  const historyStamp=[!!undo.length,!!redo.length].join('|');if(historyStamp!==historySignature){historySignature=historyStamp;const undoButton=dockControls.find(b=>b.dataset.tool==='undo'),redoButton=dockControls.find(b=>b.dataset.tool==='redo');if(undoButton)undoButton.disabled=!undo.length;if(redoButton)redoButton.disabled=!redo.length}
- const stamp=[tool,eraserMode,board.id,board.index,board.pages.length,p()?.bg,p()?.pattern,board.backgroundImageScope,!!board.backgroundImage].join('|');
+ const lassoErase=tool==='lasso'&&!!window.P4FBoardAreaSelection.eraseOnSelect;
+ const stamp=[tool,eraserMode,lassoErase,board.id,board.index,board.pages.length,p()?.bg,p()?.pattern,board.backgroundImageScope,!!board.backgroundImage].join('|');
  if(stamp===uiSignature)return;uiSignature=stamp;
- for(const b of dockControls){if(!b.dataset.tool||['undo','redo'].includes(b.dataset.tool))continue;const active=b===brush?(tool==='areaerase'||tool==='erase'||tool==='lasso'&&eraserMode==='lasso'):b.dataset.tool===tool;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}
+ for(const b of dockControls){if(!b.dataset.tool||['undo','redo'].includes(b.dataset.tool))continue;const active=b===brush?(tool==='areaerase'||tool==='erase'||lassoErase):b===selectionBtn?tool==='lasso'&&!lassoErase:b.dataset.tool===tool;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))}
  for(const [key,b] of Object.entries(modeButtons)){b.classList.toggle('active',key===eraserMode);b.setAttribute('aria-pressed',String(key===eraserMode))}
  dock.syncDock()
 }
