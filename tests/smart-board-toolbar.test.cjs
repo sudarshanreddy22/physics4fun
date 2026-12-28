@@ -22,7 +22,7 @@ test('the left toolbar remains a single vertical column on every screen size',()
  assert.match(css,/--studio-rail:52px/);assert.match(css,/--studio-rail:50px/);
  assert.match(css,/@media\(max-height:470px\)/);assert.match(css,/overflow-x:hidden/);
  assert.match(css,/\.sb-tool-grid\{display:grid;grid-template-columns:repeat\(2,/);
- assert.match(html,/smart-board-toolbar\.css\?v=loader1/);
+ assert.match(html,/smart-board-toolbar\.css\?v=glass1/);
 });
 
 
@@ -37,4 +37,14 @@ test('Smart Board loader animates real board features before scripts and stops f
  assert.match(books,/function deny\(message\)\{gate.hidden=false;gate.setAttribute\('aria-busy','false'\);gate.removeAttribute\('aria-label'\);gate.setAttribute\('role','alert'\);gate.replaceChildren/);
  assert.match(books,/gate.setAttribute\('aria-busy','false'\);gate.hidden=true/);
  assert.match(html,/smart-board-books\.js\?v=loader1/);
+});
+
+test('both compact toolbars adopt static glass without live backdrop blur or sizing changes',()=>{
+ const css=read('smart-board-toolbar.css'),glass=css.slice(css.indexOf('/* Lightweight glass:'));
+ assert.match(glass,/--sb-glass-surface:linear-gradient\([^;]+rgba\(/);
+ assert.match(glass,/\.studioRailFrame \.studioRail,\s*body\.sb-compact-tools footer\.sb-primary-dock\{[^}]+background:var\(--sb-glass-surface\)!important;[^}]+backdrop-filter:none!important;[^}]+-webkit-backdrop-filter:none!important/);
+ assert.match(glass,/\.studioRailFrame \.studioCollapse\{[^}]+background:var\(--sb-glass-violet\)/);
+ assert.match(glass,/\.sb-dock-button[^\n]+:is\(\.active,\[aria-expanded=true\],\[aria-pressed=true\]\)[\s\S]+background:var\(--sb-glass-violet\)!important;color:#fff!important/);
+ assert.doesNotMatch(glass,/(?:^|[;{])\s*(?:width|height|padding|margin|animation|transition|filter):/);
+ assert.doesNotMatch(glass,/backdrop-filter:\s*(?!none\b)[^;]+/);
 });

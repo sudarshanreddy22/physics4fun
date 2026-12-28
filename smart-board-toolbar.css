@@ -343,3 +343,52 @@ body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioZoomToggle{di
 .sb-inline-text button:disabled{opacity:.45}
 .next-focus .studioRailFrame{display:none!important}
 @media print{.studioRailFrame,.sb-inline-text{display:none!important}}
+
+/* Lightweight glass: static translucent paint and highlights, never live canvas blur. */
+body.sb-compact-tools{
+ --sb-glass-surface:linear-gradient(155deg,rgba(255,255,255,.98) 0%,rgba(249,244,255,.95) 47%,rgba(229,215,250,.92) 100%);
+ --sb-glass-violet:linear-gradient(155deg,#8b4de8 0%,#6d28d9 48%,#5420a9 100%);
+ --sb-glass-edge:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(121,72,192,.13),0 3px 12px rgba(43,18,85,.21);
+}
+body.sb-compact-tools .studioRailFrame .studioRail,
+body.sb-compact-tools footer.sb-primary-dock{
+ background:var(--sb-glass-surface)!important;
+ border-color:rgba(201,178,240,.9)!important;
+ box-shadow:var(--sb-glass-edge)!important;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+body.sb-compact-tools .studioRailFrame .studioCollapse{
+ background:var(--sb-glass-violet)!important;
+ border-color:#a78bfa;
+ box-shadow:inset 0 1px 0 #ffffff65,2px 2px 8px #2f126b33;
+ backdrop-filter:none!important;
+ -webkit-backdrop-filter:none!important;
+}
+body.sb-compact-tools .studioRailFrame .studioCollapse.sb-handle-dragging{background:#4c1d95!important}
+body.sb-compact-tools .studioRail .sb-labelled-tool:not(.active):not([aria-expanded=true]):not(:disabled):hover,
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip :is(.sb-dock-button,.studioPagePreview,.studioZoomToggle,.studioBackgroundToggle):not(.active):not([aria-expanded=true]):not([aria-pressed=true]):not(:disabled):hover,
+body.sb-compact-tools footer.sb-primary-dock > .sb-toolbar-exit:not(:disabled):hover{background:#e5d6fa!important}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip :is(.sb-dock-button,.studioPagePreview,.studioZoomToggle,.studioBackgroundToggle),
+body.sb-compact-tools footer.sb-primary-dock > .sb-toolbar-exit{background:transparent!important}
+body.sb-compact-tools .studioRail .sb-labelled-tool:is(.active,[aria-expanded=true]),
+body.sb-compact-tools .studioRail #sb-books[aria-expanded=true],
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip :is(.sb-dock-button,.studioPagePreview,.studioZoomToggle,.studioBackgroundToggle):is(.active,[aria-expanded=true],[aria-pressed=true]),
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .sb-dock-button:is(.active,[aria-pressed=true]):not(:disabled):hover,
+body.sb-compact-tools footer.sb-primary-dock .sb-eraser-arrow[aria-expanded=true]{
+ background:var(--sb-glass-violet)!important;color:#fff!important;
+ box-shadow:inset 0 1px 0 #ffffff55!important;
+}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl,
+body.sb-compact-tools footer.sb-primary-dock .sb-eraser-control{
+ background:linear-gradient(160deg,#ffffffb3,#e9ddfc99);
+ border-color:#d9c6f4;
+}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl:has(.studioPreset.active){
+ background:linear-gradient(160deg,#f9f4ff,#e7d8fc);
+ border-color:#8750d6;
+}
+body.sb-compact-tools footer.sb-primary-dock .sb-dock-strip .studioTipControl .studioPreset.active{
+ background:linear-gradient(160deg,#f0e6ff,#d9c2fb)!important;
+}
+body.sb-compact-tools footer.sb-primary-dock .sb-eraser-arrow:not([aria-expanded=true]){background:transparent}
