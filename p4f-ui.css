@@ -137,3 +137,18 @@ html.p4f-unified-ui body svg.p4f-header-glyph{
 html.p4f-unified-ui body #workspaceNav .p4f-drawer-art svg{
  filter:drop-shadow(0 1px .75px #30115f66);
 }
+
+/* Polished illustration surfaces carry the depth themselves. No outer
+   embossed line, doubled shadow, or tile wash over the artwork. */
+html.p4f-unified-ui body svg.p4f-filled-art,
+html.p4f-unified-ui body #workspaceNav .p4f-drawer-art svg.p4f-filled-art,
+html.p4f-unified-ui body>header svg.p4f-filled-art{
+ filter:none!important;stroke:none!important;background:transparent!important;overflow:visible;
+}
+html.p4f-unified-ui body svg.p4f-compact-art,
+html.p4f-unified-ui body svg.p4f-ui-glyph{
+ filter:none!important;
+}
+html.p4f-unified-ui body #roleHome .p4f-next-icon>svg.p4f-filled-art{
+ width:32px!important;height:32px!important;
+}

@@ -118,10 +118,17 @@ const customPaths={
  'smart board':'M3 4h18v13H3z M7 21h10 M12 17v4 M7 13l3-4 3 3 4-5'
 };
 function drawSectionIcon(target,label,template){
- const key=canonicalIconName(label),markup=template||sectionArtwork.get(key)||originalStyleArt(key);
- if(markup){sectionArtwork.set(key,markup);target.innerHTML=markup.replaceAll('p4f','homeIcon'+(++serial)+'_');}
- else if(window.P4FUI){target.replaceChildren(window.P4FUI.icon(label,customPaths[key]||sectionIcon(key)?.path));}
- else target.replaceChildren(sectionSvg(customPaths[key]||sectionIcon(key)?.path||'M4 4h16v16H4z'));
+ const key=canonicalIconName(label),staticArt=template||sectionArtwork.get(key);
+ if(staticArt){sectionArtwork.set(key,staticArt);target.innerHTML=staticArt.replaceAll('p4f','homeIcon'+(++serial)+'_');return;}
+ const custom=originalStyleArt(key),shared=window.P4FUI;
+ // Dedicated existing AI artwork is already drawn from the bottom-tab art.
+ // Prefer the new polished illustrations for all ordinary subsection cards.
+ if(custom&&(/^(ai |.* generator$|.* plan$|.* draft$|.* remarks$|remedial worksheets$)/.test(key)||!shared?.artKind?.(label))){
+  target.innerHTML=custom.replaceAll('p4f','homeIcon'+(++serial)+'_');return;
+ }
+ if(shared){target.replaceChildren(shared.icon(label,customPaths[key]||sectionIcon(key)?.path));return;}
+ if(custom){target.innerHTML=custom.replaceAll('p4f','homeIcon'+(++serial)+'_');return;}
+ target.replaceChildren(sectionSvg(customPaths[key]||sectionIcon(key)?.path||'M4 4h16v16H4z'));
 }
 function button(label, icon, action, staticTab=false) {
   sharedVioletPalette();
@@ -129,7 +136,7 @@ function button(label, icon, action, staticTab=false) {
   el.type = 'button';
   const image = document.createElement('span');
   image.setAttribute('aria-hidden','true');
-  const artwork=staticTab&&icon==='✦'?'<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="p4fSpark" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#7134c6"/><stop offset="1" stop-color="#3b0764"/></linearGradient></defs><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" transform="translate(2 4)" fill="#3b0764"/><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" fill="url(#p4fSpark)" stroke="#ffffff" stroke-width="2"/></svg>':originalStyleArt(label)||(staticTab?art[icon]:null);
+  const artwork=staticTab&&icon==='✦'?'<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="p4fSpark" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#7134c6"/><stop offset="1" stop-color="#3b0764"/></linearGradient></defs><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" transform="translate(2 4)" fill="#3b0764"/><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" fill="url(#p4fSpark)" stroke="#ffffff" stroke-width="2"/></svg>':(staticTab?(originalStyleArt(label)||art[icon]):null);
   drawSectionIcon(image,label,typeof artwork==='string'?artwork:null);
   const title = document.createElement('span');
   title.textContent = label;

@@ -175,7 +175,7 @@ html body .p4fa-profile-revamp .p4fa-profile-tab > .p4fa-icon > svg{
   margin:0!important;padding:0!important;flex:none!important;transform:none!important;
   filter:none!important;overflow:hidden!important;background:none!important;
 }
-html body .p4fa-profile-revamp .p4fa-profile-tab > .p4fa-icon > svg:not(.p4f-ui-glyph) path{
+html body .p4fa-profile-revamp .p4fa-profile-tab > .p4fa-icon > svg:not(.p4f-ui-glyph):not(.p4f-filled-art) path{
   stroke:currentColor!important;fill:none!important;
 }
 html body .p4fa-profile-revamp .p4fa-profile-tab > span:last-child{
@@ -485,7 +485,7 @@ html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture .p4fa-icon{
  background:none!important;box-shadow:none!important;color:#5b24ad!important;position:static!important;margin:0!important;padding:0!important;transform:none!important;
 }
 html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture svg{display:block!important;width:20px!important;height:20px!important;filter:none!important;fill:none!important;color:#5b24ad!important;stroke:#5b24ad!important}
-html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture svg:not(.p4f-ui-glyph) path{fill:none!important;stroke:#5b24ad!important;stroke-width:2!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture svg:not(.p4f-ui-glyph):not(.p4f-filled-art) path{fill:none!important;stroke:#5b24ad!important;stroke-width:2!important}
 html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-list{
  display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;
  background:var(--acc-paper)!important;border:1px solid var(--acc-line)!important;border-radius:14px!important;overflow:hidden!important;box-shadow:0 3px 10px #4121740a!important;
@@ -694,8 +694,8 @@ html body #workspaceNav#workspaceNav.p4fa-menu-v3 #accountMenu .p4f-account-row 
  width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;min-height:18px!important;max-height:18px!important;
  fill:none!important;stroke:currentColor!important;color:inherit!important;filter:none!important;
 }
-html body #workspaceNav#workspaceNav.p4fa-menu-v3 #accountMenu .p4fEditProfile .p4fa-icon svg:not(.p4f-ui-glyph) path{stroke:#5421a0!important;fill:none!important;stroke-width:2!important}
-html body #workspaceNav#workspaceNav.p4fa-menu-v3 #accountMenu .p4f-menu-logout .p4fa-icon svg:not(.p4f-ui-glyph) path{stroke:#fff!important;fill:none!important;stroke-width:2!important}
+html body #workspaceNav#workspaceNav.p4fa-menu-v3 #accountMenu .p4fEditProfile .p4fa-icon svg:not(.p4f-ui-glyph):not(.p4f-filled-art) path{stroke:#5421a0!important;fill:none!important;stroke-width:2!important}
+html body #workspaceNav#workspaceNav.p4fa-menu-v3 #accountMenu .p4f-menu-logout .p4fa-icon svg:not(.p4f-ui-glyph):not(.p4f-filled-art) path{stroke:#fff!important;fill:none!important;stroke-width:2!important}
 html body #workspaceNav#workspaceNav.p4fa-menu-v3 #p4fIntegratedResources{
  display:flex!important;flex-direction:column!important;gap:8px!important;flex:none!important;min-width:0!important;margin:0!important;padding:0!important;border:0!important;
 }
@@ -757,3 +757,5 @@ html body .p4fa-school-drawer-v3>.p4fa-close{
  margin:0!important;padding:0!important;border:1px solid #ffffff40!important;border-radius:50%!important;background:#30135f80!important;color:#fff!important;font:500 24px/1 system-ui!important;
 }
 html body .p4fa-school-drawer-v3>.p4fa-row{min-height:44px!important;background:#ffffff10!important;border-color:#ffffff40!important}
+
+html.p4f-unified-ui body .p4fa-icon:has(>svg.p4f-filled-art){background:transparent!important;box-shadow:none!important;border:0!important}

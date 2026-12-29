@@ -7,7 +7,7 @@ const avatars=Object.freeze(Object.fromEntries(['default','atom','rocket','book'
 const e=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n};
 const button=(t,fn,cls)=>{const b=e('button',t,cls);b.type='button';b.onclick=fn;return b};
 const iconPaths={profile:'M20 21v-2a7 7 0 0 0-14 0v2 M17 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0',settings:'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',logout:'M9 4H4v16h5m5-12 4 4-4 4m-6-4h12',appearance:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',sync:'M20 7a9 9 0 0 0-15 2M20 3v5h-5M4 17a9 9 0 0 0 15-2M4 21v-5h5',book:'M12 5v16M12 5Q7 1 2 4v15q5-3 10 2 5-5 10-2V4q-5-3-10 1',shield:'M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6',id:'M3 5h18v14H3z M6 10h4m-2 4h4m2-5h4m-4 4h4',link:'M10 8l3-3a5 5 0 0 1 7 7l-3 3M14 16l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8',wallet:'M3 6h18v13H3z M3 10h18M7 15h4',camera:'M3 6h4l2-3h6l2 3h4v15H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0'};
-function icon(key){const n=e('span',undefined,'p4fa-icon');n.setAttribute('aria-hidden','true');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',iconPaths[key]||iconPaths.profile);svg.append(path);n.append(svg);return n}
+function icon(key){const n=e('span',undefined,'p4fa-icon');n.setAttribute('aria-hidden','true');if(global.P4FUI?.artKind?.(key)){n.append(key==='logout'?global.P4FUI.headerIcon(key):global.P4FUI.icon(key));return n;}const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',iconPaths[key]||iconPaths.profile);svg.append(path);n.append(svg);return n}
 // Small, individually drawn violet-white relief symbols, inspired by the
 // dashboard's own section icon style. No external images or emoji are needed.
 const accountGlyphs={
@@ -21,6 +21,7 @@ const accountGlyphs={
 };
 let iconSerial=0;
 function accountIcon(key){
+ if(global.P4FUI?.artKind?.(key)){const n=e('span',undefined,'p4fa-icon p4fa-art-icon');n.setAttribute('aria-hidden','true');n.append(global.P4FUI.icon(key==='book'?'Academic details':key));return n;}
  const art=accountGlyphs[key];if(!art)return icon(key);
  const n=e('span',undefined,'p4fa-icon p4fa-art-icon'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),id='p4faGlyph'+(++iconSerial);
  n.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('width','32');svg.setAttribute('height','32');svg.setAttribute('aria-hidden','true');
