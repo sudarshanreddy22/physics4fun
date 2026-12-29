@@ -250,7 +250,7 @@ window.pyqsData.mcq = [
       "C": "can be decreased",
       "D": "increases or decreases as the case may be"
     },
-    "answer": "",
+    "answer": "D",
     "set": "31/6/3",
     "year": ""
   },
@@ -262,7 +262,7 @@ window.pyqsData.mcq = [
       "C": "thick and its curvature is minimum.",
       "D": "thick and its curvature is maximum."
     },
-    "answer": "",
+    "answer": "B",
     "set": "31(B)",
     "year": "2025"
   },
@@ -274,7 +274,7 @@ window.pyqsData.mcq = [
       "C": "Scattering of starlight",
       "D": "Dispersion of starlight"
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": "2021C"
   },
@@ -286,7 +286,7 @@ window.pyqsData.mcq = [
       "C": "reflection of sunlight by plane shining surfaces.",
       "D": "scattering of sunlight by tiny water droplets."
     },
-    "answer": "",
+    "answer": "A",
     "set": "",
     "year": "2021C"
   },
@@ -310,7 +310,7 @@ window.pyqsData.mcq = [
       "C": "Absorption of light",
       "D": "Scattering of light"
     },
-    "answer": "",
+    "answer": "D",
     "set": "",
     "year": "2021C"
   },
@@ -322,7 +322,7 @@ window.pyqsData.mcq = [
       "C": "Atmospheric refraction of light",
       "D": "Tyndall effect"
     },
-    "answer": "",
+    "answer": "C",
     "set": "",
     "year": "2021C"
   },
@@ -334,7 +334,7 @@ window.pyqsData.mcq = [
       "C": "I and II",
       "D": "II and III"
     },
-    "answer": "",
+    "answer": "C",
     "set": "",
     "year": "2021C"
   },
@@ -346,7 +346,7 @@ window.pyqsData.mcq = [
       "C": "Scattering of light takes place as various colours of white light travel with different speed in air.",
       "D": "The fine particles in the atmospheric air scatter the blue light more strongly than red. So the scattered blue light enters our eyes."
     },
-    "answer": "",
+    "answer": "C",
     "set": "",
     "year": "2021"
   },
@@ -382,7 +382,7 @@ window.pyqsData.mcq = [
       "C": "weakened ciliary muscles",
       "D": "opaque eye lens"
     },
-    "answer": "",
+    "answer": "D",
     "set": "",
     "year": "2020"
   },
@@ -394,7 +394,7 @@ window.pyqsData.mcq = [
       "C": "The size of molecules is smaller than the wavelength of visible light.",
       "D": "The light gets scattered towards the earth."
     },
-    "answer": "",
+    "answer": "A",
     "set": "",
     "year": "2020"
   },
@@ -406,7 +406,7 @@ window.pyqsData.mcq = [
       "C": "remains unchanged",
       "D": "depends on the size of the eyeball"
     },
-    "answer": "",
+    "answer": "C",
     "set": "",
     "year": "2020"
   },
@@ -454,7 +454,7 @@ window.pyqsData.mcq = [
       "C": "angle of incidence is greater than the angle of emergence but equal to the angle of refraction",
       "D": "angle of incidence is smaller than the angle of emergence but equal to the angle of refraction"
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": "2017C"
   },
@@ -466,7 +466,7 @@ window.pyqsData.mcq = [
       "C": "first refraction it bends towards the base and in the second away from the base",
       "D": "first refraction it bends away from the base and in the second towards the base"
     },
-    "answer": "",
+    "answer": "A",
     "set": "",
     "year": "2017C"
   },
@@ -478,7 +478,7 @@ window.pyqsData.mcq = [
       "C": "∠i < ∠r < ∠e",
       "D": "∠i = ∠e < ∠r"
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": "2017"
   },
@@ -550,7 +550,7 @@ window.pyqsData.mcq = [
       "C": "∠ i is more than ∠ e, but nearly equal to ∠ r",
       "D": "∠ i is less than ∠ e, but nearly equal to ∠ r"
     },
-    "answer": "",
+    "answer": "A",
     "set": "",
     "year": "2016"
   },
@@ -574,7 +574,7 @@ window.pyqsData.mcq = [
       "C": "find out the angle of deviation",
       "D": "readjust the prism to the same position in case it gets displaced during the experiment"
     },
-    "answer": "",
+    "answer": "D",
     "set": "",
     "year": "2016"
   },
@@ -598,7 +598,7 @@ window.pyqsData.mcq = [
       "C": "gets deviated and bends towards the thinner part of the prism.",
       "D": "gets deviated and bends towards the thicker part (base) of the prism."
     },
-    "answer": "",
+    "answer": "D",
     "set": "",
     "year": "2016"
   },
@@ -646,7 +646,7 @@ window.pyqsData.mcq = [
       "C": "The emergent ray and the refracted ray are at right angles to each other",
       "D": "The emergent ray is perpendicular to the incident ray"
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": "2015"
   },
@@ -670,7 +670,7 @@ window.pyqsData.mcq = [
       "C": "iii and iv",
       "D": "ii and iv"
     },
-    "answer": "",
+    "answer": "C",
     "set": "",
     "year": "2024"
   },
@@ -682,7 +682,7 @@ window.pyqsData.mcq = [
       "C": "Optic nerves",
       "D": "Retina"
     },
-    "answer": "",
+    "answer": "D",
     "set": "",
     "year": "2024"
   },
@@ -694,7 +694,7 @@ window.pyqsData.mcq = [
       "C": "Eye lens",
       "D": "Cornea"
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": "2023"
   },
@@ -706,7 +706,7 @@ window.pyqsData.mcq = [
       "C": "retina",
       "D": "cornea"
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": ""
   },
@@ -718,7 +718,7 @@ window.pyqsData.mcq = [
       "C": "myopia and he has to use diverging lens of focal length 4 m in his spectacles.",
       "D": "myopia and he has to use diverging lens of focal length 25 cm in his spectacles"
     },
-    "answer": "",
+    "answer": "C",
     "set": "",
     "year": "2024"
   },
@@ -730,7 +730,7 @@ window.pyqsData.mcq = [
       "C": "the upper portion is of concave lens is for the near vision and lower part is of convex lens for the distant vision.",
       "D": "the upper portion is of concave lens for the distant vision and lower part is of convex lens for the near vision."
     },
-    "answer": "",
+    "answer": "D",
     "set": "",
     "year": "2024"
   },
@@ -742,7 +742,7 @@ window.pyqsData.mcq = [
       "C": "Scattering of light",
       "D": "Dispersion of light"
     },
-    "answer": "",
+    "answer": "D",
     "set": "",
     "year": "2023C"
   },
@@ -766,7 +766,7 @@ window.pyqsData.mcq = [
       "C": "Green",
       "D": "Violet"
     },
-    "answer": "",
+    "answer": "A",
     "set": "",
     "year": "2024"
   },
@@ -778,7 +778,7 @@ window.pyqsData.mcq = [
       "C": "Dispersion, scattering and reflection",
       "D": "Dispersion, refraction and internal reflection"
     },
-    "answer": "",
+    "answer": "D",
     "set": "",
     "year": "2024"
   },
@@ -790,7 +790,7 @@ window.pyqsData.mcq = [
       "C": "Refraction, dispersion and internal reflection",
       "D": "Reflection, dispersion and total internal reflection"
     },
-    "answer": "",
+    "answer": "C",
     "set": "",
     "year": "2023"
   },
@@ -802,7 +802,7 @@ window.pyqsData.mcq = [
       "C": "Towards the base in first case and away from the base in second case",
       "D": "Away from the base in first case and towards the base in second case"
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": ""
   },
@@ -814,7 +814,7 @@ window.pyqsData.mcq = [
       "C": "concave lens",
       "D": "prism"
     },
-    "answer": "",
+    "answer": "D",
     "set": "",
     "year": ""
   },
@@ -826,7 +826,7 @@ window.pyqsData.mcq = [
       "C": "The emergent ray and refracted ray are at right angles to each other.",
       "D": "The emergent ray is perpendicular to the incident ray."
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": ""
   },
@@ -838,7 +838,7 @@ window.pyqsData.mcq = [
       "C": "Blue",
       "D": "Yellow"
     },
-    "answer": "",
+    "answer": "C",
     "set": "",
     "year": "2024"
   },
@@ -850,7 +850,7 @@ window.pyqsData.mcq = [
       "C": "moon is non-luminous object",
       "D": "the surface of the moon absorbs all the sunlights"
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": ""
   },
@@ -862,7 +862,7 @@ window.pyqsData.mcq = [
       "C": "Scattering of starlight",
       "D": "Dispersion of starlight"
     },
-    "answer": "",
+    "answer": "B",
     "set": "",
     "year": ""
   },
@@ -874,7 +874,7 @@ window.pyqsData.mcq = [
       "C": "blue colour is scattered the most",
       "D": "red colour is scattered the most."
     },
-    "answer": "",
+    "answer": "A",
     "set": "",
     "year": ""
   }
