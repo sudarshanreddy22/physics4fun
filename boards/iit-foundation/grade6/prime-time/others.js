@@ -13,8 +13,19 @@ window.iitOthersData = {
             "D": "3"
           },
           "answer": "B",
-          "explanation": "<div>A prime has exactly two positive factors; a composite has more than two. The number 1 has only one positive factor. Zero is also neither, but is not positive.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 1</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Classify 1 by counting its factors</strong><ol class=\"prime-time-steps\"><li>A prime number has exactly two positive factors; a composite number has more than two.</li><li>Factors of 1: {1}. There is only one factor, so 1 is neither prime nor composite.</li><li>0 is not a positive integer.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 1</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "prompt": "Choose a number and count its positive factors.",
+            "mode": "factors"
+          }
         },
         {
           "no": 2,
@@ -26,8 +37,19 @@ window.iitOthersData = {
             "D": "3"
           },
           "answer": "C",
-          "explanation": "<div>2 has exactly two positive factors: 1 and 2.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 2</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the first prime number</strong><ol class=\"prime-time-steps\"><li>1 has only one positive factor, so it is not prime.</li><li>2 has factors 1 and 2 only; it is therefore the smallest prime.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 2</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "prompt": "Compare factors from the smallest positive numbers.",
+            "mode": "factors"
+          }
         },
         {
           "no": 3,
@@ -39,8 +61,19 @@ window.iitOthersData = {
             "D": "6"
           },
           "answer": "C",
-          "explanation": "<div>4 has three positive factors: 1, 2 and 4. The smaller positive integers are not composite.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 4</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the first composite number</strong><ol class=\"prime-time-steps\"><li>2 and 3 each have exactly two factors.</li><li>4 has factors 1, 2 and 4. Since it has more than two factors, it is composite.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 4</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              2,
+              3,
+              4,
+              6
+            ],
+            "prompt": "Compare the four choices by their factors.",
+            "mode": "factors"
+          }
         },
         {
           "no": 4,
@@ -52,8 +85,19 @@ window.iitOthersData = {
             "D": "9"
           },
           "answer": "B",
-          "explanation": "<div>The positive factors of 6 are 1, 2, 3 and 6. Their sum is 12 = 2 × 6.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 6</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Test for a perfect number</strong><ol class=\"prime-time-steps\"><li>A perfect number equals the sum of its proper factors (all positive factors except itself).</li><li>6 has proper factors 1, 2 and 3.</li><li>1 + 2 + 3 = 6, or 1 + 2 + 3 + 6 = 12 = 2 × 6.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 6</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              4,
+              6,
+              8,
+              9
+            ],
+            "prompt": "Choose a number; compare the sum of its proper factors with the number.",
+            "mode": "perfect"
+          }
         },
         {
           "no": 5,
@@ -65,8 +109,15 @@ window.iitOthersData = {
             "D": "8"
           },
           "answer": "B",
-          "explanation": "<div>The primes are 11, 13, 17, 19, 23 and 29. There are 6.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 6</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count primes between 10 and 30</strong><ol class=\"prime-time-steps\"><li>Cross out numbers divisible by 2, 3 or 5 in the range 11 to 29. A composite number here must have a prime factor at most 5.</li><li>The remaining primes are 11, 13, 17, 19, 23 and 29.</li><li>Total = 6.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 6</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "range",
+            "lo": 11,
+            "hi": 29,
+            "mode": "prime",
+            "prompt": "Use the sieve to remove multiples of 2, 3 and 5."
+          }
         },
         {
           "no": 6,
@@ -78,8 +129,19 @@ window.iitOthersData = {
             "D": "41"
           },
           "answer": "C",
-          "explanation": "<div>37 is prime and 3 + 7 = 10, which is composite. The other digit sums are 5, 11 and 5.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 37</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Check both primality and digit sum</strong><ol class=\"prime-time-steps\"><li>Check the digit sums: 23 → 5; 29 → 11; 37 → 10; 41 → 5.</li><li>Only 10 is composite (10 = 2 × 5).</li><li>37 has no factor 2, 3 or 5; it is prime.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 37</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              23,
+              29,
+              37,
+              41
+            ],
+            "prompt": "Select each number and compare its digit sum with its own factors.",
+            "mode": "digits"
+          }
         },
         {
           "no": 7,
@@ -91,8 +153,19 @@ window.iitOthersData = {
             "D": "43"
           },
           "answer": "A",
-          "explanation": "<div>25 = 5 × 5 is composite, while 2 + 5 = 7 is prime.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 25</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find a composite number with a prime digit sum</strong><ol class=\"prime-time-steps\"><li>25 = 5 × 5, so 25 is composite. Its digit sum is 2 + 5 = 7, a prime.</li><li>27 has digit sum 9 (composite); 31 and 43 are themselves prime.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 25</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              25,
+              27,
+              31,
+              43
+            ],
+            "prompt": "Check the two properties independently.",
+            "mode": "digits"
+          }
         },
         {
           "no": 8,
@@ -104,8 +177,19 @@ window.iitOthersData = {
             "D": "9"
           },
           "answer": "D",
-          "explanation": "<div>3, 5 and 7 are prime; 9 = 3 × 3 is the first odd composite number.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 9</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the first odd composite</strong><ol class=\"prime-time-steps\"><li>The odd numbers 3, 5 and 7 have only two positive factors.</li><li>9 = 3 × 3 has factors 1, 3 and 9. Therefore 9 is the first odd composite.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 9</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              3,
+              5,
+              7,
+              9
+            ],
+            "prompt": "Try the possible odd numbers.",
+            "mode": "factors"
+          }
         },
         {
           "no": 9,
@@ -117,8 +201,38 @@ window.iitOthersData = {
             "D": "There are infinitely many prime numbers."
           },
           "answer": "C",
-          "explanation": "<div>The sum of 2 and 3 is 5, which is odd. The remaining statements are true.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: The sum of any two prime numbers is always even.</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find a counterexample</strong><ol class=\"prime-time-steps\"><li>2 is the only even prime; all other primes are odd.</li><li>2 + 3 = 5, which is odd, so the statement that every sum of two primes is even is false.</li><li>Every composite has a prime factor, and there are infinitely many primes.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: The sum of any two prime numbers is always even.</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Select a statement to examine its evidence.",
+            "cases": [
+              {
+                "label": "A",
+                "equation": "2 is even; 4 = 2 × 2",
+                "detail": "Every even number greater than 2 has factor 2.",
+                "status": "pass"
+              },
+              {
+                "label": "B",
+                "equation": "12 = 2 × 2 × 3",
+                "detail": "Composite numbers have prime factors.",
+                "status": "pass"
+              },
+              {
+                "label": "C",
+                "equation": "2 + 3 = 5",
+                "detail": "A single odd sum disproves “always even”.",
+                "status": "fail"
+              },
+              {
+                "label": "D",
+                "equation": "2, 3, 5, 7, 11, …",
+                "detail": "Primes never run out.",
+                "status": "pass"
+              }
+            ]
+          }
         },
         {
           "no": 10,
@@ -130,8 +244,29 @@ window.iitOthersData = {
             "D": "They are both composite."
           },
           "answer": "C",
-          "explanation": "<div>Two numbers are co-prime exactly when their HCF is 1. They need not be individually prime or consecutive.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: They have no common positive factor other than 1.</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Understand co-prime numbers</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> Co-primality checks shared factors, not shared multiples. HCF = 1 is the defining condition; LCM is not needed.</div><ol class=\"prime-time-steps\"><li>Co-prime numbers share only the positive factor 1.</li><li>Example: factors of 8 are 1, 2, 4, 8; factors of 9 are 1, 3, 9.</li><li>Their HCF is 1 even though both are composite.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: They have no common positive factor other than 1.</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              8,
+              9
+            ],
+            "candidates": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "kind": "factor",
+            "labels": [
+              "8",
+              "9"
+            ],
+            "prompt": "Try each possible common factor.",
+            "unit": ""
+          }
         },
         {
           "no": 11,
@@ -143,8 +278,39 @@ window.iitOthersData = {
             "D": "14 and 28"
           },
           "answer": "B",
-          "explanation": "<div>10 = 2 × 5 and 21 = 3 × 7 have no common prime factors. HCF(10, 21) = 1.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 10 and 21</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Identify the co-prime pair</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The question asks whether the numbers have any common factor greater than 1. HCF tests this directly; LCM does not.</div><ol class=\"prime-time-steps\"><li>12 and 18 share factor 6; 15 and 25 share factor 5; 14 and 28 share factor 14.</li><li>10 = 2 × 5 and 21 = 3 × 7 have no common prime factors.</li><li>HCF(10, 21) = 1.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 10 and 21</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Select each pair and inspect its common factors.",
+            "cases": [
+              {
+                "label": "12 & 18",
+                "equation": "Common: 1, 2, 3, 6",
+                "detail": "HCF = 6",
+                "status": "fail"
+              },
+              {
+                "label": "10 & 21",
+                "equation": "Common: 1",
+                "detail": "HCF = 1; co-prime",
+                "status": "pass"
+              },
+              {
+                "label": "15 & 25",
+                "equation": "Common: 1, 5",
+                "detail": "HCF = 5",
+                "status": "fail"
+              },
+              {
+                "label": "14 & 28",
+                "equation": "Common: 1, 2, 7, 14",
+                "detail": "HCF = 14",
+                "status": "fail"
+              }
+            ]
+          }
         },
         {
           "no": 12,
@@ -156,8 +322,28 @@ window.iitOthersData = {
             "D": "5"
           },
           "answer": "D",
-          "explanation": "<div>Divisibility rule for 5: the units digit must be 0 or 5.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 5</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Apply the divisibility rule for 5</strong><ol class=\"prime-time-steps\"><li>Multiples of 5 alternate between units digits 0 and 5.</li><li>Any integer with units digit 0 or 5 is divisible by 5. For example, 35 ÷ 5 = 7 and 40 ÷ 5 = 8.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 5</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "divisibility",
+            "nums": [
+              30,
+              31,
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              38,
+              39,
+              40
+            ],
+            "divisors": [
+              5
+            ],
+            "prompt": "Select examples with different units digits."
+          }
         },
         {
           "no": 13,
@@ -169,8 +355,21 @@ window.iitOthersData = {
             "D": "2,416"
           },
           "answer": "C",
-          "explanation": "<div>Check the last two digits. 24, 00 and 16 are divisible by 4, but 70 is not.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 1,170</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Use the last two digits to test divisibility by 4</strong><ol class=\"prime-time-steps\"><li>A number is divisible by 4 if its last two digits form a multiple of 4.</li><li>924 → 24; 1200 → 00; 2416 → 16: each divides by 4 exactly.</li><li>1170 → 70 = 4 × 17 + 2, so 1170 is not divisible by 4.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 1,170</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "divisibility",
+            "nums": [
+              924,
+              1200,
+              1170,
+              2416
+            ],
+            "divisors": [
+              4
+            ],
+            "prompt": "Try each number; the last two digits determine the remainder."
+          }
         },
         {
           "no": 14,
@@ -182,8 +381,28 @@ window.iitOthersData = {
             "D": "9"
           },
           "answer": "B",
-          "explanation": "<div>2 and 3 are co-prime, so LCM(2, 3) = 6.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 6</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Combine divisibility by 2 and 3</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> We need a common multiple of 2 and 3: the smallest such positive multiple is 6 and every common multiple is divisible by it. HCF = 1 would not express the combined condition.</div><ol class=\"prime-time-steps\"><li>2 and 3 have no common prime factor, so LCM(2, 3) = 2 × 3 = 6.</li><li>Every number divisible by both 2 and 3 is a multiple of 6. Example: 12 and 18.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 6</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              2,
+              3
+            ],
+            "candidates": [
+              2,
+              3,
+              6,
+              8,
+              9,
+              12,
+              18
+            ],
+            "prompt": "Test numbers for divisibility by both 2 and 3.",
+            "offset": 0,
+            "unit": ""
+          }
         },
         {
           "no": 15,
@@ -195,8 +414,21 @@ window.iitOthersData = {
             "D": "3"
           },
           "answer": "B",
-          "explanation": "<div>The digit sum is 1 + * + 4 + 3 = 8 + *. The smallest digit making this a multiple of 3 is 1.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 1</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the smallest digit using the rule for 3</strong><ol class=\"prime-time-steps\"><li>The digit sum of 1*43 is 1 + * + 4 + 3 = 8 + *.</li><li>For * = 0 the sum 8 is not divisible by 3. For * = 1 the sum 9 is divisible by 3.</li><li>The smallest possible digit is 1.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 1</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "divisibility",
+            "nums": [
+              1043,
+              1143,
+              1243,
+              1343
+            ],
+            "divisors": [
+              3
+            ],
+            "prompt": "Try the missing digit; examine the digit sum."
+          }
         },
         {
           "no": 16,
@@ -208,8 +440,34 @@ window.iitOthersData = {
             "D": "\\(2^2\\times 3^2\\)"
           },
           "answer": "B",
-          "explanation": "<div>54 = 2 × 27 = 2 × 3 × 3 × 3 = 2 × 3³. All factors must be prime.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}54&=2\\times27\\\\&=2\\times3\\times3\\times3\\\\&=\\boxed{2\\times3^3}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: \\(2\\times 3^3\\)</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Break 54 into prime factors</strong><ol class=\"prime-time-steps\"><li>54 = 2 × 27.</li><li>27 = 3 × 9 = 3 × 3 × 3.</li><li>54 = 2 × 3³. Stop splitting only when all factors are prime.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: \\(2\\times 3^3\\)</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "tree",
+            "tree": [
+              54,
+              [
+                2
+              ],
+              [
+                27,
+                [
+                  3
+                ],
+                [
+                  9,
+                  [
+                    3
+                  ],
+                  [
+                    3
+                  ]
+                ]
+              ]
+            ],
+            "prompt": "Split 54 until every leaf is prime.",
+            "targetLabel": "54 = 2 × 3³"
+          }
         },
         {
           "no": 17,
@@ -221,8 +479,34 @@ window.iitOthersData = {
             "D": "14"
           },
           "answer": "C",
-          "explanation": "<div>84 = 2 × 2 × 3 × 7. The largest prime factor is 7.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 7</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the greatest prime factor of 84</strong><ol class=\"prime-time-steps\"><li>84 = 2 × 42 = 2 × 2 × 21.</li><li>21 = 3 × 7. Therefore 84 = 2² × 3 × 7.</li><li>The distinct prime factors are 2, 3 and 7; the greatest is 7.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 7</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "tree",
+            "tree": [
+              84,
+              [
+                2
+              ],
+              [
+                42,
+                [
+                  2
+                ],
+                [
+                  21,
+                  [
+                    3
+                  ],
+                  [
+                    7
+                  ]
+                ]
+              ]
+            ],
+            "prompt": "Reveal the prime leaves; compare their values.",
+            "targetLabel": "Largest prime factor = 7"
+          }
         },
         {
           "no": 18,
@@ -234,8 +518,19 @@ window.iitOthersData = {
             "D": "165"
           },
           "answer": "D",
-          "explanation": "<div>165 = 3 × 5 × 11. The three prime factors are different from one another.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 165</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Look for three different prime factors</strong><ol class=\"prime-time-steps\"><li>20 = 2 × 2 × 5; 45 = 3 × 3 × 5; 147 = 3 × 7 × 7. Each repeats a prime.</li><li>165 = 3 × 5 × 11. All three prime factors are different.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 165</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              20,
+              45,
+              147,
+              165
+            ],
+            "prompt": "Compare prime factorizations and count distinct prime factors.",
+            "mode": "distinct"
+          }
         },
         {
           "no": 19,
@@ -247,8 +542,29 @@ window.iitOthersData = {
             "D": "35"
           },
           "answer": "B",
-          "explanation": "<div>28 = 2² × 7 and 70 = 2 × 5 × 7. HCF = 2 × 7 = 14.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}28&=2^2\\times7\\\\70&=2\\times5\\times7\\\\\\text{HCF}&=2\\times7\\\\&=\\boxed{14}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 14</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Largest jump reaching both targets</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The two targets are fixed and the jump size must divide both, with no overshoot. We want the largest such common factor, not the next common landing of two given jump sizes.</div><ol class=\"prime-time-steps\"><li>A jump length d must divide both 28 and 70 exactly.</li><li>28 = 2² × 7; 70 = 2 × 5 × 7.</li><li>HCF = 2 × 7 = 14. Then 28 ÷ 14 = 2 jumps and 70 ÷ 14 = 5 jumps.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 14</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              28,
+              70
+            ],
+            "candidates": [
+              7,
+              14,
+              28,
+              35
+            ],
+            "kind": "jumps",
+            "labels": [
+              "Target 28",
+              "Target 70"
+            ],
+            "prompt": "Choose a jump size and see whether both targets are reached exactly.",
+            "unit": "units"
+          }
         },
         {
           "no": 20,
@@ -260,8 +576,30 @@ window.iitOthersData = {
             "D": "320, 340, 360, 380, 400"
           },
           "answer": "B",
-          "explanation": "<div>40 × 8 = 320; 40 × 9 = 360; 40 × 10 = 400.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 320, 360, 400</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">List multiples of 40 in a range</strong><ol class=\"prime-time-steps\"><li>40 × 7 = 280, below 310.</li><li>40 × 8 = 320; 40 × 9 = 360; 40 × 10 = 400.</li><li>40 × 11 = 440, above 410. Thus the list is 320, 360, 400.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 320, 360, 400</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              40
+            ],
+            "candidates": [
+              280,
+              310,
+              320,
+              340,
+              350,
+              360,
+              380,
+              390,
+              400,
+              410,
+              440
+            ],
+            "prompt": "Check whether each candidate is a multiple of 40; keep only values between 310 and 410.",
+            "offset": 0,
+            "unit": ""
+          }
         },
         {
           "no": 21,
@@ -273,8 +611,19 @@ window.iitOthersData = {
             "D": "At least 4"
           },
           "answer": "B",
-          "explanation": "<div>A prime number has exactly two positive factors: 1 and itself.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 2</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count the factors of a prime</strong><ol class=\"prime-time-steps\"><li>A prime is a positive integer greater than 1 divisible only by 1 and itself.</li><li>Examples: 5 has factors 1 and 5; 13 has factors 1 and 13.</li><li>Every prime has exactly 2 positive factors.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 2</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              2,
+              5,
+              13,
+              15
+            ],
+            "prompt": "Compare prime and composite factor counts.",
+            "mode": "factors"
+          }
         },
         {
           "no": 22,
@@ -286,8 +635,32 @@ window.iitOthersData = {
             "D": "b is prime"
           },
           "answer": "B",
-          "explanation": "<div>If b = am and c = bn for integers m and n, then c = a(mn). Hence a is a factor of c.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: a is a factor of c</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Follow the chain of factors</strong><ol class=\"prime-time-steps\"><li>If a divides b, then b = a × m for some integer m.</li><li>If b divides c, then c = b × n = a × m × n.</li><li>Therefore c is a multiple of a, or a is a factor of c.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: a is a factor of c</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Follow a factor chain from the first number to the last.",
+            "cases": [
+              {
+                "label": "a → b",
+                "equation": "3 × 4 = 12",
+                "detail": "3 is a factor of 12.",
+                "status": "info"
+              },
+              {
+                "label": "b → c",
+                "equation": "12 × 5 = 60",
+                "detail": "12 is a factor of 60.",
+                "status": "info"
+              },
+              {
+                "label": "a → c",
+                "equation": "3 × (4 × 5) = 60",
+                "detail": "3 is a factor of 60.",
+                "status": "pass"
+              }
+            ]
+          }
         },
         {
           "no": 23,
@@ -299,8 +672,38 @@ window.iitOthersData = {
             "D": "(29, 33)"
           },
           "answer": "B",
-          "explanation": "<div>11 and 13 are both prime and their difference is 2.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: (11, 13)</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Check twin primes</strong><ol class=\"prime-time-steps\"><li>Twin primes must both be prime and differ by exactly 2.</li><li>11 and 13 are prime, and 13 − 11 = 2.</li><li>The other pairs fail the difference or primality condition.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: (11, 13)</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Check both twin-prime conditions.",
+            "cases": [
+              {
+                "label": "3, 7",
+                "equation": "7 − 3 = 4",
+                "detail": "Both are prime, but gap is not 2.",
+                "status": "fail"
+              },
+              {
+                "label": "11, 13",
+                "equation": "13 − 11 = 2",
+                "detail": "Both are prime; gap is 2.",
+                "status": "pass"
+              },
+              {
+                "label": "17, 21",
+                "equation": "21 = 3 × 7",
+                "detail": "21 is composite.",
+                "status": "fail"
+              },
+              {
+                "label": "29, 33",
+                "equation": "33 = 3 × 11",
+                "detail": "33 is composite.",
+                "status": "fail"
+              }
+            ]
+          }
         },
         {
           "no": 24,
@@ -312,8 +715,23 @@ window.iitOthersData = {
             "D": "3, 3, 5, 7"
           },
           "answer": "A",
-          "explanation": "<div><div>Arrange 3 and 5 in the first row, and 7 and 5 in the second. Row products are 15 and 35; column products are 21 and 25.</div><div style=\"max-width:340px;margin:10px auto\"><img src=\"/boards/iit-foundation/grade6/prime-time/solution-24.svg\" alt=\"Rows 3, 5 and 7, 5; products 15, 35; columns 21, 25\" style=\"width:100%;height:auto\"></div></div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 3, 5, 5, 7</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Complete the prime-product grid</strong><ol class=\"prime-time-steps\"><li>15 = 3 × 5 and 35 = 7 × 5, so each row must contain these prime pairs.</li><li>Place 3 above 7 in the first column: 3 × 7 = 21. Place 5 above 5 in the second: 5 × 5 = 25.</li><li>The entries are 3, 5, 7, 5.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 3, 5, 5, 7</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "grid",
+            "matrix": [
+              [
+                3,
+                5
+              ],
+              [
+                7,
+                5
+              ]
+            ],
+            "prompt": "Reveal the four entries and check row and column products.",
+            "targetLabel": "Entries: 3, 5, 7, 5"
+          }
         },
         {
           "no": 25,
@@ -325,8 +743,38 @@ window.iitOthersData = {
             "D": "63"
           },
           "answer": "B",
-          "explanation": "<div>35 = 4 × 8 + 3 and 63 = 4 × 15 + 3. Both meet the remainder condition, but 35 is smaller.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 35</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Check multiples of 7 for remainder 3</strong><ol class=\"prime-time-steps\"><li>Each listed number is a multiple of 7. Divide each by 4.</li><li>21 = 4 × 5 + 1; 35 = 4 × 8 + 3; 49 = 4 × 12 + 1; 63 = 4 × 15 + 3.</li><li>35 and 63 satisfy the remainder condition, and 35 is the smaller listed number.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 35</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Compare the actual remainders on dividing by 4.",
+            "cases": [
+              {
+                "label": "21",
+                "equation": "21 = 4 × 5 + 1",
+                "detail": "Remainder 1",
+                "status": "fail"
+              },
+              {
+                "label": "35",
+                "equation": "35 = 4 × 8 + 3",
+                "detail": "Remainder 3; smallest valid choice",
+                "status": "pass"
+              },
+              {
+                "label": "49",
+                "equation": "49 = 4 × 12 + 1",
+                "detail": "Remainder 1",
+                "status": "fail"
+              },
+              {
+                "label": "63",
+                "equation": "63 = 4 × 15 + 3",
+                "detail": "Remainder 3, but larger than 35.",
+                "status": "pass"
+              }
+            ]
+          }
         },
         {
           "no": 26,
@@ -338,8 +786,29 @@ window.iitOthersData = {
             "D": "24"
           },
           "answer": "C",
-          "explanation": "<div>36 = 2² × 3²; 48 = 2⁴ × 3. HCF = 2² × 3 = 12 boxes, each containing 3 laddoos and 4 barfis.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}36&=2^2\\times3^2\\\\48&=2^4\\times3\\\\\\text{HCF}&=2^2\\times3\\\\&=\\boxed{12}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 12</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Maximum identical sweet boxes</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The two fixed quantities must be divided among the same number of boxes with no remainder. The maximum number of boxes is the highest common factor, not a future common multiple.</div><ol class=\"prime-time-steps\"><li>36 = 2² × 3²; 48 = 2⁴ × 3.</li><li>HCF = 2² × 3 = 12 boxes.</li><li>Each box has 36 ÷ 12 = 3 laddoos and 48 ÷ 12 = 4 barfis; none remain.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 12</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              36,
+              48
+            ],
+            "candidates": [
+              6,
+              8,
+              12,
+              24
+            ],
+            "kind": "boxes",
+            "labels": [
+              "Laddoos",
+              "Barfis"
+            ],
+            "prompt": "Try each number of identical boxes.",
+            "unit": "sweets"
+          }
         },
         {
           "no": 27,
@@ -351,8 +820,29 @@ window.iitOthersData = {
             "D": "9:30 AM"
           },
           "answer": "C",
-          "explanation": "<div>LCM(12, 15, 20) = 2² × 3 × 5 = 60 minutes. 8:00 AM + 60 minutes = 9:00 AM.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}12&=2^2\\times3\\\\15&=3\\times5\\\\20&=2^2\\times5\\\\\\text{LCM}&=2^2\\times3\\times5\\\\&=60\\text{ min}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 9:00 AM</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Next joint bell ring</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> The same events repeat at fixed intervals. The next joint ring must occur at the smallest positive time divisible by all three intervals; HCF would give a shorter shared divisor, not a joint ring.</div><ol class=\"prime-time-steps\"><li>12 = 2² × 3; 15 = 3 × 5; 20 = 2² × 5.</li><li>LCM = 2² × 3 × 5 = 60 minutes.</li><li>8:00 AM + 60 minutes = 9:00 AM.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 9:00 AM</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "cycles",
+            "nums": [
+              12,
+              15,
+              20
+            ],
+            "end": 60,
+            "labels": [
+              "Bell 1",
+              "Bell 2",
+              "Bell 3"
+            ],
+            "prompt": "Advance time to see the first simultaneous ring.",
+            "unit": "min",
+            "offset": 0,
+            "kind": "ring",
+            "target": 60,
+            "clockStart": 480
+          }
         },
         {
           "no": 28,
@@ -364,8 +854,29 @@ window.iitOthersData = {
             "D": "36"
           },
           "answer": "C",
-          "explanation": "<div>72 = 2³ × 3²; 90 = 2 × 3² × 5. HCF = 2 × 3² = 18 saplings.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}72&=2^3\\times3^2\\\\90&=2\\times3^2\\times5\\\\\\text{HCF}&=2\\times3^2\\\\&=\\boxed{18}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 18</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Greatest number of saplings in each row</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The row size must divide both fixed flower totals exactly. We maximize this common divisor rather than finding a common multiple.</div><ol class=\"prime-time-steps\"><li>72 = 2³ × 3²; 90 = 2 × 3² × 5.</li><li>HCF = 2 × 3² = 18 saplings per row.</li><li>72 ÷ 18 = 4 rose rows; 90 ÷ 18 = 5 marigold rows.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 18</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              72,
+              90
+            ],
+            "candidates": [
+              9,
+              12,
+              18,
+              36
+            ],
+            "kind": "row",
+            "labels": [
+              "Rose saplings",
+              "Marigold saplings"
+            ],
+            "prompt": "Try row sizes; look for the greatest one that leaves none over.",
+            "unit": "saplings"
+          }
         },
         {
           "no": 29,
@@ -377,8 +888,26 @@ window.iitOthersData = {
             "D": "144 seconds"
           },
           "answer": "C",
-          "explanation": "<div>18 = 2 × 3²; 24 = 2³ × 3. LCM = 2³ × 3² = 72 seconds.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}18&=2\\times3^2\\\\24&=2^3\\times3\\\\\\text{LCM}&=2^3\\times3^2\\\\&=\\boxed{72\\text{ s}}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 72 seconds</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Runners return to the starting point together</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> Both runners must finish whole laps at the same elapsed time. The first positive common multiple of their lap times gives that instant; HCF cannot give it.</div><ol class=\"prime-time-steps\"><li>18 = 2 × 3²; 24 = 2³ × 3.</li><li>LCM = 2³ × 3² = 72 seconds.</li><li>Aarav completes 72 ÷ 18 = 4 laps; Kabir completes 72 ÷ 24 = 3 laps.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 72 seconds</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "cycles",
+            "nums": [
+              18,
+              24
+            ],
+            "end": 72,
+            "labels": [
+              "Aarav",
+              "Kabir"
+            ],
+            "prompt": "Watch the lap-completion markers meet.",
+            "unit": "s",
+            "offset": 0,
+            "kind": "lap",
+            "target": 72
+          }
         },
         {
           "no": 30,
@@ -390,8 +919,25 @@ window.iitOthersData = {
             "D": "48"
           },
           "answer": "B",
-          "explanation": "<div>LCM(8, 12) = 24. Buy 3 packs of pencils and 2 packs of erasers.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 24</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Buy equal totals using full packs</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> The same total must be a multiple of both pack sizes, and the question asks for the minimum positive total. HCF would tell a common divisor of pack sizes, not a purchasable total.</div><ol class=\"prime-time-steps\"><li>8 = 2³; 12 = 2² × 3.</li><li>LCM = 2³ × 3 = 24 items of each kind.</li><li>Pencils: 24 ÷ 8 = 3 packs. Erasers: 24 ÷ 12 = 2 packs.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 24</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              8,
+              12
+            ],
+            "candidates": [
+              16,
+              24,
+              36,
+              48
+            ],
+            "prompt": "Choose an equal item total and see the number of whole packs.",
+            "offset": 0,
+            "unit": "items"
+          }
         },
         {
           "no": 31,
@@ -403,8 +949,31 @@ window.iitOthersData = {
             "D": "28 cm"
           },
           "answer": "B",
-          "explanation": "<div>HCF(42, 56, 70) = 2 × 7 = 14 cm.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 14 cm</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Cut planks into the longest identical pieces</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> Each piece length must divide all the original lengths exactly. The longest possible length is the greatest common factor; LCM would exceed rather than divide the planks.</div><ol class=\"prime-time-steps\"><li>42 = 2 × 3 × 7; 56 = 2³ × 7; 70 = 2 × 5 × 7.</li><li>HCF = 2 × 7 = 14 cm.</li><li>The planks yield 3, 4 and 5 pieces respectively, with no waste.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 14 cm</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              42,
+              56,
+              70
+            ],
+            "candidates": [
+              7,
+              14,
+              21,
+              28
+            ],
+            "kind": "cut",
+            "labels": [
+              "42 cm plank",
+              "56 cm plank",
+              "70 cm plank"
+            ],
+            "prompt": "Try cutting all planks to the same length.",
+            "unit": "cm"
+          }
         },
         {
           "no": 32,
@@ -416,8 +985,21 @@ window.iitOthersData = {
             "D": "5"
           },
           "answer": "C",
-          "explanation": "<div>The final two digits would be 16, 36, 46 or 56. Only 46 is not divisible by 4.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 4</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Test the missing locker-code digit</strong><ol class=\"prime-time-steps\"><li>Only the last two digits affect divisibility by 4.</li><li>16, 36 and 56 are divisible by 4; 46 = 4 × 11 + 2 is not.</li><li>Therefore * cannot be 4.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 4</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "divisibility",
+            "nums": [
+              4816,
+              4836,
+              4846,
+              4856
+            ],
+            "divisors": [
+              4
+            ],
+            "prompt": "Try the possible missing digits."
+          }
         },
         {
           "no": 33,
@@ -429,8 +1011,26 @@ window.iitOthersData = {
             "D": "16 muffins"
           },
           "answer": "B",
-          "explanation": "<div>540 ÷ 9 = 60 exactly. None of 8, 11 and 16 divides 540 exactly.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 9 muffins</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find an exact box size</strong><ol class=\"prime-time-steps\"><li>A box size is valid if it is a factor of 540.</li><li>540 ÷ 9 = 60 exactly; the remainders for 8, 11 and 16 are 4, 1 and 12 respectively.</li><li>Only a size of 9 muffins leaves none unpacked.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 9 muffins</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              540
+            ],
+            "candidates": [
+              8,
+              9,
+              11,
+              16
+            ],
+            "kind": "row",
+            "labels": [
+              "Muffins"
+            ],
+            "prompt": "Try each box size and inspect the remainder.",
+            "unit": "muffins"
+          }
         },
         {
           "no": 34,
@@ -442,8 +1042,30 @@ window.iitOthersData = {
             "D": "42"
           },
           "answer": "B",
-          "explanation": "<div>LCM(4, 6) = 12. The only multiple of 12 between 30 and 45 is 36.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 36</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find a number triggering both claps</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> A joint call requires a number divisible by both 4 and 6. LCM generates the common multiples; HCF gives their shared divisor, not a joint call.</div><ol class=\"prime-time-steps\"><li>LCM(4, 6) = 12, because 4 = 2² and 6 = 2 × 3.</li><li>Joint calls: 12, 24, 36, 48, …</li><li>Only 36 is between 30 and 45.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 36</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "cycles",
+            "nums": [
+              4,
+              6
+            ],
+            "end": 48,
+            "labels": [
+              "Idli",
+              "Vada"
+            ],
+            "prompt": "Find the joint marker in the requested range 30–45.",
+            "unit": "count",
+            "offset": 0,
+            "kind": "clap",
+            "target": 36,
+            "range": [
+              30,
+              45
+            ]
+          }
         },
         {
           "no": 35,
@@ -455,8 +1077,29 @@ window.iitOthersData = {
             "D": "6 m"
           },
           "answer": "D",
-          "explanation": "<div>HCF(18, 12) = 6. Each square tile has side 6 m.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 6 m</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Tile the courtyard with the largest squares</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The same tile side must divide both floor dimensions exactly. Maximizing that common divisor gives the largest tile; LCM is not a fitting side length.</div><ol class=\"prime-time-steps\"><li>18 = 2 × 3²; 12 = 2² × 3.</li><li>HCF = 2 × 3 = 6 m per side.</li><li>The 18 m × 12 m courtyard fits 3 × 2 = 6 square tiles.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 6 m</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              18,
+              12
+            ],
+            "candidates": [
+              2,
+              3,
+              4,
+              6
+            ],
+            "kind": "tiles",
+            "labels": [
+              "Length",
+              "Width"
+            ],
+            "prompt": "Choose the square-tile side and inspect fit or leftover strips.",
+            "unit": "m"
+          }
         },
         {
           "no": 36,
@@ -468,8 +1111,27 @@ window.iitOthersData = {
             "D": "2:00 PM"
           },
           "answer": "C",
-          "explanation": "<div>LCM(25, 40) = 200 minutes = 3 hours 20 minutes. The next common departure is 1:20 PM.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 1:20 PM</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Next simultaneous bus departure</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> We need the first elapsed time that is a whole number of both departure intervals. This is an LCM problem, not HCF.</div><ol class=\"prime-time-steps\"><li>25 = 5²; 40 = 2³ × 5.</li><li>LCM = 2³ × 5² = 200 minutes = 3 hours 20 minutes.</li><li>10:00 AM + 3 hours 20 minutes = 1:20 PM.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 1:20 PM</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "cycles",
+            "nums": [
+              25,
+              40
+            ],
+            "end": 200,
+            "labels": [
+              "Kurnool",
+              "Hyderabad"
+            ],
+            "prompt": "Advance the shared departure timetable.",
+            "unit": "min",
+            "offset": 0,
+            "kind": "departure",
+            "target": 200,
+            "clockStart": 600
+          }
         },
         {
           "no": 37,
@@ -481,8 +1143,29 @@ window.iitOthersData = {
             "D": "18"
           },
           "answer": "A",
-          "explanation": "<div>HCF(64, 80) = 16 fruits per heap. Total heaps = 64 ÷ 16 + 80 ÷ 16 = 4 + 5 = 9.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 9</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count maximum-size fruit heaps</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> Each heap size must divide both fixed fruit totals; maximum size means HCF. Then divide each total by that size to count heaps.</div><ol class=\"prime-time-steps\"><li>64 = 2⁶; 80 = 2⁴ × 5.</li><li>HCF = 2⁴ = 16 fruits per heap.</li><li>Apples: 64 ÷ 16 = 4 heaps; oranges: 80 ÷ 16 = 5 heaps. Total = 9.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 9</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              64,
+              80
+            ],
+            "candidates": [
+              4,
+              8,
+              16,
+              20
+            ],
+            "kind": "row",
+            "labels": [
+              "Apples",
+              "Oranges"
+            ],
+            "prompt": "Change heap size and compare how many heaps remain.",
+            "unit": "fruits"
+          }
         },
         {
           "no": 38,
@@ -494,8 +1177,23 @@ window.iitOthersData = {
             "D": "None of these"
           },
           "answer": "D",
-          "explanation": "<div>Every arrangement has digit sum 1 + 2 + 3 = 6, so every arrangement is divisible by 3 and greater than 3. None is prime.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: None of these</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Rule out every treasure code</strong><ol class=\"prime-time-steps\"><li>Each arrangement of 1, 2 and 3 has digit sum 1 + 2 + 3 = 6.</li><li>All six arrangements are divisible by 3 and greater than 3.</li><li>All are composite; no listed code opens the chest.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: None of these</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "divisibility",
+            "nums": [
+              123,
+              132,
+              213,
+              231,
+              312,
+              321
+            ],
+            "divisors": [
+              3
+            ],
+            "prompt": "Test all six possible digit arrangements."
+          }
         },
         {
           "no": 39,
@@ -507,8 +1205,26 @@ window.iitOthersData = {
             "D": "135"
           },
           "answer": "C",
-          "explanation": "<div>LCM(9, 15) = 45. Their second common landing point after 0 is 2 × 45 = 90.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 90</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the second common frog landing</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> Here the jump sizes are already fixed. Common landing positions are common multiples of those sizes; the second positive one is twice the LCM. HCF would instead describe a shared jump divisor.</div><ol class=\"prime-time-steps\"><li>9 = 3²; 15 = 3 × 5.</li><li>LCM = 3² × 5 = 45, the first joint landing after 0.</li><li>The second joint landing is 2 × 45 = 90.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 90</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "cycles",
+            "nums": [
+              9,
+              15
+            ],
+            "end": 90,
+            "labels": [
+              "Frog A",
+              "Frog B"
+            ],
+            "prompt": "Advance through the first and second common landings.",
+            "unit": "units",
+            "offset": 0,
+            "kind": "jump",
+            "target": 90
+          }
         },
         {
           "no": 40,
@@ -520,8 +1236,29 @@ window.iitOthersData = {
             "D": "30"
           },
           "answer": "C",
-          "explanation": "<div>HCF(45, 60) = 15 students per team.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 15</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Greatest equal team size</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> Separate teams must have one common size that divides both counts. We need the largest factor, not a common multiple.</div><ol class=\"prime-time-steps\"><li>45 = 3² × 5; 60 = 2² × 3 × 5.</li><li>HCF = 3 × 5 = 15 students in each team.</li><li>45 ÷ 15 = 3 boys’ teams; 60 ÷ 15 = 4 girls’ teams.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 15</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              45,
+              60
+            ],
+            "candidates": [
+              5,
+              10,
+              15,
+              30
+            ],
+            "kind": "row",
+            "labels": [
+              "Boys",
+              "Girls"
+            ],
+            "prompt": "Try each team size.",
+            "unit": "students"
+          }
         },
         {
           "no": 41,
@@ -533,8 +1270,23 @@ window.iitOthersData = {
             "D": "8"
           },
           "answer": "A",
-          "explanation": "<div>A multiple of 10 must end in 0. Such a number is also divisible by 5.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 0</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Number divisible by both 5 and 10</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> Both divisibility requirements mean a common multiple. Since 10 is already divisible by 5, checking multiples of LCM(5, 10) = 10 is sufficient; HCF = 5 alone is not sufficient.</div><ol class=\"prime-time-steps\"><li>LCM(5, 10) = 10, since 10 is already a multiple of 5.</li><li>A number divisible by 10 must end in 0.</li><li>73250 is divisible by both 5 and 10; the missing digit is 0.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 0</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "divisibility",
+            "nums": [
+              73250,
+              73252,
+              73255,
+              73258
+            ],
+            "divisors": [
+              5,
+              10
+            ],
+            "prompt": "Try each final digit and test both divisibility conditions."
+          }
         },
         {
           "no": 42,
@@ -546,8 +1298,29 @@ window.iitOthersData = {
             "D": "540 seconds"
           },
           "answer": "C",
-          "explanation": "<div>48 = 2⁴ × 3; 72 = 2³ × 3²; 108 = 2² × 3³. LCM = 2⁴ × 3³ = 432 seconds.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}48&=2^4\\times3\\\\72&=2^3\\times3^2\\\\108&=2^2\\times3^3\\\\\\text{LCM}&=2^4\\times3^3\\\\&=\\boxed{432\\text{ s}}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 432 seconds</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Synchronize three traffic lights</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> All three periodic schedules must complete whole intervals together. The earliest positive time is their least common multiple; a common factor is not a simultaneous change time.</div><ol class=\"prime-time-steps\"><li>48 = 2⁴ × 3; 72 = 2³ × 3²; 108 = 2² × 3³.</li><li>LCM = 2⁴ × 3³ = 432 seconds.</li><li>The lights complete 9, 6 and 4 intervals respectively.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 432 seconds</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "cycles",
+            "nums": [
+              48,
+              72,
+              108
+            ],
+            "end": 432,
+            "labels": [
+              "Light 1",
+              "Light 2",
+              "Light 3"
+            ],
+            "prompt": "See when all three light-change schedules coincide.",
+            "unit": "s",
+            "offset": 0,
+            "kind": "light",
+            "target": 432,
+            "clockStart": 25200
+          }
         },
         {
           "no": 43,
@@ -559,8 +1332,28 @@ window.iitOthersData = {
             "D": "14"
           },
           "answer": "B",
-          "explanation": "<div>LCM(7, 9) = 63. The only two-digit multiple of 63 is 63, and 6 + 3 = 9.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 9</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find a two-digit common multiple</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> The secret code is a common multiple of 7 and 9. LCM generates all common multiples so we can restrict them to two digits; HCF is unrelated to the required code.</div><ol class=\"prime-time-steps\"><li>7 and 9 are co-prime; LCM = 7 × 9 = 63.</li><li>The next positive common multiple is 126, which has three digits.</li><li>The only two-digit code is 63, so its digit sum is 6 + 3 = 9.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 9</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              7,
+              9
+            ],
+            "candidates": [
+              7,
+              9,
+              21,
+              42,
+              63,
+              90,
+              126
+            ],
+            "prompt": "Test possible common multiples; keep the two-digit code.",
+            "offset": 0,
+            "unit": ""
+          }
         },
         {
           "no": 44,
@@ -572,8 +1365,16 @@ window.iitOthersData = {
             "D": "9"
           },
           "answer": "B",
-          "explanation": "<div>The factor pairs are (1, 36), (2, 18), (3, 12), (4, 9), (6, 6). There are 5 arrangements.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 5</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count rectangular arrangements of 36 cards</strong><ol class=\"prime-time-steps\"><li>Every arrangement has rows × columns = 36.</li><li>Factor pairs with rows ≤ columns: 1 × 36, 2 × 18, 3 × 12, 4 × 9, 6 × 6.</li><li>Rotations count once, so there are 5 arrangements.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 5</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              36
+            ],
+            "prompt": "Choose a factor pair to see a rectangular arrangement.",
+            "mode": "rectangle"
+          }
         },
         {
           "no": 45,
@@ -585,8 +1386,26 @@ window.iitOthersData = {
             "D": "43"
           },
           "answer": "A",
-          "explanation": "<div>LCM(6, 8) = 24, so the number has form 24k + 1. The only listed possibility is 25.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 25</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Equal remainder after sharing chocolates</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> After subtracting the common remainder, the remaining total must be a multiple of both group counts. LCM gives the spacing of such totals; HCF would find a divisor of the group counts.</div><ol class=\"prime-time-steps\"><li>Remove the one extra chocolate. N − 1 must divide exactly into groups of both 6 and 8.</li><li>LCM(6, 8) = 24, so N = 24k + 1.</li><li>Under 50: 1, 25, 49. Among the listed options, only 25 works (25 = 6 × 4 + 1 = 8 × 3 + 1).</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 25</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              6,
+              8
+            ],
+            "candidates": [
+              25,
+              37,
+              41,
+              43,
+              49
+            ],
+            "prompt": "Remove one chocolate and test whether both shares divide exactly.",
+            "offset": 1,
+            "unit": "chocolates"
+          }
         },
         {
           "no": 46,
@@ -598,8 +1417,29 @@ window.iitOthersData = {
             "D": "21"
           },
           "answer": "B",
-          "explanation": "<div>HCF(84, 105) = 21 m. Number of pieces = 105 ÷ 21 = 5.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 5</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count pieces from the longer rope</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The cut length must be the greatest number dividing both original rope lengths exactly. HCF finds the size; division then gives the requested piece count.</div><ol class=\"prime-time-steps\"><li>84 = 2² × 3 × 7; 105 = 3 × 5 × 7.</li><li>HCF = 3 × 7 = 21 m per piece.</li><li>Number of pieces from 105 m = 105 ÷ 21 = 5.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 5</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              84,
+              105
+            ],
+            "candidates": [
+              7,
+              15,
+              21,
+              35
+            ],
+            "kind": "cut",
+            "labels": [
+              "84 m rope",
+              "105 m rope"
+            ],
+            "prompt": "Try different lengths; count pieces made by the second rope.",
+            "unit": "m"
+          }
         },
         {
           "no": 47,
@@ -611,8 +1451,28 @@ window.iitOthersData = {
             "D": "5"
           },
           "answer": "C",
-          "explanation": "<div>LCM(14, 21) = 42 minutes. Common checks: 6:00, 6:42, 7:24 and 8:06 PM. Total = 4.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 4</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count joint gate checks including the start</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> Joint checks repeat every least common multiple of the two intervals, so we count its multiples in the time window including 0. HCF would not give the joint schedule.</div><ol class=\"prime-time-steps\"><li>14 = 2 × 7; 21 = 3 × 7. LCM = 42 minutes.</li><li>From 6:00 PM to 8:15 PM is 135 minutes. Joint checks occur at elapsed 0, 42, 84, 126 minutes.</li><li>Times: 6:00, 6:42, 7:24, 8:06 PM. Total = 4 including the initial check.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 4</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "cycles",
+            "nums": [
+              14,
+              21
+            ],
+            "end": 135,
+            "labels": [
+              "Gate A",
+              "Gate B"
+            ],
+            "prompt": "Count all common markers, including zero.",
+            "unit": "min",
+            "offset": 0,
+            "kind": "check",
+            "target": 126,
+            "clockStart": 1080,
+            "countStart": true
+          }
         },
         {
           "no": 48,
@@ -624,8 +1484,27 @@ window.iitOthersData = {
             "D": "996"
           },
           "answer": "B",
-          "explanation": "<div>LCM(6, 8, 12) = 24. The largest three-digit multiple is 24 × 41 = 984.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 984</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Greatest three-digit common multiple</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> Although the question says greatest, the number must be divisible by all three inputs, so it is a common multiple. Find the LCM first, then the largest multiple with three digits; HCF does not solve it.</div><ol class=\"prime-time-steps\"><li>6 = 2 × 3; 8 = 2³; 12 = 2² × 3.</li><li>LCM = 2³ × 3 = 24.</li><li>999 ÷ 24 gives quotient 41 and remainder 15. Hence 24 × 41 = 984; the next multiple 1008 is four-digit.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 984</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              6,
+              8,
+              12
+            ],
+            "candidates": [
+              960,
+              984,
+              992,
+              996,
+              1008
+            ],
+            "prompt": "Test candidate totals and the next common multiple.",
+            "offset": 0,
+            "unit": ""
+          }
         },
         {
           "no": 49,
@@ -637,8 +1516,29 @@ window.iitOthersData = {
             "D": "60 litres"
           },
           "answer": "C",
-          "explanation": "<div>HCF(120, 150) = 30 litres. It measures the quantities 4 and 5 times respectively.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 30 litres</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Largest measuring mug capacity</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The mug capacity must divide each fixed quantity exactly and be as large as possible. That is the greatest common factor, not a common multiple.</div><ol class=\"prime-time-steps\"><li>120 = 2³ × 3 × 5; 150 = 2 × 3 × 5².</li><li>HCF = 2 × 3 × 5 = 30 litres.</li><li>120 ÷ 30 = 4 fills; 150 ÷ 30 = 5 fills.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 30 litres</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              120,
+              150
+            ],
+            "candidates": [
+              15,
+              20,
+              30,
+              60
+            ],
+            "kind": "mug",
+            "labels": [
+              "120 L container",
+              "150 L container"
+            ],
+            "prompt": "Try mug capacities and see leftover milk.",
+            "unit": "L"
+          }
         },
         {
           "no": 50,
@@ -650,8 +1550,28 @@ window.iitOthersData = {
             "D": "21"
           },
           "answer": "B",
-          "explanation": "<div>105 = 3 × 5 × 7. Sum = 3 + 5 + 7 = 15.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 15</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find three prime factors and their sum</strong><ol class=\"prime-time-steps\"><li>105 = 3 × 35 = 3 × 5 × 7.</li><li>The prime factors are 3, 5 and 7.</li><li>Their sum = 3 + 5 + 7 = 15.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 15</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "tree",
+            "tree": [
+              105,
+              [
+                3
+              ],
+              [
+                35,
+                [
+                  5
+                ],
+                [
+                  7
+                ]
+              ]
+            ],
+            "prompt": "Reveal the three prime factors and add their values.",
+            "targetLabel": "Prime sum = 3 + 5 + 7 = 15"
+          }
         },
         {
           "no": 51,
@@ -663,8 +1583,15 @@ window.iitOthersData = {
             "D": "8"
           },
           "answer": "C",
-          "explanation": "<div>Only perfect squares have an odd number of positive factors. They are 1, 4, 9, 16, 25, 36 and 49. Total = 7.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 7</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find numbers with an odd factor count</strong><ol class=\"prime-time-steps\"><li>Factors normally come in pairs: d × (n ÷ d) = n.</li><li>For a perfect square, the square-root factor pairs with itself, leaving an odd total factor count.</li><li>Squares less than 50: 1, 4, 9, 16, 25, 36, 49. There are 7.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 7</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "range",
+            "lo": 1,
+            "hi": 49,
+            "mode": "square",
+            "prompt": "Highlight perfect squares; select a square or non-square to inspect its factor pairs."
+          }
         },
         {
           "no": 52,
@@ -676,8 +1603,27 @@ window.iitOthersData = {
             "D": "4"
           },
           "answer": "A",
-          "explanation": "<div>Let the numbers be 12a and 12b, where HCF(a, b) = 1. Then ab = 2160 ÷ 144 = 15. The factor pairs are (1, 15) and (3, 5); only (36, 60) consists of two-digit numbers.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 1</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find two-digit pairs with HCF 12</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The given HCF is an exact shared factor. Divide it out of both numbers to get co-prime multipliers; then use the product. LCM is not required.</div><ol class=\"prime-time-steps\"><li>Let the numbers be 12a and 12b, where a and b are co-prime.</li><li>12a × 12b = 2160 ⇒ a × b = 2160 ÷ 144 = 15.</li><li>Possible unordered pairs (a, b): (1, 15), (3, 5). These give (12, 180) and (36, 60). Only (36, 60) has two two-digit numbers.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 1</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Try each factor pair of 15 after scaling by 12.",
+            "cases": [
+              {
+                "label": "1 × 15",
+                "equation": "12 × 1 = 12; 12 × 15 = 180",
+                "detail": "180 is three-digit.",
+                "status": "fail"
+              },
+              {
+                "label": "3 × 5",
+                "equation": "12 × 3 = 36; 12 × 5 = 60",
+                "detail": "Both are two-digit; HCF = 12.",
+                "status": "pass"
+              }
+            ]
+          }
         },
         {
           "no": 53,
@@ -689,8 +1635,38 @@ window.iitOthersData = {
             "D": "30"
           },
           "answer": "C",
-          "explanation": "<div>540 = 2² × 3³ × 5. Multiply by 3 × 5 = 15 so that every exponent is even. 540 × 15 = 8100 = 90².</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}540&=2^2\\times3^3\\times5\\\\k&=3\\times5\\\\&=\\boxed{15}\\\\540\\times15&=8100=90^2\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 15</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Make 540 a perfect square</strong><ol class=\"prime-time-steps\"><li>540 = 2² × 3³ × 5. A perfect square has an even exponent on every prime.</li><li>The exponents of 3 and 5 are odd; multiply by one additional 3 and one additional 5.</li><li>Smallest multiplier = 3 × 5 = 15; 540 × 15 = 8100 = 90².</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 15</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Compare prime exponent parity for each multiplier.",
+            "cases": [
+              {
+                "label": "× 6",
+                "equation": "2³ × 3⁴ × 5",
+                "detail": "Exponents 3 and 1 are odd.",
+                "status": "fail"
+              },
+              {
+                "label": "× 10",
+                "equation": "2³ × 3³ × 5²",
+                "detail": "Exponents of 2 and 3 are odd.",
+                "status": "fail"
+              },
+              {
+                "label": "× 15",
+                "equation": "2² × 3⁴ × 5² = 90²",
+                "detail": "All exponents are even.",
+                "status": "pass"
+              },
+              {
+                "label": "× 30",
+                "equation": "2³ × 3⁴ × 5²",
+                "detail": "Exponent of 2 is odd.",
+                "status": "fail"
+              }
+            ]
+          }
         },
         {
           "no": 54,
@@ -702,8 +1678,38 @@ window.iitOthersData = {
             "D": "9"
           },
           "answer": "A",
-          "explanation": "<div>The product contains both 2 and 5, hence is divisible by 10 and ends in 0.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 0</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the units digit of a prime product</strong><ol class=\"prime-time-steps\"><li>The first ten prime numbers include 2 and 5.</li><li>Pair them: 2 × 5 = 10. The entire product is therefore a multiple of 10.</li><li>Every multiple of 10 ends in 0.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 0</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Build the product from the primes 2, 3, 5, 7, …",
+            "cases": [
+              {
+                "label": "2",
+                "equation": "2",
+                "detail": "Units digit 2",
+                "status": "info"
+              },
+              {
+                "label": "× 3",
+                "equation": "2 × 3 = 6",
+                "detail": "Units digit 6",
+                "status": "info"
+              },
+              {
+                "label": "× 5",
+                "equation": "6 × 5 = 30",
+                "detail": "Units digit becomes 0.",
+                "status": "pass"
+              },
+              {
+                "label": "Remaining primes",
+                "equation": "30 × 7 × 11 × … × 29",
+                "detail": "Once a factor 10 exists, the final digit stays 0.",
+                "status": "pass"
+              }
+            ]
+          }
         },
         {
           "no": 55,
@@ -715,8 +1721,27 @@ window.iitOthersData = {
             "D": "281"
           },
           "answer": "A",
-          "explanation": "<div>LCM(12, 16, 18, 24) = 2⁴ × 3² = 144. Required number = 144 − 7 = 137.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 137</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the smallest number whose increase is divisible by all</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> N + 7 must be a common multiple of all four numbers. Use the smallest positive common multiple and subtract 7. HCF is a common divisor, not the required divisible total.</div><ol class=\"prime-time-steps\"><li>12 = 2² × 3; 16 = 2⁴; 18 = 2 × 3²; 24 = 2³ × 3.</li><li>LCM = 2⁴ × 3² = 144.</li><li>N + 7 = 144 ⇒ N = 144 − 7 = 137.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 137</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              12,
+              16,
+              18,
+              24
+            ],
+            "candidates": [
+              137,
+              144,
+              151,
+              281
+            ],
+            "prompt": "Add 7 to each candidate; test all four divisors.",
+            "offset": -7,
+            "unit": ""
+          }
         },
         {
           "no": 56,
@@ -728,8 +1753,26 @@ window.iitOthersData = {
             "D": "13"
           },
           "answer": "B",
-          "explanation": "<div>For 8, the last three digits 5B0 must be divisible by 8, giving B = 2 or 6. For 11, the alternating-sum difference B − A − 2 must be a multiple of 11, giving A = 0 or 4 respectively. Only A = 4 and B = 6 give digit sum 18, a multiple of 9. A + B = 10.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 10</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the missing digits using three divisibility tests</strong><ol class=\"prime-time-steps\"><li>For 8, the last three digits 5B0 must be divisible by 8, so B = 2 or 6.</li><li>For 11, the alternating digit-sum difference B − A − 2 must be 0 (within the possible range). This gives (A, B) = (0, 2) or (4, 6).</li><li>For 9, digit sum 8 + A + B must divide by 9. Sums 10 and 18: only 18 works. Hence A + B = 4 + 6 = 10.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 10</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Test the two digit pairs that pass 8 and 11.",
+            "cases": [
+              {
+                "label": "A=0, B=2",
+                "equation": "102520: 520 ÷ 8 = 65; digit sum = 10",
+                "detail": "Passes 8 and 11, fails 9.",
+                "status": "fail"
+              },
+              {
+                "label": "A=4, B=6",
+                "equation": "142560: 560 ÷ 8 = 70; digit sum = 18",
+                "detail": "Passes 8, 9 and 11; A+B=10.",
+                "status": "pass"
+              }
+            ]
+          }
         },
         {
           "no": 57,
@@ -741,8 +1784,26 @@ window.iitOthersData = {
             "D": "7"
           },
           "answer": "A",
-          "explanation": "<div>Three odd primes sum to an odd number, but 50 is even. Therefore one prime is even, namely 2. Since p is smallest, p = 2. Example: 2 + 5 + 43 = 50.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 2</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Use parity of prime numbers</strong><ol class=\"prime-time-steps\"><li>All primes except 2 are odd. Three odd numbers add to an odd number.</li><li>50 is even, so one of the three distinct primes must be the even prime 2.</li><li>Since p is the smallest, p = 2. Example: 2 + 5 + 43 = 50.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 2</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Compare parity patterns for three distinct primes.",
+            "cases": [
+              {
+                "label": "Odd + odd + odd",
+                "equation": "3 + 5 + 7 = 15",
+                "detail": "Always odd; cannot equal 50.",
+                "status": "fail"
+              },
+              {
+                "label": "Even + odd + odd",
+                "equation": "2 + 5 + 43 = 50",
+                "detail": "The only even prime is 2, which must be p.",
+                "status": "pass"
+              }
+            ]
+          }
         },
         {
           "no": 58,
@@ -754,8 +1815,26 @@ window.iitOthersData = {
             "D": "119"
           },
           "answer": "B",
-          "explanation": "<div>Adding 1 makes the number divisible by 3, 4 and 5. LCM = 60. The smallest positive number is 60 − 1 = 59.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 59</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find a number one below a common multiple</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> Adding one removes all three remainders, making N + 1 a common multiple. The smallest positive common multiple gives the smallest solution; HCF cannot satisfy the remainder pattern.</div><ol class=\"prime-time-steps\"><li>The remainders 2, 3, 4 are each one less than the divisors 3, 4, 5.</li><li>Adding 1 to N gives a common multiple: LCM(3, 4, 5) = 60.</li><li>Smallest positive N = 60 − 1 = 59.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 59</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              3,
+              4,
+              5
+            ],
+            "candidates": [
+              49,
+              59,
+              61,
+              119
+            ],
+            "prompt": "Add 1 to each number; test whether all divisions are exact.",
+            "offset": -1,
+            "unit": ""
+          }
         },
         {
           "no": 59,
@@ -767,8 +1846,27 @@ window.iitOthersData = {
             "D": "24"
           },
           "answer": "C",
-          "explanation": "<div>360 = 2³ × 3² × 5. An even factor uses one of 3 positive powers of 2, any of 3 powers of 3 and either of 2 powers of 5. Total = 3 × 3 × 2 = 18.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 18</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count even factors of 360</strong><ol class=\"prime-time-steps\"><li>360 = 2³ × 3² × 5.</li><li>An even factor must include 2¹, 2² or 2³ (3 choices). The power of 3 may be 0, 1 or 2 (3 choices); the power of 5 may be 0 or 1 (2 choices).</li><li>Total even factors = 3 × 3 × 2 = 18.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 18</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "powers",
+            "primes": [
+              2,
+              3,
+              5
+            ],
+            "min": [
+              1,
+              0,
+              0
+            ],
+            "max": [
+              3,
+              2,
+              1
+            ],
+            "prompt": "Explore every allowed exponent combination for an even factor."
+          }
         },
         {
           "no": 60,
@@ -780,8 +1878,32 @@ window.iitOthersData = {
             "D": "No such grid exists"
           },
           "answer": "D",
-          "explanation": "<div>2310 = 2 × 3 × 5 × 7 × 11 has five prime factors, counting multiplicity. A row with exactly three prime entries has exactly three prime factors, counting multiplicity. No such grid can exist.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: No such grid exists</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Check if a prime magic-product grid can exist</strong><ol class=\"prime-time-steps\"><li>2310 = 2 × 3 × 5 × 7 × 11 (five prime factors).</li><li>Every row would contain exactly three prime entries, so its product would have exactly three prime factors counting multiplicity.</li><li>Five distinct prime factors cannot fit into three prime cells. No such grid exists.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: No such grid exists</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Compare the required factors with the three available row cells.",
+            "cases": [
+              {
+                "label": "Required",
+                "equation": "2 × 3 × 5 × 7 × 11 = 2310",
+                "detail": "Five distinct prime factors required.",
+                "status": "info"
+              },
+              {
+                "label": "One row",
+                "equation": "[ prime ] × [ prime ] × [ prime ]",
+                "detail": "A row has space for only three prime factors.",
+                "status": "fail"
+              },
+              {
+                "label": "Grid",
+                "equation": "5 required > 3 places",
+                "detail": "No row, and hence no grid, can satisfy the condition.",
+                "status": "fail"
+              }
+            ]
+          }
         },
         {
           "no": 61,
@@ -793,8 +1915,33 @@ window.iitOthersData = {
             "D": "320"
           },
           "answer": "C",
-          "explanation": "<div>Let HCF = h. Then 14h + h = 600, so h = 40 and LCM = 560. Other number = (40 × 560) ÷ 80 = 280.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}14h+h&=600\\\\h&=40\\\\\\text{LCM}&=14\\times40=560\\\\x&=\\frac{40\\times560}{80}\\\\&=\\boxed{280}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 280</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Use both HCF and LCM to find a missing number</strong><div class=\"prime-time-why\"><strong>Why LCM and HCF?</strong> The relation and sum explicitly involve both values. For two positive integers, HCF × LCM equals their product; one measure alone does not provide the requested product.</div><ol class=\"prime-time-steps\"><li>Let HCF = h. LCM = 14h. Their sum: 15h = 600 ⇒ h = 40.</li><li>LCM = 14 × 40 = 560.</li><li>Product of two numbers = HCF × LCM. Other number = (40 × 560) ÷ 80 = 280.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 280</div></div>",
+          "marks": 1,
+          "method": "LCM and HCF",
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Follow the linked HCF–LCM calculation.",
+            "cases": [
+              {
+                "label": "1: HCF",
+                "equation": "h + 14h = 600; h = 40",
+                "detail": "Find the common factor.",
+                "status": "info"
+              },
+              {
+                "label": "2: LCM",
+                "equation": "14 × 40 = 560",
+                "detail": "Find the common multiple.",
+                "status": "info"
+              },
+              {
+                "label": "3: missing number",
+                "equation": "40 × 560 ÷ 80 = 280",
+                "detail": "HCF(80,280)=40; LCM(80,280)=560.",
+                "status": "pass"
+              }
+            ]
+          }
         },
         {
           "no": 62,
@@ -806,8 +1953,19 @@ window.iitOthersData = {
             "D": "1000"
           },
           "answer": "B",
-          "explanation": "<div>256 = 2⁸; 420 = 2² × 3 × 5 × 7; 729 = 3⁶; 1000 = 2³ × 5³. 420 has four distinct prime factors.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 420</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Compare distinct prime factors</strong><ol class=\"prime-time-steps\"><li>256 = 2⁸ (1 distinct prime); 420 = 2² × 3 × 5 × 7 (4).</li><li>729 = 3⁶ (1); 1000 = 2³ × 5³ (2).</li><li>420 has the greatest number of distinct prime factors.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 420</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "factor",
+            "nums": [
+              256,
+              420,
+              729,
+              1000
+            ],
+            "prompt": "Select a number and compare distinct prime factors.",
+            "mode": "distinct"
+          }
         },
         {
           "no": 63,
@@ -819,8 +1977,12 @@ window.iitOthersData = {
             "D": "13"
           },
           "answer": "C",
-          "explanation": "<div>The difference of alternate digit sums is (A + B) − (B + A) = 0. Hence every such palindrome is divisible by 11.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 11</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Check every four-digit palindrome for 11</strong><ol class=\"prime-time-steps\"><li>For ABBA, alternating digit sums are A + B and B + A.</li><li>Their difference = (A + B) − (B + A) = 0 for every choice of digits.</li><li>By the divisibility rule for 11, every four-digit palindrome is divisible by 11.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 11</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "palindrome",
+            "prompt": "Change A and B; watch the alternating digit sums stay equal."
+          }
         },
         {
           "no": 64,
@@ -832,8 +1994,30 @@ window.iitOthersData = {
             "D": "902"
           },
           "answer": "C",
-          "explanation": "<div>Length = 1517 cm; width = 902 cm. HCF = 41 cm. Number of tiles = (1517 ÷ 41) × (902 ÷ 41) = 37 × 22 = 814.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}L&=1517\\text{ cm}\\\\W&=902\\text{ cm}\\\\s&=\\operatorname{HCF}(1517,902)=41\\text{ cm}\\\\N&=\\frac{1517}{41}\\times\\frac{902}{41}\\\\&=37\\times22\\\\&=\\boxed{814}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 814</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Minimum square tiles for the rectangular floor</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> Minimum tile count means each tile must cover as much area as possible. Its side must divide both dimensions with no cutting, so choose their HCF, not LCM.</div><ol class=\"prime-time-steps\"><li>Convert to the same unit: 15 m 17 cm = 1517 cm; 9 m 2 cm = 902 cm.</li><li>1517 = 41 × 37; 902 = 41 × 22. HCF = 41 cm.</li><li>Tile count = (1517 ÷ 41) × (902 ÷ 41) = 37 × 22 = 814.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 814</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              1517,
+              902
+            ],
+            "candidates": [
+              1,
+              11,
+              37,
+              41,
+              82
+            ],
+            "kind": "tiles",
+            "labels": [
+              "Length",
+              "Width"
+            ],
+            "prompt": "Explore how the largest square fitting both dimensions minimizes tile count.",
+            "unit": "cm"
+          }
         },
         {
           "no": 65,
@@ -845,8 +2029,38 @@ window.iitOthersData = {
             "D": "Infinitely many"
           },
           "answer": "B",
-          "explanation": "<div>Among p, p + 2, p + 4 exactly one is divisible by 3. It must be 3 itself. Only p = 3 gives the prime triple (3, 5, 7).</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 1</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find a prime triple with gaps of 2</strong><ol class=\"prime-time-steps\"><li>Among p, p + 2 and p + 4, the remainders modulo 3 are 0, 1 and 2 in some order.</li><li>The one divisible by 3 must equal 3 to be prime. p = 2 fails because p + 2 = 4.</li><li>Only p = 3 gives (3, 5, 7). There is exactly one such p.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 1</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Test prime triples and inspect the multiple of 3.",
+            "cases": [
+              {
+                "label": "p = 2",
+                "equation": "2, 4, 6",
+                "detail": "4 and 6 are composite.",
+                "status": "fail"
+              },
+              {
+                "label": "p = 3",
+                "equation": "3, 5, 7",
+                "detail": "All three are prime.",
+                "status": "pass"
+              },
+              {
+                "label": "p = 5",
+                "equation": "5, 7, 9",
+                "detail": "9 is divisible by 3.",
+                "status": "fail"
+              },
+              {
+                "label": "p = 11",
+                "equation": "11, 13, 15",
+                "detail": "15 is divisible by 3.",
+                "status": "fail"
+              }
+            ]
+          }
         },
         {
           "no": 66,
@@ -858,8 +2072,39 @@ window.iitOthersData = {
             "D": "4"
           },
           "answer": "B",
-          "explanation": "<div>Write the numbers as 15a and 15b with HCF(a, b) = 1. Then a + b = 8. The co-prime unordered pairs are (1, 7) and (3, 5), giving (15, 105) and (45, 75).</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 2</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count unordered pairs with given HCF and sum</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The required HCF is exactly 15. Factoring out 15 leaves co-prime multipliers, which must sum to 8. LCM is not necessary for the count.</div><ol class=\"prime-time-steps\"><li>Write the numbers as 15a and 15b where HCF(a,b) = 1.</li><li>15(a+b) = 120 ⇒ a+b = 8.</li><li>Unordered multiplier pairs: (1,7), (2,6), (3,5), (4,4). Only (1,7) and (3,5) are co-prime, giving (15,105) and (45,75).</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 2</div></div>",
+          "marks": 1,
+          "method": "HCF",
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Try every unordered pair of positive multipliers summing to 8.",
+            "cases": [
+              {
+                "label": "1 + 7",
+                "equation": "15 and 105",
+                "detail": "Multiplier HCF = 1; original HCF = 15.",
+                "status": "pass"
+              },
+              {
+                "label": "2 + 6",
+                "equation": "30 and 90",
+                "detail": "Multiplier HCF = 2; original HCF = 30.",
+                "status": "fail"
+              },
+              {
+                "label": "3 + 5",
+                "equation": "45 and 75",
+                "detail": "Multiplier HCF = 1; original HCF = 15.",
+                "status": "pass"
+              },
+              {
+                "label": "4 + 4",
+                "equation": "60 and 60",
+                "detail": "Multiplier HCF = 4; original HCF = 60.",
+                "status": "fail"
+              }
+            ]
+          }
         },
         {
           "no": 67,
@@ -871,8 +2116,28 @@ window.iitOthersData = {
             "D": "9993"
           },
           "answer": "B",
-          "explanation": "<div>LCM(5, 6, 8, 9) = 360. The largest number of form 360k + 3 below 10000 is 360 × 27 + 3 = 9723.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 9723</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Largest four-digit number with common remainder 3</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> N minus the common remainder must be a common multiple. LCM gives the period; choose its largest allowable multiple and add 3. HCF would not give numbers divisible by all the divisors.</div><ol class=\"prime-time-steps\"><li>Subtract 3 from N. N − 3 must be divisible by 5, 6, 8 and 9.</li><li>LCM = 2³ × 3² × 5 = 360. The greatest multiple of 360 at most 9996 is 360 × 27 = 9720.</li><li>N = 9720 + 3 = 9723. The next such number, 10083, is five-digit.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 9723</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              5,
+              6,
+              8,
+              9
+            ],
+            "candidates": [
+              9720,
+              9723,
+              9963,
+              9993,
+              10083
+            ],
+            "prompt": "Remove the remainder 3; test the divisors and the four-digit limit.",
+            "offset": 3,
+            "unit": ""
+          }
         },
         {
           "no": 68,
@@ -884,8 +2149,27 @@ window.iitOthersData = {
             "D": "24"
           },
           "answer": "D",
-          "explanation": "<div>Number of factors = (3 + 1)(2 + 1)(1 + 1) = 4 × 3 × 2 = 24.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}N&=(3+1)(2+1)(1+1)\\\\&=4\\times3\\times2\\\\&=\\boxed{24}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 24</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count all factors from prime exponents</strong><ol class=\"prime-time-steps\"><li>A factor of 2³ × 3² × 5 can use powers 2⁰ to 2³, 3⁰ to 3², and 5⁰ to 5¹.</li><li>Number of choices = (3+1) × (2+1) × (1+1).</li><li>Total = 4 × 3 × 2 = 24.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option D: 24</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "powers",
+            "primes": [
+              2,
+              3,
+              5
+            ],
+            "min": [
+              0,
+              0,
+              0
+            ],
+            "max": [
+              3,
+              2,
+              1
+            ],
+            "prompt": "Select an exponent for each prime; every combination gives a unique factor."
+          }
         },
         {
           "no": 69,
@@ -897,8 +2181,52 @@ window.iitOthersData = {
             "D": "9"
           },
           "answer": "B",
-          "explanation": "<div>1800 = 2³ × 3² × 5². So a + b + c = 3 + 2 + 2 = 7.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 7</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Add the exponents in prime factorization</strong><ol class=\"prime-time-steps\"><li>1800 = 18 × 100 = (2 × 3²) × (2² × 5²).</li><li>1800 = 2³ × 3² × 5², so a = 3, b = 2, c = 2.</li><li>a + b + c = 3 + 2 + 2 = 7.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 7</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "tree",
+            "tree": [
+              1800,
+              [
+                18,
+                [
+                  2
+                ],
+                [
+                  9,
+                  [
+                    3
+                  ],
+                  [
+                    3
+                  ]
+                ]
+              ],
+              [
+                100,
+                [
+                  10,
+                  [
+                    2
+                  ],
+                  [
+                    5
+                  ]
+                ],
+                [
+                  10,
+                  [
+                    2
+                  ],
+                  [
+                    5
+                  ]
+                ]
+              ]
+            ],
+            "prompt": "Reveal prime leaves and count repeated primes.",
+            "targetLabel": "a + b + c = 3 + 2 + 2 = 7"
+          }
         },
         {
           "no": 70,
@@ -910,8 +2238,39 @@ window.iitOthersData = {
             "D": "60"
           },
           "answer": "B",
-          "explanation": "<div>Let the numbers be 3k and 5k. Since 3 and 5 are co-prime, LCM = 15k = 225. Thus k = 15 and difference = 5k − 3k = 30.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 30</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Use the given ratio and LCM</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> The specified common multiple determines the scale k. Because the ratio parts are co-prime, their LCM is 15k. HCF is not separately given or needed.</div><ol class=\"prime-time-steps\"><li>Numbers in ratio 3 : 5 can be written as 3k and 5k.</li><li>3 and 5 are co-prime, so LCM(3k, 5k) = 15k. 15k = 225 ⇒ k = 15.</li><li>Numbers = 45 and 75. Difference = 75 − 45 = 30.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 30</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Change the ratio multiplier k and compare its LCM.",
+            "cases": [
+              {
+                "label": "k = 5",
+                "equation": "15 and 25; LCM = 75",
+                "detail": "LCM is too small.",
+                "status": "fail"
+              },
+              {
+                "label": "k = 10",
+                "equation": "30 and 50; LCM = 150",
+                "detail": "LCM is too small.",
+                "status": "fail"
+              },
+              {
+                "label": "k = 15",
+                "equation": "45 and 75; LCM = 225",
+                "detail": "Difference = 30.",
+                "status": "pass"
+              },
+              {
+                "label": "k = 20",
+                "equation": "60 and 100; LCM = 300",
+                "detail": "LCM is too large.",
+                "status": "fail"
+              }
+            ]
+          }
         },
         {
           "no": 71,
@@ -923,8 +2282,25 @@ window.iitOthersData = {
             "D": "8"
           },
           "answer": "C",
-          "explanation": "<div>The only multiple of 80 from 65300 to 65399 is 80 × 817 = 65360. Thus X = 6, Y = 0 and X + Y = 6.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 6</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the multiple of 80 in a narrow range</strong><ol class=\"prime-time-steps\"><li>653XY lies between 65300 and 65399.</li><li>80 × 816 = 65280, below the range; 80 × 817 = 65360, inside; 80 × 818 = 65440, above.</li><li>Thus X = 6 and Y = 0, so X + Y = 6.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 6</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              80
+            ],
+            "candidates": [
+              65280,
+              65300,
+              65320,
+              65360,
+              65399,
+              65440
+            ],
+            "prompt": "Check the multiples and keep the one in the allowed range.",
+            "offset": 0,
+            "unit": ""
+          }
         },
         {
           "no": 72,
@@ -936,8 +2312,38 @@ window.iitOthersData = {
             "D": "p + q + 1 is even"
           },
           "answer": "B",
-          "explanation": "<div>Every odd square leaves remainder 1 on division by 8. Both p and q are odd, so p² − q² is divisible by 8.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: \\(p^2-q^2\\) is divisible by 8</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Show the difference of two odd prime squares is divisible by 8</strong><ol class=\"prime-time-steps\"><li>Every prime greater than 2 is odd: write it as 2k + 1.</li><li>Its square is 4k(k+1) + 1. One of k and k+1 is even, so 4k(k+1) is divisible by 8.</li><li>Every odd square therefore leaves remainder 1 on dividing by 8. Subtracting two such squares leaves remainder 0.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: \\(p^2-q^2\\) is divisible by 8</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Compare square remainders and their differences.",
+            "cases": [
+              {
+                "label": "3 & 5",
+                "equation": "25 − 9 = 16 = 8 × 2",
+                "detail": "Both squares leave remainder 1.",
+                "status": "pass"
+              },
+              {
+                "label": "5 & 7",
+                "equation": "49 − 25 = 24 = 8 × 3",
+                "detail": "Both squares leave remainder 1.",
+                "status": "pass"
+              },
+              {
+                "label": "7 & 11",
+                "equation": "121 − 49 = 72 = 8 × 9",
+                "detail": "The difference is a multiple of 8.",
+                "status": "pass"
+              },
+              {
+                "label": "General",
+                "equation": "(2k+1)² = 4k(k+1)+1",
+                "detail": "k(k+1) is even, so every odd square has remainder 1.",
+                "status": "info"
+              }
+            ]
+          }
         },
         {
           "no": 73,
@@ -949,8 +2355,28 @@ window.iitOthersData = {
             "D": "1082"
           },
           "answer": "C",
-          "explanation": "<div>LCM(4, 6, 10, 15) = 60. The least four-digit number of form 60k + 2 is 60 × 17 + 2 = 1022.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 1022</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Least four-digit number with common remainder 2</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> The adjusted total must be a common multiple of all divisors. Find LCM and then the first such multiple that gives a four-digit answer after adding 2. HCF is not the required multiple.</div><ol class=\"prime-time-steps\"><li>N − 2 is divisible by 4, 6, 10 and 15.</li><li>LCM = 2² × 3 × 5 = 60. The first multiple of 60 at least 998 is 60 × 17 = 1020.</li><li>N = 1020 + 2 = 1022. Previous such number 962 is only three-digit.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 1022</div></div>",
+          "marks": 1,
+          "method": "LCM",
+          "primeLab": {
+            "type": "multiples",
+            "nums": [
+              4,
+              6,
+              10,
+              15
+            ],
+            "candidates": [
+              962,
+              1018,
+              1020,
+              1022,
+              1082
+            ],
+            "prompt": "Remove 2 and test the four divisors; select the least four-digit valid total.",
+            "offset": 2,
+            "unit": ""
+          }
         },
         {
           "no": 74,
@@ -962,8 +2388,39 @@ window.iitOthersData = {
             "D": "60"
           },
           "answer": "B",
-          "explanation": "<div>Product of the two numbers = HCF × LCM. Thus x × 36 = 6 × 180 and x = 30.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}x\\times36&=6\\times180\\\\x&=\\frac{6\\times180}{36}\\\\&=\\boxed{30}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 30</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Use the HCF–LCM product identity</strong><div class=\"prime-time-why\"><strong>Why LCM and HCF?</strong> Both HCF and LCM are given and their product equals x × 36. Using both determines x uniquely; checking only the LCM allows several choices.</div><ol class=\"prime-time-steps\"><li>For two positive integers, first number × second number = HCF × LCM.</li><li>x × 36 = 6 × 180 = 1080.</li><li>x = 1080 ÷ 36 = 30. Check: HCF(30,36)=6 and LCM(30,36)=180.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 30</div></div>",
+          "marks": 1,
+          "method": "LCM and HCF",
+          "primeLab": {
+            "type": "cases",
+            "prompt": "Check the HCF and LCM for each proposed x.",
+            "cases": [
+              {
+                "label": "x = 24",
+                "equation": "HCF = 12; LCM = 72",
+                "detail": "Neither matches.",
+                "status": "fail"
+              },
+              {
+                "label": "x = 30",
+                "equation": "HCF = 6; LCM = 180",
+                "detail": "Both match.",
+                "status": "pass"
+              },
+              {
+                "label": "x = 45",
+                "equation": "HCF = 9; LCM = 180",
+                "detail": "HCF is wrong.",
+                "status": "fail"
+              },
+              {
+                "label": "x = 60",
+                "equation": "HCF = 12; LCM = 180",
+                "detail": "HCF is wrong.",
+                "status": "fail"
+              }
+            ]
+          }
         },
         {
           "no": 75,
@@ -975,8 +2432,15 @@ window.iitOthersData = {
             "D": "7"
           },
           "answer": "C",
-          "explanation": "<div>Each trailing zero needs a factor of 10. There are five multiples of 5, with 25 contributing a second factor of 5. Total = 5 + 1 = 6.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 6</div>",
-          "marks": 1
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count trailing zeros in 25 factorial</strong><ol class=\"prime-time-steps\"><li>Every trailing zero needs a pair of prime factors 2 and 5. There are more factors of 2 than 5 in 25!.</li><li>Multiples of 5: 5, 10, 15, 20, 25 (5 factors of 5). The number 25 = 5² contributes an extra 5.</li><li>Number of trailing zeros = 5 + 1 = 6.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 6</div></div>",
+          "marks": 1,
+          "primeLab": {
+            "type": "range",
+            "lo": 1,
+            "hi": 25,
+            "mode": "five",
+            "prompt": "Highlight multiples of 5; the tile 25 contributes two factors of 5."
+          }
         },
         {
           "no": 76,
@@ -988,10 +2452,36 @@ window.iitOthersData = {
             "D": "6"
           },
           "answer": "C",
-          "explanation": "<div>10 = 2 × X, so X = 10 ÷ 2 = 5.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 5</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Complete the factor tree of 60</strong><ol class=\"prime-time-steps\"><li>60 = 6 × 10, with 6 = 2 × 3.</li><li>The remaining branch is 10 = 2 × X.</li><li>X = 10 ÷ 2 = 5, a prime.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 5</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-76.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "tree",
+            "tree": [
+              60,
+              [
+                6,
+                [
+                  2
+                ],
+                [
+                  3
+                ]
+              ],
+              [
+                10,
+                [
+                  2
+                ],
+                [
+                  5
+                ]
+              ]
+            ],
+            "prompt": "Reveal the missing leaf X in 10 = 2 × X.",
+            "targetLabel": "X = 5"
+          }
         },
         {
           "no": 77,
@@ -1003,10 +2493,42 @@ window.iitOthersData = {
             "D": "12"
           },
           "answer": "B",
-          "explanation": "<div>72 = A × 9. A = 72 ÷ 9 = 8, which also equals 2 × 4.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 8</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the missing composite node A</strong><ol class=\"prime-time-steps\"><li>72 = A × 9.</li><li>A = 72 ÷ 9 = 8. Check: the children 2 and 4 multiply to 8.</li><li>8 = 2 × 4 is composite.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 8</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-77.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "tree",
+            "tree": [
+              72,
+              [
+                8,
+                [
+                  2
+                ],
+                [
+                  4,
+                  [
+                    2
+                  ],
+                  [
+                    2
+                  ]
+                ]
+              ],
+              [
+                9,
+                [
+                  3
+                ],
+                [
+                  3
+                ]
+              ]
+            ],
+            "prompt": "Reveal the missing branch A and verify its children.",
+            "targetLabel": "A = 8"
+          }
         },
         {
           "no": 78,
@@ -1018,10 +2540,37 @@ window.iitOthersData = {
             "D": "420"
           },
           "answer": "C",
-          "explanation": "<div>N = 14 × 15 = 2 × 7 × 3 × 5 = 210.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 210</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the root of a prime factor tree</strong><ol class=\"prime-time-steps\"><li>The left branch is 2 × 7 = 14; the right branch is 3 × 5 = 15.</li><li>N = 14 × 15 = 210.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 210</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-78.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "tree",
+            "tree": [
+              210,
+              [
+                14,
+                [
+                  2
+                ],
+                [
+                  7
+                ]
+              ],
+              [
+                15,
+                [
+                  3
+                ],
+                [
+                  5
+                ]
+              ]
+            ],
+            "prompt": "Trace the prime leaves upward to find the root.",
+            "bottomUp": true,
+            "targetLabel": "N = 210"
+          }
         },
         {
           "no": 79,
@@ -1033,10 +2582,36 @@ window.iitOthersData = {
             "D": "15"
           },
           "answer": "C",
-          "explanation": "<div>90 = 9 × Y and Y = 2 × 5. Therefore Y = 10.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 10</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the missing branch Y</strong><ol class=\"prime-time-steps\"><li>90 = 9 × Y. Therefore Y = 90 ÷ 9 = 10.</li><li>Check the children: 2 × 5 = 10.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 10</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-79.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "tree",
+            "tree": [
+              90,
+              [
+                9,
+                [
+                  3
+                ],
+                [
+                  3
+                ]
+              ],
+              [
+                10,
+                [
+                  2
+                ],
+                [
+                  5
+                ]
+              ]
+            ],
+            "prompt": "Reveal Y and its two prime factors.",
+            "targetLabel": "Y = 10"
+          }
         },
         {
           "no": 80,
@@ -1048,10 +2623,36 @@ window.iitOthersData = {
             "D": "42"
           },
           "answer": "B",
-          "explanation": "<div>P = 84 ÷ 2 = 42; Q = 3 × 7 = 21. P − Q = 42 − 21 = 21.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 21</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the difference between two tree nodes</strong><ol class=\"prime-time-steps\"><li>84 = 2 × P ⇒ P = 84 ÷ 2 = 42.</li><li>P = 2 × Q, and Q = 3 × 7 = 21.</li><li>P − Q = 42 − 21 = 21.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 21</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-80.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "tree",
+            "tree": [
+              84,
+              [
+                2
+              ],
+              [
+                42,
+                [
+                  2
+                ],
+                [
+                  21,
+                  [
+                    3
+                  ],
+                  [
+                    7
+                  ]
+                ]
+              ]
+            ],
+            "prompt": "Reveal P and Q, then subtract the two node values.",
+            "targetLabel": "P − Q = 42 − 21 = 21"
+          }
         },
         {
           "no": 81,
@@ -1063,10 +2664,25 @@ window.iitOthersData = {
             "D": "13"
           },
           "answer": "C",
-          "explanation": "<div>3 × X = 33 and 5 × X = 55. Both give X = 11.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 11</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find a missing prime-grid entry</strong><ol class=\"prime-time-steps\"><li>Bottom row: 3 × X = 33 ⇒ X = 33 ÷ 3 = 11.</li><li>Second column: 5 × X = 55 ⇒ X = 55 ÷ 5 = 11.</li><li>The row and column agree, so X = 11.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 11</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-81.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "grid",
+            "matrix": [
+              [
+                7,
+                5
+              ],
+              [
+                3,
+                11
+              ]
+            ],
+            "prompt": "Reveal X; check both row and column products.",
+            "targetLabel": "X = 11"
+          }
         },
         {
           "no": 82,
@@ -1078,10 +2694,25 @@ window.iitOthersData = {
             "D": "24"
           },
           "answer": "C",
-          "explanation": "<div>2 × A = 14, so A = 7. 5 × B = 65, so B = 13. A + B = 20.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 20</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the sum of two missing grid entries</strong><ol class=\"prime-time-steps\"><li>First row: 2 × A = 14 ⇒ A = 7.</li><li>Second row: 5 × B = 65 ⇒ B = 13. Column check: 7 × 13 = 91.</li><li>A + B = 7 + 13 = 20.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 20</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-82.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "grid",
+            "matrix": [
+              [
+                2,
+                7
+              ],
+              [
+                5,
+                13
+              ]
+            ],
+            "prompt": "Reveal A and B and verify the grid.",
+            "targetLabel": "A + B = 7 + 13 = 20"
+          }
         },
         {
           "no": 83,
@@ -1093,10 +2724,25 @@ window.iitOthersData = {
             "D": "169"
           },
           "answer": "C",
-          "explanation": "<div>The bottom row contains 11 and 13. Product = 11 × 13 = 143.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 143</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the missing row product</strong><ol class=\"prime-time-steps\"><li>The first column contains 2 and 11, giving 22. The second contains 3 and 13, giving 39.</li><li>The bottom row contains 11 and 13. Its product = 11 × 13 = 143.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 143</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-83.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "grid",
+            "matrix": [
+              [
+                2,
+                3
+              ],
+              [
+                11,
+                13
+              ]
+            ],
+            "prompt": "Reveal the entries and compute the bottom row product.",
+            "targetLabel": "Bottom row product = 143"
+          }
         },
         {
           "no": 84,
@@ -1108,10 +2754,19 @@ window.iitOthersData = {
             "D": "9"
           },
           "answer": "B",
-          "explanation": "<div>The common factors of 18 and 24 are 1, 2, 3 and 6. The missing common factor X = 6.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 6</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Identify a common factor in the overlap</strong><div class=\"prime-time-why\"><strong>Why common factors?</strong> The overlap contains common factors, not common multiples. Listing the common factors directly shows X; it happens to be the HCF, 6, but we do not need to calculate the HCF separately.</div><ol class=\"prime-time-steps\"><li>Factors of 18: 1, 2, 3, 6, 9, 18.</li><li>Factors of 24: 1, 2, 3, 4, 6, 8, 12, 24.</li><li>The overlap is 1, 2, 3 and 6. The missing common factor is X = 6.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 6</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-84.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "venn",
+            "nums": [
+              18,
+              24
+            ],
+            "mode": "factors",
+            "prompt": "Reveal which factors go in each part of the Venn diagram."
+          }
         },
         {
           "no": 85,
@@ -1123,10 +2778,19 @@ window.iitOthersData = {
             "D": "14"
           },
           "answer": "B",
-          "explanation": "<div>30 = 2 × 3 × 5 and 42 = 2 × 3 × 7. The prime factor exclusive to 42 is 7.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 7</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Identify a prime exclusive to one number</strong><ol class=\"prime-time-steps\"><li>30 = 2 × 3 × 5; 42 = 2 × 3 × 7.</li><li>Shared prime factors: 2 and 3. 5 is only in 30; 7 is only in 42.</li><li>Thus P = 7 in the 42-only region.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 7</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-85.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "primeLab": {
+            "type": "venn",
+            "nums": [
+              30,
+              42
+            ],
+            "mode": "prime",
+            "prompt": "Sort the prime factors by membership in 30 or 42."
+          }
         },
         {
           "no": 86,
@@ -1138,10 +2802,28 @@ window.iitOthersData = {
             "D": "24"
           },
           "answer": "C",
-          "explanation": "<div>The first positive common multiple of 4 and 6 is LCM(4, 6) = 12.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 12</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the first common landing after zero</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> The frog jump sizes are fixed, so landing positions are multiples of those sizes. Their first shared positive position is the LCM; HCF would be a shared divisor of the jump sizes.</div><ol class=\"prime-time-steps\"><li>Frog A lands at 4, 8, 12, …; Frog B at 6, 12, 18, …</li><li>4 = 2²; 6 = 2 × 3. LCM = 2² × 3 = 12.</li><li>The first common landing after 0 is X = 12.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option C: 12</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-86.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "method": "LCM",
+          "primeLab": {
+            "type": "cycles",
+            "nums": [
+              4,
+              6
+            ],
+            "end": 12,
+            "labels": [
+              "Frog A",
+              "Frog B"
+            ],
+            "prompt": "Advance the jumps and watch both frogs land on 12.",
+            "unit": "units",
+            "offset": 0,
+            "kind": "jump",
+            "target": 12
+          }
         },
         {
           "no": 87,
@@ -1153,10 +2835,32 @@ window.iitOthersData = {
             "D": "24"
           },
           "answer": "B",
-          "explanation": "<div>HCF(24, 18) = 6 m is the side length. Number of tiles = (24 ÷ 6) × (18 ÷ 6) = 4 × 3 = 12.</div><div style=\"overflow-x:auto;text-align:left;margin:8px 0\">\\(\\displaystyle \\begin{aligned}s&=\\operatorname{HCF}(24,18)=6\\text{ m}\\\\N&=\\frac{24}{6}\\times\\frac{18}{6}\\\\&=4\\times3\\\\&=\\boxed{12}\\end{aligned}\\)</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 12</div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Count largest identical floor tiles</strong><div class=\"prime-time-why\"><strong>Why HCF only?</strong> The side length must divide both fixed floor dimensions. Choosing the largest common factor minimizes the tile count. LCM does not give a side that fits both.</div><ol class=\"prime-time-steps\"><li>24 = 2³ × 3; 18 = 2 × 3².</li><li>HCF = 2 × 3 = 6 m, the largest tile side.</li><li>Along length: 24 ÷ 6 = 4; along width: 18 ÷ 6 = 3. Total tiles = 4 × 3 = 12.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option B: 12</div></div>",
           "marks": 1,
           "image": "/boards/iit-foundation/grade6/prime-time/diagram-87.svg",
-          "imageWidth": "360px"
+          "imageWidth": "360px",
+          "method": "HCF",
+          "primeLab": {
+            "type": "groups",
+            "nums": [
+              24,
+              18
+            ],
+            "candidates": [
+              2,
+              3,
+              4,
+              6,
+              9
+            ],
+            "kind": "tiles",
+            "labels": [
+              "Length",
+              "Width"
+            ],
+            "prompt": "Try square tile sizes and count the tiles that fit without cutting.",
+            "unit": "m"
+          }
         }
       ]
     }
