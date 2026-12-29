@@ -52,7 +52,7 @@ window.pyqsData.mcq = [
   {
     question: "A steady current flows through a thick horizontal straight wire from east to west. The direction of the magnetic field produced at a point above the wire is towards:",
     options: { A: "North", B: "South", C: "East", D: "West" },
-    answer: "B",
+    answer: "A",
     set: "31(B)",
     year: "2025"
   },
