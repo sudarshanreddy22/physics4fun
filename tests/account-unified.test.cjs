@@ -53,6 +53,13 @@ test('all role profiles render in one page; avatar gallery appears only in the m
    const root=document.createElement('div');document.body.append(root);
    const ctx={role,uid:role,db:{},account:{email:'test@example.com',providerData:[{providerId:'password'}]},profile:{name:'Test',board:'CBSE',grade:'6'},storage:{getItem:()=>null,setItem(){}},fs:{doc:()=>'',getDoc:async()=>snapshot,onSnapshot:(_,cb)=>{cb(snapshot);return ()=>{}}}};
    const wrap=A.profile(root,ctx,info=>info.append(document.createElement('span')),settings=>A.card(settings,'Preferences'));
+   assert.equal(wrap.id,'p4faAccountPage');
+   assert.equal(wrap.className.split(' ').includes('p4fa-profile'),false,'legacy two-column wrapper must never be present');
+   assert.deepEqual(wrap.children.map(n=>n.className.split(' ').at(-1)),['p4fa-account-hero','p4fa-account-grid','p4fa-account-settings']);
+   assert.equal(wrap.querySelector('.p4fa-edit-picture').parent,wrap.children[0]);
+   assert.equal(wrap.querySelector('.p4fa-account-grid').children.length,2);
+   assert.equal(wrap.querySelectorAll('.p4fa-security-card').length,1);
+   assert.ok(wrap.querySelectorAll('.p4fa-disclosure').every(n=>n.parent===wrap.querySelector('.p4fa-security-card')));
    assert.equal(wrap.querySelector('.p4fa-profile-tabs'),null);
    assert.equal(wrap.querySelector('.p4fa-avatars'),null);
    assert.ok(wrap.querySelector('.p4fa-personal-form'));
@@ -66,4 +73,18 @@ test('all role profiles render in one page; avatar gallery appears only in the m
    root.remove();await Promise.resolve();
   }
  }finally{Object.assign(global,old)}
+});
+
+test('account layout is isolated from dashboard-wide grid and button defaults',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'..','account-profile.css'),'utf8');
+ const rule=selector=>{const start=css.indexOf(selector+'{');assert.ok(start>=0,selector);return css.slice(start,css.indexOf('}',start))};
+ const root=rule('html body #p4faAccountPage');
+ for(const declaration of ['display:flex!important','flex-direction:column!important','grid-template-columns:none!important','width:100%!important'])assert.ok(root.includes(declaration),declaration);
+ assert.match(rule('html body #p4faAccountPage>:is(.p4fa-account-hero,.p4fa-account-grid,.p4fa-account-settings)'),/width:100%!important/);
+ assert.match(rule('html body #p4faAccountPage .p4fa-edit-picture'),/width:auto!important/);
+ assert.match(rule('html body #p4faAccountPage .p4fa-account-identity strong'),/white-space:nowrap!important/);
+ const control=rule('html body #p4faAccountPage .p4fa-form :is(input:not([type=radio]),select)');
+ assert.match(control,/display:block!important/);assert.match(control,/white-space:nowrap!important/);
+ assert.match(css,/@media\(max-width:740px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
+ assert.match(css,/@container \(max-width:650px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
 });

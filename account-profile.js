@@ -139,7 +139,7 @@ function personal(parent,ctx){
  const [countryLabel,countrySelect]=option('Country',['India','Other'],initialCountry==='India'?'India':'Other');
  countrySelect.remove(0);
  const [otherLabel,otherInput]=field('Country name',initialCountry==='India'?'':initialCountry,100);
- const [stateLabel,stateSelect]=option('State / Union territory',indianStates,profile.state);stateSelect.required=false;
+ const [stateLabel,stateSelect]=option('State / UT',indianStates,profile.state);stateSelect.required=false;
  const [regionLabel,regionInput]=field('State / Region',initialCountry==='India'?'':profile.state,100);regionInput.required=false;
  const location=e('div',undefined,'p4fa-location-grid');location.append(countryLabel,otherLabel,stateLabel,regionLabel);f.append(location);
  function locationMode(){const india=countrySelect.value==='India';otherLabel.hidden=regionLabel.hidden=india;stateLabel.hidden=!india;otherInput.disabled=regionInput.disabled=india;stateSelect.disabled=!india;otherInput.required=!india;otherInput.setCustomValidity(!india&&otherInput.value.trim().toLowerCase()==='india'?'Select India from the Country list.':'')}
@@ -243,8 +243,8 @@ function passwordField(label,autocomplete){
  return [group,i,{mask:()=>setVisible(false),clear:()=>{i.value='';setVisible(false)}}];
 }
 function security(parent,ctx,extras){
- const emailCard=card(parent,'Sign-in email'),account=ctx.account;
- const current=e('div',undefined,'p4fa-current p4fa-email-current'),emailText=e('strong',account.email||'—'),verification=e('small',account.emailVerified?'Verified email':'Email not verified');verification.dataset.verified=String(!!account.emailVerified);current.append(emailText,verification);emailCard.append(current);
+ const emailCard=card(parent,'Account security'),account=ctx.account;emailCard.classList.add('p4fa-security-card');
+ const current=e('div',undefined,'p4fa-current p4fa-email-current'),emailText=e('strong',account.email||'—'),verification=e('small',account.emailVerified?'Verified email':'Email not verified');verification.dataset.verified=String(!!account.emailVerified);current.append(e('small','Sign-in email','p4fa-email-caption'),emailText,verification);emailCard.append(current);
  const emailForm=e('form',undefined,'p4fa-form'),[newLabel,newEmail]=field('New email address','',254,'email');newEmail.autocomplete='email';emailForm.append(newLabel);
  const [currentLabel,currentPassword,currentControl]=passwordField('Current password','current-password');
  const canPassword=passwordProvider(account),canGoogle=googleProvider(account);
@@ -253,8 +253,8 @@ function security(parent,ctx,extras){
  const emailMsg=status(emailCard);
  const details=e('details',undefined,'p4fa-disclosure');details.append(e('summary','Change email address'),emailForm);emailCard.insertBefore(details,emailMsg);
  details.append(e('small','Your current email remains your sign-in address until you confirm the link sent to the new address.'));
- const refresh=button('Check verification',async()=>{if(busy)return;busy=true;syncActions();try{const a=await authModule();await a.reload(account);emailText.textContent=account.email||'—';verification.textContent=account.emailVerified?'Verified email':'Email not verified';verification.dataset.verified=String(!!account.emailVerified);await syncVerifiedEmail(ctx);emailMsg.dataset.state='approved';emailMsg.textContent='Current sign-in email refreshed.'}catch(err){emailMsg.dataset.state='rejected';emailMsg.textContent=securityError(err)}finally{busy=false;syncActions()}},'p4fa-secondary');emailCard.append(refresh);
- const passwordCard=card(parent,canPassword?'Change password':'Password');
+ const refresh=button('Check verification',async()=>{if(busy)return;busy=true;syncActions();try{const a=await authModule();await a.reload(account);emailText.textContent=account.email||'—';verification.textContent=account.emailVerified?'Verified email':'Email not verified';verification.dataset.verified=String(!!account.emailVerified);await syncVerifiedEmail(ctx);emailMsg.dataset.state='approved';emailMsg.textContent='Current sign-in email refreshed.'}catch(err){emailMsg.dataset.state='rejected';emailMsg.textContent=securityError(err)}finally{busy=false;syncActions()}},'p4fa-secondary p4fa-verification-action');current.append(refresh);
+ const passwordCard=emailCard;
  const passwordForm=e('form',undefined,'p4fa-form'),[oldLabel,oldPassword,oldControl]=passwordField('Current password','current-password'),[nextLabel,nextPassword,nextControl]=passwordField('New password','new-password'),[confirmLabel,confirmPassword,confirmControl]=passwordField('Confirm new password','new-password');
  nextPassword.minLength=confirmPassword.minLength=8;
  if(canPassword)passwordForm.append(oldLabel);else if(canGoogle)passwordForm.append(e('small','Set a Physics4Fun password after confirming your Google account.'));
@@ -279,7 +279,7 @@ function security(parent,ctx,extras){
  }
  bind(emailForm,emailSubmit,emailMsg,()=>requestEmailChange(account,authApi,currentPassword.value,newEmail.value),'Verification link sent. Open it in your new inbox, then return and check verification. Your sign-in email has not changed yet.',()=>{currentControl.clear();newEmail.value=''});
  bind(passwordForm,passwordSubmit,passwordMsg,()=>changePassword(account,authApi,oldPassword.value,nextPassword.value,confirmPassword.value),'Password saved. Use your new password the next time you sign in.',clearPasswordDraft,()=>{if(!canPassword){passwordDetails.hidden=true;passwordForm.hidden=true;emailForm.querySelector('small')?.remove();emailForm.insertBefore(currentLabel,emailSubmit);passwordMsg.textContent+=' Reopen Profile to make another password change.'}});
- const mobileCard=card(parent,'Account information');extras?.(mobileCard);return clearSecurityDrafts;
+ const mobileCard=card(parent,'Account information');mobileCard.classList.add('p4fa-account-info');extras?.(mobileCard);return clearSecurityDrafts;
 }
 function avatarEditor(parent,ctx,{onCancel,onSaved}={}){
  const cardEl=card(parent,onCancel?'':'Profile picture');cardEl.classList.add('p4fa-avatar-card');
@@ -341,9 +341,9 @@ function openAvatarDialog(ctx,trigger){
  dialog.showModal();return dialog;
 }
 function profile(parent,ctx,renderExtras,renderSettings){
- const wrap=e('div',undefined,'p4fa-profile p4fa-profile-revamp p4fa-unified'),hero=e('div',undefined,'p4fa-card p4fa-account-hero'),identity=e('div',undefined,'p4fa-account-identity'),name=e('strong'),roleLabel=e('small',titleCase(ctx.role)+' account'),picture=e('span',undefined,'p4fa-preview'),edit=button('Edit picture',()=>openAvatarDialog(accountCtx,edit),'p4fa-edit-picture');
+ const wrap=e('div',undefined,'p4fa-profile-revamp p4fa-unified'),hero=e('div',undefined,'p4fa-card p4fa-account-hero'),identity=e('div',undefined,'p4fa-account-identity'),name=e('strong'),roleLabel=e('small',titleCase(ctx.role)+' account'),picture=e('span',undefined,'p4fa-preview'),edit=button('Edit picture',()=>openAvatarDialog(accountCtx,edit),'p4fa-edit-picture');
  const portrait=button('',()=>openAvatarDialog(accountCtx,portrait),'p4fa-account-portrait');portrait.setAttribute('aria-label','Change profile picture');portrait.append(picture);
- identity.append(name,roleLabel);hero.append(portrait,identity,edit);wrap.append(hero);parent.append(wrap);
+ wrap.id='p4faAccountPage';identity.append(name,roleLabel);hero.append(portrait,identity,edit);wrap.append(hero);parent.append(wrap);
  const who=p=>{name.textContent=(ctx.role==='school'?p.name:p.name||ctx.account.displayName)||ctx.account.email||'Physics4Fun'};
  let pictureState=cleanAvatar(deviceRead(ctx)?.state);
  const accountCtx={...ctx,onAvatar:state=>{pictureState=cleanAvatar(state);paint(picture,pictureState,accountCtx);ctx.onAvatar?.(state)},onProfile:p=>{who(p);paint(picture,pictureState,accountCtx);ctx.onProfile?.(p)}};
