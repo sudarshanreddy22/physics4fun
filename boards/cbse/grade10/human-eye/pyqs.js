@@ -118,7 +118,7 @@ window.pyqsData.mcq = [
       "C": "myopia and concave lens",
       "D": "myopia and bifocal lens"
     },
-    "answer": "",
+    "answer": "B",
     "set": "31/1/1",
     "year": "2025"
   },
@@ -130,7 +130,7 @@ window.pyqsData.mcq = [
       "C": "reflection of light",
       "D": "internal reflection of light"
     },
-    "answer": "",
+    "answer": "A",
     "set": "31/1/3",
     "year": "2025"
   },
@@ -154,7 +154,7 @@ window.pyqsData.mcq = [
       "C": "Ciliary muscles",
       "D": "Aqueous humour"
     },
-    "answer": "",
+    "answer": "C",
     "set": "31/2/3",
     "year": "2025"
   },
@@ -166,7 +166,7 @@ window.pyqsData.mcq = [
       "C": "blue",
       "D": "yellow"
     },
-    "answer": "",
+    "answer": "C",
     "set": "31/3/1",
     "year": "2025"
   },
@@ -178,7 +178,7 @@ window.pyqsData.mcq = [
       "C": "When sunlight passes through the fine particles in air, they scatter the blue colour of visible light more strongly than red.",
       "D": "The light of red colour is scattered the most by fog or smoke."
     },
-    "answer": "",
+    "answer": "C",
     "set": "31/3/3",
     "year": "2025"
   },
@@ -190,7 +190,7 @@ window.pyqsData.mcq = [
       "C": "converging lens",
       "D": "convex lens"
     },
-    "answer": "",
+    "answer": "B",
     "set": "31/5/1",
     "year": "2025"
   },
@@ -202,7 +202,7 @@ window.pyqsData.mcq = [
       "C": "the eye ball has elongated",
       "D": "the focal length of the eye lens has too small"
     },
-    "answer": "",
+    "answer": "B",
     "set": "31/5/2",
     "year": "2025"
   },
@@ -226,7 +226,7 @@ window.pyqsData.mcq = [
       "C": "Ciliary muscles",
       "D": "Pupil"
     },
-    "answer": "",
+    "answer": "A",
     "set": "31/6/1",
     "year": "2025"
   },
@@ -238,7 +238,7 @@ window.pyqsData.mcq = [
       "C": "Crystalline lens",
       "D": "Outer surface of Cornea"
     },
-    "answer": "",
+    "answer": "D",
     "set": "31/6/2",
     "year": ""
   },
