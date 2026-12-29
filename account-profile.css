@@ -249,3 +249,9 @@ body.dark .p4fa-profile-revamp .p4fa-email-current small[data-verified=true],htm
   .p4fa-profile-revamp .p4fa-academic-form{grid-template-columns:minmax(0,1fr)}
   .p4fa-profile-revamp .p4fa-avatars{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+/* Accessible password labels and readable approval feedback. */
+.p4fa-profile-revamp .p4fa-password-field{display:grid;gap:5px;min-width:0}
+.p4fa-profile-revamp .p4fa-password-field>label{margin:0!important}
+.p4fa-profile-revamp .p4fa-panel-academic .p4fa-status:not(:empty){margin:0 0 12px!important}
+body.dark .p4fa-profile-revamp .p4fa-password-hint[data-match=false],html[data-theme=dark] .p4fa-profile-revamp .p4fa-password-hint[data-match=false]{color:#fda4af}
+body.dark .p4fa-profile-revamp .p4fa-password-hint[data-match=true],html[data-theme=dark] .p4fa-profile-revamp .p4fa-password-hint[data-match=true]{color:#86efac}

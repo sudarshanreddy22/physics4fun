@@ -58,3 +58,21 @@ test('Firestore changes keep email verification, role, status and school/adminis
  assert.match(rules,/match \/users\/\{uid\}\/preferences\/personal \{\s*allow get: if admin\(\) && request.auth.uid == uid;/);
  assert.match(rules,/changed.hasOnly\(\['representative','address','country','state'\]\)/);
 });
+
+test('password field has an explicit label, independent accessible toggle and secure reset',()=>{
+ const previous=global.document;
+ function element(tag){return {tag,children:[],attrs:{},value:'',append(...nodes){this.children.push(...nodes)},setAttribute(key,value){this.attrs[key]=String(value)}}}
+ global.document={createElement:element};
+ try{
+  const [group,input,control]=A.passwordField('Current password','current-password');
+  const [label,wrap]=group.children,[field,toggle]=wrap.children;
+  assert.equal(label.tag,'label');assert.equal(label.htmlFor,input.id);assert.equal(label.children.length,0);
+  assert.equal(field,input);assert.equal(input.autocomplete,'current-password');assert.equal(input.type,'password');
+  assert.equal(toggle.attrs['aria-controls'],input.id);assert.equal(toggle.attrs['aria-pressed'],'false');
+  const [,another]=A.passwordField('New password','new-password');assert.notEqual(another.id,input.id);
+  input.value='example-password';toggle.onclick();
+  assert.equal(input.type,'text');assert.equal(toggle.attrs['aria-pressed'],'true');assert.equal(toggle.textContent,'Hide');
+  control.mask();assert.equal(input.type,'password');assert.equal(input.value,'example-password');
+  toggle.onclick();control.clear();assert.equal(input.type,'password');assert.equal(input.value,'');assert.equal(toggle.attrs['aria-pressed'],'false');assert.equal(toggle.textContent,'Show');
+ }finally{global.document=previous}
+});

@@ -70,13 +70,13 @@ async function submitRequest(ctx,board,grade){
 }
 function curriculum(parent,ctx){
  const c=card(parent,'Academic details'),current=e('div',undefined,'p4fa-current');current.append(e('small','Currently approved'),e('strong',targetLabel(ctx.profile.board,ctx.role==='school'?'':ctx.profile.grade)));c.append(current);
- const form=e('form',undefined,'p4fa-form p4fa-academic-form'),[bl,b]=option('Board',boards,ctx.profile.board),[gl,g]=option('Grade',grades,ctx.profile.grade);form.append(bl);if(ctx.role!=='school')form.append(gl);const send=e('button','Request admin approval','p4fa-primary');send.type='submit';form.append(send);c.append(form);const note=e('small','Your current access stays unchanged until an administrator approves this request.','p4fa-academic-note');c.append(note);const msg=status(c);let request=null,ready=false,busy=false;
+ const form=e('form',undefined,'p4fa-form p4fa-academic-form'),[bl,b]=option('Board',boards,ctx.profile.board),[gl,g]=option('Grade',grades,ctx.profile.grade);form.append(bl);if(ctx.role!=='school')form.append(gl);const send=e('button','Request admin approval','p4fa-primary');send.type='submit';form.append(send);c.append(form);const note=e('small','Your current access stays unchanged until an administrator approves this request.','p4fa-academic-note');c.append(note);const msg=status(c);c.insertBefore(msg,form);msg.textContent='Loading approval status…';msg.dataset.state='pending';let request=null,ready=false,busy=false;
  const grade=()=>ctx.role==='school'?'':g.value;
  const sync=()=>{const locked=!ready||busy||request?.status==='pending';b.disabled=locked;g.disabled=locked;send.disabled=locked||!canSubmit(ctx.role,ctx.profile,b.value,grade(),request);};
  const display=x=>{request=x;ready=true; if(x?.status==='pending'){b.value=x.board;g.value=x.grade;msg.textContent='Pending approval · '+targetLabel(x.board,x.grade)}else if(x){msg.textContent=titleCase(x.status)+' · '+targetLabel(x.board,x.grade)}else msg.textContent='';msg.dataset.state=x?.status||'';sync()};
- b.onchange=g.onchange=sync;form.onsubmit=async ev=>{ev.preventDefault();if(send.disabled)return;busy=true;sync();try{await submitRequest(ctx,b.value,grade());display({board:b.value,grade:grade(),status:'pending'})}catch(err){msg.textContent=err.code==='permission-denied'?'Request was not saved. Check administrator permissions.':(err.message||'Unable to submit request.')}finally{busy=false;sync()}};
+ b.onchange=g.onchange=sync;form.onsubmit=async ev=>{ev.preventDefault();if(send.disabled)return;busy=true;sync();msg.dataset.state='pending';msg.textContent='Submitting approval request…';try{await submitRequest(ctx,b.value,grade());display({board:b.value,grade:grade(),status:'pending'})}catch(err){msg.dataset.state='rejected';msg.textContent=err.code==='permission-denied'?'Request was not saved. Check administrator permissions.':(err.message||'Unable to submit request.')}finally{busy=false;sync()}};
  sync();
- const unsubscribe=ctx.fs.onSnapshot(ctx.fs.doc(ctx.db,'userRequests',ctx.uid),snap=>{if(c.isConnected&&!snap.metadata.hasPendingWrites)display(snap.exists()?snap.data():null)},()=>{if(c.isConnected){msg.textContent='Cannot load request status. Refresh to retry.';ready=false;sync()}});
+ const unsubscribe=ctx.fs.onSnapshot(ctx.fs.doc(ctx.db,'userRequests',ctx.uid),snap=>{if(c.isConnected&&!snap.metadata.hasPendingWrites)display(snap.exists()?snap.data():null)},()=>{if(c.isConnected){msg.textContent='Cannot load request status. Refresh to retry.';msg.dataset.state='rejected';ready=false;sync()}});
  const cleanup=new MutationObserver(()=>{if(!c.isConnected){unsubscribe();cleanup.disconnect()}});cleanup.observe(document.body,{childList:true,subtree:true});
 }
 const indianStates=Object.freeze(['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry']);
@@ -149,15 +149,15 @@ function personal(parent,ctx){
  const save=e('button','Save details','p4fa-primary');save.type='submit';f.append(save);c.append(f);const msg=status(c);
  const controls=()=>[...f.querySelectorAll('input,select,button')];
  if(staff){
-  save.disabled=true;msg.textContent='Loading your saved details…';
-  loadAdminPersonal(ctx).then(saved=>{if(!c.isConnected)return;Object.assign(profile,saved);fields.name.value=profile.name||account.displayName||'';countrySelect.value=profile.country&&profile.country!=='India'?'Other':'India';otherInput.value=countrySelect.value==='Other'?profile.country:'';stateSelect.value=profile.state||'';regionInput.value=countrySelect.value==='Other'?profile.state||'':'';if(gender)for(const i of gender.group.querySelectorAll('input'))i.checked=i.value===profile.gender;locationMode();baseline=values();if(!profile.country&&(!profile.state||indianStates.includes(profile.state)))baseline.country='';save.disabled=false;msg.textContent='';ctx.onProfile?.(profile)}).catch(()=>{if(c.isConnected)msg.textContent='Could not load your saved profile. Refresh to retry.'});
+  controls().forEach(i=>i.disabled=true);msg.textContent='Loading your saved details…';msg.dataset.state='pending';
+  loadAdminPersonal(ctx).then(saved=>{if(!c.isConnected)return;Object.assign(profile,saved);fields.name.value=profile.name||account.displayName||'';countrySelect.value=profile.country&&profile.country!=='India'?'Other':'India';otherInput.value=countrySelect.value==='Other'?profile.country:'';stateSelect.value=profile.state||'';regionInput.value=countrySelect.value==='Other'?profile.state||'':'';if(gender)for(const i of gender.group.querySelectorAll('input'))i.checked=i.value===profile.gender;controls().forEach(i=>i.disabled=false);locationMode();baseline=values();if(!profile.country&&(!profile.state||indianStates.includes(profile.state)))baseline.country='';save.disabled=false;msg.textContent='';delete msg.dataset.state;ctx.onProfile?.(profile)}).catch(()=>{if(c.isConnected){msg.dataset.state='rejected';msg.textContent='Could not load your saved profile. Refresh to retry.'}});
  }
  f.onsubmit=async ev=>{
   ev.preventDefault();if(save.disabled)return;
   const submitted=values();let timer;
   try{
    const patch=buildProfilePatch(role,baseline,submitted);
-   if(!Object.keys(patch).length){msg.textContent='No changes to save.';return}
+   if(!Object.keys(patch).length){delete msg.dataset.state;msg.textContent='No changes to save.';return}
    controls().forEach(i=>i.disabled=true);save.textContent='Saving…';
    msg.textContent='Saving your details…';msg.dataset.state='pending';
    timer=setTimeout(()=>{if(c.isConnected)msg.textContent='Waiting for Firebase to confirm the save…'},6000);
@@ -224,40 +224,53 @@ function securityError(err){return ({
  'permission-denied':'The authentication change may be complete, but the profile could not sync. Sign in again after permissions are updated.'
  })[err?.code]||err?.message||'Unable to complete the change. Please try again.'}
 function passwordField(label,autocomplete){
- const [l,i]=field(label,'',4096,'password');i.autocomplete=autocomplete;const wrap=e('div',undefined,'p4fa-password-input');wrap.append(i);
- const show=button('Show',()=>{const visible=i.type==='password';i.type=visible?'text':'password';show.textContent=visible?'Hide':'Show';show.setAttribute('aria-label',(visible?'Hide ':'Show ')+label.toLowerCase())},'p4fa-password-toggle');show.setAttribute('aria-label','Show '+label.toLowerCase());wrap.append(show);l.append(wrap);return [l,i];
+ const group=e('div',undefined,'p4fa-password-field'),l=e('label',label),i=e('input');
+ i.id='p4fa-password-'+(++inputSerial);l.htmlFor=i.id;i.type='password';i.autocomplete=autocomplete;i.maxLength=4096;i.required=true;
+ const wrap=e('div',undefined,'p4fa-password-input');
+ const show=button('Show',()=>setVisible(i.type==='password'),'p4fa-password-toggle');
+ show.setAttribute('aria-controls',i.id);show.setAttribute('aria-label','Show '+label.toLowerCase());
+ function setVisible(visible){i.type=visible?'text':'password';show.textContent=visible?'Hide':'Show';show.setAttribute('aria-pressed',String(visible));show.setAttribute('aria-label',(visible?'Hide ':'Show ')+label.toLowerCase())}
+ setVisible(false);wrap.append(i,show);group.append(l,wrap);
+ return [group,i,{mask:()=>setVisible(false),clear:()=>{i.value='';setVisible(false)}}];
 }
 function security(parent,ctx,extras){
  const emailCard=card(parent,'Sign-in email'),account=ctx.account;
  const current=e('div',undefined,'p4fa-current p4fa-email-current'),emailText=e('strong',account.email||'—'),verification=e('small',account.emailVerified?'Verified email':'Email not verified');verification.dataset.verified=String(!!account.emailVerified);current.append(emailText,verification);emailCard.append(current);
  const emailForm=e('form',undefined,'p4fa-form'),[newLabel,newEmail]=field('New email address','',254,'email');newEmail.autocomplete='email';emailForm.append(newLabel);
- const [currentLabel,currentPassword]=passwordField('Current password','current-password');
+ const [currentLabel,currentPassword,currentControl]=passwordField('Current password','current-password');
  const canPassword=passwordProvider(account),canGoogle=googleProvider(account);
  if(canPassword)emailForm.append(currentLabel);else if(canGoogle)emailForm.append(e('small','Confirm your identity with Google before changing your sign-in email.'));
  const emailSubmit=e('button','Send verification link','p4fa-primary');emailSubmit.type='submit';emailForm.append(emailSubmit);
  const emailMsg=status(emailCard);
  const details=e('details',undefined,'p4fa-disclosure');details.append(e('summary','Change email address'),emailForm);emailCard.insertBefore(details,emailMsg);
  details.append(e('small','Your current email remains your sign-in address until you confirm the link sent to the new address.'));
- const refresh=button('Check verification',async()=>{refresh.disabled=true;try{const a=await authModule();await a.reload(account);emailText.textContent=account.email||'—';verification.textContent=account.emailVerified?'Verified email':'Email not verified';verification.dataset.verified=String(!!account.emailVerified);await syncVerifiedEmail(ctx);emailMsg.dataset.state='approved';emailMsg.textContent='Current sign-in email refreshed.'}catch(err){emailMsg.dataset.state='rejected';emailMsg.textContent=securityError(err)}finally{refresh.disabled=false}},'p4fa-secondary');emailCard.append(refresh);
+ const refresh=button('Check verification',async()=>{if(busy)return;busy=true;syncActions();try{const a=await authModule();await a.reload(account);emailText.textContent=account.email||'—';verification.textContent=account.emailVerified?'Verified email':'Email not verified';verification.dataset.verified=String(!!account.emailVerified);await syncVerifiedEmail(ctx);emailMsg.dataset.state='approved';emailMsg.textContent='Current sign-in email refreshed.'}catch(err){emailMsg.dataset.state='rejected';emailMsg.textContent=securityError(err)}finally{busy=false;syncActions()}},'p4fa-secondary');emailCard.append(refresh);
  const passwordCard=card(parent,canPassword?'Change password':'Password');
- const passwordForm=e('form',undefined,'p4fa-form'),[oldLabel,oldPassword]=passwordField('Current password','current-password'),[nextLabel,nextPassword]=passwordField('New password','new-password'),[confirmLabel,confirmPassword]=passwordField('Confirm new password','new-password');
+ const passwordForm=e('form',undefined,'p4fa-form'),[oldLabel,oldPassword,oldControl]=passwordField('Current password','current-password'),[nextLabel,nextPassword,nextControl]=passwordField('New password','new-password'),[confirmLabel,confirmPassword,confirmControl]=passwordField('Confirm new password','new-password');
  nextPassword.minLength=confirmPassword.minLength=8;
  if(canPassword)passwordForm.append(oldLabel);else if(canGoogle)passwordForm.append(e('small','Set a Physics4Fun password after confirming your Google account.'));
- const passwordHint=e('small','At least 8 characters.','p4fa-password-hint');passwordHint.setAttribute('aria-live','polite');
+ const passwordHint=e('small','At least 8 characters.','p4fa-password-hint');passwordHint.setAttribute('aria-live','polite');passwordHint.id='p4fa-password-hint-'+(++inputSerial);nextPassword.setAttribute('aria-describedby',passwordHint.id);confirmPassword.setAttribute('aria-describedby',passwordHint.id);
  function updatePasswordHint(){const mismatch=!!confirmPassword.value&&nextPassword.value!==confirmPassword.value;confirmPassword.setCustomValidity(mismatch?'The new passwords do not match.':'');if(!confirmPassword.value){delete passwordHint.dataset.match;passwordHint.textContent='At least 8 characters.'}else{passwordHint.dataset.match=String(!mismatch&&nextPassword.value.length>=8);passwordHint.textContent=mismatch?'Passwords do not match.':nextPassword.value.length<8?'Use at least 8 characters.':'Passwords match.'}}
  nextPassword.addEventListener('input',updatePasswordHint);confirmPassword.addEventListener('input',updatePasswordHint);
  passwordForm.append(nextLabel,confirmLabel,passwordHint);
  const passwordSubmit=e('button',canPassword?'Update password':'Set password','p4fa-primary');passwordSubmit.type='submit';passwordForm.append(passwordSubmit);
  const passwordMsg=status(passwordCard),passwordDetails=e('details',undefined,'p4fa-disclosure');passwordDetails.append(e('summary',canPassword?'Change your password':'Set a password'),passwordForm);passwordCard.insertBefore(passwordDetails,passwordMsg);
- let authApi=null;emailSubmit.disabled=passwordSubmit.disabled=true;
- authModule().then(a=>{authApi=a;emailSubmit.disabled=passwordSubmit.disabled=!(canPassword||canGoogle)}).catch(()=>{for(const m of [emailMsg,passwordMsg]){m.textContent='Account security is unavailable. Refresh to retry.';m.dataset.state='rejected'}});
+ let authApi=null,busy=false;
+ function syncActions(){const disabled=busy||!authApi||!(canPassword||canGoogle);emailSubmit.disabled=disabled;passwordSubmit.disabled=disabled||passwordForm.hidden;refresh.disabled=busy}
+ syncActions();
+ authModule().then(a=>{authApi=a;syncActions()}).catch(()=>{for(const m of [emailMsg,passwordMsg]){m.textContent='Account security is unavailable. Refresh to retry.';m.dataset.state='rejected'}});
  if(!canPassword&&!canGoogle)passwordMsg.textContent='Password changes are unavailable for your sign-in provider.';
+ const passwordControls=[oldControl,nextControl,confirmControl],allControls=[currentControl,...passwordControls];
+ const clearPasswordDraft=()=>{passwordControls.forEach(c=>c.clear());updatePasswordHint()};
+ const clearSecurityDrafts=()=>{currentControl.clear();clearPasswordDraft()};
+ details.addEventListener('toggle',()=>{if(!details.open)currentControl.clear()});
+ passwordDetails.addEventListener('toggle',()=>{if(!passwordDetails.open)clearPasswordDraft()});
  function bind(form,submit,msg,action,success,clear,after){
-  form.onsubmit=async ev=>{ev.preventDefault();if(submit.disabled||!authApi)return;submit.disabled=true;msg.dataset.state='pending';msg.textContent='Verifying your identity…';try{await action();clear();msg.dataset.state='approved';msg.textContent=success;after?.()}catch(err){msg.dataset.state='rejected';msg.textContent=securityError(err)}finally{if(!form.hidden)submit.disabled=false}};
+  form.onsubmit=async ev=>{ev.preventDefault();if(submit.disabled||!authApi||busy)return;busy=true;syncActions();allControls.forEach(c=>c.mask());msg.dataset.state='pending';msg.textContent='Verifying your identity…';try{await action();clear();msg.dataset.state='approved';msg.textContent=success;after?.()}catch(err){msg.dataset.state='rejected';msg.textContent=securityError(err)}finally{busy=false;syncActions()}};
  }
- bind(emailForm,emailSubmit,emailMsg,()=>requestEmailChange(account,authApi,currentPassword.value,newEmail.value),'Verification link sent. Open it in your new inbox, then return and check verification. Your sign-in email has not changed yet.',()=>{currentPassword.value='';newEmail.value=''});
- bind(passwordForm,passwordSubmit,passwordMsg,()=>changePassword(account,authApi,oldPassword.value,nextPassword.value,confirmPassword.value),'Password saved. Use your new password the next time you sign in.',()=>{oldPassword.value=nextPassword.value=confirmPassword.value='';updatePasswordHint()},()=>{if(!canPassword){passwordDetails.hidden=true;passwordForm.hidden=true;emailForm.querySelector('small')?.remove();emailForm.insertBefore(currentLabel,emailSubmit);passwordMsg.textContent+=' Reopen Profile to make another password change.'}});
- const mobileCard=card(parent,'Account information');extras?.(mobileCard);
+ bind(emailForm,emailSubmit,emailMsg,()=>requestEmailChange(account,authApi,currentPassword.value,newEmail.value),'Verification link sent. Open it in your new inbox, then return and check verification. Your sign-in email has not changed yet.',()=>{currentControl.clear();newEmail.value=''});
+ bind(passwordForm,passwordSubmit,passwordMsg,()=>changePassword(account,authApi,oldPassword.value,nextPassword.value,confirmPassword.value),'Password saved. Use your new password the next time you sign in.',clearPasswordDraft,()=>{if(!canPassword){passwordDetails.hidden=true;passwordForm.hidden=true;emailForm.querySelector('small')?.remove();emailForm.insertBefore(currentLabel,emailSubmit);passwordMsg.textContent+=' Reopen Profile to make another password change.'}});
+ const mobileCard=card(parent,'Account information');extras?.(mobileCard);return clearSecurityDrafts;
 }
 function avatarEditor(parent,ctx){
  const cardEl=card(parent,'Profile picture');cardEl.classList.add('p4fa-avatar-card');
@@ -311,17 +324,15 @@ function avatarEditor(parent,ctx){
 }
 function profile(parent,ctx,renderExtras){
  const wrap=e('div',undefined,'p4fa-profile p4fa-profile-revamp'),tabs=e('div',undefined,'p4fa-profile-tabs');parent.append(wrap);wrap.append(tabs);tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Profile sections');
- const serial=++inputSerial,sections=[];
+ const serial=++inputSerial,sections=[];let selectedKey=null,clearSecurityDrafts=()=>{};
  function addTab(label,key,iconKey){const panel=e('div',undefined,'p4fa-profile-panel p4fa-panel-'+key),tab=button('',()=>select(key),'p4fa-profile-tab');tab.append(icon(iconKey),e('span',label));tab.id='p4fa-tab-'+serial+'-'+key;panel.id='p4fa-panel-'+serial+'-'+key;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);tabs.append(tab);wrap.append(panel);sections.push({key,tab,panel});return panel}
- function select(key){for(const x of sections){const active=x.key===key;x.tab.setAttribute('aria-selected',String(active));x.tab.tabIndex=active?0:-1;x.panel.hidden=!active}}
+ function select(key){if(selectedKey==='security'&&key!=='security')clearSecurityDrafts();selectedKey=key;for(const x of sections){const active=x.key===key;x.tab.setAttribute('aria-selected',String(active));x.tab.tabIndex=active?0:-1;x.panel.hidden=!active}}
  tabs.addEventListener('keydown',ev=>{const current=sections.findIndex(x=>x.tab===document.activeElement);if(current<0)return;let i=ev.key==='ArrowRight'?(current+1)%sections.length:ev.key==='ArrowLeft'?(current+sections.length-1)%sections.length:ev.key==='Home'?0:ev.key==='End'?sections.length-1:-1;if(i<0)return;ev.preventDefault();select(sections[i].key);sections[i].tab.focus()});
  const basic=addTab('Profile','personal','profile');personal(basic,ctx);avatarEditor(basic,ctx);
  if(ctx.role!=='admin')curriculum(addTab('Academic','academic','book'),ctx);
- security(addTab('Security','security','shield'),ctx,renderExtras);
+ clearSecurityDrafts=security(addTab('Security','security','shield'),ctx,renderExtras);
  select('personal');return wrap;
 }
-const api={boards,grades,avatars,indianStates,targetValid,targetLabel,canSubmit,submitRequest,buildProfilePatch,loadAdminPersonal,savePersonalDetails,validatePassword,changePassword,requestEmailChange,syncVerifiedEmail,avatarRef,validAvatar,cleanAvatar,deviceRead,loadAvatar,saveAvatar,paint,row,card,icon,profile};
+const api={boards,grades,avatars,indianStates,targetValid,targetLabel,canSubmit,submitRequest,buildProfilePatch,loadAdminPersonal,savePersonalDetails,passwordField,validatePassword,changePassword,requestEmailChange,syncVerifiedEmail,avatarRef,validAvatar,cleanAvatar,deviceRead,loadAvatar,saveAvatar,paint,row,card,icon,profile};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else global.P4FAccount=api;
 })(typeof window!=='undefined'?window:globalThis);
-
-
