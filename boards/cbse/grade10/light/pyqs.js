@@ -29,7 +29,7 @@ window.pyqsData.mcq = [
   {
     question:"Rays from the sun converge at a point 25 cm behind convex lens. The distance at which an object be placed in front of the lens to get a virtual image, is:",
     options:{A:"20 cm",B:"40 cm",C:"50 cm",D:"More than 50 cm"},
-    answer:"D", set:"31/5/1", year:"2026"
+    answer:"A", set:"31/5/1", year:"2026"
   },
 ];
 window.pyqsData.ar = [
