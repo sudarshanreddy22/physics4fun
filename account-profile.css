@@ -444,3 +444,183 @@ body.dark #p4faAccountPage .p4fa-card,html[data-theme=dark] #p4faAccountPage .p4
 body.dark #p4faAccountPage,html[data-theme=dark] #p4faAccountPage{--account-ink:#f2edf9;--account-accent:#c4a6ff}
 body.dark #p4faAccountPage .p4fa-account-settings>.memberCard,html[data-theme=dark] #p4faAccountPage .p4fa-account-settings>.memberCard{background:#28223c!important;color:#eee!important;border-color:#46375f!important}
 body.dark #p4faAccountPage :is(.p4fa-edit-picture,.p4fa-verification-action),html[data-theme=dark] #p4faAccountPage :is(.p4fa-edit-picture,.p4fa-verification-action){background:#382c4e!important;color:#e4d5ff!important;border-color:#665283!important}
+
+/* Single-column account screen. Never inherit the dashboard's tile/form grid.
+   Explicitly scoped to the shared account page (all four dashboard roles). */
+html body #p4faAccountPage.p4fa-account-v2{
+ --acc-paper:#fff;--acc-ink:#27183f;--acc-muted:#6e6480;--acc-line:#e5dcef;
+ --acc-soft:#f6f1ff;--acc-violet:#6630c5;--acc-focus:#8b5cf6;
+ display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;
+ gap:14px!important;width:100%!important;max-width:720px!important;min-width:0!important;
+ margin:0 auto!important;padding:2px 0 14px!important;text-align:left!important;container-type:inline-size;
+}
+html body #p4faAccountPage.p4fa-account-v2 :is(.p4fa-account-list,.p4fa-account-section,.p4fa-section-content){
+ box-sizing:border-box!important;min-width:0!important;width:100%!important;max-width:100%!important;margin:0!important;
+}
+html body #p4faAccountPage.p4fa-account-v2>.p4fa-account-hero{
+ display:grid!important;grid-template-columns:64px minmax(0,1fr) auto!important;align-items:center!important;
+ min-height:0!important;height:auto!important;gap:14px!important;padding:16px!important;
+ border:0!important;border-radius:17px!important;background:linear-gradient(120deg,#402079 0%,#6531bd 62%,#8149df 100%)!important;
+ box-shadow:0 5px 16px #4b1b9926!important;color:#fff!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-identity{gap:5px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-identity strong{
+ color:#fff!important;font:750 18px/1.3 system-ui,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-identity small{
+ color:#eee4ff!important;font:500 13px/1.35 system-ui,sans-serif!important;opacity:1!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 :is(.p4fa-account-portrait,.p4fa-account-portrait>.p4fa-preview){
+ width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;max-width:64px!important;max-height:64px!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-portrait>.p4fa-preview{border:3px solid #fff!important;box-shadow:0 3px 10px #27114d44!important;font-size:22px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+ width:auto!important;min-width:0!important;height:42px!important;min-height:42px!important;max-height:none!important;
+ padding:0 11px!important;border:1px solid #ffffff70!important;border-radius:10px!important;
+ background:#ffffff20!important;color:#fff!important;font:650 12px/1.25 system-ui!important;white-space:nowrap!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture .p4fa-icon{
+ width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-width:20px!important;max-height:20px!important;flex:0 0 20px!important;
+ background:none!important;box-shadow:none!important;color:#fff!important;position:static!important;margin:0!important;padding:0!important;transform:none!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture svg{display:block!important;width:20px!important;height:20px!important;filter:none!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-list{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-section{
+ display:block!important;padding:0!important;border:1px solid var(--acc-line)!important;background:var(--acc-paper)!important;
+ color:var(--acc-ink)!important;border-radius:13px!important;box-shadow:0 2px 7px #41217408!important;overflow:hidden!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-section.is-open{border-color:#cbb5f4!important;box-shadow:0 3px 12px #4121740c!important}
+html body #p4faAccountPage.p4fa-account-v2 h2.p4fa-section-heading{display:block!important;margin:0!important;padding:0!important;font-size:inherit!important;line-height:inherit!important;background:transparent!important}
+html body #p4faAccountPage.p4fa-account-v2 button.p4fa-section-toggle{
+ box-sizing:border-box!important;display:grid!important;grid-template-columns:39px minmax(0,1fr) 18px!important;
+ align-items:center!important;justify-content:normal!important;gap:12px!important;width:100%!important;min-width:0!important;max-width:none!important;
+ height:auto!important;min-height:66px!important;max-height:none!important;padding:10px 14px!important;margin:0!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;color:var(--acc-ink)!important;
+ text-align:left!important;font:600 14px/1.35 system-ui,sans-serif!important;cursor:pointer!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 button.p4fa-section-toggle:focus-visible{outline:2px solid var(--acc-focus)!important;outline-offset:-3px!important}
+html body #p4faAccountPage.p4fa-account-v2 button.p4fa-section-toggle[aria-expanded=true]{background:var(--acc-soft)!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-toggle>.p4fa-icon{
+ display:grid!important;place-items:center!important;box-sizing:border-box!important;position:static!important;
+ width:39px!important;min-width:39px!important;max-width:39px!important;height:39px!important;min-height:39px!important;max-height:39px!important;
+ border:1px solid #e4d7fa!important;border-radius:11px!important;flex:none!important;
+ background:linear-gradient(145deg,#f5eeff,#e8dafe)!important;color:#612abb!important;box-shadow:inset 0 1px 1px #ffffffa6!important;
+ padding:0!important;margin:0!important;transform:none!important;overflow:hidden!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-toggle>.p4fa-icon>svg{
+ display:block!important;width:23px!important;height:23px!important;min-width:23px!important;min-height:23px!important;max-width:23px!important;max-height:23px!important;
+ position:static!important;transform:none!important;margin:0!important;padding:0!important;filter:none!important;color:inherit!important;stroke:currentColor!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-copy{display:flex!important;flex-flow:column nowrap!important;gap:3px!important;min-width:0!important;text-align:left!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-copy strong{display:block!important;color:var(--acc-ink)!important;font:700 15px/1.3 system-ui!important;white-space:normal!important;overflow-wrap:anywhere!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-copy small{display:block!important;color:var(--acc-muted)!important;font:500 12px/1.35 system-ui!important;white-space:normal!important;word-break:normal!important;overflow-wrap:anywhere!important;opacity:1!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-arrow{
+ display:block!important;width:9px!important;height:9px!important;border-right:2px solid var(--acc-violet)!important;border-bottom:2px solid var(--acc-violet)!important;
+ transform:rotate(-45deg)!important;justify-self:center!important;transition:transform .15s!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .is-open .p4fa-section-arrow{transform:rotate(45deg)!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-content{display:block!important;border-top:1px solid var(--acc-line)!important;padding:0!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-content[hidden]{display:none!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-content>.p4fa-section-inner{
+ display:block!important;width:100%!important;min-width:0!important;max-width:none!important;padding:14px!important;margin:0!important;
+ height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:var(--acc-ink)!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-inner>h3:first-child{display:none!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-inner>.p4fa-row+.p4fa-row{margin-top:8px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-form{display:grid!important;gap:12px!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important;align-items:start!important;min-height:0!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-form label,html body #p4faAccountPage.p4fa-account-v2 .p4fa-form legend{font:600 13px/1.4 system-ui!important;color:var(--acc-ink)!important;writing-mode:horizontal-tb!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-form :is(input:not([type=radio]),select){
+ font:500 16px/1.25 system-ui!important;min-height:44px!important;height:44px!important;max-height:44px!important;
+ background:var(--acc-paper)!important;color:var(--acc-ink)!important;border:1px solid var(--acc-line)!important;border-radius:9px!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-card button.p4fa-primary{min-height:44px!important;font:700 14px/1.25 system-ui!important;border-radius:9px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-location-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-form .p4fa-radio-choice{min-height:37px!important;gap:7px!important;font-size:13px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-current{background:var(--acc-soft)!important;padding:12px!important;color:var(--acc-ink)!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-current strong{font-size:15px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-status:not(:empty){font-size:13px!important;line-height:1.45!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-disclosure summary{min-height:44px!important;box-sizing:border-box!important;font-size:14px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-info .memberCard input:not([type=checkbox]){font-size:16px!important;height:44px!important;min-height:44px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-info .memberCard button{min-height:44px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-inner.memberCard{display:grid!important;gap:9px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-inner.memberCard :is(strong,p,small){color:var(--acc-ink)!important;line-height:1.4!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-inner.memberCard>p{font-size:13px!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-info .memberCard>div:first-of-type:not([hidden]){grid-template-columns:auto minmax(0,1fr) auto!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-info .memberCard>div[hidden]{display:none!important}
+
+/* Drive and Gemini are one column, sized to content, not equal-height tiles.
+   Fix checkbox sizing independently of the role dashboard's global input CSS. */
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices :is(#ps-drive-panel,#ps-gemini-panel){
+ display:flex!important;flex-flow:column nowrap!important;align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:12px!important;background:var(--acc-paper)!important;color:var(--acc-ink)!important;border:1px solid var(--acc-line)!important;border-radius:12px!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices :is(.ps-drive-head,.ps-integration-head){
+ display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-height:0!important;height:auto!important;margin:0!important;flex-wrap:wrap!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices :is(.ps-drive-head h3,.ps-integration-head strong){font:700 15px/1.3 system-ui!important;color:var(--acc-ink)!important;margin:0!important}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices :is(#ps-drive-state,#ps-gemini-state){font:600 11px/1.3 system-ui!important;color:var(--acc-violet)!important;background:var(--acc-soft)!important;border-radius:20px!important;padding:4px 8px!important;white-space:normal!important}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices :is(.ps-drive-actions,.p4f-gem-actions){
+ display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;height:auto!important;margin:0!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices :is(.ps-drive-actions,.p4f-gem-actions) :is(button,a){
+ box-sizing:border-box!important;display:inline-flex!important;flex:0 1 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;
+ gap:6px!important;width:auto!important;min-width:0!important;max-width:100%!important;min-height:42px!important;height:auto!important;padding:8px 12px!important;margin:0!important;
+ border:1px solid var(--acc-line)!important;border-radius:9px!important;background:var(--acc-soft)!important;color:var(--acc-violet)!important;font:650 13px/1.25 system-ui!important;text-decoration:none!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices :is(button,a) .p4f-service-icon{display:block!important;flex:0 0 18px!important;width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;color:inherit!important;filter:none!important}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices :is(#ps-drive-message,#ps-gemini-message){display:block!important;margin:0!important;color:var(--acc-muted)!important;font:500 12px/1.45 system-ui!important;word-break:normal!important;overflow-wrap:anywhere!important}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices #ps-gemini-form{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:auto!important;align-items:start!important;align-content:start!important;gap:10px!important;
+ min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices .p4f-gem-key{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;border:1px solid var(--acc-line)!important;border-radius:9px!important;padding:0 10px!important}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices #ps-personal-key{
+ box-sizing:border-box!important;flex:1 1 0!important;width:100%!important;min-width:0!important;max-width:none!important;height:44px!important;min-height:44px!important;
+ margin:0!important;padding:8px 0!important;border:none!important;background:transparent!important;color:var(--acc-ink)!important;font:500 16px/1.25 system-ui!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices label.ps-gemini-confirm{
+ display:grid!important;grid-template-columns:20px minmax(0,1fr)!important;align-items:center!important;justify-content:start!important;gap:9px!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;
+ margin:0!important;padding:8px 0!important;font:500 13px/1.4 system-ui!important;color:var(--acc-ink)!important;
+ text-align:left!important;white-space:normal!important;word-break:normal!important;overflow-wrap:normal!important;writing-mode:horizontal-tb!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices #ps-gemini-free{
+ display:block!important;appearance:auto!important;box-sizing:border-box!important;flex:none!important;
+ width:18px!important;height:18px!important;min-width:18px!important;max-width:18px!important;min-height:18px!important;max-height:18px!important;
+ padding:0!important;margin:0!important;accent-color:#6d28d9!important;box-shadow:none!important;transform:none!important;
+}
+html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices [hidden]{display:none!important}
+@container(max-width:390px){
+ html body #p4faAccountPage.p4fa-account-v2>.p4fa-account-hero{grid-template-columns:54px minmax(0,1fr)!important;gap:12px!important;padding:13px!important}
+ html body #p4faAccountPage.p4fa-account-v2 :is(.p4fa-account-portrait,.p4fa-account-portrait>.p4fa-preview){width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;max-width:54px!important;max-height:54px!important}
+ html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture{grid-column:1/-1!important;width:100%!important}
+ html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-toggle{padding:10px 12px!important;gap:10px!important}
+ html body #p4faAccountPage.p4fa-account-v2 .p4fa-location-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+@container(max-width:320px){
+ html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-info .memberCard>div:first-of-type:not([hidden]){grid-template-columns:auto minmax(0,1fr)!important}
+ html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-info .memberCard>div:first-of-type>button{grid-column:1/-1!important}
+}
+body.dark #p4faAccountPage.p4fa-account-v2,html[data-theme=dark] #p4faAccountPage.p4fa-account-v2{
+ --acc-paper:#28213a;--acc-ink:#f3edff;--acc-muted:#c4b8dc;--acc-line:#493a63;--acc-soft:#37294f;--acc-violet:#d7c0ff;
+}
+body.dark #p4faAccountPage.p4fa-account-v2 .p4fa-section-toggle>.p4fa-icon,html[data-theme=dark] #p4faAccountPage.p4fa-account-v2 .p4fa-section-toggle>.p4fa-icon{
+ background:linear-gradient(150deg,#51377b,#3c2863)!important;border-color:#674b98!important;color:#e3d2ff!important;
+}
+@media(prefers-reduced-motion:reduce){html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-arrow{transition:none!important}}
+
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-academic-form{grid-template-columns:minmax(0,2.3fr) minmax(0,1fr)!important}
+html body #p4faAccountPage.p4fa-account-v2 .p4fa-academic-form:has(>label:only-of-type){grid-template-columns:minmax(0,1fr)!important}
+@container(max-width:390px){
+ html body #p4faAccountPage.p4fa-account-v2>.p4fa-account-hero{grid-template-columns:54px minmax(0,1fr) 44px!important}
+ html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture{grid-column:auto!important;width:44px!important;height:44px!important;padding:0!important}
+ html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture>span:not(.p4fa-icon){position:absolute!important;width:1px!important;height:1px!important;clip-path:inset(50%)!important;overflow:hidden!important;white-space:nowrap!important}
+}

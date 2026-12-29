@@ -26,7 +26,7 @@ test('registration routes reuse one form and creation rules only add validated l
 });
 function dom(){
  class El {
-  constructor(tag,text='',value=''){this.tag=tag;this.textContent=text;this.value=value;this.children=[];this.attrs={};this.dataset={};this.className='';this.events={};this.style={};this.classList={add:n=>{this.className+=' '+n}}}
+  constructor(tag,text='',value=''){this.tag=tag;this.textContent=text;this.value=value;this.children=[];this.attrs={};this.dataset={};this.className='';this.events={};this.style={};this.classList={add:n=>{this.className+=' '+n},toggle:(n,on)=>{this.className=this.className.split(' ').filter(x=>x!==n).join(' ')+(on?' '+n:'')}}}
   append(...nodes){for(const child of nodes){if(child.parent)child.remove();child.parent=this;this.children.push(child)}}
   insertBefore(child,ref){if(child.parent)child.remove();child.parent=this;this.children.splice(this.children.indexOf(ref),0,child)}
   replaceChildren(...children){for(const x of this.children)x.parent=null;this.children=[];this.append(...children)}
@@ -55,9 +55,14 @@ test('all role profiles render in one page; avatar gallery appears only in the m
    const wrap=A.profile(root,ctx,info=>info.append(document.createElement('span')),settings=>A.card(settings,'Preferences'));
    assert.equal(wrap.id,'p4faAccountPage');
    assert.equal(wrap.className.split(' ').includes('p4fa-profile'),false,'legacy two-column wrapper must never be present');
-   assert.deepEqual(wrap.children.map(n=>n.className.split(' ').at(-1)),['p4fa-account-hero','p4fa-account-grid','p4fa-account-settings']);
+   assert.deepEqual(wrap.children.map(n=>n.className.split(' ').at(-1)),['p4fa-account-hero','p4fa-account-list']);
    assert.equal(wrap.querySelector('.p4fa-edit-picture').parent,wrap.children[0]);
-   assert.equal(wrap.querySelector('.p4fa-account-grid').children.length,2);
+   assert.equal(wrap.querySelector('.p4fa-account-grid'),null);
+   const panels=wrap.querySelectorAll('.p4fa-section-content'),toggles=wrap.querySelectorAll('.p4fa-section-toggle');
+   assert.equal(panels.length,role==='admin'?4:5);assert.ok(panels.every(p=>p.hidden));
+   toggles[0].onclick();assert.equal(panels[0].hidden,false);assert.equal(toggles[0].attrs['aria-expanded'],'true');
+   toggles[1].onclick();assert.equal(panels[0].hidden,true);assert.equal(panels[1].hidden,false);
+   toggles[1].onclick();assert.ok(panels.every(p=>p.hidden));
    assert.equal(wrap.querySelectorAll('.p4fa-security-card').length,1);
    assert.ok(wrap.querySelectorAll('.p4fa-disclosure').every(n=>n.parent===wrap.querySelector('.p4fa-security-card')));
    assert.equal(wrap.querySelector('.p4fa-profile-tabs'),null);
@@ -65,7 +70,7 @@ test('all role profiles render in one page; avatar gallery appears only in the m
    assert.ok(wrap.querySelector('.p4fa-personal-form'));
    assert.equal(!!wrap.querySelector('.p4fa-academic-form'),role!=='admin');
    assert.equal(wrap.querySelectorAll('.p4fa-disclosure').length,2);
-   assert.ok(wrap.querySelector('.p4fa-account-settings'));
+   assert.ok(wrap.querySelector('.p4fa-account-list'));
    const edit=wrap.querySelector('.p4fa-edit-picture');edit.onclick();
    let dialog=document.querySelector('.p4fa-picture-dialog[open]');assert.ok(dialog);assert.equal(dialog.querySelectorAll('.p4fa-avatar-option').length,20);
    assert.equal(A.openAvatarDialog(ctx,edit),dialog);
@@ -87,4 +92,15 @@ test('account layout is isolated from dashboard-wide grid and button defaults',(
  assert.match(control,/display:block!important/);assert.match(control,/white-space:nowrap!important/);
  assert.match(css,/@media\(max-width:740px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
  assert.match(css,/@container \(max-width:650px\)[\s\S]*?grid-template-columns:minmax\(0,1fr\)!important/);
+});
+
+test('new account page is a compact single-column list and service consent is isolated',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'..','account-profile.css'),'utf8');
+ const rule=selector=>{const start=css.indexOf(selector+'{');assert.ok(start>=0,selector);return css.slice(start,css.indexOf('}',start))};
+ assert.match(rule('html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-list'),/flex-direction:column!important/);
+ assert.match(rule('html body #p4faAccountPage.p4fa-account-v2 .p4fa-section-content[hidden]'),/display:none!important/);
+ assert.match(rule('html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices'),/flex-direction:column!important/);
+ const consent=rule('html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices label.ps-gemini-confirm'),checkbox=rule('html body #p4faAccountPage.p4fa-account-v2 #p4fSettingsServices #ps-gemini-free');
+ assert.match(consent,/grid-template-columns:20px minmax\(0,1fr\)!important/);
+ for(const prop of ['width','height','min-width','min-height','max-width','max-height'])assert.ok(checkbox.includes(prop+':18px!important'),prop);
 });

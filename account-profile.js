@@ -6,7 +6,7 @@ const grades=Array.from({length:12},(_,i)=>String(i+1));
 const avatars=Object.freeze(Object.fromEntries(['default','atom','rocket','book','star','planet','bulb','robot','leaf','astronaut','scientist','owl','fox','panda','cat','tiger','dolphin','butterfly','telescope','magnet'].map(key=>[key,key])));
 const e=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n};
 const button=(t,fn,cls)=>{const b=e('button',t,cls);b.type='button';b.onclick=fn;return b};
-const iconPaths={profile:'M20 21v-2a7 7 0 0 0-14 0v2 M17 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0',settings:'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',logout:'M9 4H4v16h5m5-12 4 4-4 4m-6-4h12',appearance:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',sync:'M20 7a9 9 0 0 0-15 2M20 3v5h-5M4 17a9 9 0 0 0 15-2M4 21v-5h5',book:'M12 5v16M12 5Q7 1 2 4v15q5-3 10 2 5-5 10-2V4q-5-3-10 1',shield:'M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6'};
+const iconPaths={profile:'M20 21v-2a7 7 0 0 0-14 0v2 M17 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0',settings:'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',logout:'M9 4H4v16h5m5-12 4 4-4 4m-6-4h12',appearance:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',sync:'M20 7a9 9 0 0 0-15 2M20 3v5h-5M4 17a9 9 0 0 0 15-2M4 21v-5h5',book:'M12 5v16M12 5Q7 1 2 4v15q5-3 10 2 5-5 10-2V4q-5-3-10 1',shield:'M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6',id:'M3 5h18v14H3z M6 10h4m-2 4h4m2-5h4m-4 4h4',link:'M10 8l3-3a5 5 0 0 1 7 7l-3 3M14 16l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8',wallet:'M3 6h18v13H3z M3 10h18M7 15h4',camera:'M3 6h4l2-3h6l2 3h4v15H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0'};
 function icon(key){const n=e('span',undefined,'p4fa-icon');n.setAttribute('aria-hidden','true');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',iconPaths[key]||iconPaths.profile);svg.append(path);n.append(svg);return n}
 function row(label,detail,key,fn){const b=button('',fn,'p4fa-row'),info=e('span',undefined,'p4fa-row-info');info.append(e('strong',label));if(detail)info.append(e('small',detail));b.append(icon(key),info,e('span','›','p4fa-chevron'));return b}
 const card=(parent,title)=>{const c=e('div',undefined,'p4fa-card');if(title)c.append(e('h3',title));parent.append(c);return c};
@@ -341,7 +341,9 @@ function openAvatarDialog(ctx,trigger){
  dialog.showModal();return dialog;
 }
 function profile(parent,ctx,renderExtras,renderSettings){
- const wrap=e('div',undefined,'p4fa-profile-revamp p4fa-unified'),hero=e('div',undefined,'p4fa-card p4fa-account-hero'),identity=e('div',undefined,'p4fa-account-identity'),name=e('strong'),roleLabel=e('small',titleCase(ctx.role)+' account'),picture=e('span',undefined,'p4fa-preview'),edit=button('Edit picture',()=>openAvatarDialog(accountCtx,edit),'p4fa-edit-picture');
+ const wrap=e('div',undefined,'p4fa-profile-revamp p4fa-unified p4fa-account-v2'),hero=e('div',undefined,'p4fa-card p4fa-account-hero'),identity=e('div',undefined,'p4fa-account-identity'),name=e('strong'),roleLabel=e('small',titleCase(ctx.role)+' account'),picture=e('span',undefined,'p4fa-preview');
+ const edit=button('',()=>openAvatarDialog(accountCtx,edit),'p4fa-edit-picture');
+ edit.setAttribute('aria-label','Edit picture');edit.append(icon('camera'),e('span','Edit picture'));
  const portrait=button('',()=>openAvatarDialog(accountCtx,portrait),'p4fa-account-portrait');portrait.setAttribute('aria-label','Change profile picture');portrait.append(picture);
  wrap.id='p4faAccountPage';identity.append(name,roleLabel);hero.append(portrait,identity,edit);wrap.append(hero);parent.append(wrap);
  const who=p=>{name.textContent=(ctx.role==='school'?p.name:p.name||ctx.account.displayName)||ctx.account.email||'Physics4Fun'};
@@ -349,13 +351,47 @@ function profile(parent,ctx,renderExtras,renderSettings){
  const accountCtx={...ctx,onAvatar:state=>{pictureState=cleanAvatar(state);paint(picture,pictureState,accountCtx);ctx.onAvatar?.(state)},onProfile:p=>{who(p);paint(picture,pictureState,accountCtx);ctx.onProfile?.(p)}};
  who(ctx.profile);paint(picture,pictureState,accountCtx);
  loadAvatar(accountCtx).then(result=>{if(wrap.isConnected&&!document.querySelector('.p4fa-picture-dialog[open]')){pictureState=result.state;paint(picture,pictureState,accountCtx)}}).catch(()=>{});
- const grid=e('div',undefined,'p4fa-account-grid'),primary=e('div',undefined,'p4fa-account-column'),secondary=e('div',undefined,'p4fa-account-column');
- grid.append(primary,secondary);wrap.append(grid);
- personal(primary,accountCtx);
- if(ctx.role!=='admin')curriculum(primary,accountCtx);
- const clearSecurity=security(secondary,accountCtx,renderExtras);
+ // A single vertical account list at every viewport width. Keep the real
+ // controls mounted so switching sections never reloads data or drops edits.
+ const list=e('div',undefined,'p4fa-account-list');wrap.append(list);
+ let openSection=null;
+ function section(label,description,glyph,group,onHide){
+  const shell=e('section',undefined,'p4fa-account-section'),head=e('h2',undefined,'p4fa-section-heading'),toggle=button('',()=>setOpen(entry,openSection!==entry),'p4fa-section-toggle'),copy=e('span',undefined,'p4fa-section-copy'),chevron=e('span',undefined,'p4fa-section-arrow'),content=e('div',undefined,'p4fa-section-content');
+  const id='p4fa-section-'+(++inputSerial);toggle.id=id+'-button';content.id=id;
+  toggle.setAttribute('aria-controls',id);toggle.setAttribute('aria-expanded','false');
+  content.setAttribute('role','region');content.setAttribute('aria-labelledby',toggle.id);content.hidden=true;
+  copy.append(e('strong',label));if(description)copy.append(e('small',description));
+  chevron.setAttribute('aria-hidden','true');toggle.append(icon(glyph),copy,chevron);head.append(toggle);shell.append(head,content);list.append(shell);
+  for(const c of group){c.classList.add('p4fa-section-inner');content.append(c)}
+  const entry={shell,toggle,content,onHide};return entry;
+ }
+ function setOpen(entry,show){
+  if(openSection&&openSection!==entry){setOpen(openSection,false)}
+  entry.toggle.setAttribute('aria-expanded',String(show));entry.content.hidden=!show;entry.shell.classList.toggle('is-open',show);
+  if(show){openSection=entry;global.requestAnimationFrame?.(()=>{if(!entry.shell.isConnected||entry.content.hidden)return;const box=entry.toggle.getBoundingClientRect();if(box.top<55||box.bottom>global.innerHeight-65)entry.toggle.scrollIntoView({block:'center',behavior:'instant'})})}
+  else {if(openSection===entry)openSection=null;entry.onHide?.()}
+ }
+ // Render into a connected staging group before moving existing card nodes.
+ // These functions keep exactly the same cloud writes and listeners.
+ const staging=e('div',undefined,'p4fa-account-stage');wrap.append(staging);
+ personal(staging,accountCtx);section(ctx.role==='school'?'School details':'Personal details',ctx.role==='school'?'Representative, address and location':'Name, gender and location','profile',[...staging.children]);
+ if(ctx.role!=='admin'){
+  curriculum(staging,accountCtx);section('Academic details',targetLabel(ctx.profile.board,ctx.role==='school'?'':ctx.profile.grade),'book',[...staging.children]);
+ }
+ const clearSecurity=security(staging,accountCtx,renderExtras);
+ const securityCard=staging.querySelector('.p4fa-security-card'),infoCard=staging.querySelector('.p4fa-account-info');
+ section('Account security','Sign-in email and password','shield',[securityCard],()=>{clearSecurity();securityCard.querySelectorAll('details').forEach(d=>{d.open=false})});
+ section('Account information','Registration ID and verified mobile','id',[infoCard]);
+ if(renderSettings){
+  renderSettings(staging,accountCtx);
+  for(const c of [...staging.children]){
+   const title=c.querySelector('h3')?.textContent.trim()||'Settings';
+   const meta=title==='Preferences'?['Theme and refresh','settings']:title==='Connected services'?['Google Drive and Gemini','link']:title==='Subscription'?['Plan and access','wallet']:['','settings'];
+   section(title,meta[0],meta[1],[c]);
+  }
+ }
+ staging.remove();
  const cleanup=new MutationObserver(()=>{if(!wrap.isConnected){clearSecurity();cleanup.disconnect()}});cleanup.observe(document.body,{childList:true,subtree:true});
- if(renderSettings){const settings=e('div',undefined,'p4fa-account-settings');wrap.append(settings);renderSettings(settings,accountCtx)}
  return wrap;
 }
 const api={boards,grades,avatars,indianStates,registrationLocation,targetValid,targetLabel,canSubmit,submitRequest,buildProfilePatch,loadAdminPersonal,savePersonalDetails,passwordField,validatePassword,changePassword,requestEmailChange,syncVerifiedEmail,avatarRef,validAvatar,cleanAvatar,deviceRead,loadAvatar,saveAvatar,paint,row,card,icon,profile,openAvatarDialog};
