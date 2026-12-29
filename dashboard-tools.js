@@ -373,7 +373,7 @@ function referralPanel(parent,ctx){
  intro.style.margin='0';
  const code=el('strong','Loading…'),codeBox=el('div');
  codeBox.style.cssText='padding:12px;border:1px solid #9764dc;border-radius:12px;text-align:center;display:grid;gap:4px;overflow-wrap:anywhere';
- codeBox.append(el('small','Your referral code'),code);
+ codeBox.append(el('small','Your Referral ID'),code);
  const total=el('strong','—'),countBox=el('div');
  countBox.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid #9764dc55;border-radius:10px';
  countBox.append(el('span','Registered referrals'),total);
@@ -396,7 +396,7 @@ function referralPanel(parent,ctx){
    if(getAuth().currentUser?.uid!==ctx.uid)throw Error('Account changed');
    const res=(await httpsCallable(getFunctions(undefined,'us-central1'),'referralSummary')({})).data;
    if(!root.isConnected||getAuth().currentUser?.uid!==ctx.uid)return;
-   if(!/^P4F-[ST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(res.code))throw Error('Invalid code');
+   if(!/^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(res.code))throw Error('Invalid code');
    code.textContent=res.code;total.textContent=String(res.total);
    link=location.origin+'/?mode=register&ref='+encodeURIComponent(res.code);message='Join Physics4Fun using my referral code '+res.code+': '+link;
    for(const b of buttons)b.disabled=false;
@@ -420,7 +420,7 @@ function profilePage(parent){
  if(!user||!fs||!window.P4FAccount){parent.append(el('p','Loading profile…'));return}
  const A=window.P4FAccount,session=user,ctx={...session,fs,role:role(),onAvatar:state=>{if(user===session){avatarState=state;paintAvatar(avatarBadge,state,session)}},onProfile:p=>{if(user===session){const name=document.getElementById('accountName');if(name)name.textContent=p.name||session.account.email;paintAvatar(avatarBadge,avatarState,session)}}};
  A.profile(parent,ctx,account=>{
-  if(!ui.admin)window.P4FBulkRegistration?.showId(account,session.account,session.profile?.registrationId);
+  window.P4FBulkRegistration?.showId(account,session.account,ui.admin?undefined:session.profile?.registrationId);
   P4FMembership.mobile(account,ctx);
  }, settingsPanel);
 }
@@ -802,6 +802,12 @@ async function start(db,uid,profile,account){
     if(user!==session)return;
     if(!ui.admin)P4FMembership.begin({...session,role:role(),fs},ui.render).then(off=>{if(off){if(user===session)unsub.push(off);else off()}});
     mountAvatar(session);
+    if(!ui.admin&&(!profile.registrationId||!profile.referralId)){
+      import('https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js').then(({getFunctions,httpsCallable})=>{
+        if(user!==session)return;
+        return httpsCallable(getFunctions(undefined,'us-central1'),'registrationId')({});
+      }).then(result=>{if(user===session&&result?.data?.id){session.profile.registrationId=result.data.id;if(result.data.referralId)session.profile.referralId=result.data.referralId}}).catch(()=>{});
+    }
     const accountContext={...session,fs,role:role()};
     window.P4FAccount?.syncVerifiedEmail(accountContext).catch(()=>{});
     if(ui.admin)window.P4FAccount?.loadAdminPersonal(accountContext).then(saved=>{if(user!==session)return;Object.assign(session.profile,saved);const name=document.getElementById('accountName');if(name&&saved.name)name.textContent=saved.name;paintAvatar(avatarBadge,avatarState,session)}).catch(()=>{});

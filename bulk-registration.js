@@ -15,8 +15,16 @@ async function call(account,name,data={}){
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=e('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function showId(parent,account,known){
  const line=e('div',undefined,'p4f-registration-id'),label=e('span','Registration ID'),value=e('strong',known||'Not yet loaded'),copy=button('Copy',async()=>{try{await navigator.clipboard.writeText(value.textContent);copy.textContent='Copied'}catch{copy.textContent='Select ID to copy'}});
- copy.disabled=!known;line.append(label,value,copy);parent.append(line);
- if(!known&&account)call(account,'registrationId').then(({id})=>{if(id){value.textContent=id;copy.disabled=false}else value.textContent='Not available'}).catch(()=>{value.textContent='Not available yet'});
+ copy.disabled=!known;value.setAttribute('role','status');line.append(label,value,copy);parent.append(line);
+ if(!known&&account){
+  const retry=button('Retry',load);retry.hidden=true;line.append(retry);
+  async function load(){
+   retry.hidden=true;copy.disabled=true;value.textContent='Loading…';
+   try{const {id}=await call(account,'registrationId');if(!id)throw Error('Missing registration ID');value.textContent=id;copy.disabled=false}
+   catch{value.textContent='Temporarily unavailable';retry.hidden=false}
+  }
+  load();
+ }
 }
 function render(parent,account,actor,initialRole){
  const allowed=core.roles(actor);if(!allowed.length||!account){parent.append(e('p','Only authorized staff can register accounts.'));return}

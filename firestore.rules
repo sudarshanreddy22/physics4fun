@@ -19,6 +19,7 @@ function verifiedProfileEmailUpdate(){
 }
 // Registration IDs and import quotas are reserved by Firebase Admin only.
 match /registrationIds/{id} { allow read, write: if false; }
+match /adminIdentities/{uid} { allow read, write: if false; }
 match /bulkRegistrationUsage/{id} { allow read, write: if false; }
 match /schools/{uid} {
  allow update: if request.auth != null && request.auth.uid == uid
@@ -86,13 +87,14 @@ match /subscriptions/{uid} {
 }
 function validReferralAtRegistration(d,uid){
  return !('referralCodeUsed' in d) || (request.auth.token.get('admin',false) != true && d.referralCodeUsed is string
- && d.referralCodeUsed.matches('^P4F-[ST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$')
+ && d.referralCodeUsed.matches('^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$')
  && validReferralOwner(d.referralCodeUsed,uid));
 }
 function validReferralOwner(code,uid){
  let index = get(/databases/$(database)/documents/registrationIds/$(code)).data;
  let owner = get(/databases/$(database)/documents/users/$(index.owner)).data;
- return index.collection == 'users' && index.owner != uid && owner.registrationId == code
+ return index.collection == 'users' && index.owner != uid
+ && (code.matches('^P4F-R-.*$') ? (index.kind == 'referral' && owner.referralId == code) : owner.registrationId == code)
  && owner.role in ['student','teacher'] && owner.status == 'active';
 }
 match /users/{uid}{

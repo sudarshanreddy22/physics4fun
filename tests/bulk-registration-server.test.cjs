@@ -24,7 +24,7 @@ test('server allows only authorized staff; creates unique IDs and own teacher ro
  let result=await server.bulkRegister(req('t1','student',[stu('a@school.in'),stu('b@school.in')]));
  assert.equal(result.results.length,2);assert.match(result.results[0].id,/^P4F-S-(?:[A-F0-9]{4}-){2}[A-F0-9]{4}$/);assert.notEqual(result.results[0].id,result.results[1].id);
  const a=accounts.get('a@school.in');assert.ok(a.password.length>30);assert.equal(a.emailVerified,false);
- assert.equal(data.get('users/'+a.uid).registrationId,result.results[0].id);assert.ok(data.has('teachingAssignments/t1/students/'+a.uid));
+ assert.equal(data.get('users/'+a.uid).registrationId,result.results[0].id);const referralId=data.get('users/'+a.uid).referralId;assert.match(referralId,/^P4F-R-(?:[A-F0-9]{4}-){2}[A-F0-9]{4}$/);assert.equal(data.get('registrationIds/'+referralId).owner,a.uid);assert.ok(data.has('teachingAssignments/t1/students/'+a.uid));
  result=await server.bulkRegister(req('t1','student',[stu('a@school.in')]));assert.equal(result.results[0].status,'duplicate');
  result=await server.bulkRegister(req('s1','teacher',[{name:'Teacher',email:'teacher@school.in'}]));assert.equal(result.results[0].accountStatus,'pending');assert.equal(data.get('users/'+accounts.get('teacher@school.in').uid).schoolId,'s1');
  result=await server.bulkRegister(req('admin','teacher',[{name:'Teacher2',email:'staff@school.in'}]));assert.equal(result.results[0].accountStatus,'active');
@@ -33,4 +33,22 @@ test('ID backfill is stable, school prefix correct, and failure compensates new 
  data.set('schools/legacy',{status:'active'});const first=await server.registrationId({auth:{uid:'legacy'}});const second=await server.registrationId({auth:{uid:'legacy'}});
  assert.match(first.id,/^P4F-SC-/);assert.equal(first.id,second.id);
  failWrites=true;const result=await server.bulkRegister(req('t1','student',[stu('failed@school.in')]));failWrites=false;assert.equal(result.results[0].status,'failed');assert.equal(accounts.has('failed@school.in'),false);
+});
+
+test('legacy student, school and claim-only admin receive permanent distinct identifiers',async()=>{
+ data.set('users/legacyStudent',{role:'student',status:'active',registrationId:'P4F-S-1111-2222-3333'});
+ const req={auth:{uid:'legacyStudent',token:{}}};
+ const first=await server.registrationId(req),second=await server.registrationId(req);
+ assert.equal(first.id,'P4F-S-1111-2222-3333');
+ assert.match(first.referralId,/^P4F-R-/);assert.deepEqual(first,second);
+ assert.equal(data.get('registrationIds/'+first.referralId).owner,'legacyStudent');
+ assert.equal(data.get('registrationIds/'+first.referralId).kind,'referral');
+ const school=await server.registrationId({auth:{uid:'legacy',token:{}}});
+ assert.equal(school.referralId,undefined);
+ const adminReq={auth:{uid:'claimOnlyAdmin',token:{admin:true}}};
+ const admin=await server.registrationId(adminReq);
+ assert.match(admin.id,/^P4F-AD-/);assert.deepEqual(admin,await server.registrationId(adminReq));
+ assert.equal(admin.referralId,undefined);
+ assert.equal(data.get('adminIdentities/claimOnlyAdmin').registrationId,admin.id);
+ await assert.rejects(server.registrationId({auth:{uid:'claimOnlyAdmin',token:{}}}),e=>e.code==='not-found');
 });

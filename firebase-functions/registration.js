@@ -6,21 +6,26 @@ const {getAuth}=require('firebase-admin/auth');
 const {getFirestore,FieldValue}=require('firebase-admin/firestore');
 const core=require('./bulk-registration-core');
 const opts={region:'us-central1',timeoutSeconds:120,maxInstances:4};
-const {code,validRole,assignId}=require('./registration-id');
+const {code,validRole,assignId,referralCode,referralRole,assignReferralId,assignAdminId}=require('./registration-id');
 // Existing accounts obtain a permanent ID on opening Profile; new accounts also get one on creation.
 exports.registrationId=onCall(opts,async req=>{
  const uid=req.auth?.uid;if(!uid)throw new HttpsError('unauthenticated','Sign in first.');
  const db=getFirestore(),user=db.collection('users').doc(uid),school=db.collection('schools').doc(uid);
+ // Admin claims can exist without a users profile. Maintain a private ID record
+ // for those accounts; preserve an existing member ID if one already exists.
+ if(req.auth.token?.admin===true)return {id:await assignAdminId(db,uid)};
  const [u,s]=await Promise.all([user.get(),school.get()]);
- const doc=u.exists&&validRole(u.data().role)?u:s.exists?s:null;
+ const doc=u.exists&&validRole(u.data().role)&&u.data().role!=='admin'?u:s.exists?s:null;
  if(!doc)throw new HttpsError('not-found','No registered member profile.');
  if(!['active','pending'].includes(doc.data().status))throw new HttpsError('permission-denied','Account unavailable.');
- return {id:await assignId(db,doc.ref,doc===s?'school':doc.data().role)};
+ const role=doc===s?'school':doc.data().role;
+ const id=await assignId(db,doc.ref,role);
+ return {id,...(referralRole(role)?{referralId:await assignReferralId(db,doc.ref,role)}:{})};
 });
-exports.userRegistrationId=onDocumentCreated({region:'us-central1',document:'users/{uid}'},async event=>{
- const snap=event.data;if(snap)await assignId(getFirestore(),snap.ref,snap.data().role);
+exports.userRegistrationId=onDocumentCreated({region:'us-central1',document:'users/{uid}',retry:true},async event=>{
+ const snap=event.data;if(!snap)return;const db=getFirestore(),role=snap.data().role;await assignId(db,snap.ref,role);if(referralRole(role))await assignReferralId(db,snap.ref,role);
 });
-exports.schoolRegistrationId=onDocumentCreated({region:'us-central1',document:'schools/{uid}'},async event=>{
+exports.schoolRegistrationId=onDocumentCreated({region:'us-central1',document:'schools/{uid}',retry:true},async event=>{
  if(event.data)await assignId(getFirestore(),event.data.ref,'school');
 });
 async function verifiedActor(req){
@@ -49,13 +54,14 @@ async function provision(db,auth,actor,kind,row){
  try{
   let id;
   for(let i=0;i<5;i++){
-   const candidate=code(kind),index=db.collection('registrationIds').doc(candidate);
+   const candidate=code(kind),referralId=referralCode(),index=db.collection('registrationIds').doc(candidate),referralIndex=db.collection('registrationIds').doc(referralId);
    id=await db.runTransaction(async tx=>{
-    const [exists,reserved]=await Promise.all([tx.get(ref),tx.get(index)]);
+    const [exists,reserved,referralReserved]=await Promise.all([tx.get(ref),tx.get(index),tx.get(referralIndex)]);
     if(exists.exists)throw Error('Profile already exists');
-    if(reserved.exists)return null;
+    if(reserved.exists||referralReserved.exists)return null;
     tx.create(index,{owner:account.uid,collection:'users',createdAt:FieldValue.serverTimestamp()});
-    tx.create(ref,{...row,role:kind,status,registrationId:candidate,registeredBy:auth.uid,registrationSource:'bulk',...(actor==='school'?{schoolId:auth.uid}:{}),createdAt:FieldValue.serverTimestamp()});
+    tx.create(referralIndex,{owner:account.uid,collection:'users',kind:'referral',createdAt:FieldValue.serverTimestamp()});
+    tx.create(ref,{...row,role:kind,status,registrationId:candidate,referralId,registeredBy:auth.uid,registrationSource:'bulk',...(actor==='school'?{schoolId:auth.uid}:{}),createdAt:FieldValue.serverTimestamp()});
     if(actor==='teacher')tx.create(db.collection('teachingAssignments').doc(auth.uid).collection('students').doc(account.uid),{name:row.name,board:row.board,grade:row.grade,assignedAt:FieldValue.serverTimestamp()});
     return candidate;
    });if(id)break;
