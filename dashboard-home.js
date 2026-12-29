@@ -81,8 +81,23 @@ function sharedVioletPalette(){
  svg.innerHTML='<defs><filter id="p4fSharedVioletArt" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 .2126 .7152 .0722 0 0 0 0 0 1 0"/><feComponentTransfer><feFuncR type="linear" slope=".68" intercept=".32"/><feFuncG type="linear" slope="1" intercept="0"/><feFuncB type="linear" slope=".18" intercept=".82"/></feComponentTransfer></filter></defs>';document.documentElement.append(svg);
 }
 const sectionArtwork=new Map();
-const canonicalIconName=name=>({ 'learning resources':'learn','my progress':'progress','my activity':'activity','users':'user management'}[String(name).trim().toLowerCase()]||String(name).trim().toLowerCase());
+const canonicalIconName=name=>{const key=String(name).trim().toLowerCase().replace(/\s*\(\d+\)\s*$/,'');return ({'learning resources':'learn','my progress':'progress','my activity':'activity','users':'user management'}[key]||key)};
 const customPaths={
+ 'referrals':'M8 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M2 18v-3q0-5 6-5t6 5v3z M16 4h6v6 M15 11l7-7 M18 15v6 M15 18h6',
+ 'refer & earn':'M8 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6 M2 18v-3q0-5 6-5t6 5v3z M16 4h6v6 M15 11l7-7 M18 15v6 M15 18h6',
+ 'examples':'M4 3h16v18H4z M7 8h4 M9 6v4 M14 7l4 3 M14 10l4-3 M7 15h5 M7 18h9',
+ 'objective questions':'M4 3h16v18H4z M7 7a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0 M12 7h5 M7 12a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0 M12 12h5 M7 17h10',
+ 'descriptive questions':'M4 3h16v18H4z M7 7h10 M7 11h10 M7 15h8 M7 18h5 M16 17l4-4',
+ 'flash cards':'M6 2h15v14H6z M3 6h15v15H3z M10 8l-4 6h4l-1 5 5-7h-4z',
+ 'previous year questions':'M3 5h18v16H3z M7 3v4 M17 3v4 M3 10h18 M12 12v4l3 2 M8 13a6 6 0 0 0 10 5',
+ 'glossary':'M4 3h16v18H4z M7 13l3-7 3 7 M8 11h4 M15 7h2 M15 10h2 M7 17h10',
+ 'formulae':'M4 3h16v18H4z M7 8h6l-3 4 3 4H7 M15 10h3 M15 14h3',
+ 'formula sheet':'M4 3h16v18H4z M7 8h6l-3 4 3 4H7 M15 10h3 M15 14h3',
+ 'chapter runthrough':'M3 4h18v15H3z M10 8l6 4-6 4z M8 22h8',
+ 'retry':'M20 8a8 8 0 1 0 1 8M20 3v5h-5',
+ 'retry loading':'M20 8a8 8 0 1 0 1 8M20 3v5h-5',
+ 'sign out':'M9 4H4v16h5 M14 8l4 4-4 4 M8 12h12',
+
  'maths4physics':'M3 5q5-2 9 1 4-3 9-1v14q-5-2-9 1-4-3-9-1z M12 6v14 M5 15l3-6 3 6z M15 10h4 M16 10v5 M18 10v5',
  'ai creations':'M4 5h7l2 3h7v12H4z M9 13h6 M9 16h5 M17 2l1 3 3 1-3 1-1 3-1-3-3-1 3-1z',
  'ai teaching tools':'M3 8h18v12H3z M8 8V5h8v3 M3 13h18 M10 13v3h4v-3 M20 2v4 M18 4h4',
@@ -103,18 +118,18 @@ const customPaths={
  'smart board':'M3 4h18v13H3z M7 21h10 M12 17v4 M7 13l3-4 3 3 4-5'
 };
 function drawSectionIcon(target,label,template){
- const key=canonicalIconName(label),markup=template||sectionArtwork.get(key)||originalStyleArt(label);
+ const key=canonicalIconName(label),markup=template||sectionArtwork.get(key)||originalStyleArt(key);
  if(markup){sectionArtwork.set(key,markup);target.innerHTML=markup.replaceAll('p4f','homeIcon'+(++serial)+'_');}
- else if(window.P4FUI){target.replaceChildren(window.P4FUI.icon(label,customPaths[key]||sectionIcon(label)?.path));}
- else target.replaceChildren(sectionSvg(customPaths[key]||sectionIcon(label)?.path||'M4 4h16v16H4z'));
+ else if(window.P4FUI){target.replaceChildren(window.P4FUI.icon(label,customPaths[key]||sectionIcon(key)?.path));}
+ else target.replaceChildren(sectionSvg(customPaths[key]||sectionIcon(key)?.path||'M4 4h16v16H4z'));
 }
-function button(label, icon, action) {
+function button(label, icon, action, staticTab=false) {
   sharedVioletPalette();
   const el = document.createElement('button');
   el.type = 'button';
   const image = document.createElement('span');
   image.setAttribute('aria-hidden','true');
-  const artwork=icon==='✦'?'<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="p4fSpark" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#7134c6"/><stop offset="1" stop-color="#3b0764"/></linearGradient></defs><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" transform="translate(2 4)" fill="#3b0764"/><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" fill="url(#p4fSpark)" stroke="#ffffff" stroke-width="2"/></svg>':originalStyleArt(label)||art[icon];
+  const artwork=staticTab&&icon==='✦'?'<svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="p4fSpark" x2="1" y2="1"><stop stop-color="#ffffff"/><stop offset=".35" stop-color="#7134c6"/><stop offset="1" stop-color="#3b0764"/></linearGradient></defs><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" transform="translate(2 4)" fill="#3b0764"/><path d="M50 9Q56 43 91 50Q56 57 50 91Q43 57 9 50Q43 43 50 9Z" fill="url(#p4fSpark)" stroke="#ffffff" stroke-width="2"/></svg>':originalStyleArt(label)||(staticTab?art[icon]:null);
   drawSectionIcon(image,label,typeof artwork==='string'?artwork:null);
   const title = document.createElement('span');
   title.textContent = label;
@@ -137,7 +152,7 @@ const tabs = [
   [admin?'Manage':teacher?'Classroom':'My Space',admin?'users':teacher?'teacher':'bookmark','space']
 ];
 if(!admin&&!teacher){tabs.splice(2,1);tabs[2][0]='My Progress';bar.style.gridTemplateColumns='repeat(4,minmax(0,1fr))';}
-for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id)));
+for (const [label,icon,id] of tabs) bar.append(button(label,icon,()=>go(id),true));
 const rightDrawer=byId('workspaceNav');
 if(rightDrawer){
  for(const a of rightDrawer.querySelectorAll('nav a,.profileHeading')){

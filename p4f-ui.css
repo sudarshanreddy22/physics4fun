@@ -22,10 +22,10 @@ html.p4f-unified-ui body .p4f-auth-modal{background:white!important;color:#2e106
 html.p4f-unified-ui body .p4f-overlay{background:#30106088!important}
 html.p4f-unified-ui body svg.p4f-depth-icon{display:inline-block;vertical-align:middle;flex-shrink:0;overflow:visible;filter:drop-shadow(0 1px 1px #4c1d9533)}
 html.p4f-unified-ui body svg.p4f-ui-glyph{filter:drop-shadow(0 1px 0 #4c1d9580);overflow:visible}
-html.p4f-unified-ui body svg.p4f-ui-glyph .p4f-stroked-glyph{stroke:var(--p4f-glyph-paint)!important;stroke-linecap:round;stroke-linejoin:round}
-html.p4f-unified-ui body svg.p4f-ui-glyph .p4f-filled-glyph{fill:var(--p4f-glyph-paint)!important}
-html.p4f-unified-ui body>header svg.p4f-ui-glyph .p4f-stroked-glyph,html.p4f-unified-ui body #workspaceNav svg.p4f-ui-glyph .p4f-stroked-glyph{stroke:#fff!important}
-html.p4f-unified-ui body>header svg.p4f-ui-glyph .p4f-filled-glyph,html.p4f-unified-ui body #workspaceNav svg.p4f-ui-glyph .p4f-filled-glyph{fill:#fff!important}
+html.p4f-unified-ui body svg.p4f-ui-glyph .p4f-stroked-glyph{stroke:var(--p4f-glyph-paint,var(--p4f-glyph-normal))!important;stroke-linecap:round;stroke-linejoin:round}
+html.p4f-unified-ui body svg.p4f-ui-glyph .p4f-filled-glyph{fill:var(--p4f-glyph-paint,var(--p4f-glyph-normal))!important}
+
+
 html.p4f-unified-ui body #roleHome .p4f-next-icon{background:transparent!important;box-shadow:none!important;border-radius:0!important}
 html.p4f-unified-ui body #roleHome .p4f-next-icon>svg{width:32px!important;height:32px!important}
 html.p4f-unified-ui body>header.p4f-right-shell.p4f-right-shell #p4fSectionTitle{padding-inline-start:7px!important;gap:7px!important;box-sizing:border-box}
@@ -57,8 +57,8 @@ html.p4f-unified-ui body dialog.p4f-report-v2 :is(.report-body label,.report-cho
 html.p4f-unified-ui body #workspaceNav .p4f-drawer-art{width:30px!important;height:30px!important;min-width:30px!important;background:#fff!important;border-radius:8px!important;display:grid!important;place-items:center!important;padding:3px!important;box-sizing:border-box}
 html.p4f-unified-ui body #workspaceNav .p4f-drawer-art svg{width:100%!important;height:100%!important}
 html.p4f-unified-ui body>header svg.p4f-ui-glyph{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-sizing:border-box;filter:none!important}
-html.p4f-unified-ui body>header svg.p4f-ui-glyph .p4f-stroked-glyph{stroke:currentColor!important}
-html.p4f-unified-ui body>header svg.p4f-ui-glyph .p4f-filled-glyph{fill:currentColor!important}
+
+
 html.p4f-unified-ui body #schoolTitle{display:flex;align-items:center;gap:7px;padding-inline-start:7px;min-width:0}
 html.p4f-unified-ui body #schoolTitle .p4f-header-glyph{width:25px;height:25px;background:transparent;color:#fff;flex:0 0 25px;box-sizing:border-box}
 html.p4f-unified-ui body #roleHome .m4-icon.m4-depth-icon{background:transparent!important;box-shadow:none!important}
@@ -116,3 +116,24 @@ html.p4f-unified-ui body #roleHome .p4f-ai-catalog .p4f-ai-card:active{transform
  #roleHome .p4f-ai-catalog .p4f-ai-info small{font-size:10.5px!important}
 }
 @media(prefers-reduced-motion:reduce){#roleHome .p4f-ai-catalog .p4f-ai-card{transition:none!important;transform:none!important}}
+
+/* Bottom-navigation material across subsection artwork and legacy controls.
+   Layout sizes and touch targets stay where each component defines them. */
+html.p4f-unified-ui body svg.p4f-filled-art{
+ filter:drop-shadow(.65px 1.1px 0 #4c1d9580) drop-shadow(0 1px 1px #7c3aed35);
+}
+html.p4f-unified-ui body svg.p4f-ui-glyph{
+ filter:drop-shadow(.35px .7px 0 #4c1d958a) drop-shadow(0 .6px 0 #ede0ff8a)!important;
+ overflow:visible;
+}
+html.p4f-unified-ui body :is(header,.p4f-menu-logout) svg.p4f-ui-glyph,
+html.p4f-unified-ui body svg.p4f-ui-glyph.p4f-light-glyph{
+ --p4f-glyph-paint:var(--p4f-glyph-light);
+}
+html.p4f-unified-ui body svg.p4f-header-glyph{
+ display:block;overflow:visible;flex-shrink:0;
+ filter:drop-shadow(0 1px .4px #30115f80)!important;
+}
+html.p4f-unified-ui body #workspaceNav .p4f-drawer-art svg{
+ filter:drop-shadow(0 1px .75px #30115f66);
+}

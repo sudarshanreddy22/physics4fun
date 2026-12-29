@@ -123,7 +123,7 @@ test('compact profile and drawer rules avoid old tiled heights, keep camera visi
  const r=selector=>{const pos=css.indexOf(selector+'{');assert.ok(pos>=0,selector);return css.slice(pos,css.indexOf('}',pos))};
  assert.match(r('html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-list'),/gap:0!important/);
  assert.match(r('html body #p4faAccountPage.p4fa-account-v2 button.p4fa-section-toggle'),/min-height:52px!important/);
- assert.match(r('html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture svg path'),/stroke:#5b24ad!important/);
+ assert.match(r('html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture svg:not(.p4f-ui-glyph) path'),/stroke:#5b24ad!important/);
  assert.match(r('html body #workspaceNav#workspaceNav.p4fa-menu-v3 #accountMenu .p4f-menu-identity'),/grid-template-columns:51px minmax\(0,1fr\)!important/);
  assert.match(r('html body #workspaceNav#workspaceNav.p4fa-menu-v3 #p4fDrawerClose'),/z-index:20!important/);
  assert.match(r('html body #workspaceNav#workspaceNav.p4fa-menu-v3 #p4fLibraryMenu:has(#profile-p4fBoardSelect):has(#profile-p4fClassSelect)'),/grid-template-columns:minmax\(0,1.55fr\) minmax\(0,1fr\)!important/);
@@ -131,5 +131,5 @@ test('compact profile and drawer rules avoid old tiled heights, keep camera visi
  assert.match(read('workspace-learning.js'),/sel\.onchange=\(\)=>\{source\.value=sel\.value;source\.dispatchEvent/);
  assert.match(read('dashboard-tools.js'),/person\.append\(roleText\)/);
  assert.match(read('school.html'),/p4fa-school-drawer-v3/);
- for(const f of ['admin.html','teacher.html','student.html','school.html'])assert.match(read(f),/account-profile\.css\?v=20261229\.account7/);
+ for(const f of ['admin.html','teacher.html','student.html','school.html'])assert.match(read(f),/account-profile\.css\?v=20261229\.depth1/);
 });
