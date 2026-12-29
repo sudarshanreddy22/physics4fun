@@ -31,5 +31,5 @@ test('signup and dashboard paths enforce role, code validation, and create-only 
  assert.match(tools,/if\(!ui.admin&&!ui.teacher&&user\?\.profile\?\.status==='active'\)tool\('Referrals'/);
  assert.match(rules,/validReferralAtRegistration\(request\.resource\.data,uid\)/);
  assert.match(rules,/index\.owner != uid/);assert.match(rules,/index\.kind == 'referral' && owner\.referralId == code/);assert.match(rules,/owner\.registrationId == code/);
- assert.equal((rules.match(/'referralCodeUsed'/g)||[]).length,2);
+ assert.match(rules,/existsAfter\(\/databases\/\$\(database\)\/documents\/referralClaims/);
 });

@@ -20,7 +20,7 @@ function showId(parent,account,known){
   const retry=button('Retry',load);retry.hidden=true;line.append(retry);
   async function load(){
    retry.hidden=true;copy.disabled=true;value.textContent='Loading…';
-   try{const {id}=await call(account,'registrationId');if(!id)throw Error('Missing registration ID');value.textContent=id;copy.disabled=false}
+   try{const {id}=await window.P4FIds.own(account);if(!id)throw Error('Missing registration ID');value.textContent=id;copy.disabled=false}
    catch{value.textContent='Temporarily unavailable';retry.hidden=false}
   }
   load();

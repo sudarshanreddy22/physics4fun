@@ -17,11 +17,102 @@ function verifiedProfileEmailUpdate(){
  && request.resource.data.email is string && request.resource.data.email.size() <= 254
  && request.auth.token.email_verified == true && request.resource.data.email == request.auth.token.email;
 }
-// Registration IDs and import quotas are reserved by Firebase Admin only.
-match /registrationIds/{id} { allow read, write: if false; }
-match /adminIdentities/{uid} { allow read, write: if false; }
+// Immutable, mutually bound ID reservations; compatible with Firestore Spark.
+function idAdmin(){return request.auth != null && request.auth.token.get('admin',false) == true;}
+function idActor(uid){return request.auth != null && (request.auth.uid == uid || idAdmin());}
+function regCodeFor(id,role){
+ return id is string && ((role == 'student' && id.matches('^P4F-S-([0-9A-F]{4}-){2}[0-9A-F]{4}$'))
+ || (role == 'teacher' && id.matches('^P4F-T-([0-9A-F]{4}-){2}[0-9A-F]{4}$'))
+ || (role == 'school' && id.matches('^P4F-SC-([0-9A-F]{4}-){2}[0-9A-F]{4}$'))
+ || (role == 'admin' && id.matches('^P4F-AD-([0-9A-F]{4}-){2}[0-9A-F]{4}$')));
+}
+function newReferralCode(id){return id is string && id.matches('^P4F-R-([0-9A-F]{4}-){2}[0-9A-F]{4}$');}
+function idScopeRole(scope,p){return scope == 'schools' ? 'school' : scope == 'adminIdentities' ? 'admin' : p.role;}
+function idIndexMatches(id,scope,uid,kind){
+ let d = getAfter(/databases/$(database)/documents/registrationIds/$(id)).data;
+ return d.owner == uid && d.collection == scope && d.kind == kind;
+}
+function idProfileFields(uid,scope){
+ let old = resource.data;
+ let next = request.resource.data;
+ let role = idScopeRole(scope,old);
+ let changed = next.diff(old).affectedKeys();
+ return idActor(uid) && changed.hasOnly(['registrationId','referralId'])
+ && (!changed.hasAny(['registrationId']) || (!('registrationId' in old) && regCodeFor(next.registrationId,role) && idIndexMatches(next.registrationId,scope,uid,'registration')))
+ && (!changed.hasAny(['referralId']) || (!('referralId' in old) && scope == 'users' && role in ['student','teacher'] && newReferralCode(next.referralId) && idIndexMatches(next.referralId,scope,uid,'referral')));
+}
+function indexBound(id,d){
+ let path = /databases/$(database)/documents/$(d.collection)/$(d.owner);
+ let p = getAfter(path).data;
+ let role = idScopeRole(d.collection,p);
+ return (d.kind == 'registration' && regCodeFor(id,role) && p.registrationId == id)
+ || (d.kind == 'referral' && d.collection == 'users' && role in ['student','teacher'] && newReferralCode(id) && p.referralId == id);
+}
+match /registrationIds/{id} {
+ allow read: if false;
+ allow create: if request.resource.data.keys().hasOnly(['owner','collection','kind','createdAt'])
+ && request.resource.data.keys().hasAll(['owner','collection','kind','createdAt'])
+ && request.resource.data.owner is string && request.resource.data.collection in ['users','schools','adminIdentities']
+ && request.resource.data.createdAt == request.time
+ && idActor(request.resource.data.owner)
+ && (request.resource.data.collection != 'adminIdentities' || idAdmin())
+ && indexBound(id,request.resource.data);
+ allow update, delete: if false;
+}
+match /adminIdentities/{uid} {
+ allow get: if idAdmin() && request.auth.uid == uid;
+ allow create: if idAdmin() && request.auth.uid == uid
+ && request.resource.data.keys().hasOnly(['registrationId','createdAt'])
+ && request.resource.data.createdAt == request.time
+ && regCodeFor(request.resource.data.registrationId,'admin')
+ && idIndexMatches(request.resource.data.registrationId,'adminIdentities',uid,'registration');
+ allow list, update, delete: if false;
+}
+function referralMatches(code,index,owner){
+ return index.collection == 'users' && owner.role in ['student','teacher']
+ && (newReferralCode(code) ? (index.kind == 'referral' && owner.referralId == code) : owner.registrationId == code);
+}
+function activeReferral(code){
+ let index = get(/databases/$(database)/documents/registrationIds/$(code)).data;
+ let owner = get(/databases/$(database)/documents/users/$(index.owner)).data;
+ return referralMatches(code,index,owner) && owner.status == 'active';
+}
+function referralMarkerOwner(code){
+ let index = getAfter(/databases/$(database)/documents/registrationIds/$(code)).data;
+ let owner = getAfter(/databases/$(database)/documents/users/$(index.owner)).data;
+ return idActor(index.owner) && referralMatches(code,index,owner);
+}
+match /referralPublic/{code} {
+ allow get: if activeReferral(code);
+ allow create: if request.resource.data.keys().hasOnly(['createdAt']) && request.resource.data.createdAt == request.time && referralMarkerOwner(code);
+ allow list, update, delete: if false;
+}
+function validReferralOwner(code,uid){
+ let index = get(/databases/$(database)/documents/registrationIds/$(code)).data;
+ return index.owner != uid && activeReferral(code);
+}
+function validReferralAtRegistration(d,uid){
+ return !('referralCodeUsed' in d) || (request.auth.token.get('admin',false) != true && d.referralCodeUsed is string
+ && d.referralCodeUsed.matches('^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$')
+ && validReferralOwner(d.referralCodeUsed,uid)
+ && existsAfter(/databases/$(database)/documents/referralClaims/$(d.referralCodeUsed)/entries/$(uid)));
+}
+function ownReferral(code){
+ let index = get(/databases/$(database)/documents/registrationIds/$(code)).data;
+ return request.auth != null && request.auth.uid == index.owner && activeReferral(code);
+}
+match /referralClaims/{code}/entries/{uid} {
+ allow read: if idAdmin() || ownReferral(code);
+ allow create: if request.auth != null && request.auth.uid == uid
+ && request.resource.data.keys().hasOnly(['createdAt']) && request.resource.data.createdAt == request.time
+ && !exists(/databases/$(database)/documents/users/$(uid))
+ && getAfter(/databases/$(database)/documents/users/$(uid)).data.referralCodeUsed == code
+ && validReferralOwner(code,uid);
+ allow update, delete: if false;
+}
 match /bulkRegistrationUsage/{id} { allow read, write: if false; }
 match /schools/{uid} {
+ allow update: if idProfileFields(uid,'schools');
  allow update: if request.auth != null && request.auth.uid == uid
  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mobile'])
  && request.resource.data.mobile.matches('^[6-9][0-9]{9}$')
@@ -85,19 +176,8 @@ match /subscriptions/{uid} {
  && exists(/databases/$(database)/documents/schools/$(uid)) && get(/databases/$(database)/documents/schools/$(uid)).data.status == 'active'));
  allow update, delete: if false;
 }
-function validReferralAtRegistration(d,uid){
- return !('referralCodeUsed' in d) || (request.auth.token.get('admin',false) != true && d.referralCodeUsed is string
- && d.referralCodeUsed.matches('^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$')
- && validReferralOwner(d.referralCodeUsed,uid));
-}
-function validReferralOwner(code,uid){
- let index = get(/databases/$(database)/documents/registrationIds/$(code)).data;
- let owner = get(/databases/$(database)/documents/users/$(index.owner)).data;
- return index.collection == 'users' && index.owner != uid
- && (code.matches('^P4F-R-.*$') ? (index.kind == 'referral' && owner.referralId == code) : owner.registrationId == code)
- && owner.role in ['student','teacher'] && owner.status == 'active';
-}
 match /users/{uid}{
+ allow update: if idProfileFields(uid,'users');
  allow update: if request.auth != null && request.auth.uid == uid
  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mobile'])
  && request.resource.data.mobile.matches('^[6-9][0-9]{9}$')

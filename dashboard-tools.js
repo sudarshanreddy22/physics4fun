@@ -392,9 +392,9 @@ function referralPanel(parent,ctx){
  async function load(){
   if(pending)return;pending=true;refresh.disabled=true;feedback.textContent='Loading referral details…';
   try{
-   const [{getFunctions,httpsCallable},{getAuth}]=await Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')]);
+   const {getAuth}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
    if(getAuth().currentUser?.uid!==ctx.uid)throw Error('Account changed');
-   const res=(await httpsCallable(getFunctions(undefined,'us-central1'),'referralSummary')({})).data;
+   const res=await window.P4FIds.summary(ctx.account);
    if(!root.isConnected||getAuth().currentUser?.uid!==ctx.uid)return;
    if(!/^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(res.code))throw Error('Invalid code');
    code.textContent=res.code;total.textContent=String(res.total);
@@ -412,6 +412,12 @@ function settingsPanel(layout,ctx){
  prefs.append(themeRow,A.row('Refresh dashboard','Reload profile and cloud data','sync',()=>location.reload()));
  if(staff()){const services=A.card(layout,'Connected services'),h=serviceHost();services.classList.add('p4fa-services-card');services.append(h);h.hidden=false;if(!ensureStudio())h.textContent='Connected services are loading…';else for(const n of [...h.childNodes])if(n.nodeType===3)n.remove()}
  if(!ui.admin)P4FMembership.details(layout,ctx);
+ if(ui.admin){
+  const ids=A.card(layout,'Registration IDs'),status=el('small','Assign missing identifiers to existing user and school profiles. Existing IDs stay unchanged.');
+  const run=action('Assign missing IDs',async()=>{run.disabled=true;try{const result=await window.P4FIds.backfill(ctx.account,x=>{status.textContent=x.updated+' allocated · '+x.failed+' failed'});status.textContent=result.updated+' allocated · '+result.failed+' failed';}catch{status.textContent='Unable to complete. Retry after Firebase rules are published.'}finally{run.disabled=false;}});
+  ids.append(run,status);
+ }
+
  if(['student','teacher'].includes(ctx.role)&&ctx.profile?.status==='active')referralPanel(A.card(layout,'Referrals'),ctx);
 }
 function settingsPage(parent){profilePage(parent)}
@@ -803,10 +809,7 @@ async function start(db,uid,profile,account){
     if(!ui.admin)P4FMembership.begin({...session,role:role(),fs},ui.render).then(off=>{if(off){if(user===session)unsub.push(off);else off()}});
     mountAvatar(session);
     if(!ui.admin&&(!profile.registrationId||!profile.referralId)){
-      import('https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js').then(({getFunctions,httpsCallable})=>{
-        if(user!==session)return;
-        return httpsCallable(getFunctions(undefined,'us-central1'),'registrationId')({});
-      }).then(result=>{if(user===session&&result?.data?.id){session.profile.registrationId=result.data.id;if(result.data.referralId)session.profile.referralId=result.data.referralId}}).catch(()=>{});
+      window.P4FIds?.own(session.account).then(result=>{if(user===session&&result?.id){session.profile.registrationId=result.id;if(result.referralId)session.profile.referralId=result.referralId}}).catch(()=>{});
     }
     const accountContext={...session,fs,role:role()};
     window.P4FAccount?.syncVerifiedEmail(accountContext).catch(()=>{});

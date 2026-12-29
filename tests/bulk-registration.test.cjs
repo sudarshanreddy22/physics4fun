@@ -28,7 +28,7 @@ test('roles and CSV formula escaping',()=>{
 test('registration UI wired into every relevant dashboard and secure rules',()=>{
  for(const file of ['admin.html','teacher.html','student.html','school.html'])assert.match(fs.readFileSync(path.join(__dirname,'..',file),'utf8'),/bulk-registration\.js/);
  const rules=fs.readFileSync(path.join(__dirname,'../firestore.rules'),'utf8');
- assert.match(rules,/match \/registrationIds\/\{id\} \{ allow read, write: if false; \}/);
+ assert.match(rules,/match \/registrationIds\/\{id\} \{\s*allow read: if false;[\s\S]*?allow update, delete: if false;/);
  assert.match(rules,/match \/bulkRegistrationUsage\/\{id\} \{ allow read, write: if false; \}/);
  assert.match(fs.readFileSync(path.join(__dirname,'../dashboard-home.js'),'utf8'),/Bulk Registration/);
 });
