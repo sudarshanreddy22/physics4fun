@@ -163,6 +163,9 @@ const PYQ_GRADES = ['cbse-g10', 'cbse-g12', 'ap-g10', 'ap-inter-1', 'ap-inter-2'
 const NON_IIT_SECTION_BTN_IDS = ['btn-notes','btn-pyq','btn-desc','btn-objective','btn-runthrough','btn-ppt','btn-flash','btn-sim','btn-games','btn-mind','btn-gloss'];
 const IIT_SECTION_BTN_IDS = ['btn-iit-notes','btn-iit-ppt','btn-iit-playlearn','btn-iit-compexams','btn-iit-examples','btn-iit-formulas','btn-iit-worksheets','btn-iit-practice'];
 
+// Use the established practice-test renderer for the CBSE Grade 6 Chapter 5 resource only.
+function hasCbseGrade6MotionMock() { return CUR.grade === 'cbse-g6' && CUR.slug === 'ch2'; }
+
 function updateSectionVisibility() {
   const downloadsBtn = document.getElementById('downloadsBtn');
   if (downloadsBtn) downloadsBtn.style.display = isIITFoundation() ? 'none' : 'flex';
@@ -181,6 +184,8 @@ function updateSectionVisibility() {
 
   if (globalToggle) globalToggle.style.display = 'none';
   IIT_SECTION_BTN_IDS.forEach(id => { const b = document.getElementById(id); if (b) b.style.display = 'none'; });
+  const cbsePracticeBtn = document.getElementById('btn-iit-practice');
+  if (cbsePracticeBtn && hasCbseGrade6MotionMock()) cbsePracticeBtn.style.display = 'flex';
 
   const mcqBtn = document.getElementById('btn-objective');
   const pyqBtn = document.getElementById('btn-pyq');
@@ -488,7 +493,7 @@ async function loadNotes() {
   const [board, gradeNum] = parseGradeId(CUR.grade);
   if (!CUR.slug) { renderComingSoon(wrap,'📖','Notes','Notes for this chapter are being prepared. Check back soon!'); return; }
   wrap.innerHTML = spinnerHTML('📖','Loading notes…');
-  const url='boards/'+board+'/grade'+gradeNum+'/'+CUR.slug+'/notes.js';
+  const url='boards/'+board+'/grade'+gradeNum+'/'+CUR.slug+'/notes.js'+(hasCbseGrade6MotionMock()?'?v=20261229.length-motion.1':'');
   if(lastNotes?.url!==url){
     window.chapterNotes=undefined;
     const pending=new Promise(resolve=>{
@@ -2864,7 +2869,7 @@ async function loadMock() {
   document.querySelectorAll('[data-mock]').forEach(s=>s.remove());
   await new Promise(res => {
     const s = document.createElement('script');
-    s.dataset.mock = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/mocktest.js?v=20261217-1`;
+    s.dataset.mock = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/mocktest.js?v=${hasCbseGrade6MotionMock()?'20261229.length-motion.1':'20261217-1'}`;
     s.onload = () => res(true); s.onerror = () => { console.warn('Unable to load chapter resource:', s.src); s.remove(); res(false); }; document.head.appendChild(s);
   });
   window.mockTestData

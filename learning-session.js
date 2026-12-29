@@ -55,6 +55,7 @@
     if(b==='iit-foundation')return {...result,examples:path+'examples.js',formulas:path+'formulas.js',
       worksheets:base+(g==='8'&&x.slug==='motion-in-a-starlight-line'?'ch3':x.slug)+'/others.js',
       practice:path+'mocktest.js'};
+    if(b==='cbse'&&String(g)==='6'&&x.slug==='ch2')result.practice=path+'mocktest.js';
     return {...result,desc:path+'descriptive.js',objective:path+'objective.js',sim:path+'simulation.js',flash:path+'flashcards.js',games:path+'games.js',mind:path+'mindmap.js',gloss:path+'glossary.js',pyq:path+'pyqs.js'};
   }
   window.p4fSession={current,resume,chapters,files};
