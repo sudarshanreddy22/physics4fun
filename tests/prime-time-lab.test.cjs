@@ -11,16 +11,22 @@ vm.runInNewContext(fs.readFileSync(path.join(dir,'others.js'),'utf8'),ctx);
 const questions=ctx.window.iitOthersData.worksheets[0].questions;
 const q=n=>questions[n-1];
 
-test('all 87 Prime Time questions have a worked explanation and a supported interactive model',()=>{
+const selectedSimulations=[5,16,17,19,24,26,27,28,29,31,34,35,36,37,39,40,42,44,46,47,49,51,59,63,64,68,69,75,76,77,78,79,80,81,82,83,84,85,86,87];
+test('all 87 questions have stepwise explanations; only selected visual questions have simulations',()=>{
   assert.equal(questions.length,87);
+  assert.deepEqual(Array.from(questions.filter(x=>x.primeLab),x=>x.no),selectedSimulations);
   for(const question of questions){
     assert.match(question.explanation,/class="prime-time-title"/);
     assert.match(question.explanation,/<ol class="prime-time-steps">/);
     assert.ok((question.explanation.match(/<li>/g)||[]).length>=2,question.no);
-    assert.ok(lab.types.includes(question.primeLab.type),question.no);
-    assert.ok(question.primeLab.prompt,question.no);
-    assert.match(lab.markup(question),/data-prime-lab="/);
-    assert.ok(!lab.markup(question).includes('<iframe'),question.no);
+    assert.equal((question.explanation.match(/<li>/g)||[]).length,(question.explanation.match(/<\/li>/g)||[]).length,question.no);
+    assert.doesNotMatch(question.explanation,/[\u0000-\u001f]/);
+    if(question.primeLab){
+      assert.ok(lab.types.includes(question.primeLab.type),question.no);
+      assert.ok(question.primeLab.prompt,question.no);
+      assert.match(lab.markup(question),/data-prime-lab="/);
+      assert.ok(!lab.markup(question).includes('<iframe'),question.no);
+    }else assert.equal(lab.markup(question),'',question.no);
   }
   assert.equal(lab.markup({question:'Another chapter'}),'');
 });
@@ -35,24 +41,54 @@ test('LCM and HCF selection is explained only when needed, including mixed probl
   assert.match(q(84).explanation,/Why common factors\?/);
   assert.equal(q(33).method,undefined);
 });
-test('common multiple and factor models use the exact worksheet values',()=>{
-  const lcms={14:6,27:60,29:72,30:24,34:12,36:200,39:45,42:432,43:63,45:24,47:42,48:24,55:144,58:60,67:360,73:60,86:12};
-  const hcfs={10:1,19:14,26:12,28:18,31:14,35:6,37:16,40:15,46:21,49:30,64:41,87:6};
-  for(const [n,expected] of Object.entries(lcms))assert.equal(lab.commonMultiple(q(n).primeLab.nums),expected,n);
-  for(const [n,expected] of Object.entries(hcfs))assert.equal(lab.commonFactor(q(n).primeLab.nums),expected,n);
-  const targets={30:24,43:63,45:25,48:984,55:137,58:59,67:9723,73:1022};
-  for(const [n,target] of Object.entries(targets)){
-    const model=q(n).primeLab;
-    assert.ok(lab.checkMultiple(target,model.nums,model.offset).every(c=>c.remainder===0),n);
+test('LCM and HCF arithmetic uses the actual worksheet values, with or without simulations',()=>{
+  const lcms={14:[[2,3],6],27:[[12,15,20],60],29:[[18,24],72],30:[[8,12],24],34:[[4,6],12],36:[[25,40],200],39:[[9,15],45],41:[[5,10],10],42:[[48,72,108],432],43:[[7,9],63],45:[[6,8],24],47:[[14,21],42],48:[[6,8,12],24],55:[[12,16,18,24],144],58:[[3,4,5],60],67:[[5,6,8,9],360],73:[[4,6,10,15],60],86:[[4,6],12]};
+  const hcfs={10:[[8,9],1],19:[[28,70],14],26:[[36,48],12],28:[[72,90],18],31:[[42,56,70],14],35:[[18,12],6],37:[[64,80],16],40:[[45,60],15],46:[[84,105],21],49:[[120,150],30],64:[[1517,902],41],87:[[24,18],6]};
+  for(const [n,[nums,expected]] of Object.entries(lcms)){
+    assert.equal(lab.commonMultiple(nums),expected,n);
+    if(q(n).primeLab)assert.deepEqual(Array.from(q(n).primeLab.nums),nums,n);
+  }
+  for(const [n,[nums,expected]] of Object.entries(hcfs)){
+    assert.equal(lab.commonFactor(nums),expected,n);
+    if(q(n).primeLab)assert.deepEqual(Array.from(q(n).primeLab.nums),nums,n);
+  }
+  const targets={30:[24,[8,12],0],43:[63,[7,9],0],45:[25,[6,8],1],48:[984,[6,8,12],0],55:[137,[12,16,18,24],-7],58:[59,[3,4,5],-1],67:[9723,[5,6,8,9],3],73:[1022,[4,6,10,15],2]};
+  for(const [n,[target,nums,offset]] of Object.entries(targets)){
+    assert.ok(lab.checkMultiple(target,nums,offset).every(c=>c.remainder===0),n);
   }
   assert.deepEqual(lab.cycleEvents([14,21],135).filter(x=>x%42===0),[0,42,84,126]);
   assert.equal(1517/41*902/41,814);
   assert.equal(24/6*18/6,12);
 });
+test('every rendered division ladder has valid prime divisors and correct consecutive rows',()=>{
+  let count=0;
+  for(const {no,method,explanation} of questions){
+    // Only numeric division ladders (c|rr...) are tested here; prime-product grids are separate.
+    const match=explanation.match(/\\begin\{array\}\{c\|r+\}([\s\S]*?)\\end\{array\}/);
+    if(!match)continue;
+    count++;
+    const rows=match[1].split('\\\\').map(row=>row.replace('\\hline','').split('&'));
+    assert.ok(rows.length>=2,no);
+    let product=1;
+    const original=rows[0].slice(1).map(Number);
+    for(let i=0;i<rows.length-1;i++){
+      const d=Number(rows[i][0]),old=rows[i].slice(1).map(Number),next=rows[i+1].slice(1).map(Number);
+      assert.ok(lab.isPrime(d),no);
+      assert.ok(method==='HCF'?old.every(n=>n%d===0):old.some(n=>n%d===0),no);
+      assert.deepEqual(next,old.map(n=>n%d===0?n/d:n),no);product*=d;
+    }
+    const final=rows.at(-1).slice(1).map(Number);
+    if(method==='LCM'){assert.ok(final.every(n=>n===1),no);assert.equal(product,lab.commonMultiple(original),no);}
+    else {assert.equal(lab.commonFactor(final),1,no);assert.equal(product,lab.commonFactor(original),no);}
+  }
+  assert.ok(count>=20,count);
+  assert.match(q(55).explanation,/4\\times4\\times9/);
+  assert.match(q(55).explanation,/16\\times9/);
+});
 test('factor trees, grids, prime counts and powers are mathematically consistent',()=>{
   const treeMatches=node=>node.length===1?lab.isPrime(node[0]):
     node[0]===node.slice(1).reduce((p,x)=>p*x[0],1)&&node.slice(1).every(treeMatches);
-  for(const {no,primeLab} of questions.filter(x=>x.primeLab.type==='tree'))assert.ok(treeMatches(primeLab.tree),no);
+  for(const {no,primeLab} of questions.filter(x=>x.primeLab?.type==='tree'))assert.ok(treeMatches(primeLab.tree),no);
   assert.deepEqual(lab.primeFactors(1800),[2,2,2,3,3,5,5]);
   assert.deepEqual(lab.factors(18).filter(v=>lab.factors(24).includes(v)),[1,2,3,6]);
   assert.deepEqual(lab.pairs(36),[[1,36],[2,18],[3,12],[4,9],[6,6]]);
@@ -69,7 +105,7 @@ test('chapter-specific laboratory is inserted in the written solution and pauses
   assert.ok(html.indexOf('prime-time-lab.js')<html.lastIndexOf('/learning-engine.js?v='));
   assert.match(engine,/q\.primeLab&&window\.P4FPrimeTimeLab\?window\.P4FPrimeTimeLab\.markup\(q\)/);
   assert.match(engine,/if\(on\)window\.P4FPrimeTimeLab\.mount\(primeLab\);else window\.P4FPrimeTimeLab\.unmount\(primeLab\)/);
-  assert.match(engine,/worksheetSlug === 'prime-time' \? '\?v=20261229.prime-lab.1'/);
+  assert.match(engine,/worksheetSlug === 'prime-time' \? '\?v=20261229.prime-lab.2'/);
 });
 
 /* Exercise each renderer and its controls without depending on a browser binary.
@@ -90,7 +126,7 @@ function fakeDom(){
   }
   return {createElement:tag=>new FakeNode(tag),activeElement:null,nodes};
 }
-test('all 87 models mount and respond to controls; contextual outputs agree with worked answers',()=>{
+test('selected models mount and respond to controls; contextual outputs agree with worked answers',()=>{
   const document=fakeDom(),timerCallbacks=new Map();let nextTimer=0;
   const sandbox={document,globalThis:{},setInterval(fn){timerCallbacks.set(++nextTimer,fn);return nextTimer;},clearInterval(id){timerCallbacks.delete(id);}};
   vm.runInNewContext(fs.readFileSync(path.join(dir,'prime-time-lab.js'),'utf8'),sandbox);
@@ -98,7 +134,7 @@ test('all 87 models mount and respond to controls; contextual outputs agree with
   function mount(n){const host=document.createElement('div');host.dataset.primeLab=JSON.stringify(q(n).primeLab);api.mount(host);return host;}
   const getButton=(host,name)=>host.querySelectorAll('button').find(b=>b.textContent===name);
   const click=(host,name)=>{const b=getButton(host,name);assert.ok(b,'missing control '+name);b.events.click();};
-  for(let n=1;n<=87;n++){
+  for(const n of selectedSimulations){
     const host=mount(n);assert.match(host.allText,/Interactive simulation/);
     const buttons=host.querySelectorAll('button');assert.ok(host.querySelectorAll('button,input').length>=2,n);
     const control=buttons.find(b=>b.textContent!=='Reset'&&!b.disabled);

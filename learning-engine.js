@@ -2609,7 +2609,7 @@ async function renderIITOthersView() {
   const tree=document.getElementById('p4fWorksheetTree');
   if(tree){tree.replaceChildren();tree.dataset.loading='true';tree.hidden=false;}
     const worksheetSlug = board === 'iit-foundation' && gradeNum === '8' && requestedSlug === 'motion-in-a-starlight-line' ? 'ch3' : CUR.slug;
-    const url = `boards/${board}/grade${gradeNum}/${worksheetSlug}/others.js` + (board === 'iit-foundation' && gradeNum === '9' && worksheetSlug === 'ch5' ? '?v=20261217-vector-board' : '') + (board === 'iit-foundation' && gradeNum === '6' && worksheetSlug === 'prime-time' ? '?v=20261229.prime-lab.1' : '') + (worksheetSlug === 'ch3' && board === 'iit-foundation' && gradeNum === '8' ? '?v=20261127-split-1' : (board === 'iit-foundation' && gradeNum === '10' && worksheetSlug === 'ch1' ? '?v=20261128-diagrams-2' : ''));
+    const url = `boards/${board}/grade${gradeNum}/${worksheetSlug}/others.js` + (board === 'iit-foundation' && gradeNum === '9' && worksheetSlug === 'ch5' ? '?v=20261217-vector-board' : '') + (board === 'iit-foundation' && gradeNum === '6' && worksheetSlug === 'prime-time' ? '?v=20261229.prime-lab.2' : '') + (worksheetSlug === 'ch3' && board === 'iit-foundation' && gradeNum === '8' ? '?v=20261127-split-1' : (board === 'iit-foundation' && gradeNum === '10' && worksheetSlug === 'ch1' ? '?v=20261128-diagrams-2' : ''));
   const data=await fetchWorksheets(url);
   const fallbackGrade8Motion=board==='iit-foundation' && gradeNum==='8' && requestedSlug==='motion-in-a-starlight-line';
   if(fallbackGrade8Motion && !Array.isArray(data?.worksheets) && !window.P4F_GRADE8_MOTION_WORKSHEETS){
