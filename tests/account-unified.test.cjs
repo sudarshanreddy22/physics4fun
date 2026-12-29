@@ -17,7 +17,7 @@ test('registration routes reuse one form and creation rules only add validated l
  assert.match(index,/A\.registrationLocation\(/);assert.match(index,/\.\.\.locationData\(p\),createdAt/);
  assert.match(index,/Object\.assign\(data,personalData\([\s\S]*?locationData\(/);
  assert.match(rules,/hasOnly\(\['name','representative','email','mobile','board','address','udise','status','createdAt','country','state'\]\)\s*&& validProfileLocation/);
- assert.match(rules,/hasOnly\(\['name','email','role','status','createdAt','board','grade','gender','mobile','country','state'\]\)\s*&& validProfileLocation/);
+ assert.match(rules,/hasOnly\(\['name','email','role','status','createdAt','board','grade','gender','mobile','country','state','referralCodeUsed'\]\)\s*&& validReferralAtRegistration\(request\.resource\.data,uid\)\s*&& validProfileLocation/);
  assert.match(rules,/request\.resource\.data\.status == \(request\.resource\.data\.role == 'teacher' \? 'pending' : 'active'\)/);
  assert.match(read('signin.html'),/location\.assign\('\/\?mode=register'\)/);
  assert.match(read('dashboard-home.js'),/\['profileSummary','adminProfile','settings'\]\.includes\(id\)\?'accountProfile'/);

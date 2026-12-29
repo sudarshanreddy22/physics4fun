@@ -405,7 +405,7 @@ function profile(parent,ctx,renderExtras,renderSettings){
   renderSettings(staging,accountCtx);
   for(const c of [...staging.children]){
    const title=c.querySelector('h3')?.textContent.trim()||'Settings';
-   const meta=title==='Preferences'?['Theme and refresh','settings']:title==='Connected services'?['Google Drive and Gemini','link']:title==='Subscription'?['Plan and access','wallet']:['','settings'];
+   const meta=title==='Preferences'?['Theme and refresh','settings']:title==='Connected services'?['Google Drive and Gemini','link']:title==='Subscription'?['Plan and access','wallet']:title==='Referrals'?['Invite friends and track registrations','link']:['','settings'];
    section(title,meta[0],meta[1],[c]);
   }
  }

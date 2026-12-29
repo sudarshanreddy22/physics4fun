@@ -84,6 +84,17 @@ match /subscriptions/{uid} {
  && exists(/databases/$(database)/documents/schools/$(uid)) && get(/databases/$(database)/documents/schools/$(uid)).data.status == 'active'));
  allow update, delete: if false;
 }
+function validReferralAtRegistration(d,uid){
+ return !('referralCodeUsed' in d) || (request.auth.token.get('admin',false) != true && d.referralCodeUsed is string
+ && d.referralCodeUsed.matches('^P4F-[ST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$')
+ && validReferralOwner(d.referralCodeUsed,uid));
+}
+function validReferralOwner(code,uid){
+ let index = get(/databases/$(database)/documents/registrationIds/$(code)).data;
+ let owner = get(/databases/$(database)/documents/users/$(index.owner)).data;
+ return index.collection == 'users' && index.owner != uid && owner.registrationId == code
+ && owner.role in ['student','teacher'] && owner.status == 'active';
+}
 match /users/{uid}{
  allow update: if request.auth != null && request.auth.uid == uid
  && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mobile'])
@@ -93,7 +104,8 @@ match /users/{uid}{
 allow get: if admin() || (request.auth != null && request.auth.uid == uid);
 allow list: if admin();
 allow create: if request.auth != null && request.auth.uid == uid
-&& request.resource.data.keys().hasOnly(['name','email','role','status','createdAt','board','grade','gender','mobile','country','state'])
+&& request.resource.data.keys().hasOnly(['name','email','role','status','createdAt','board','grade','gender','mobile','country','state','referralCodeUsed'])
+&& validReferralAtRegistration(request.resource.data,uid)
 && validProfileLocation(request.resource.data,request.resource.data.keys())
 && (!('gender' in request.resource.data) || request.resource.data.gender in ['Male','Female','Other','Prefer not to say'])
 && (!('mobile' in request.resource.data) || (request.resource.data.mobile is string && request.resource.data.mobile.matches('^[0-9]{10}$')))

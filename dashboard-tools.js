@@ -364,12 +364,55 @@ function paperServices(uid){
   };
 }
 function serviceHost(){let h=document.getElementById('p4fSettingsServices');if(!h){h=el('div');h.id='p4fSettingsServices';h.hidden=true;document.body.append(h)}return h}
+function referralPanel(parent,ctx){
+ if(!['student','teacher'].includes(ctx.role)||ctx.profile?.status!=='active')return;
+ const root=el('div',undefined,'p4f-referral-panel');
+ root.style.cssText='display:grid;gap:12px;padding:8px 0;color:inherit;min-width:0';
+ parent.append(root);
+ const intro=el('p','Invite students and teachers to join Physics4Fun.');
+ intro.style.margin='0';
+ const code=el('strong','Loading…'),codeBox=el('div');
+ codeBox.style.cssText='padding:12px;border:1px solid #9764dc;border-radius:12px;text-align:center;display:grid;gap:4px;overflow-wrap:anywhere';
+ codeBox.append(el('small','Your referral code'),code);
+ const total=el('strong','—'),countBox=el('div');
+ countBox.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border:1px solid #9764dc55;border-radius:10px';
+ countBox.append(el('span','Registered referrals'),total);
+ const feedback=el('small','');feedback.setAttribute('role','status');
+ const controls=el('div');controls.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+ let link='',message='';
+ const copy=async value=>{try{await navigator.clipboard.writeText(value);feedback.textContent='Copied to clipboard.'}catch{feedback.textContent='Copy manually: '+value}};
+ const copyCode=action('Copy code',()=>copy(code.textContent)),copyLink=action('Copy link',()=>copy(link));
+ const share=action('Share invite',async()=>{try{if(navigator.share)await navigator.share({title:'Join Physics4Fun',text:'Learn and explore physics with me!',url:link});else await copy(link)}catch(e){if(e.name!=='AbortError')feedback.textContent='Sharing failed. Use Copy link.'}});
+ const whatsapp=action('WhatsApp',()=>window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener,noreferrer'));
+ const refresh=action('Refresh',()=>load());
+ const buttons=[copyCode,copyLink,share,whatsapp];for(const b of buttons){b.disabled=true;b.style.cssText='background:#6d28d9;color:white;border:0;border-radius:8px;padding:8px 12px;flex:1 1 auto;font:inherit;font-size:12px;cursor:pointer'}
+ refresh.style.cssText='border:1px solid #9764dc;border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit;font-size:12px';
+ controls.append(...buttons,refresh);root.append(intro,codeBox,countBox,controls,feedback);
+ let pending=false;
+ async function load(){
+  if(pending)return;pending=true;refresh.disabled=true;feedback.textContent='Loading referral details…';
+  try{
+   const [{getFunctions,httpsCallable},{getAuth}]=await Promise.all([import('https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js'),import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js')]);
+   if(getAuth().currentUser?.uid!==ctx.uid)throw Error('Account changed');
+   const res=(await httpsCallable(getFunctions(undefined,'us-central1'),'referralSummary')({})).data;
+   if(!root.isConnected||getAuth().currentUser?.uid!==ctx.uid)return;
+   if(!/^P4F-[ST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(res.code))throw Error('Invalid code');
+   code.textContent=res.code;total.textContent=String(res.total);
+   link=location.origin+'/?mode=register&ref='+encodeURIComponent(res.code);message='Join Physics4Fun using my referral code '+res.code+': '+link;
+   for(const b of buttons)b.disabled=false;
+   feedback.textContent='Share your link or code. Referrals count when a new student or teacher registers.';
+  }catch{if(root.isConnected){code.textContent='Unavailable';total.textContent='—';for(const b of buttons)b.disabled=true;feedback.textContent='Unable to load referrals. Please try Refresh.'}}
+  finally{pending=false;refresh.disabled=false}
+ }
+ load();
+}
 function settingsPanel(layout,ctx){
  const A=window.P4FAccount,prefs=A.card(layout,'Preferences');const theme=()=>document.body.classList.contains('dark')?'Dark':'Light';
  const themeRow=A.row('Appearance',theme()+' mode','appearance',()=>{const btn=document.getElementById('themeToggle');if(btn)btn.click();else{document.body.classList.toggle('dark');try{localStorage.setItem('p4f-dashboard-theme',document.body.classList.contains('dark')?'dark':'light')}catch{}}themeRow.querySelector('small').textContent=theme()+' mode'});
  prefs.append(themeRow,A.row('Refresh dashboard','Reload profile and cloud data','sync',()=>location.reload()));
  if(staff()){const services=A.card(layout,'Connected services'),h=serviceHost();services.classList.add('p4fa-services-card');services.append(h);h.hidden=false;if(!ensureStudio())h.textContent='Connected services are loading…';else for(const n of [...h.childNodes])if(n.nodeType===3)n.remove()}
  if(!ui.admin)P4FMembership.details(layout,ctx);
+ if(['student','teacher'].includes(ctx.role)&&ctx.profile?.status==='active')referralPanel(A.card(layout,'Referrals'),ctx);
 }
 function settingsPage(parent){profilePage(parent)}
 function parkSettings(){const h=document.getElementById('p4fSettingsServices');if(h){h.hidden=true;document.body.append(h)}}
@@ -652,6 +695,7 @@ function page(id){
   }
   if(ui.teacher||ui.admin)tool('Content availability',7,availability);
   else grid.append(ui.button('My Doubts','doubts',()=>ui.go('doubts')));
+ if(!ui.admin&&!ui.teacher&&user?.profile?.status==='active')tool('Referrals','referral',p=>referralPanel(p,{...user,role:role()}));
   if(ui.admin||ui.teacher)tool('Recently viewed',6,p=>history(p));
   tool(ui.admin||ui.teacher?'Favourites':'Saved Resources','bookmark',p=>{history(p,'stars');if(!ui.admin&&!ui.teacher)p.append(action('Bookmarks',()=>ui.go('bookmarksPanel')))});
 
