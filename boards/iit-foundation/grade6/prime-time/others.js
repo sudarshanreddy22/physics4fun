@@ -1721,7 +1721,7 @@ window.iitOthersData = {
             "D": "281"
           },
           "answer": "A",
-          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Find the smallest number whose increase is divisible by all</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> N + 7 must be a common multiple of all four numbers. Use the smallest positive common multiple and subtract 7. HCF is a common divisor, not the required divisible total.</div><ol class=\"prime-time-steps\"><li>12 = 2² × 3; 16 = 2⁴; 18 = 2 × 3²; 24 = 2³ × 3.</li><li>LCM = 2⁴ × 3² = 144.</li><li>N + 7 = 144 ⇒ N = 144 − 7 = 137.</li></ol><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 137</div></div>",
+          "explanation": "<div class=\"prime-time-worked\"><strong class=\"prime-time-title\">Smallest number after adding 7</strong><div class=\"prime-time-why\"><strong>Why LCM only?</strong> We need the smallest number divisible by all four given numbers. So we use LCM. HCF finds the largest factor of the given numbers.</div><ol class=\"prime-time-steps\"><li>LCM(12, 16, 18, 24) = 2 × 2 × 2 × 2 × 3 × 3 = 144.</li><li>Required number + 7 = 144.</li><li>Required number = 144 − 7 = <strong>137</strong>.</li></ol><div>Check: 137 + 7 = 144.</div><div class=\"p4f-correct-key\" style=\"color:#15803d;font-weight:600;margin-top:8px\">Option A: 137</div></div>",
           "marks": 1,
           "method": "LCM",
           "primeLab": {
