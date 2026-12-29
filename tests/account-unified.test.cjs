@@ -104,3 +104,32 @@ test('new account page is a compact single-column list and service consent is is
  assert.match(consent,/grid-template-columns:20px minmax\(0,1fr\)!important/);
  for(const prop of ['width','height','min-width','min-height','max-width','max-height'])assert.ok(checkbox.includes(prop+':18px!important'),prop);
 });
+
+test('each profile row has its own violet relief artwork and unique gradient IDs',()=>{
+ const old=global.document;global.document=dom();
+ try{
+  const keys=['profile','book','shield','id','settings','link','wallet'],images=keys.map(k=>A.accountIcon(k));
+  assert.ok(images.every(x=>x.className.includes('p4fa-art-icon')));
+  const markup=images.map(x=>x.children[0].innerHTML);
+  assert.equal(new Set(markup).size,keys.length);
+  const ids=markup.flatMap(x=>Array.from(x.matchAll(/id="([^"]+)"/g),m=>m[1]));
+  assert.equal(ids.length,keys.length*2);assert.equal(new Set(ids).size,ids.length);
+  for(const x of markup){assert.match(x,/#8b4ce5/);assert.doesNotMatch(x,/https?:\/\//)}
+ }finally{global.document=old}
+});
+test('compact profile and drawer rules avoid old tiled heights, keep camera visible, and scope filter layout',()=>{
+ const css=fs.readFileSync(path.join(__dirname,'..','account-profile.css'),'utf8');
+ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+ const r=selector=>{const pos=css.indexOf(selector+'{');assert.ok(pos>=0,selector);return css.slice(pos,css.indexOf('}',pos))};
+ assert.match(r('html body #p4faAccountPage.p4fa-account-v2 .p4fa-account-list'),/gap:0!important/);
+ assert.match(r('html body #p4faAccountPage.p4fa-account-v2 button.p4fa-section-toggle'),/min-height:52px!important/);
+ assert.match(r('html body #p4faAccountPage.p4fa-account-v2 .p4fa-edit-picture svg path'),/stroke:#5b24ad!important/);
+ assert.match(r('html body #workspaceNav#workspaceNav.p4fa-menu-v3 #accountMenu .p4f-menu-identity'),/grid-template-columns:51px minmax\(0,1fr\)!important/);
+ assert.match(r('html body #workspaceNav#workspaceNav.p4fa-menu-v3 #p4fDrawerClose'),/z-index:20!important/);
+ assert.match(r('html body #workspaceNav#workspaceNav.p4fa-menu-v3 #p4fLibraryMenu:has(#profile-p4fBoardSelect):has(#profile-p4fClassSelect)'),/grid-template-columns:minmax\(0,1.55fr\) minmax\(0,1fr\)!important/);
+ assert.match(read('workspace-learning.js'),/Learning filters/);
+ assert.match(read('workspace-learning.js'),/sel\.onchange=\(\)=>\{source\.value=sel\.value;source\.dispatchEvent/);
+ assert.match(read('dashboard-tools.js'),/person\.append\(roleText\)/);
+ assert.match(read('school.html'),/p4fa-school-drawer-v3/);
+ for(const f of ['admin.html','teacher.html','student.html','school.html'])assert.match(read(f),/account-profile\.css\?v=20261229\.account7/);
+});

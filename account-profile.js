@@ -8,6 +8,25 @@ const e=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.tex
 const button=(t,fn,cls)=>{const b=e('button',t,cls);b.type='button';b.onclick=fn;return b};
 const iconPaths={profile:'M20 21v-2a7 7 0 0 0-14 0v2 M17 7a5 5 0 1 1-10 0 5 5 0 0 1 10 0',settings:'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2 M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0',logout:'M9 4H4v16h5m5-12 4 4-4 4m-6-4h12',appearance:'M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z',sync:'M20 7a9 9 0 0 0-15 2M20 3v5h-5M4 17a9 9 0 0 0 15-2M4 21v-5h5',book:'M12 5v16M12 5Q7 1 2 4v15q5-3 10 2 5-5 10-2V4q-5-3-10 1',shield:'M12 2l8 4v6c0 5-4 8-8 10-4-2-8-5-8-10V6z M8 12l3 3 5-6',id:'M3 5h18v14H3z M6 10h4m-2 4h4m2-5h4m-4 4h4',link:'M10 8l3-3a5 5 0 0 1 7 7l-3 3M14 16l-3 3a5 5 0 0 1-7-7l3-3M8 16l8-8',wallet:'M3 6h18v13H3z M3 10h18M7 15h4',camera:'M3 6h4l2-3h6l2 3h4v15H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0'};
 function icon(key){const n=e('span',undefined,'p4fa-icon');n.setAttribute('aria-hidden','true');const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('width','24');svg.setAttribute('height','24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',iconPaths[key]||iconPaths.profile);svg.append(path);n.append(svg);return n}
+// Small, individually drawn violet-white relief symbols, inspired by the
+// dashboard's own section icon style. No external images or emoji are needed.
+const accountGlyphs={
+ profile:'<path d="M5 27v-3c0-6 5-10 11-10s11 4 11 10v3H5Z" fill="url(#G)" stroke="#5421a0" stroke-width="1.2"/><circle cx="16" cy="9" r="6" fill="url(#G)" stroke="#5421a0" stroke-width="1.2"/><path d="M12 7q2-3 5-2M9 23q1-4 5-5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>',
+ book:'<path d="M3 6q7-3 13 2v20q-6-5-13-2Z" fill="url(#L)" stroke="#6d28d9" stroke-width="1.4"/><path d="M29 6q-7-3-13 2v20q6-5 13-2Z" fill="url(#G)" stroke="#5421a0" stroke-width="1.4"/><path d="M16 8v20M7 11l5 1m-5 4 5 1m-5 4 5 1" stroke="#7334c8" stroke-width="1.5" stroke-linecap="round"/><path d="m20 12 5-1m-5 6 5-1m-5 6 5-1" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>',
+ shield:'<path d="M16 3 28 8v8c0 7-5 11-12 14C9 27 4 23 4 16V8Z" fill="url(#G)" stroke="#5421a0" stroke-width="1.4"/><path d="M7 10l9-4 9 4" fill="none" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/><path d="m10 16 4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>',
+ id:'<rect x="3" y="6" width="26" height="21" rx="4" fill="#4c1d95"/><rect x="3" y="4" width="26" height="21" rx="4" fill="url(#G)" stroke="#5421a0" stroke-width="1.2"/><rect x="6.5" y="8" width="10" height="13" rx="2.2" fill="url(#L)"/><circle cx="11.5" cy="12" r="2.4" fill="#7138c9"/><path d="M8 19v-1c0-4 7-4 7 0v1Z" fill="#7138c9"/><path d="M20 10h5m-5 5h5m-5 5h3" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>',
+ settings:'<path d="M13 2h6l1.2 4 3.2 1.8 4-1 3 5.2-3 3v3.7l3 3-3 5.2-4-1-3.2 1.8-1.2 4h-6l-1.2-4-3.2-1.8-4 1-3-5.2 3-3v-3.7l-3-3 3-5.2 4 1L11.8 6Z" transform="translate(2 1) scale(.875)" fill="url(#G)" stroke="#5421a0" stroke-width="1.2"/><circle cx="16" cy="16" r="6.8" fill="url(#L)" stroke="#5421a0" stroke-width="1.5"/><circle cx="16" cy="16" r="3.4" fill="#7138c9"/><path d="M9 9l3-2" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>',
+ link:'<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="m13 10 4-4a6.5 6.5 0 0 1 9 9l-4 4m-3 3-4 4a6.5 6.5 0 0 1-9-9l4-4m1 8 10-10" stroke="#4c1d95" stroke-width="5.2" transform="translate(0 1)"/><path d="m13 10 4-4a6.5 6.5 0 0 1 9 9l-4 4m-3 3-4 4a6.5 6.5 0 0 1-9-9l4-4m1 8 10-10" stroke="url(#G)" stroke-width="4.5"/><path d="m19 6 2-1M6 19l2-2" stroke="#fff" stroke-width="1.3"/></g>',
+ wallet:'<rect x="3" y="7" width="26" height="21" rx="4" fill="#4c1d95"/><rect x="3" y="5" width="26" height="21" rx="4" fill="url(#G)" stroke="#5421a0" stroke-width="1.2"/><path d="M4 11h24v5H4Z" fill="url(#L)"/><rect x="7" y="20" width="7" height="2.5" rx="1.2" fill="#fff"/><circle cx="25" cy="21" r="1.4" fill="#fff"/><path d="M6 8h16" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>'
+};
+let iconSerial=0;
+function accountIcon(key){
+ const art=accountGlyphs[key];if(!art)return icon(key);
+ const n=e('span',undefined,'p4fa-icon p4fa-art-icon'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),id='p4faGlyph'+(++iconSerial);
+ n.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 32 32');svg.setAttribute('width','32');svg.setAttribute('height','32');svg.setAttribute('aria-hidden','true');
+ svg.innerHTML='<defs><linearGradient id="'+id+'G" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#b98bff"/><stop offset=".48" stop-color="#8b4ce5"/><stop offset="1" stop-color="#5421aa"/></linearGradient><linearGradient id="'+id+'L" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#ddd0ff"/></linearGradient></defs>'+art.replaceAll('#G','#'+id+'G').replaceAll('#L','#'+id+'L');
+ n.append(svg);return n;
+}
 function row(label,detail,key,fn){const b=button('',fn,'p4fa-row'),info=e('span',undefined,'p4fa-row-info');info.append(e('strong',label));if(detail)info.append(e('small',detail));b.append(icon(key),info,e('span','›','p4fa-chevron'));return b}
 const card=(parent,title)=>{const c=e('div',undefined,'p4fa-card');if(title)c.append(e('h3',title));parent.append(c);return c};
 const status=(parent)=>{const s=e('p','','p4fa-status');s.setAttribute('role','status');parent.append(s);return s};
@@ -361,7 +380,7 @@ function profile(parent,ctx,renderExtras,renderSettings){
   toggle.setAttribute('aria-controls',id);toggle.setAttribute('aria-expanded','false');
   content.setAttribute('role','region');content.setAttribute('aria-labelledby',toggle.id);content.hidden=true;
   copy.append(e('strong',label));if(description)copy.append(e('small',description));
-  chevron.setAttribute('aria-hidden','true');toggle.append(icon(glyph),copy,chevron);head.append(toggle);shell.append(head,content);list.append(shell);
+  chevron.setAttribute('aria-hidden','true');toggle.append(accountIcon(glyph),copy,chevron);head.append(toggle);shell.append(head,content);list.append(shell);
   for(const c of group){c.classList.add('p4fa-section-inner');content.append(c)}
   const entry={shell,toggle,content,onHide};return entry;
  }
@@ -394,6 +413,6 @@ function profile(parent,ctx,renderExtras,renderSettings){
  const cleanup=new MutationObserver(()=>{if(!wrap.isConnected){clearSecurity();cleanup.disconnect()}});cleanup.observe(document.body,{childList:true,subtree:true});
  return wrap;
 }
-const api={boards,grades,avatars,indianStates,registrationLocation,targetValid,targetLabel,canSubmit,submitRequest,buildProfilePatch,loadAdminPersonal,savePersonalDetails,passwordField,validatePassword,changePassword,requestEmailChange,syncVerifiedEmail,avatarRef,validAvatar,cleanAvatar,deviceRead,loadAvatar,saveAvatar,paint,row,card,icon,profile,openAvatarDialog};
+const api={boards,grades,avatars,indianStates,registrationLocation,targetValid,targetLabel,canSubmit,submitRequest,buildProfilePatch,loadAdminPersonal,savePersonalDetails,passwordField,validatePassword,changePassword,requestEmailChange,syncVerifiedEmail,avatarRef,validAvatar,cleanAvatar,deviceRead,loadAvatar,saveAvatar,paint,row,card,icon,accountIcon,profile,openAvatarDialog};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else global.P4FAccount=api;
 })(typeof window!=='undefined'?window:globalThis);

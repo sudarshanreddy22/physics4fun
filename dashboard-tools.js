@@ -731,8 +731,14 @@ function paintAvatar(target,state,session){window.P4FAccount?.paint(target,state
 function openAccountPage(id,picture=false){ui.go(id);if(picture)document.querySelector('.p4fa-edit-picture')?.click()}
 function mountAvatar(session){
  const A=window.P4FAccount,identity=document.querySelector('#accountMenu .p4f-menu-identity');if(!identity||!A)return;
+ const drawer=document.getElementById('workspaceNav');drawer?.classList.add('p4fa-menu-v3');
+ const row=identity.querySelector('.p4f-account-row');
+ // Keep the existing #accountName node and role text, but align them beside
+ // the avatar rather than centering each element independently.
+ let person=identity.querySelector('.p4f-menu-person');
+ if(!person){person=el('div',undefined,'p4f-menu-person');const name=identity.querySelector('#accountName'),roleText=identity.querySelector('small');if(name)person.append(name);if(roleText)person.append(roleText);identity.insertBefore(person,row||null)}
  avatarState=A.deviceRead({...session,role:role()})?.state||avatarState;avatarBadge=action('',()=>openAccountPage('accountProfile',true),'p4fAvatarBadge');avatarBadge.title='Change profile picture';avatarBadge.setAttribute('aria-label','Change profile picture');identity.prepend(avatarBadge);paintAvatar(avatarBadge,avatarState,session);
- const row=identity.querySelector('.p4f-account-row');if(row){row.querySelector('.p4fEditProfile')?.remove();const edit=action('Profile & settings',()=>openAccountPage('accountProfile'),'p4fEditProfile');edit.prepend(A.icon('settings'));const logout=row.querySelector('.p4f-menu-logout');if(logout){logout.replaceChildren(A.icon('logout'),document.createTextNode('Sign out'));row.insertBefore(edit,logout)}else row.append(edit)}
+ if(row){row.querySelector('.p4fEditProfile')?.remove();const edit=action('Profile & settings',()=>openAccountPage('accountProfile'),'p4fEditProfile');edit.prepend(A.icon('profile'));const logout=row.querySelector('.p4f-menu-logout');if(logout){logout.replaceChildren(A.icon('logout'),document.createTextNode('Sign out'));row.insertBefore(edit,logout)}else row.append(edit)}
 }
 function stop(preserveStudio=false){
  window.P4FMembership?.reset();
