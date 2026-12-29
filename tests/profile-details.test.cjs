@@ -16,16 +16,17 @@ test('invalid edited values are rejected, unchanged legacy values are ignored',(
  assert.throws(()=>buildProfilePatch('student',{contactEmail:''},{contactEmail:'invalid'}),/valid contact email/);
  assert.throws(()=>buildProfilePatch('teacher',{gender:'Male'},{gender:'invalid'}),/gender/);
 });
-test('no-op and admin edits do not send writes; confirmed profile updates target own path',async()=>{
- const calls=[],fs={doc:(_, ...p)=>p.join('/'),updateDoc:async(...args)=>calls.push(args)},ctx={role:'teacher',uid:'test',fs,db:{}};
+test('no-op sends no writes; admin details use a private preference and other roles update their own profile',async()=>{
+ const calls=[],fs={doc:(_, ...p)=>p.join('/'),updateDoc:async(...args)=>calls.push(args),setDoc:async(...args)=>calls.push(args)},ctx={role:'teacher',uid:'test',fs,db:{}};
  assert.deepEqual(await savePersonalDetails(ctx,{name:'A'},{name:'A'}),{changed:false,patch:{}});
- assert.deepEqual(await savePersonalDetails({...ctx,role:'admin'},{name:'A'},{name:'B'}),{changed:false,patch:{}});
  assert.deepEqual(calls,[]);
+ assert.deepEqual(await savePersonalDetails({...ctx,role:'admin'},{name:'A'},{name:'B'}),{changed:true,patch:{name:'B'}});
  assert.deepEqual(await savePersonalDetails(ctx,{name:'A'},{name:'B'}),{changed:true,patch:{name:'B'}});
  await savePersonalDetails({...ctx,role:'school'},{representative:'A'},{representative:'B'});
- assert.deepEqual(calls,[['users/test',{name:'B'}],['schools/test',{representative:'B'}]]);
+ assert.deepEqual(calls,[['users/test/preferences/personal',{name:'B'},{merge:true}],['users/test',{name:'B'}],['schools/test',{representative:'B'}]]);
 });
 test('permission denial rejects the save rather than reporting success',async()=>{
  const denied=Object.assign(Error('denied'),{code:'permission-denied'}),ctx={role:'student',uid:'test',db:{},fs:{doc:(_, ...p)=>p.join('/'),updateDoc:async()=>{throw denied}}};
  await assert.rejects(savePersonalDetails(ctx,{name:'A'},{name:'B'}),e=>e===denied);
 });
+

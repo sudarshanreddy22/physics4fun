@@ -377,9 +377,10 @@ function parkSettings(){const h=document.getElementById('p4fSettingsServices');i
 function profilePage(parent){
  if(!user||!fs||!window.P4FAccount){parent.append(el('p','Loading profile…'));return}
  const A=window.P4FAccount,session=user,ctx={...session,fs,role:role(),onAvatar:state=>{if(user===session){avatarState=state;paintAvatar(avatarBadge,state,session)}},onProfile:p=>{if(user===session){const name=document.getElementById('accountName');if(name)name.textContent=p.name||session.account.email;paintAvatar(avatarBadge,avatarState,session)}}};
- const wrap=A.profile(parent,ctx);const account=A.card(wrap,'Account security');
- if(!ui.admin)window.P4FBulkRegistration?.showId(account,user.account,user.profile?.registrationId);
- P4FMembership.mobile(account,ctx);
+ A.profile(parent,ctx,account=>{
+  if(!ui.admin)window.P4FBulkRegistration?.showId(account,session.account,session.profile?.registrationId);
+  P4FMembership.mobile(account,ctx);
+ });
 }
 function bulkRegistration(parent){if(!user?.account||!staff()||!window.P4FBulkRegistration){parent.append(el('p','Registration tools are loading. Try again.'));return}window.P4FBulkRegistration.render(parent,user.account,ui.admin?'admin':'teacher')}
 function ensureStudio(){
@@ -752,6 +753,9 @@ async function start(db,uid,profile,account){
     if(user!==session)return;
     if(!ui.admin)P4FMembership.begin({...session,role:role(),fs},ui.render).then(off=>{if(off){if(user===session)unsub.push(off);else off()}});
     mountAvatar(session);
+    const accountContext={...session,fs,role:role()};
+    window.P4FAccount?.syncVerifiedEmail(accountContext).catch(()=>{});
+    if(ui.admin)window.P4FAccount?.loadAdminPersonal(accountContext).then(saved=>{if(user!==session)return;Object.assign(session.profile,saved);const name=document.getElementById('accountName');if(name&&saved.name)name.textContent=saved.name;paintAvatar(avatarBadge,avatarState,session)}).catch(()=>{});
     if(['settings','accountProfile'].includes(ui?.route()))ui.render();
     window.P4FAccount?.loadAvatar({...session,fs,role:role()}).then(result=>{if(user===session){avatarState=result.state;paintAvatar(avatarBadge,avatarState,session)}}).catch(()=>{});
     if(!ui.admin)unsub.push(fs.onSnapshot(fs.doc(db,'users',uid),snap=>{if(user!==session||!snap.exists()||snap.metadata.hasPendingWrites||snap.metadata.fromCache)return;const p=snap.data();if(String(p.grade||'')!==String(session.profile.grade||'')||String(p.board||'')!==String(session.profile.board||'')||p.status!==session.profile.status||p.role!==session.profile.role){location.reload();return}Object.assign(session.profile,p);const name=document.getElementById('accountName');if(name)name.textContent=p.name||session.account.email;paintAvatar(avatarBadge,avatarState,session)},()=>{}));
@@ -1030,4 +1034,5 @@ html body #roleHome .reviewUnified .reviewSelectedWrong .reviewOptionLetter,html
 html body #roleHome .reviewUnified .hubChoices button.reviewAnswerCorrect,html body #roleHome .reviewUnified .hubChoices button.retry-correct{background:#f0fdf4!important;border-color:#4ade80!important;color:#166534!important}
 html body #roleHome .reviewUnified .reviewAnswerCorrect .reviewOptionLetter,html body #roleHome .reviewUnified .retry-correct .reviewOptionLetter{background:#16a34a;color:#fff}
 `;document.head.append(st)})();
+
 

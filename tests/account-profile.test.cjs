@@ -28,9 +28,10 @@ test('school request carries school scope and no grade, leaving school profile u
 test('all 20 avatar keys and secure approval paths are wired to production sources',()=>{
  const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8'),rules=read('firestore.rules');
  assert.equal(Object.keys(A.avatars).length,20);for(const key of Object.keys(A.avatars))assert.ok(rules.includes("'"+key+"'"));
- assert.match(rules,/changed.hasOnly\(\['name','gender','state','contactEmail'\]\)/);
+ assert.match(rules,/changed.hasOnly\(\['name','gender','state','country','contactEmail'\]\)/);
  assert.match(rules,/resource.data.status in \['approved','rejected'\] && validRequest\(\)/);
  assert.match(rules,/admin\(\) && resource.data.status == 'pending'/);assert.match(rules,/getAfter\(/);
  for(const file of ['student.html','teacher.html','admin.html','school.html','signin.html'])assert.match(read(file),/account-profile\.js/);
  assert.match(read('admin.html'),/fs\.runTransaction\(db,async tx=>/);
 });
+
