@@ -364,15 +364,14 @@ function paperServices(uid){
   };
 }
 function serviceHost(){let h=document.getElementById('p4fSettingsServices');if(!h){h=el('div');h.id='p4fSettingsServices';h.hidden=true;document.body.append(h)}return h}
-function settingsPage(parent){
- const A=window.P4FAccount;if(!user||!fs||!A){parent.append(el('p','Loading settings…'));return}
- const layout=el('div',undefined,'p4fa-settings');parent.append(layout);
- const account=A.card(layout,'Account');account.append(A.row('Edit profile','Photo, personal and academic details','profile',()=>ui.go('accountProfile')));
- const prefs=A.card(layout,'Preferences');const theme=()=>document.body.classList.contains('dark')?'Dark':'Light';
- const themeRow=A.row('Appearance',theme()+' mode','appearance',()=>{const btn=document.getElementById('themeToggle');if(btn)btn.click();else{document.body.classList.toggle('dark');try{localStorage.setItem('p4f-dashboard-theme',document.body.classList.contains('dark')?'dark':'light')}catch{}}themeRow.querySelector('small').textContent=theme()+' mode'});prefs.append(themeRow,A.row('Refresh dashboard','Reload profile and cloud data','sync',()=>location.reload()));
- if(staff()){const services=A.card(layout,'Connected services'),h=serviceHost();services.append(h);h.hidden=false;if(!ensureStudio())h.textContent='Connected services are loading…';else for(const n of [...h.childNodes])if(n.nodeType===3)n.remove()}
- if(!ui.admin)P4FMembership.details(A.card(layout,''),{...user,fs,role:role()});
+function settingsPanel(layout,ctx){
+ const A=window.P4FAccount,prefs=A.card(layout,'Preferences');const theme=()=>document.body.classList.contains('dark')?'Dark':'Light';
+ const themeRow=A.row('Appearance',theme()+' mode','appearance',()=>{const btn=document.getElementById('themeToggle');if(btn)btn.click();else{document.body.classList.toggle('dark');try{localStorage.setItem('p4f-dashboard-theme',document.body.classList.contains('dark')?'dark':'light')}catch{}}themeRow.querySelector('small').textContent=theme()+' mode'});
+ prefs.append(themeRow,A.row('Refresh dashboard','Reload profile and cloud data','sync',()=>location.reload()));
+ if(staff()){const services=A.card(layout,'Connected services'),h=serviceHost();services.classList.add('p4fa-services-card');services.append(h);h.hidden=false;if(!ensureStudio())h.textContent='Connected services are loading…';else for(const n of [...h.childNodes])if(n.nodeType===3)n.remove()}
+ if(!ui.admin)P4FMembership.details(layout,ctx);
 }
+function settingsPage(parent){profilePage(parent)}
 function parkSettings(){const h=document.getElementById('p4fSettingsServices');if(h){h.hidden=true;document.body.append(h)}}
 function profilePage(parent){
  if(!user||!fs||!window.P4FAccount){parent.append(el('p','Loading profile…'));return}
@@ -380,7 +379,7 @@ function profilePage(parent){
  A.profile(parent,ctx,account=>{
   if(!ui.admin)window.P4FBulkRegistration?.showId(account,session.account,session.profile?.registrationId);
   P4FMembership.mobile(account,ctx);
- });
+ }, settingsPanel);
 }
 function bulkRegistration(parent){if(!user?.account||!staff()||!window.P4FBulkRegistration){parent.append(el('p','Registration tools are loading. Try again.'));return}window.P4FBulkRegistration.render(parent,user.account,ui.admin?'admin':'teacher')}
 function ensureStudio(){
@@ -729,11 +728,11 @@ function bind(context){context.parkNotifications=parkNotifications;
 
 let avatarBadge,avatarState={kind:'avatar',value:'default'};
 function paintAvatar(target,state,session){window.P4FAccount?.paint(target,state,session)}
-function openAccountPage(id){ui.go(id)}
+function openAccountPage(id,picture=false){ui.go(id);if(picture)document.querySelector('.p4fa-edit-picture')?.click()}
 function mountAvatar(session){
  const A=window.P4FAccount,identity=document.querySelector('#accountMenu .p4f-menu-identity');if(!identity||!A)return;
- avatarState=A.deviceRead({...session,role:role()})?.state||avatarState;avatarBadge=action('',()=>openAccountPage('accountProfile'),'p4fAvatarBadge');avatarBadge.title='Change profile picture';avatarBadge.setAttribute('aria-label','Change profile picture');identity.prepend(avatarBadge);paintAvatar(avatarBadge,avatarState,session);
- const row=identity.querySelector('.p4f-account-row');if(row){row.querySelector('.p4fEditProfile')?.remove();const edit=action('Edit profile',()=>openAccountPage('accountProfile'),'p4fEditProfile');edit.prepend(A.icon('profile'));const logout=row.querySelector('.p4f-menu-logout');if(logout){logout.replaceChildren(A.icon('logout'),document.createTextNode('Sign out'));row.insertBefore(edit,logout)}else row.append(edit)}
+ avatarState=A.deviceRead({...session,role:role()})?.state||avatarState;avatarBadge=action('',()=>openAccountPage('accountProfile',true),'p4fAvatarBadge');avatarBadge.title='Change profile picture';avatarBadge.setAttribute('aria-label','Change profile picture');identity.prepend(avatarBadge);paintAvatar(avatarBadge,avatarState,session);
+ const row=identity.querySelector('.p4f-account-row');if(row){row.querySelector('.p4fEditProfile')?.remove();const edit=action('Profile & settings',()=>openAccountPage('accountProfile'),'p4fEditProfile');edit.prepend(A.icon('settings'));const logout=row.querySelector('.p4f-menu-logout');if(logout){logout.replaceChildren(A.icon('logout'),document.createTextNode('Sign out'));row.insertBefore(edit,logout)}else row.append(edit)}
 }
 function stop(preserveStudio=false){
  window.P4FMembership?.reset();
@@ -1034,5 +1033,6 @@ html body #roleHome .reviewUnified .reviewSelectedWrong .reviewOptionLetter,html
 html body #roleHome .reviewUnified .hubChoices button.reviewAnswerCorrect,html body #roleHome .reviewUnified .hubChoices button.retry-correct{background:#f0fdf4!important;border-color:#4ade80!important;color:#166534!important}
 html body #roleHome .reviewUnified .reviewAnswerCorrect .reviewOptionLetter,html body #roleHome .reviewUnified .retry-correct .reviewOptionLetter{background:#16a34a;color:#fff}
 `;document.head.append(st)})();
+
 
 

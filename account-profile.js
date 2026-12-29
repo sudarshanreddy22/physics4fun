@@ -81,6 +81,15 @@ function curriculum(parent,ctx){
 }
 const indianStates=Object.freeze(['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Goa','Gujarat','Haryana','Himachal Pradesh','Jharkhand','Karnataka','Kerala','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Andaman and Nicobar Islands','Chandigarh','Dadra and Nagar Haveli and Daman and Diu','Delhi','Jammu and Kashmir','Ladakh','Lakshadweep','Puducherry']);
 const genders=['Male','Female','Other','Prefer not to say'];
+function registrationLocation(choice,countryName,indianState,region){
+ const country=choice==='India'?'India':choice==='Other'?String(countryName||'').trim():'';
+ if(!country||country.length>100||country.toLowerCase()==='other'||(choice==='Other'&&country.toLowerCase()==='india'))throw Error('Enter a valid country name or select India.');
+ const state=String(choice==='India'?indianState:region||'').trim();
+ if(choice==='India'&&!indianStates.includes(state))throw Error('Choose your Indian state or union territory.');
+ if(state.length>100)throw Error('State or region must be at most 100 characters.');
+ return {country,state};
+}
+
 const personalFieldLimits={name:100,state:100,country:100,gender:24,contactEmail:254,representative:100,address:300};
 const personalFields={student:['name','country','state','gender','contactEmail'],teacher:['name','country','state','gender'],admin:['name','country','state','gender'],school:['representative','address','country','state']};
 function buildProfilePatch(role,baseline,values){
@@ -272,8 +281,8 @@ function security(parent,ctx,extras){
  bind(passwordForm,passwordSubmit,passwordMsg,()=>changePassword(account,authApi,oldPassword.value,nextPassword.value,confirmPassword.value),'Password saved. Use your new password the next time you sign in.',clearPasswordDraft,()=>{if(!canPassword){passwordDetails.hidden=true;passwordForm.hidden=true;emailForm.querySelector('small')?.remove();emailForm.insertBefore(currentLabel,emailSubmit);passwordMsg.textContent+=' Reopen Profile to make another password change.'}});
  const mobileCard=card(parent,'Account information');extras?.(mobileCard);return clearSecurityDrafts;
 }
-function avatarEditor(parent,ctx){
- const cardEl=card(parent,'Profile picture');cardEl.classList.add('p4fa-avatar-card');
+function avatarEditor(parent,ctx,{onCancel,onSaved}={}){
+ const cardEl=card(parent,onCancel?'':'Profile picture');cardEl.classList.add('p4fa-avatar-card');
  const hero=e('div',undefined,'p4fa-avatar-hero'),preview=e('div',undefined,'p4fa-preview'),previewInfo=e('div',undefined,'p4fa-avatar-info'),previewName=e('strong'),indicator=e('span','','p4fa-sync-indicator');indicator.setAttribute('role','status');
  previewInfo.append(previewName,indicator);hero.append(preview,previewInfo);cardEl.append(hero);
  const tabs=e('div',undefined,'p4fa-avatar-tabs'),galleryBtn=button('Choose avatar',()=>setMode('avatar')),photoBtn=button('Upload photo',()=>setMode('photo'));tabs.append(galleryBtn,photoBtn);cardEl.append(tabs);
@@ -284,7 +293,7 @@ function avatarEditor(parent,ctx){
  let source=null,busy=false,saveStarted=false,revision=0,mode='avatar',syncMode='loading',saved=cleanAvatar(deviceRead(ctx)?.state),draft={...saved};let retryable=!!deviceRead(ctx)?.pending;
  if(saved.kind==='photo')mode='photo';
  const sliders=[['Zoom',1,3,1],['Horizontal',0,100,50],['Vertical',0,100,50]].map(([label,min,max,v])=>{const l=e('label',label),r=e('input');r.type='range';r.min=min;r.max=max;r.value=v;r.step=min===1?.01:1;r.oninput=recrop;l.append(r);crop.append(l);return r});
- const bar=e('div',undefined,'p4fa-actions'),reset=button('Cancel',()=>{revision++;draft={...saved};mode=draft.kind==='photo'?'photo':'avatar';crop.hidden=true;file.value='';draw()}),save=button('Save picture',persist,'p4fa-primary');bar.append(reset,save);cardEl.append(bar);const msg=status(cardEl);
+ const bar=e('div',undefined,'p4fa-actions'),reset=button('Cancel',()=>{if(onCancel){onCancel();return}revision++;draft={...saved};mode=draft.kind==='photo'?'photo':'avatar';crop.hidden=true;file.value='';draw()}),save=button('Save picture',persist,'p4fa-primary');bar.append(reset,save);cardEl.append(bar);const msg=status(cardEl);
  const art=global.P4FAvatarArt;
  function setMode(x){if(busy)return;mode=x;draw()}
  function displaySync(result){
@@ -302,7 +311,7 @@ function avatarEditor(parent,ctx){
   galleryBtn.setAttribute('aria-pressed',String(mode==='avatar'));photoBtn.setAttribute('aria-pressed',String(mode==='photo'));galleryBtn.disabled=photoBtn.disabled=busy;
   choices.hidden=mode!=='avatar';photoPanel.hidden=mode!=='photo';
   for(const b of choices.children){b.setAttribute('aria-pressed',String(draft.kind==='avatar'&&b.dataset.avatar===draft.value));b.disabled=busy}
-  file.disabled=busy;sliders.forEach(r=>r.disabled=busy);save.disabled=busy||(!retryable&&sameAvatar(saved,draft));reset.disabled=busy||sameAvatar(saved,draft);
+  file.disabled=busy;sliders.forEach(r=>r.disabled=busy);save.disabled=busy||(!retryable&&sameAvatar(saved,draft));reset.disabled=busy||(!onCancel&&sameAvatar(saved,draft));
   save.textContent=busy?'Saving…':retryable&&sameAvatar(saved,draft)?'Retry sync':'Save picture';
  }
  for(const key of Object.keys(avatars)){
@@ -315,24 +324,40 @@ function avatarEditor(parent,ctx){
  async function persist(){
   if(save.disabled)return;const choice={...draft},rev=++revision;saveStarted=true;busy=true;msg.textContent='Saving profile picture…';draw();
   // Saving a valid choice is never blocked just because the initial cloud read failed.
-  const onUpdate=result=>{if(cardEl.isConnected&&revision===rev){displaySync(result)}else if(result.mode==='cloud'||result.mode==='local'){ctx.onAvatar?.(result.state);if(cardEl.isConnected){saved={...result.state};syncMode=result.mode;retryable=result.mode==='local';draw()}}};
+  const onUpdate=result=>{if(cardEl.isConnected&&revision===rev){displaySync(result);if(result.mode==='cloud')onSaved?.(result)}else if(result.mode==='cloud'||result.mode==='local'){ctx.onAvatar?.(result.state);if(cardEl.isConnected){saved={...result.state};syncMode=result.mode;retryable=result.mode==='local';draw()}}};
   await saveAvatar(ctx,choice,{onUpdate});if(cardEl.isConnected&&revision===rev){busy=false;draw()}
  }
  draw();const startRevision=revision;
  loadAvatar(ctx).then(result=>{if(!cardEl.isConnected||saveStarted)return;saved={...result.state};if(revision===startRevision){draft={...saved};mode=draft.kind==='photo'?'photo':'avatar'}syncMode=result.mode;retryable=!!result.pending;ctx.onAvatar?.(saved);draw();if(result.pending&&revision===startRevision&&global.navigator?.onLine!==false)persist()});
  const cleanup=new MutationObserver(()=>{if(!cardEl.isConnected){source?.close();cleanup.disconnect()}});cleanup.observe(document.body,{childList:true,subtree:true});
 }
-function profile(parent,ctx,renderExtras){
- const wrap=e('div',undefined,'p4fa-profile p4fa-profile-revamp'),tabs=e('div',undefined,'p4fa-profile-tabs');parent.append(wrap);wrap.append(tabs);tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Profile sections');
- const serial=++inputSerial,sections=[];let selectedKey=null,clearSecurityDrafts=()=>{};
- function addTab(label,key,iconKey){const panel=e('div',undefined,'p4fa-profile-panel p4fa-panel-'+key),tab=button('',()=>select(key),'p4fa-profile-tab');tab.append(icon(iconKey),e('span',label));tab.id='p4fa-tab-'+serial+'-'+key;panel.id='p4fa-panel-'+serial+'-'+key;tab.setAttribute('role','tab');tab.setAttribute('aria-controls',panel.id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',tab.id);tabs.append(tab);wrap.append(panel);sections.push({key,tab,panel});return panel}
- function select(key){if(selectedKey==='security'&&key!=='security')clearSecurityDrafts();selectedKey=key;for(const x of sections){const active=x.key===key;x.tab.setAttribute('aria-selected',String(active));x.tab.tabIndex=active?0:-1;x.panel.hidden=!active}}
- tabs.addEventListener('keydown',ev=>{const current=sections.findIndex(x=>x.tab===document.activeElement);if(current<0)return;let i=ev.key==='ArrowRight'?(current+1)%sections.length:ev.key==='ArrowLeft'?(current+sections.length-1)%sections.length:ev.key==='Home'?0:ev.key==='End'?sections.length-1:-1;if(i<0)return;ev.preventDefault();select(sections[i].key);sections[i].tab.focus()});
- const basic=addTab('Profile','personal','profile');personal(basic,ctx);avatarEditor(basic,ctx);
- if(ctx.role!=='admin')curriculum(addTab('Academic','academic','book'),ctx);
- clearSecurityDrafts=security(addTab('Security','security','shield'),ctx,renderExtras);
- select('personal');return wrap;
+function openAvatarDialog(ctx,trigger){
+ const existing=document.querySelector('.p4fa-picture-dialog[open]');if(existing)return existing;
+ const dialog=e('dialog',undefined,'p4fa-picture-dialog'),inner=e('div',undefined,'p4fa-profile-revamp p4fa-picture-body'),header=e('div',undefined,'p4fa-picture-heading'),title=e('h2','Change profile picture'),close=button('×',()=>dialog.close(),'p4fa-picture-close');
+ title.id='p4fa-picture-title-'+(++inputSerial);dialog.setAttribute('aria-labelledby',title.id);close.setAttribute('aria-label','Close profile picture');header.append(title,close);inner.append(header);dialog.append(inner);document.body.append(dialog);
+ dialog.addEventListener('close',()=>{dialog.remove();if(trigger?.isConnected)trigger.focus({preventScroll:true})},{once:true});
+ dialog.addEventListener('click',ev=>{if(ev.target===dialog){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)dialog.close()}});
+ avatarEditor(inner,ctx,{onCancel:()=>dialog.close(),onSaved:()=>dialog.close()});
+ dialog.showModal();return dialog;
 }
-const api={boards,grades,avatars,indianStates,targetValid,targetLabel,canSubmit,submitRequest,buildProfilePatch,loadAdminPersonal,savePersonalDetails,passwordField,validatePassword,changePassword,requestEmailChange,syncVerifiedEmail,avatarRef,validAvatar,cleanAvatar,deviceRead,loadAvatar,saveAvatar,paint,row,card,icon,profile};
+function profile(parent,ctx,renderExtras,renderSettings){
+ const wrap=e('div',undefined,'p4fa-profile p4fa-profile-revamp p4fa-unified'),hero=e('div',undefined,'p4fa-card p4fa-account-hero'),identity=e('div',undefined,'p4fa-account-identity'),name=e('strong'),roleLabel=e('small',titleCase(ctx.role)+' account'),picture=e('span',undefined,'p4fa-preview'),edit=button('Edit picture',()=>openAvatarDialog(accountCtx,edit),'p4fa-edit-picture');
+ const portrait=button('',()=>openAvatarDialog(accountCtx,portrait),'p4fa-account-portrait');portrait.setAttribute('aria-label','Change profile picture');portrait.append(picture);
+ identity.append(name,roleLabel);hero.append(portrait,identity,edit);wrap.append(hero);parent.append(wrap);
+ const who=p=>{name.textContent=(ctx.role==='school'?p.name:p.name||ctx.account.displayName)||ctx.account.email||'Physics4Fun'};
+ let pictureState=cleanAvatar(deviceRead(ctx)?.state);
+ const accountCtx={...ctx,onAvatar:state=>{pictureState=cleanAvatar(state);paint(picture,pictureState,accountCtx);ctx.onAvatar?.(state)},onProfile:p=>{who(p);paint(picture,pictureState,accountCtx);ctx.onProfile?.(p)}};
+ who(ctx.profile);paint(picture,pictureState,accountCtx);
+ loadAvatar(accountCtx).then(result=>{if(wrap.isConnected&&!document.querySelector('.p4fa-picture-dialog[open]')){pictureState=result.state;paint(picture,pictureState,accountCtx)}}).catch(()=>{});
+ const grid=e('div',undefined,'p4fa-account-grid'),primary=e('div',undefined,'p4fa-account-column'),secondary=e('div',undefined,'p4fa-account-column');
+ grid.append(primary,secondary);wrap.append(grid);
+ personal(primary,accountCtx);
+ if(ctx.role!=='admin')curriculum(primary,accountCtx);
+ const clearSecurity=security(secondary,accountCtx,renderExtras);
+ const cleanup=new MutationObserver(()=>{if(!wrap.isConnected){clearSecurity();cleanup.disconnect()}});cleanup.observe(document.body,{childList:true,subtree:true});
+ if(renderSettings){const settings=e('div',undefined,'p4fa-account-settings');wrap.append(settings);renderSettings(settings,accountCtx)}
+ return wrap;
+}
+const api={boards,grades,avatars,indianStates,registrationLocation,targetValid,targetLabel,canSubmit,submitRequest,buildProfilePatch,loadAdminPersonal,savePersonalDetails,passwordField,validatePassword,changePassword,requestEmailChange,syncVerifiedEmail,avatarRef,validAvatar,cleanAvatar,deviceRead,loadAvatar,saveAvatar,paint,row,card,icon,profile,openAvatarDialog};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else global.P4FAccount=api;
 })(typeof window!=='undefined'?window:globalThis);

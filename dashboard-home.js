@@ -122,6 +122,7 @@ function button(label, icon, action) {
   return el;
 }
 function go(hash) {
+  if(['settings','profileSummary','adminProfile'].includes(hash))hash='accountProfile';
   closeRightDrawer();
   try{window.p4fTools?.capture();}catch(e){console.warn('Activity capture skipped during navigation',e);}
   window.scrollTo(0,0);
@@ -166,7 +167,7 @@ rightDrawer?.addEventListener('click',event=>{
  if(!link||!rightDrawer.contains(link)||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
  const id=link.hash.slice(1);if(!id)return;
  event.preventDefault();event.stopImmediatePropagation();
- go(id==='notificationsPanel'?'news':id==='profileSummary'||id==='adminProfile'?'accountProfile':id);
+ go(id==='notificationsPanel'?'news':['profileSummary','adminProfile','settings'].includes(id)?'accountProfile':id);
 },true);
 
 
@@ -508,7 +509,7 @@ function studioHome(){
   home.append(switcher,pane);show(studioMode);
 }
 function route() {
-  const id=location.hash.slice(1)||'overview';return id==='profileSummary'||id==='adminProfile'?'accountProfile':id;
+  const id=location.hash.slice(1)||'overview';return ['profileSummary','adminProfile','settings'].includes(id)?'accountProfile':id;
 }
 const adminMainRoutes=['overview','learn','assessments','aiStudio','space'];
 let adminParent='overview';
@@ -524,7 +525,7 @@ const header=document.querySelector('body>header'), headerTools=byId('p4fWorkspa
 const headerTitle=document.createElement('strong');headerTitle.id='p4fSectionTitle';
 const headerActions=document.createElement('div');headerActions.id='p4fSectionActions';
 if(header&&headerTools&&menuToggle){header.append(backButton,headerTitle,headerActions,headerTools,menuToggle);header.classList.add('p4f-right-shell');const drawer=byId('workspaceNav');const close=document.createElement('button');close.id='p4fDrawerClose';close.type='button';close.setAttribute('aria-label','Close menu');close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.onclick=()=>{if(document.documentElement.classList.contains('p4f-dashboard-open'))menuToggle.click()};drawer?.prepend(close);menuToggle.setAttribute('aria-label','Open right-side menu');}
-const titleMap={overview:admin||teacher?'Progress':'My Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':teacher?'Activity':'My Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Edit profile',settings:'Settings',practiceResults:'Results',studentReview:'Review & Improve'};
+const titleMap={overview:admin||teacher?'Progress':'My Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':teacher?'Activity':'My Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Profile & settings',settings:'Profile & settings',practiceResults:'Results',studentReview:'Review & Improve'};
 let subsection=null;let pendingHeaderActions=[];
 const dashboardDownload=document.createElement('a');
 dashboardDownload.id='p4fDashboardDownload';dashboardDownload.href='/downloads';dashboardDownload.title='Downloads';dashboardDownload.setAttribute('aria-label','Downloads');
@@ -562,7 +563,7 @@ function placeBack(target,id){
  for(const [label,path,source] of controls){if(!source||[...headerActions.children].some(b=>b.getAttribute('aria-label')===label))continue;if(id==='requestsPanel'&&label==='Refresh'){source.style.display='none';const wrap=source.parentElement;if(wrap&&wrap.children.length===1)wrap.style.display='none';}const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=()=>{if(source.matches('button'))source.click();else{source.scrollIntoView({block:'center'});source.focus();if(source.matches('select'))try{source.showPicker?.()}catch{}}};headerActions.append(b);}
  // Suppress only headings that repeat the current title; retain meaningful subsections and controls.
  const normalizeTitle=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
- const aliases={overview:['overview','progress','my progress'],learn:['learn','learning resources'],assessments:['assessments'],space:[titleMap.space],activity:['activity','student activity','activity history'],aiStudio:['ai studio'],news:['notifications'],staffDoubts:['doubts','doubts inbox','student doubts'],doubts:['doubts'],accountProfile:['edit profile'],adminProfile:['profile','admin profile'],resourcePanel:['content hub'],studentAssignments:['assign students']};
+ const aliases={overview:['overview','progress','my progress'],learn:['learn','learning resources'],assessments:['assessments'],space:[titleMap.space],activity:['activity','student activity','activity history'],aiStudio:['ai studio'],news:['notifications'],staffDoubts:['doubts','doubts inbox','student doubts'],doubts:['doubts'],accountProfile:['edit profile','profile & settings'],adminProfile:['profile','admin profile'],resourcePanel:['content hub'],studentAssignments:['assign students']};
  const titles=new Set([titleMap[id],...(aliases[id]||[])].map(normalizeTitle));
  const scope=target===dash?(byId(id)||dash):target;
  for(const heading of scope.querySelectorAll('h1,h2,h3,[role="heading"]')){
@@ -596,7 +597,7 @@ function render() {
   backButton.hidden=dash.hidden||(panel.hidden&&(admin?adminMainRoutes.includes(id):(teacher?id==='overview':['overview','learn','assessments','space'].includes(id))));
   if(id!==lastRoute){lastRoute=id;}
   const viewing = !panel.hidden;syncDashboardDownload();
-  for(const a of rightDrawer?.querySelectorAll('a[href^="#"]')||[]){const key=a.hash.slice(1);const active=key===id||(id==='news'&&key==='notificationsPanel')||(id==='accountProfile'&&['adminProfile','profileSummary'].includes(key));a.classList.toggle('selected',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
+  for(const a of rightDrawer?.querySelectorAll('a[href^="#"]')||[]){const key=a.hash.slice(1);const active=key===id||(id==='news'&&key==='notificationsPanel')||(id==='accountProfile'&&['adminProfile','profileSummary','settings'].includes(key));a.classList.toggle('selected',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
   bar.hidden = dash.hidden;
   home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity','settings','accountProfile'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):['doubts','studentReview'].includes(id)))||(admin && ['adminProfile','studentAssignments'].includes(id)));
   dash.classList.toggle('homeReplaced',!home.hidden);
@@ -778,5 +779,6 @@ html body #roleHome :is(.p4fAcademicRow,.reviewFilterRow) select{max-width:100%;
 html body #roleHome :is(button,a,select):focus-visible{outline:2px solid #8b5cf6;outline-offset:1px}
 @media(max-width:380px){html body>header.p4f-right-shell #p4fSectionTitle{gap:3px!important;font-size:13px!important}html body>header.p4f-right-shell #p4fSectionActions{max-width:32%!important}}
 `;document.head.append(st)})();
+
 
 
