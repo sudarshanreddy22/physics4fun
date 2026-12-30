@@ -153,15 +153,15 @@ html.p4f-unified-ui body #roleHome .p4f-next-icon>svg.p4f-filled-art{
  width:32px!important;height:32px!important;
 }
 
-/* Header icons share the solid bottom-navigation silhouette; a rich violet face, white highlight and fine keyline preserve contrast. */
+/* Header icons share the solid bottom-navigation silhouette; broad violet-white faces and soft depth preserve contrast. */
 html.p4f-unified-ui body>header :is(button,a) svg.p4f-header-glyph{width:25px!important;height:25px!important;background:transparent!important;filter:none!important;box-shadow:none!important;border:0!important;padding:0!important}
 html.p4f-unified-ui body>header :is(#p4fSectionTitle,#schoolTitle) svg.p4f-header-glyph{width:28px!important;height:28px!important;flex:none}
 html.p4f-unified-ui body>header :is(.p4f-header-download,#p4fDashboardDownload,#schoolDownload){display:none!important}
 
 /* Consistent sculpted violet-white header artwork, without changing controls. */
-html.p4f-unified-ui body>header.p4f-right-shell.p4f-right-shell :is(#hubBell,#p4fDashboardToggle)>svg.p4f-header-glyph,html.p4f-unified-ui body>header #schoolMenu>svg.p4f-header-glyph{width:31px!important;height:31px!important;min-width:31px!important;max-width:31px!important;flex:0 0 31px!important;overflow:visible!important;filter:drop-shadow(0 2px 1px #35116877)!important}
+html.p4f-unified-ui body>header.p4f-right-shell.p4f-right-shell :is(#hubBell,#p4fDashboardToggle)>svg.p4f-header-glyph,html.p4f-unified-ui body>header #schoolMenu>svg.p4f-header-glyph{width:27px!important;height:27px!important;min-width:27px!important;max-width:27px!important;flex:0 0 27px!important;overflow:visible!important;filter:drop-shadow(0 1px 1px #35116855)!important}
 html.p4f-unified-ui body>header #schoolMenu{background:transparent!important;border:0!important;box-shadow:none!important}
 html.p4f-unified-ui body>header #hubBell small:not(:empty){z-index:1;top:3px!important;right:1px!important}
 
-/* Keep state-dependent legacy control geometry, but give it a violet-white edge. */
-html.p4f-unified-ui body>header svg.p4f-ui-glyph.p4f-light-glyph,html.p4f-unified-ui body .p4f-learning-topbar svg.p4f-ui-glyph.p4f-light-glyph{filter:drop-shadow(0 0 .65px #fff)!important}
+/* Preserve state-dependent geometry; use a soft violet shadow, not a metallic outline. */
+html.p4f-unified-ui body>header svg.p4f-ui-glyph.p4f-light-glyph,html.p4f-unified-ui body .p4f-learning-topbar svg.p4f-ui-glyph.p4f-light-glyph{filter:drop-shadow(0 1px 1px #35116866)!important}
