@@ -7,8 +7,8 @@ const root=path.resolve(__dirname,'..');
 const dir=path.join(root,'boards/iit-foundation/grade6/prime-time');
 const lab=require(path.join(dir,'prime-time-lab.js'));
 const ctx={window:{}};
-vm.runInNewContext(fs.readFileSync(path.join(dir,'others.js'),'utf8'),ctx);
-const questions=ctx.window.iitOthersData.worksheets[0].questions;
+vm.runInNewContext(fs.readFileSync(path.join(root,'boards/cbse/grade6/prime-time/objective.js'),'utf8'),ctx);
+const questions=ctx.window.objectiveData;
 const q=n=>questions[n-1];
 
 const selectedSimulations=[5,16,17,19,24,26,27,28,29,31,34,35,36,37,39,40,42,44,46,47,49,51,59,63,64,68,69,75,76,77,78,79,80,81,82,83,84,85,86,87];
@@ -105,7 +105,9 @@ test('chapter-specific laboratory is inserted in the written solution and pauses
   assert.ok(html.indexOf('prime-time-lab.js')<html.lastIndexOf('/learning-engine.js?v='));
   assert.match(engine,/q\.primeLab&&window\.P4FPrimeTimeLab\?window\.P4FPrimeTimeLab\.markup\(q\)/);
   assert.match(engine,/if\(on\)window\.P4FPrimeTimeLab\.mount\(primeLab\);else window\.P4FPrimeTimeLab\.unmount\(primeLab\)/);
-  assert.match(engine,/worksheetSlug === 'prime-time' \? '\?v=20261229.prime-lab.2'/);
+  assert.match(engine,/requestedSlug==='prime-time' \? '\?v=20261230.prime-time-objective.1'/);
+  assert.match(engine,/function syncObjectivePrimeLab\(card, open\)/);
+  assert.match(engine,/\$\{mathify\(q\.explanation\)\}\$\{lab\}/);
 });
 
 /* Exercise each renderer and its controls without depending on a browser binary.
