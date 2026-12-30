@@ -620,9 +620,30 @@ function renderInteractiveChapterNotes(d, wrap) {
   frame.title=d.title+' — Interactive notes';
   frame.setAttribute('sandbox','allow-scripts');
   frame.setAttribute('referrerpolicy','no-referrer');
-  frame.style.cssText='display:block;width:100%;height:clamp(420px,calc(100dvh - 140px),1050px);border:0;background:transparent';
-  frame.src=d.interactiveHtml;
+  frame.className='p4f-interactive-notes-frame';
+  frame.style.cssText='display:block;width:100%;height:100%;border:0;background:transparent';
+  frame.src=d.interactiveHtml+'?v=20261230.viewport2';
   wrap.replaceChildren(frame);
+  // The parent learning frame already excludes the dashboard header and footer.
+  // Measure its real content box, including any active learning zoom.
+  const viewport=wrap.closest?.('#content');
+  if(viewport && typeof ResizeObserver==='function'){
+    const fit=()=>{
+      if(!frame.isConnected){observer.disconnect();return;}
+      if(!frame.offsetWidth || !viewport.clientHeight) return;
+      const bounds=viewport.getBoundingClientRect();
+      const box=frame.getBoundingClientRect();
+      const scale=box.width/frame.offsetWidth || 1;
+      const height=Math.max(0,Math.floor((bounds.bottom-box.top)/scale));
+      const size=height+'px';
+      if(frame.style.height!==size)frame.style.height=size;
+    };
+    const observer=new ResizeObserver(fit);
+    observer.observe(viewport);
+    observer.observe(frame);
+    observer.observe(wrap);
+    fit();
+  }
   return true;
 }
 
