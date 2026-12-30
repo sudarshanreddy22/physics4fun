@@ -152,3 +152,8 @@ html.p4f-unified-ui body svg.p4f-ui-glyph{
 html.p4f-unified-ui body #roleHome .p4f-next-icon>svg.p4f-filled-art{
  width:32px!important;height:32px!important;
 }
+
+/* Header icons share the solid bottom-navigation silhouette; a pale palette reverses contrast. */
+html.p4f-unified-ui body>header :is(button,a) svg.p4f-header-glyph{width:25px!important;height:25px!important;background:transparent!important;filter:none!important;box-shadow:none!important;border:0!important;padding:0!important}
+html.p4f-unified-ui body>header :is(#p4fSectionTitle,#schoolTitle) svg.p4f-header-glyph{width:28px!important;height:28px!important;flex:none}
+html.p4f-unified-ui body>header :is(.p4f-header-download,#p4fDashboardDownload,#schoolDownload){display:none!important}
