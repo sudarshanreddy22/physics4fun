@@ -209,7 +209,7 @@ function icon(name,path,light=false){
  if(key&&art[key]){
   if(!light)svg.append(node('ellipse',{cx:'50',cy:'93',rx:'30',ry:'3',fill:'#6d28d9',opacity:'.075'}));
   const front=node('g',{transform:'translate(2 1) scale(.96)'});
-  front.innerHTML=art[key]().replace(/#([VDWLIBS])(?=\))/g,(_,n)=>'#'+id+n);
+  front.innerHTML=(light&&headerArtwork[key]?headerArtwork[key]():art[key]()).replace(/#([VDWLIBS])(?=\))/g,(_,n)=>'#'+id+n);
   svg.append(front);svg.classList.add('p4f-filled-art');svg.setAttribute('data-icon-art',key);
  }else{
   const g=node('g',{transform:'translate(9 7) scale(3.35)',fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}),d=path||paths[kind(name)]||paths.file;
@@ -217,6 +217,10 @@ function icon(name,path,light=false){
  }
  return svg;
 }
+const headerArtwork={
+ bell:()=>ball(50,82,11,'D')+ball(48,80,9,'W')+depth('M14 65Q24 56 25 38Q26 18 45 14Q46 7 50 7Q54 7 55 14Q74 18 75 38Q76 56 86 65L88 72Q88 79 80 79H20Q12 79 12 72Z','V',3,4)+p('M15 68Q50 73 85 68L86 74Q86 78 80 78H20Q14 78 14 74Z','D')+p('M18 65Q50 70 82 65L84 71Q84 74 79 74H21Q16 74 16 71Z','W')+hi('M31 41Q31 23 44 20',3.5)+hi('M23 69Q50 73 77 69',2)+ball(50,12,4,'W'),
+ menu:()=>depth('M13 15Q13 10 19 10H80Q87 10 87 17V79Q87 87 80 87H19Q13 87 13 80Z','V',4,5)+p('M18 16H81V80H18Z','W')+p('M18 16H26V80H18Z','L')+[28,47,66].map(y=>r(28,y-2,46,10,5,'D')+r(29,y-3,45,8,4,'I')+hi('M32 '+(y-2)+'H67',1.5)+ball(21,y+1,2.5,'I')).join('')+hi('M19 13H78',2.5)
+};
 function headerIcon(name,path){return icon(name,path,true)}
 function symbol(value){
  const svg=node('svg',{viewBox:'0 0 48 48','aria-hidden':'true',class:'p4f-depth-symbol'}),id=P+'symbol-'+(++serial),defs=node('defs'),g=node('linearGradient',{id,x1:'0',y1:'0',x2:'1',y2:'1'});for(const [offset,color] of [['0','#c084fc'],['.5','#7c3aed'],['1','#4c1d95']])g.append(node('stop',{offset,'stop-color':color}));defs.append(g);svg.append(defs,node('rect',{x:'5',y:'7',width:'38',height:'37',rx:'10',fill:'#3b0764'}),node('rect',{x:'4',y:'3',width:'38',height:'37',rx:'10',fill:'url(#'+id+')',stroke:'#fff','stroke-width':'.8'}));const t=node('text',{x:'23',y:'27','font-size':String(value).length>3?'13':'18','font-weight':'800','font-family':'system-ui,sans-serif','text-anchor':'middle',fill:'#fff'});t.textContent=String(value);svg.append(t);return svg
