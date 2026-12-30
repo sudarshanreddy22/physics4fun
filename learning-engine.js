@@ -124,6 +124,7 @@ function toggleSidebar() { document.getElementById('sidebar').classList.toggle('
 
 /* ══════ CHAPTER SELECT ══════ */
 function selectChapter(name, grade, icon, el, hasPyq, slug) {
+  pauseObjectivePrimeLabs();
  const scope=window.p4fCurriculumScope;if(scope&&(el.closest('.chapter-list')?.id!==scope.grade||el.closest('.board-content')?.id!==scope.board))return;
   document.querySelectorAll('.ch-item').forEach(i => i.classList.remove('active'));
   el.classList.add('active');
@@ -219,6 +220,7 @@ function updateSectionVisibility() {
 }
 
 function switchSection(type, el, sub) {
+  if (CUR.section === 'objective') pauseObjectivePrimeLabs();
   CUR.section = type;
   if (type === 'objective' && isIITFoundation()) CUR.iitTab = sub || 'mcq';
   document.querySelectorAll('.sec-btn').forEach(b => b.classList.remove('active'));
@@ -411,6 +413,15 @@ function setDescViewMode(mode){
   if(sb) sb.classList.toggle('active',mode==='practice');
   document.querySelectorAll('.desc-section').forEach(applyDescViewMode);
 }
+function pauseObjectivePrimeLabs() {
+  document.querySelectorAll('#objective-content-wrap .p4f-prime-lab').forEach(lab=>window.P4FPrimeTimeLab?.unmount(lab));
+}
+function syncObjectivePrimeLab(card, open) {
+  const lab=card?.querySelector('.p4f-prime-lab');
+  if (!lab || !window.P4FPrimeTimeLab) return;
+  if (open) window.P4FPrimeTimeLab.mount(lab);
+  else window.P4FPrimeTimeLab.unmount(lab);
+}
 function applyObjViewMode(sec) {
   if (!sec) return;
   const tabId = sec.id.replace('obj-','');
@@ -421,7 +432,7 @@ function applyObjViewMode(sec) {
   if(idx>=total) idx=total-1; if(idx<0) idx=0;
   OBJ_VIEW.index[tabId]=idx;
   const isPractice=OBJ_VIEW.mode==='practice';
-  cards.forEach((c,i)=>{ c.style.display=(!isPractice||i===idx)?'':'none'; });
+  cards.forEach((c,i)=>{ const visible=!isPractice||i===idx; c.style.display=visible?'':'none'; syncObjectivePrimeLab(c,visible && c.querySelector('.explanation')?.style.display==='block' && sec.style.display!=='none'); });
   const nav=document.getElementById('objNav-'+tabId);
   if(nav){
     nav.classList.toggle('visible',isPractice);
@@ -457,7 +468,7 @@ function setObjViewMode(mode){
 function toggleAllObjAnswers(){
   const answers=document.querySelectorAll('#objective-content-wrap .explanation');
   const allOpen=Array.from(answers).every(a=>a.style.display!=='none');
-  answers.forEach(a=>{a.style.display=allOpen?'none':'block';});
+  answers.forEach(a=>{a.style.setProperty('display',allOpen?'none':'block','important'); const card=a.closest('.mcq-card'); if(card) syncObjectivePrimeLab(card,!allOpen&&card.style.display!=='none'&&card.closest('.obj-section')?.style.display!=='none');});
   const btn=document.getElementById('objShowAnsBtn');
   if(btn) btn.classList.toggle('active',!allOpen);
 }
@@ -1315,6 +1326,8 @@ async function loadObjective() {
   const wrap = document.getElementById('objective-content-wrap');
   const [board, gradeNum] = parseGradeId(CUR.grade);
   if (!CUR.slug) { renderComingSoon(wrap,'🎯','Objective','Objective questions for this chapter are being prepared.'); return; }
+  pauseObjectivePrimeLabs();
+  const requestedSlug = CUR.slug;
   window.objectiveData = undefined;
   document.querySelectorAll('[data-mcqs]').forEach(s=>s.remove());
   const fileName = isIITFoundation() ? (IIT_TAB_FILES[CUR.iitTab || 'mcq'] || 'objective.js') : 'objective.js';
@@ -1323,9 +1336,10 @@ async function loadObjective() {
   if (isIITFoundation() && CUR.iitTab === 'mcq') { IIT_MCQ.concept = null; IIT_MCQ.level = 'levelC'; } // reset concept/level on new chapter
   await new Promise(res => {
     const s = document.createElement('script');
-    s.dataset.mcqs = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/${fileName}`;
+    s.dataset.mcqs = '1'; s.src = `boards/${board}/grade${gradeNum}/${requestedSlug}/${fileName}` + (board==='cbse' && gradeNum==='6' && requestedSlug==='prime-time' ? '?v=20261230.prime-time-objective.1' : '');
     s.onload = () => res(true); s.onerror = () => { console.warn('Unable to load chapter resource:', s.src); s.remove(); res(false); }; document.head.appendChild(s);
   });
+  if (CUR.section!=='objective' || CUR.slug!==requestedSlug || parseGradeId(CUR.grade).join('/')!==[board,gradeNum].join('/')) return;
   const hasData = isIITMCQNested(window.objectiveData)
     ? Object.keys(window.objectiveData || {}).length > 0
     : (window.objectiveData && window.objectiveData.length);
@@ -1359,7 +1373,9 @@ function renderObjective(data, wrap) {
       const shuffled=pairs.map((p,idx)=>({text:p[1],idx})).sort(()=>Math.random()-0.5);
       body=`<div class="match-wrap" data-total="${pairs.length}"><div class="match-col">${pairs.map((p,idx)=>`<div class="match-item" data-match-left="${idx}">${mathify(p[0])}</div>`).join('')}</div><div class="match-col">${shuffled.map(s=>`<div class="match-item match-right" data-match-right="${s.idx}">${mathify(s.text)}</div>`).join('')}</div></div><div class="match-result"></div><button class="fib-check-btn" onclick="checkMatch(this)">Check Matches</button>`;
     }
-    return `<div class="mcq-card" data-qtype="${type}"><div class="mcq-header"><span class="qno ${badgeClass}">${num}</span><div class="mcq-question" style="margin-bottom:0;">${questionOverride!==null?questionOverride:mathify(q.question)}</div></div>${body}${q.explanation?`<div class="explanation" style="display:none;margin-top:10px;padding:10px;background:var(--sbg-desc);border-radius:8px;border-left:3px solid var(--col-desc);">${mathify(q.explanation)}</div>`:''}</div>`;
+    const image = q.image ? `<img class="mcq-question-image" src="${q.image}" alt="Question ${num} figure" loading="lazy"${q.imageWidth ? ` style="width:min(${q.imageWidth},100%);max-width:100%;"` : ''}>` : '';
+    const lab = q.primeLab&&window.P4FPrimeTimeLab ? window.P4FPrimeTimeLab.markup(q) : '';
+    return `<div class="mcq-card" data-qtype="${type}"><div class="mcq-header"><span class="qno ${badgeClass}">${num}</span><div class="mcq-question" style="margin-bottom:0;">${questionOverride!==null?questionOverride:mathify(q.question)}</div></div>${image}${body}${q.explanation?`<div class="explanation" style="display:none;margin-top:10px;padding:10px;background:var(--sbg-desc);border-radius:8px;border-left:3px solid var(--col-desc);">${mathify(q.explanation)}${lab}</div>`:''}</div>`;
   };
   if (usePalette) {
     let html = '';
@@ -1395,7 +1411,7 @@ function filterObjSection(level, el) {
   if (isCisceObjGrade()) {
     ['mcq','tof','fib','match'].forEach(id=>{
       const sec=document.getElementById('obj-'+id);
-      if(sec) sec.style.display=id===level?'':'none';
+      if(sec) { sec.style.display=id===level?'':'none'; if(id!==level) sec.querySelectorAll('.mcq-card').forEach(card=>syncObjectivePrimeLab(card,false)); }
     });
     OBJ_VIEW.index[level]=0;
     applyObjViewMode(document.getElementById('obj-'+level));
@@ -2652,7 +2668,7 @@ async function renderIITOthersView() {
   const tree=document.getElementById('p4fWorksheetTree');
   if(tree){tree.replaceChildren();tree.dataset.loading='true';tree.hidden=false;}
     const worksheetSlug = board === 'iit-foundation' && gradeNum === '8' && requestedSlug === 'motion-in-a-starlight-line' ? 'ch3' : CUR.slug;
-    const url = `boards/${board}/grade${gradeNum}/${worksheetSlug}/others.js` + (board === 'iit-foundation' && gradeNum === '9' && worksheetSlug === 'ch5' ? '?v=20261217-vector-board' : '') + (board === 'iit-foundation' && gradeNum === '6' && worksheetSlug === 'prime-time' ? '?v=20261229.prime-lab.2' : '') + (worksheetSlug === 'ch3' && board === 'iit-foundation' && gradeNum === '8' ? '?v=20261127-split-1' : (board === 'iit-foundation' && gradeNum === '10' && worksheetSlug === 'ch1' ? '?v=20261128-diagrams-2' : ''));
+    const url = `boards/${board}/grade${gradeNum}/${worksheetSlug}/others.js` + (board === 'iit-foundation' && gradeNum === '9' && worksheetSlug === 'ch5' ? '?v=20261217-vector-board' : '') + (worksheetSlug === 'ch3' && board === 'iit-foundation' && gradeNum === '8' ? '?v=20261127-split-1' : (board === 'iit-foundation' && gradeNum === '10' && worksheetSlug === 'ch1' ? '?v=20261128-diagrams-2' : ''));
   const data=await fetchWorksheets(url);
   const fallbackGrade8Motion=board==='iit-foundation' && gradeNum==='8' && requestedSlug==='motion-in-a-starlight-line';
   if(fallbackGrade8Motion && !Array.isArray(data?.worksheets) && !window.P4F_GRADE8_MOTION_WORKSHEETS){
@@ -3551,7 +3567,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('.option,.mock-opt,.p4f-multi-tools,.p4f-special')) return;
   const card = e.target.closest('.mcq-card,.question-item'); if (!card) return;
   if (card.matches('.iit-q-card[onclick]') || e.target.closest('button,a,input,label,select,textarea,.explanation,.iit-example-solution')) return;
-  const exp = card.querySelector('.explanation'); if (exp) { const open=exp.style.display!=='block'; exp.style.setProperty('display',open?'block':'none','important'); exp.setAttribute('aria-hidden',String(!open)); if(open)typesetMathSafe(exp); }
+  const exp = card.querySelector('.explanation'); if (exp) { const open=exp.style.display!=='block'; exp.style.setProperty('display',open?'block':'none','important'); exp.setAttribute('aria-hidden',String(!open)); if(card.closest('#objective-content-wrap')) syncObjectivePrimeLab(card,open); if(open)typesetMathSafe(exp); }
 });
 
 /* ══════ HELPERS ══════ */
