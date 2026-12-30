@@ -78,7 +78,7 @@ const check=(x,y,s=1)=>group(ball(0,0,10,'V')+l('M-4 0l3 3 6-7','#fff',2.4),'tra
 const calendar=(mark='')=>block(14,19,72,62,7,'W')+r(14,19,72,17,6,'V')+r(25,10,7,20,3.5,'D')+r(68,10,7,20,3.5,'D')+Array.from({length:6},(_,i)=>r(24+i%3*20,44+Math.floor(i/3)*15,10,6,2,'L')).join('')+(mark==='clock'?group(clock(),'translate(52 45) scale(.47)'):mark==='check'?check(76,73,1.08):'');
 const bookSpine=(x,y,w,h,tilt=0)=>group(block(0,0,w,h,3,'V')+r(3,6,3,h-12,1,'L')+r(7,11,w-11,3,1,'W')+r(7,h-11,w-11,2.5,1,'L'),'translate('+x+' '+y+') rotate('+tilt+')');
 const question=()=>l('M38 38Q38 25 51 25Q64 25 64 37Q64 45 51 51V57','#fff',6)+ball(51,68,3.8,'W');
-const chart=(mode='up')=>[0,1,2].map((i)=>{const x=17+i*24,h=[26,43,61][i];return p('M'+x+' '+(82-h)+'l11 -7 16 0v'+h+'l-11 7H'+x+'Z','D')+r(x,82-h,16,h,2,'V')+p('M'+x+' '+(82-h)+'l11 -7 16 0-11 7Z','L')}).join('')+l('M14 35l23-13 18 4 24-17m-8 0h9v9','#7950c1',2.6);
+const chart=(mode='up')=>[0,1,2].map((i)=>{const x=17+i*24,h=[26,43,61][i];return p('M'+x+' '+(82-h)+'l11 -7 16 0v'+h+'l-11 7H'+x+'Z','D')+r(x,82-h,16,h,2,'V')+p('M'+x+' '+(82-h)+'l11 -7 16 0-11 7Z','L')}).join('')+l('M14 35l23-13 18 4 24-17m-8 0h9v9',mode==='header'?'#fff':'#7950c1',2.6);
 const shield=(content='check')=>depth('M50 9Q67 19 85 22V48Q85 72 50 89Q15 72 15 48V22Q34 19 50 9Z','V')+p('M50 16Q66 24 78 26V48Q78 67 50 81Q22 67 22 48V26Z','L')+p('M50 21Q65 28 72 29V47Q72 62 50 74Q28 62 28 47V29Z','V')+(content==='lock'?r(39,43,22,22,4,'W')+l('M43 43v-6a7 7 0 0 1 14 0v6','#fff',3.5):l('M38 49l9 9 16-20','#fff',5))+hi('M22 26Q36 23 48 17',1.7);
 const gear=()=>depth('M43 10H57L60 21 67 24 77 19 87 29 82 39 85 46 96 49V62L85 65 82 72 87 82 77 91 67 86 60 89 57 98H43L40 89 33 86 23 91 13 82 18 72 15 65 4 62V49L15 46 18 39 13 29 23 19 33 24 40 21Z','V',1.5,3)+ball(50,54,21,'D')+ball(50,51,15,'W')+hi('M18 34l8-8M43 13h12',2);
 const art={
@@ -144,6 +144,7 @@ const art={
  printer:()=>block(24,13,52,29,4,'W')+block(10,32,80,36,7,'V')+r(19,40,62,7,2,'D')+ball(77,55,3,'L')+p('M24 56H76V86H24Z','W')+lines(32,65,2,33),
  share:()=>l('M22 51L76 22M22 51L76 77','#9d78df',5)+ball(23,51,14,'B')+ball(77,21,12,'B')+ball(77,78,12,'B'),
  external:()=>block(13,30,56,55,6,'V')+r(19,36,44,43,3,'W')+depth('M60 12H89V41H80V28L49 59 42 52 73 21H60Z','V',2,3),
+ publish:()=>block(16,14,62,67,6,'V')+r(22,20,50,56,4,'W')+r(29,28,36,5,2,'L')+r(29,40,30,4,2,'I')+ball(76,72,17,'D')+ball(74,69,17,'V')+l('M65 69H83M74 60V78','#fff',4),
  markread:()=>block(11,22,78,57,7,'V')+p('M12 25L50 53 88 25Z','W')+p('M17 73L40 49 50 57 61 49 83 73Z','L')+check(79,76,1.15),
  help:()=>ball(50,52,35,'D')+ball(48,48,35,'V')+group(question(),'translate(-3 -4) scale(.97)'),
  search:()=>ball(39,40,27,'D')+ball(37,37,26,'V')+ball(37,37,18,'W')+group(block(0,0,13,32,5,'V'),'translate(55 55) rotate(-42)')+hi('M16 32Q20 18 33 16',2),
@@ -196,14 +197,12 @@ function gradient(id,colors){const g=node('linearGradient',{id,x1:'0%',y1:'0%',x
 function icon(name,path,light=false){
  const id=P+(++serial),svg=node('svg',{viewBox:'0 0 100 100','aria-hidden':'true',class:'p4f-depth-icon'+(light?' p4f-header-glyph':''),fill:'none',stroke:'none'});
  const defs=node('defs'),palettes={
-  V:light?[['0','#f5edff'],['.19','#c9a6fa'],['.48','#a264ed'],['.76','#7c3aed'],['1','#4c1d95']]:[['0','#b78af8'],['.36','#9552ea'],['.68','#7c3aed'],['1','#5b21b6']],
-  D:light?[['0','#8350d4'],['1','#351065']]:[['0','#8252d2'],['1','#422083']],W:light?[['0','#fff'],['1','#e9dcff']]:[['0','#ffffff'],['.65','#f8f4ff'],['1','#e3d5fa']],L:light?[['0','#f5edff'],['1','#b792ec']]:[['0','#f4edff'],['.5','#d5bcfa'],['1','#a578e3']],I:light?[['0','#a16aee'],['1','#591bb2']]:[['0','#a883d9'],['1','#8054c3']],
+  V:light?[['0','#ddc6ff'],['.27','#ad73f0'],['.56','#8841e2'],['.78','#7c3aed'],['1','#5120a0']]:[['0','#b78af8'],['.36','#9552ea'],['.68','#7c3aed'],['1','#5b21b6']],
+  D:light?[['0','#8050d2'],['1','#3d146e']]:[['0','#8252d2'],['1','#422083']],W:light?[['0','#fff'],['1','#e9dcff']]:[['0','#ffffff'],['.65','#f8f4ff'],['1','#e3d5fa']],L:light?[['0','#f5edff'],['1','#b792ec']]:[['0','#f4edff'],['.5','#d5bcfa'],['1','#a578e3']],I:light?[['0','#a16aee'],['1','#591bb2']]:[['0','#a883d9'],['1','#8054c3']],
   S:light?[['0','#fff'],['.32','#e5caff'],['.65','#aa6df5'],['1','#6623c2']]:[['0','#a77ce8'],['1','#6a2ad1']]
  };
  for(const [key,stops] of Object.entries(palettes))defs.append(gradient(id+key,stops));
  const radial=node('radialGradient',{id:id+'B',cx:'32%',cy:'23%',r:'80%'});for(const [offset,color] of (light?[['0','#fff'],['.35','#d8baff'],['.7','#a168ed'],['1','#5b21b6']]:[['0','#f8efff'],['.38','#c2a0f8'],['.75','#9560e4'],['1','#6326bd']]))radial.append(node('stop',{offset,'stop-color':color}));defs.append(radial);
- // A fine white silhouette keeps the sculpted violet faces readable on the violet title bar.
- if(light){const edge=node('filter',{id:id+'Edge',x:'-12%',y:'-12%',width:'124%',height:'124%','color-interpolation-filters':'sRGB'});edge.append(node('feMorphology',{in:'SourceAlpha',operator:'dilate',radius:'1.5',result:'rim'}),node('feFlood',{'flood-color':'#fff','flood-opacity':'.86',result:'white'}),node('feComposite',{in:'white',in2:'rim',operator:'in',result:'keyline'}));const merge=node('feMerge');merge.append(node('feMergeNode',{in:'keyline'}),node('feMergeNode',{in:'SourceGraphic'}));edge.append(merge);defs.append(edge)}
  svg.append(defs);
  const key=(light&&art[name]?name:'')||artKind(name)||(!path&&art[kind(name)]?kind(name):'');
  // For unknown section labels, use their actual supplied geometry, but never
@@ -211,21 +210,25 @@ function icon(name,path,light=false){
  // a clean compact control glyph, not a faux embossed card illustration.
  if(key&&art[key]){
   if(!light)svg.append(node('ellipse',{cx:'50',cy:'93',rx:'30',ry:'3',fill:'#6d28d9',opacity:'.075'}));
-  const front=node('g',{transform:'translate(2 1) scale(.96)',...(light?{filter:'url(#'+id+'Edge)'}:{})});
+  const front=node('g',{transform:'translate(2 1) scale(.96)'});
   front.innerHTML=(light&&headerArtwork[key]?headerArtwork[key]():art[key]()).replace(/#([VDWLIBS])(?=\))/g,(_,n)=>'#'+id+n);
   svg.append(front);svg.classList.add('p4f-filled-art');svg.setAttribute('data-icon-art',key);
  }else{
   const g=node('g',{transform:'translate(9 7) scale(3.35)',fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}),d=path||paths[kind(name)]||paths.file;
-  if(light)g.append(node('path',{d,stroke:'#f7efff','stroke-width':'3.15'}));
+  if(light)g.append(node('path',{d,transform:'translate(.6 .9)',stroke:'url(#'+id+'D)','stroke-width':'2.5'}));
   g.append(node('path',{d,stroke:'url(#'+id+'S)','stroke-width':'2.25'}));svg.append(g);svg.classList.add('p4f-compact-art');
  }
  return svg;
 }
 const headerArtwork={
- bell:()=>ball(51,82,10,'D')+ball(48,80,8,'W')+depth('M14 65Q24 56 25 38Q26 18 45 14Q46 7 50 7Q54 7 55 14Q74 18 75 38Q76 56 86 65L88 72Q88 79 80 79H20Q12 79 12 72Z','V',3,4)+p('M15 68Q50 73 85 68L86 74Q86 78 80 78H20Q14 78 14 74Z','D')+p('M18 65Q50 70 82 65L84 71Q84 74 79 74H21Q16 74 16 71Z','L')+hi('M31 41Q31 23 44 20',4)+hi('M23 69Q50 73 77 69',2)+ball(50,12,4,'W'),
- menu:()=>[25,49,73].map(y=>r(15,y+4,74,13,6,'D')+r(12,y,74,13,6,'V')+r(17,y+1,64,4,2,'W')+hi('M20 '+(y+3)+'H77',1.5)).join(''),
- search:()=>group(block(0,0,16,35,6,'V')+hi('M4 5V23',2),'translate(55 55) rotate(-44)')+ball(40,40,28,'D')+ball(36,35,27,'V')+ball(36,35,19,'W')+ball(35,35,14,'L')+hi('M21 34Q23 21 36 20',3),
- filter:()=>depth('M10 18H90L61 49V76L40 87V49Z','V',3,5)+p('M10 18H90L81 28H19Z','W')+p('M40 49L50 56V79L40 87Z','L')+hi('M20 31L41 49',2.5)
+ // Solid pictograms with broad, softly shaded faces, just like the navigation art.
+ bell:()=>ball(51,82,10,'D')+ball(48,79,8,'W')+depth('M17 66Q27 57 27 39Q27 19 45 15Q45 8 50 8Q55 8 55 15Q73 19 73 39Q73 57 83 66L86 73Q86 78 79 78H21Q14 78 14 73Z','V',3,5)+p('M27 39Q27 19 45 15Q47 12 50 12Q50 20 43 23Q31 29 32 45Q33 55 24 62L19 65Q27 52 27 39Z','W')+p('M16 66Q50 71 84 66L86 72Q86 76 79 76H21Q14 76 14 72Z','L')+ball(50,12,4,'W'),
+ menu:()=>[20,43,66].map(y=>block(12,y,73,15,6,'V')+r(13,y,70,10,5,'W')+p('M13 '+(y+9)+'H83Q82 '+(y+14)+' 76 '+(y+15)+'H19Q13 '+(y+14)+' 13 '+(y+9)+'Z','L')).join(''),
+ chart:()=>chart('header'),
+ back:()=>depth('M10 48L43 18V37H87V62H43V81Z','V',3,5)+p('M10 48L43 18V37H87V48H40V38Z','W'),
+ markread:()=>depth('M10 47L20 37 35 53 65 19 76 29 35 74Z','V',3,4)+p('M10 47L20 37 35 53 65 19 70 24 35 63Z','W')+depth('M48 69L55 77 85 44 92 53 55 91 40 76Z','W',2,3),
+ search:()=>art.search(),
+ filter:()=>art.filter()
 };
 function headerIcon(name,path){return icon(name,path,true)}
 function symbol(value){
@@ -273,7 +276,7 @@ function styleGlyph(svg){
  const titleBar=!!svg.closest('body>header,.p4f-learning-topbar,#schoolHeader');
  // Only stable semantic controls (not toggle/direction/visibility states)
  // receive a full pictogram. Preserve logos, DOM handlers and touch targets.
- const actions=[[/^close(?: menu)?$/,'close'],[/^open (?:right-side )?(?:menu|navigation)$|^menu$/,'menu'],[/^notifications?(?:\s*[·(].*)?$/,'bell'],[/^downloads?(?:\s.*)?$|^export(?: content)?$/,'download'],[/^save(?: changes| paper| profile| in paper library)?$/,'save'],[/^refresh(?:\s.*)?$|^regenerate question$/,'refresh'],[/^back(?: to (?:overview|previous section))?$/,'back'],[/^search(?: resources| users| accounts| dashboard)?$/,'search'],[/^filter(?:s| role| status| mock tests)?$|^publication filter$/,'filter'],[/^sign out$|^logout$/,'logout'],[/^delete(?: paper| question)?$|^remove question$|^trash$/,'trash'],[/^edit(?: question| paper| profile)?$/,'edit'],[/^duplicate paper$|^copy$/,'copy'],[/^upload(?: file)?$/,'upload'],[/^print(?: paper| selected content)?$/,'printer'],[/^share(?: file| actual file using your device)?$/,'share'],[/^mark (?:all )?read$/,'markread']];
+ const actions=[[/^close(?: menu)?$/,'close'],[/^open (?:right-side )?(?:menu|navigation)$|^menu$/,'menu'],[/^notifications?(?:\s*[·(].*)?$/,'bell'],[/^downloads?(?:\s.*)?$|^export(?: content)?$/,'download'],[/^save(?: changes| paper| profile| in paper library)?$/,'save'],[/^refresh(?:\s.*)?$|^regenerate question$/,'refresh'],[/^back(?: to (?:overview|previous section))?$/,'back'],[/^search(?: resources| users| accounts| dashboard)?$/,'search'],[/^filter(?:s| role| status| mock tests)?$|^publication filter$/,'filter'],[/^sign out$|^logout$/,'logout'],[/^delete(?: paper| question)?$|^remove question$|^trash$/,'trash'],[/^edit(?: question| paper| profile)?$/,'edit'],[/^duplicate paper$|^copy$/,'copy'],[/^upload(?: file)?$/,'upload'],[/^print(?: paper| selected content)?$/,'printer'],[/^share(?: file| actual file using your device)?$/,'share'],[/^mark (?:all )?read$/,'markread'],[/^publish notice$/,'publish']];
  const action=actions.find(([pattern])=>pattern.test(label))?.[1];
  if(action){
   const polished=icon(action,undefined,titleBar);
