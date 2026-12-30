@@ -41,9 +41,9 @@ test('a genuinely unknown control retains its supplied geometry without embossed
  assert.match(paths[0].attrs.stroke,/^url\(#p4f-ui-/);
  assert.ok(icon.classList.contains('p4f-compact-art'));
 });
-test('purple title bar uses the actual solid forms in a lighter high-contrast palette',()=>{
- const ui=api(),titles=['Learning Resources','Progress','Notifications','Download','Menu'];
- for(const label of titles){const icon=ui.headerIcon(label);assert.ok(icon.classList.contains('p4f-header-glyph'));assert.ok(icon.classList.contains('p4f-filled-art'));assert.ok(flatten(icon).some(n=>n.tag==='stop'&&n.attrs['stop-color']==='#fff'))}
+test('purple title bar uses the actual solid forms with rich violet faces and white highlights',()=>{
+ const ui=api(),titles=['Learning Resources','Progress','Notifications','Download','Menu','Search','Filter','Refresh','Save','Back'];
+ for(const label of titles){const icon=ui.headerIcon(label);assert.ok(icon.classList.contains('p4f-header-glyph'));assert.ok(icon.classList.contains('p4f-filled-art'));assert.ok(flatten(icon).some(n=>n.tag==='stop'&&n.attrs['stop-color']==='#fff'));assert.ok(flatten(icon).some(n=>n.tag==='stop'&&n.attrs['stop-color']==='#7c3aed'));assert.ok(flatten(icon).some(n=>n.tag==='feMorphology'))}
 });
 test('original bottom-tab artwork stays unchanged; new artwork handles subsection cards',()=>{
  const s=read('dashboard-home.js');
@@ -54,8 +54,8 @@ test('original bottom-tab artwork stays unchanged; new artwork handles subsectio
 });
 test('all roles and the learning page use the cache-busted art; specialists and brands are excluded',()=>{
  for(const f of ['admin.html','student.html','teacher.html','school.html','index.html','signin.html','learning-interface.html']){
-  assert.match(read(f),/p4f-ui\.js\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2)/);
-  assert.match(read(f),/p4f-ui\.css\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2)/);
+  assert.match(read(f),/p4f-ui\.js\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2|20261230\.header3)/);
+  assert.match(read(f),/p4f-ui\.css\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2|20261230\.header3)/);
  }
  assert.equal(api('/smart-board'),undefined);
  assert.match(source,/\.ps-brand-icon/);assert.match(source,/\.p4fa-avatar-grid/);
@@ -68,13 +68,14 @@ test('bell and menu header glyphs have distinct sculpted artwork, not plain stro
  assert.match(read('dashboard-tools.js'),/bell\.append\(window\.P4FUI\.headerIcon\('bell'\),el\('small',''\)\)/);
  assert.match(read('dashboard-tools.js'),/bell\.lastChild\.textContent=total/);
 });
-test('five board names fit in a balanced 3 + 2 mobile grid and preserve real selection',()=>{
+test('five board names occupy one compact row without inheriting icon sizing',()=>{
  const h=read('dashboard-home.js'),css=read('dashboard-home.css');
  assert.match(h,/tabs\.dataset\.count=String\(count\)/);
  assert.match(h,/b\.onclick=\(\)=>change\(board,opt\.value\)/);
- assert.doesNotMatch(h,/tabs\.style\.setProperty\('display','flex'/);
- assert.match(css,/data-count="5"\]\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
- assert.match(css,/data-count="5"\] button\{grid-column:span 2/);
- assert.match(css,/button:nth-last-child\(-n\+2\)\{grid-column:span 3/);
+ assert.match(h,/b\.textContent=opt\.textContent\.trim\(\)/);
+ assert.doesNotMatch(h,/p4fBoardLabel/);
+ assert.match(css,/data-count="5"\]\{grid-template-columns:minmax\(42px,.76fr\)/);
+ assert.doesNotMatch(css.slice(css.indexOf('/* Compact board selector')), /grid-column:span/);
+ assert.match(css,/font-size:clamp\(9px,2.75vw,12px\)/);
  assert.match(css,/overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important/);
 });
