@@ -502,6 +502,7 @@ async function loadNotes() {
   const request=++notesRequest;
   const wrap = document.getElementById('notes-content-wrap');
   const [board, gradeNum] = parseGradeId(CUR.grade);
+  wrap.dataset.notesBoard=board;
   if (!CUR.slug) { renderComingSoon(wrap,'📖','Notes','Notes for this chapter are being prepared. Check back soon!'); return; }
   wrap.innerHTML = spinnerHTML('📖','Loading notes…');
   const url='boards/'+board+'/grade'+gradeNum+'/'+CUR.slug+'/notes.js'+(board==='cbse'&&String(gradeNum)==='6'&&['ch2','prime-time'].includes(CUR.slug)?'?v=20261230.interactive-notes.2':'');
@@ -633,7 +634,7 @@ function renderInteractiveChapterNotes(d, wrap) {
   frame.setAttribute('referrerpolicy','no-referrer');
   frame.className='p4f-interactive-notes-frame';
   frame.style.cssText='display:block;width:100%;height:100%;border:0;background:transparent';
-  frame.src=d.interactiveHtml+'?v=20261230.viewport2';
+  frame.src=d.interactiveHtml+'?v=20261230.violet-subtopics1';
   wrap.replaceChildren(frame);
   // The parent learning frame already excludes the dashboard header and footer.
   // Measure its real content box, including any active learning zoom.
