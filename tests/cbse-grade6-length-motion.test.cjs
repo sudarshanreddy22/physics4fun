@@ -38,12 +38,12 @@ test('CBSE grade 6 chapter is routed to the intended resource and existing mock 
   assert.match(h,/selectChapter\('Measurement of Length and Motion','6','📏',this,false,'ch2'\)/);
   assert.match(h,/id="btn-iit-practice"[^>]+onclick="switchSection\('mock',this\)"/);
   assert.match(h,/function renderPracticeSets\(d,wrap\)/);
-  assert.match(h,/learning-engine.js\?v=20261229.length-motion.1/);
+  assert.match(h,/learning-engine.js\?v=20261230.prime-time-mock.1/);
   const e=read('learning-engine.js');const snippet=e.slice(e.indexOf('const PYQ_GRADES'),e.indexOf('function switchSection('));
   const els=new Map(),CUR={grade:'cbse-g6',slug:'ch2'};
   const context={CUR,document:{getElementById:id=>{if(!els.has(id))els.set(id,{style:{display:'none'}});return els.get(id);}},isIITFoundation:()=>CUR.grade.startsWith('iit-'),isCISCECambridge:()=>false,configurePlayLearnForBoard(){},switchSection(){}};
   vm.runInNewContext(snippet,context);
-  for(const [grade,slug,expected] of [['cbse-g6','ch2','flex'],['cbse-g6','ch1','none'],['cbse-g7','ch2','none'],['iit-f-g6','kinematics','flex'],['cbse-g6','ch2','flex']]){
+  for(const [grade,slug,expected] of [['cbse-g6','ch2','flex'],['cbse-g6','prime-time','flex'],['cbse-g6','ch1','none'],['cbse-g7','ch2','none'],['iit-f-g6','kinematics','flex'],['cbse-g6','ch2','flex']]){
     Object.assign(CUR,{grade,slug});context.updateSectionVisibility();assert.equal(els.get('btn-iit-practice').style.display,expected,grade+'/'+slug);
   }
 });
@@ -53,6 +53,7 @@ test('dashboard session advertises practice file for the target but not unrelate
   vm.runInNewContext(read('learning-session.js'),context);
   const files=slug=>window.p4fSession.files({grade:grade.value,slug});
   assert.equal(files('ch2').practice,'/boards/cbse/grade6/ch2/mocktest.js');
+  assert.equal(files('prime-time').practice,'/boards/cbse/grade6/prime-time/mocktest.js');
   assert.equal(files('ch1').practice,undefined);
   grade.value='cbse-g7';assert.equal(files('ch2').practice,undefined);
   grade.value='iit-f-g6';assert.equal(files('kinematics').practice,'/boards/iit-foundation/grade6/kinematics/mocktest.js');
