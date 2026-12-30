@@ -111,5 +111,6 @@
 };
   const colours = ["pink","blue","green","yellow","peach","blue","pink","green","yellow","blue","green","pink","peach","yellow","blue","green"];
   notes.rawHtml = '<div class="he-continuous-shell"><div class="he-continuous-notes" id="lmContinuousNotes">' + notes.sections.map((section,i) => '<div class="block '+colours[i]+'" id="'+section.target+'"><div class="head">'+section.heading+'</div><div class="body">'+section.content+'</div></div>').join('') + '</div></div>';
+  notes.interactiveHtml = '/boards/cbse/grade6/ch2/Measurement_of_Length_and_Motion_Interactive_Notes-08.html';
   window.chapterNotes = notes;
 })();

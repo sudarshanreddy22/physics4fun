@@ -493,7 +493,7 @@ async function loadNotes() {
   const [board, gradeNum] = parseGradeId(CUR.grade);
   if (!CUR.slug) { renderComingSoon(wrap,'📖','Notes','Notes for this chapter are being prepared. Check back soon!'); return; }
   wrap.innerHTML = spinnerHTML('📖','Loading notes…');
-  const url='boards/'+board+'/grade'+gradeNum+'/'+CUR.slug+'/notes.js'+(hasCbseGrade6MotionMock()?'?v=20261229.length-motion.1':'');
+  const url='boards/'+board+'/grade'+gradeNum+'/'+CUR.slug+'/notes.js'+(board==='cbse'&&String(gradeNum)==='6'&&['ch2','prime-time'].includes(CUR.slug)?'?v=20261230.interactive-notes.2':'');
   if(lastNotes?.url!==url){
     window.chapterNotes=undefined;
     const pending=new Promise(resolve=>{
@@ -610,7 +610,24 @@ function setupExactNotesObserver(){
   secs.forEach(s=>obs.observe(s));
 }
 
+function renderInteractiveChapterNotes(d, wrap) {
+  const allowed = new Set([
+    '/boards/cbse/grade6/ch2/Measurement_of_Length_and_Motion_Interactive_Notes-08.html',
+    '/boards/cbse/grade6/prime-time/Prime_Time_Interactive_Notes-02.html'
+  ]);
+  if(!allowed.has(d?.interactiveHtml)) return false;
+  const frame=document.createElement('iframe');
+  frame.title=d.title+' — Interactive notes';
+  frame.setAttribute('sandbox','allow-scripts');
+  frame.setAttribute('referrerpolicy','no-referrer');
+  frame.style.cssText='display:block;width:100%;height:clamp(420px,calc(100dvh - 140px),1050px);border:0;background:transparent';
+  frame.src=d.interactiveHtml;
+  wrap.replaceChildren(frame);
+  return true;
+}
+
 function renderNotes(d, wrap) {
+  if(renderInteractiveChapterNotes(d, wrap)) return;
   if(d && d.exactHtmlMode){
     renderExactHtmlNotes(d, wrap);
     return;
