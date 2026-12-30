@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="/p4f-ui.css?v=20261229.polished2"><script src="/p4f-ui.js?v=20261229.polished2"></script><title>Physics4Fun</title>
 <link rel="modulepreload" href="/learning-auth.js?v=20261222.ui1">
-<link rel="preload" as="script" href="/learning-engine.js?v=20261229.length-motion.1.interactive2">
+<link rel="preload" as="script" href="/learning-engine.js?v=20261229.length-motion.1.interactive3">
 <style id="p4f-access-gate">html:not(.p4f-access-allowed) body{visibility:hidden!important;opacity:0!important;pointer-events:none!important;animation:none!important}html.p4f-access-allowed body{animation:p4fArrival 320ms cubic-bezier(.2,.75,.25,1) both}@media(prefers-reduced-motion:reduce){html.p4f-access-allowed body{animation:none!important}}
 /* Electric Charges and Fields: preserve multi-line numerical expressions and options. */
 #panel-iitoth .mcq-question,
@@ -3064,7 +3064,7 @@ html body .pt-home .pt-set-grid article button{width:auto!important;flex:none!im
 <link rel="stylesheet" href="/boards/iit-foundation/grade9/ch5/ws1-layout.css?v=20261217.1">
 <link rel="stylesheet" href="/boards/iit-foundation/grade6/prime-time/prime-time-lab.css?v=20261229.1">
 <script src="/boards/iit-foundation/grade6/prime-time/prime-time-lab.js?v=20261229.1"></script>
-<script src="/learning-engine.js?v=20261229.length-motion.1.interactive2"></script>
+<script src="/learning-engine.js?v=20261229.length-motion.1.interactive3"></script>
 
 
 
@@ -3579,4 +3579,15 @@ html body #sectionBar #p4fWorksheetTree{padding-left:12px!important}
 /* The embedded reader is a full-bleed viewport, not a rounded dashboard card. */
 html.p4f-learning-embedded body{margin:0!important;padding:0!important;min-height:0!important;background:var(--bg)!important;border-radius:0!important}
 html.p4f-learning-embedded body>.main,html.p4f-learning-embedded #contentWrap,html.p4f-learning-embedded #content{min-height:0!important;border-radius:0!important}
+
+/* Interactive chapter notes fill the active reader only; other panels keep normal spacing. */
+#content:has(> #panel-notes[style*="block"] > #notes-content-wrap > .p4f-interactive-notes-frame){
+  padding:0!important;overflow:hidden!important;min-height:0!important;
+}
+#panel-notes[style*="block"]:has(> #notes-content-wrap > .p4f-interactive-notes-frame){
+  height:100%;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden;
+}
+#notes-content-wrap:has(> .p4f-interactive-notes-frame){
+  height:100%;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;
+}
 </style>
