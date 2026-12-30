@@ -197,12 +197,12 @@ function icon(name,path,light=false){
  const id=P+(++serial),svg=node('svg',{viewBox:'0 0 100 100','aria-hidden':'true',class:'p4f-depth-icon'+(light?' p4f-header-glyph':''),fill:'none',stroke:'none'});
  const defs=node('defs'),palettes={
   V:light?[['0','#fff'],['.48','#e9dcff'],['1','#af86ed']]:[['0','#b78af8'],['.36','#9552ea'],['.68','#7c3aed'],['1','#5b21b6']],
-  D:[['0','#8252d2'],['1','#422083']],W:[['0','#ffffff'],['.65','#f8f4ff'],['1','#e3d5fa']],L:[['0','#f4edff'],['.5','#d5bcfa'],['1','#a578e3']],I:[['0','#a883d9'],['1','#8054c3']],
+  D:light?[['0','#d6bdf9'],['1','#9568d3']]:[['0','#8252d2'],['1','#422083']],W:light?[['0','#fff'],['1','#e9dcff']]:[['0','#ffffff'],['.65','#f8f4ff'],['1','#e3d5fa']],L:light?[['0','#f5edff'],['1','#b792ec']]:[['0','#f4edff'],['.5','#d5bcfa'],['1','#a578e3']],I:light?[['0','#9574c6'],['1','#6736a9']]:[['0','#a883d9'],['1','#8054c3']],
   S:light?[['0','#fff'],['1','#e2d0ff']]:[['0','#a77ce8'],['1','#6a2ad1']]
  };
  for(const [key,stops] of Object.entries(palettes))defs.append(gradient(id+key,stops));
- const radial=node('radialGradient',{id:id+'B',cx:'32%',cy:'23%',r:'80%'});for(const [offset,color] of [['0','#f8efff'],['.38','#c2a0f8'],['.75','#9560e4'],['1','#6326bd']])radial.append(node('stop',{offset,'stop-color':color}));defs.append(radial);svg.append(defs);
- const key=artKind(name)||(!path&&art[kind(name)]?kind(name):'');
+ const radial=node('radialGradient',{id:id+'B',cx:'32%',cy:'23%',r:'80%'});for(const [offset,color] of (light?[['0','#fff'],['.38','#f0e5ff'],['.75','#d3b7f9'],['1','#a27ad7']]:[['0','#f8efff'],['.38','#c2a0f8'],['.75','#9560e4'],['1','#6326bd']]))radial.append(node('stop',{offset,'stop-color':color}));defs.append(radial);svg.append(defs);
+ const key=(light&&art[name]?name:'')||artKind(name)||(!path&&art[kind(name)]?kind(name):'');
  // For unknown section labels, use their actual supplied geometry, but never
  // the old dark external outline + doubled white bevel. This is deliberately
  // a clean compact control glyph, not a faux embossed card illustration.
@@ -245,6 +245,9 @@ const learningLabels={
 };
 const controlSelector='.sec-icon-3d svg,.p4f-shell-icon svg,.p4f-vicon svg,.hubAlertGlyph svg,button svg,a svg,.p4f-icon svg,.ps-icon-wrap svg,.hubRecentIcon svg,.activityFieldLabel svg,.p4f-title-glyph,.p4fa-icon svg,.p4f-history-dot svg,.p4f-event-icon svg,.p4f-next-icon svg,.p4f-header-icon svg,.p4f-menu-icon svg,.p4f-nav-icon svg,.activityIcon svg,.activity-icon svg,.hub-icon svg';
 function styleGlyph(svg){
+ const inHeader=!!svg.closest('body>header,.p4f-learning-topbar,#schoolHeader');
+ if(inHeader&&svg.classList.contains('p4f-depth-icon')&&!svg.classList.contains('p4f-header-glyph')){const key=svg.getAttribute('data-icon-art');if(key&&art[key]){svg.replaceWith(headerIcon(key));return;}}
+ if(inHeader&&svg.dataset.p4fGlyph){svg.classList.add('p4f-light-glyph');return;}
  if(svg.classList.contains('p4f-depth-icon')||svg.classList.contains('p4f-header-glyph')||svg.dataset.p4fGlyph||svg.closest('math,mjx-container,.ps-brand-icon,.p4f-google-icon,[data-brand],.mathjax,.smart-board,.smartBoard,.p4fa-avatar,.p4fa-avatar-grid,[data-avatar],.m4-depth-icon,.activityArt'))return;
  const learningLabel=learningLabels[svg.closest('.sec-btn')?.id];
  if(learningLabel&&svg.closest('.sec-icon-3d')&&artKind(learningLabel)){
@@ -260,7 +263,7 @@ function styleGlyph(svg){
  const titleBar=!!svg.closest('body>header,.p4f-learning-topbar,#schoolHeader');
  // Only stable semantic controls (not toggle/direction/visibility states)
  // receive a full pictogram. Preserve logos, DOM handlers and touch targets.
- const actions=[[/^close(?: menu)?$/,'close'],[/^open (?:right-side )?(?:menu|navigation)$|^menu$/,'menu'],[/^notifications?(?:\s*[·(].*)?$/,'bell'],[/^downloads?(?:\s.*)?$|^export(?: content)?$/,'download'],[/^save(?: changes| paper| profile| in paper library)?$/,'save'],[/^refresh(?: dashboard| doubts| results| sync| users| requests| content| user)?$|^regenerate question$/,'refresh'],[/^back(?: to (?:overview|previous section))?$/,'back'],[/^search(?: resources| users| accounts| dashboard)?$/,'search'],[/^filter(?:s| role| status| mock tests)?$|^publication filter$/,'filter'],[/^sign out$|^logout$/,'logout'],[/^delete(?: paper| question)?$|^remove question$|^trash$/,'trash'],[/^edit(?: question| paper| profile)?$/,'edit'],[/^duplicate paper$|^copy$/,'copy'],[/^upload(?: file)?$/,'upload'],[/^print(?: paper| selected content)?$/,'printer'],[/^share(?: file| actual file using your device)?$/,'share'],[/^mark (?:all )?read$/,'markread']];
+ const actions=[[/^close(?: menu)?$/,'close'],[/^open (?:right-side )?(?:menu|navigation)$|^menu$/,'menu'],[/^notifications?(?:\s*[·(].*)?$/,'bell'],[/^downloads?(?:\s.*)?$|^export(?: content)?$/,'download'],[/^save(?: changes| paper| profile| in paper library)?$/,'save'],[/^refresh(?:\s.*)?$|^regenerate question$/,'refresh'],[/^back(?: to (?:overview|previous section))?$/,'back'],[/^search(?: resources| users| accounts| dashboard)?$/,'search'],[/^filter(?:s| role| status| mock tests)?$|^publication filter$/,'filter'],[/^sign out$|^logout$/,'logout'],[/^delete(?: paper| question)?$|^remove question$|^trash$/,'trash'],[/^edit(?: question| paper| profile)?$/,'edit'],[/^duplicate paper$|^copy$/,'copy'],[/^upload(?: file)?$/,'upload'],[/^print(?: paper| selected content)?$/,'printer'],[/^share(?: file| actual file using your device)?$/,'share'],[/^mark (?:all )?read$/,'markread']];
  const action=actions.find(([pattern])=>pattern.test(label))?.[1];
  if(action){
   const polished=icon(action,undefined,titleBar);
@@ -280,7 +283,7 @@ function styleGlyph(svg){
  for(const [shape,stroke,fill] of paint){if(stroke)shape.classList.add('p4f-stroked-glyph');else if(fill)shape.classList.add('p4f-filled-glyph')}
  // Most buttons on dark surfaces explicitly set a white foreground. Keep
  // contrast on these controls without flattening their bevel into plain white.
- if(control&&/^rgba?\(\s*25[0-5],\s*25[0-5],\s*25[0-5]/.test(getComputedStyle(control).color))svg.classList.add('p4f-light-glyph');
+ if(titleBar||(control&&/^rgba?\(\s*25[0-5],\s*25[0-5],\s*25[0-5]/.test(getComputedStyle(control).color)))svg.classList.add('p4f-light-glyph');
 }
 function scan(root){if(root.nodeType!==1&&root.nodeType!==9)return;if(root.matches?.(controlSelector))styleGlyph(root);const owner=root.closest?.('svg');if(owner?.matches(controlSelector))styleGlyph(owner);root.querySelectorAll(controlSelector).forEach(styleGlyph)}
 function start(){scan(document);const observer=new MutationObserver(records=>{for(const rec of records)for(const n of rec.addedNodes)scan(n)});observer.observe(document.body,{childList:true,subtree:true})}
