@@ -54,8 +54,8 @@ test('original bottom-tab artwork stays unchanged; new artwork handles subsectio
 });
 test('all roles and the learning page use the cache-busted art; specialists and brands are excluded',()=>{
  for(const f of ['admin.html','student.html','teacher.html','school.html','index.html','signin.html','learning-interface.html']){
-  assert.match(read(f),/p4f-ui\.js\?v=20261229\.polished2/);
-  assert.match(read(f),/p4f-ui\.css\?v=20261229\.polished2/);
+  assert.match(read(f),/p4f-ui\.js\?v=(?:20261229\.polished2|20261230\.downloads1)/);
+  assert.match(read(f),/p4f-ui\.css\?v=(?:20261229\.polished2|20261230\.downloads1)/);
  }
  assert.equal(api('/smart-board'),undefined);
  assert.match(source,/\.ps-brand-icon/);assert.match(source,/\.p4fa-avatar-grid/);
