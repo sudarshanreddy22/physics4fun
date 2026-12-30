@@ -5,11 +5,13 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 const dir = path.join(root, 'boards/iit-foundation/grade6/prime-time');
-test('Prime Time appears only in Grade 6 IIT Foundation and loads its worksheet', () => {
+test('Prime Time is available in Grade 6 CBSE and IIT Foundation; the IIT worksheet remains unchanged', () => {
   const html = fs.readFileSync(path.join(root, 'learning-interface.html'), 'utf8');
   const block = html.match(/<div class="chapter-list" id="iit-f-g6">([\s\S]*?)<\/div>\s*\n\s*<div class="grade-row"/);
   assert.ok(block && block[1].includes("selectChapter('Prime Time','6','🔢',this,false,'prime-time')"));
-  assert.equal((html.match(/selectChapter\('Prime Time'/g) || []).length, 1);
+  assert.equal((html.match(/selectChapter\('Prime Time'/g) || []).length, 2);
+  const cbse=html.match(/<div class="chapter-list" id="cbse-g6">([\s\S]*?)<\/div>\s*\n\s*<div class="grade-row"/);
+  assert.ok(cbse && cbse[1].includes("selectChapter('Prime Time','6','🔢',this,false,'prime-time')"));
   const context = { window: {} };
   vm.runInNewContext(fs.readFileSync(path.join(dir, 'others.js'), 'utf8'), context);
   const worksheets = context.window.iitOthersData.worksheets;
