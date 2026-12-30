@@ -230,17 +230,13 @@ html body #roleHome .p4fCleanAcademicField select{box-sizing:border-box;width:10
 
 
 
-/* A balanced 3 + 2 board selector on phones; every board remains visible. */
-html body #roleHome .p4fAcademicFilters .p4fBoardTabs{display:grid!important;grid-template-columns:repeat(var(--p4f-board-columns,5),minmax(0,1fr))!important;gap:4px!important;padding:4px!important;min-width:0!important;box-sizing:border-box;align-items:stretch}
-html body #roleHome .p4fAcademicFilters .p4fBoardTabs button{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-width:0!important;min-height:40px!important;height:auto!important;width:100%!important;padding:5px 4px!important;line-height:1.2!important;font-size:12px!important;font-weight:650!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;border:1px solid var(--rim,#e0d6f4)!important;border-radius:8px!important;background:var(--paper,#fff)!important;color:var(--ink,#251c39)!important}
-html body #roleHome .p4fAcademicFilters .p4fBoardTabs button[aria-pressed=true]{background:linear-gradient(145deg,#7c3aed,#6d28d9)!important;border-color:#6d28d9!important;color:#fff!important}
-html body #roleHome .p4fBoardTabs .p4fBoardLabel{display:block;min-width:0;max-width:100%;text-align:center;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important}
-html body #roleHome .p4fBoardTabs button:focus-visible{outline:2px solid #7c3aed;outline-offset:2px}
+/* Compact board selector: text is not an icon child. Keep every word intact. */
+html body #roleHome .p4fAcademicFilters .p4fBoardTabs{display:grid!important;grid-template-columns:repeat(var(--p4f-board-columns,5),minmax(0,1fr))!important;gap:3px!important;padding:3px!important;min-width:0!important;max-width:100%;box-sizing:border-box;align-items:stretch;overflow-x:auto;overflow-y:hidden}
+html body #roleHome .p4fAcademicFilters .p4fBoardTabs button{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-width:0!important;min-height:40px!important;height:auto!important;width:100%!important;padding:4px 2px!important;line-height:1.2!important;font-size:12px!important;font-weight:650!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important;border:0!important;border-radius:7px!important;background:transparent!important;color:var(--ink,#251c39)!important;box-shadow:none!important}
+html body #roleHome .p4fAcademicFilters .p4fBoardTabs button[aria-pressed=true]{background:linear-gradient(145deg,#7c3aed,#6d28d9)!important;color:#fff!important}
+html body #roleHome .p4fAcademicFilters .p4fBoardTabs button:focus-visible{outline:2px solid #7c3aed;outline-offset:-2px}
 @media(max-width:600px){
- html body #roleHome .p4fAcademicFilters .p4fBoardTabs[data-count="5"]{grid-template-columns:repeat(6,minmax(0,1fr))!important}
- html body #roleHome .p4fAcademicFilters .p4fBoardTabs[data-count="5"] button{grid-column:span 2}
- html body #roleHome .p4fAcademicFilters .p4fBoardTabs[data-count="5"] button:nth-last-child(-n+2){grid-column:span 3}
- html body #roleHome .p4fAcademicFilters .p4fBoardTabs[data-count="4"]{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- html body #roleHome .p4fAcademicFilters .p4fBoardTabs button{font-size:clamp(11px,3.2vw,13px)!important;min-height:36px!important}
+ html body #roleHome .p4fAcademicFilters .p4fBoardTabs[data-count="5"]{grid-template-columns:minmax(42px,.76fr) minmax(62px,1.16fr) minmax(60px,1.12fr) minmax(62px,1.16fr) minmax(44px,.8fr)!important}
+ html body #roleHome .p4fAcademicFilters .p4fBoardTabs button{font-size:clamp(9px,2.75vw,12px)!important;min-height:40px!important}
 }
-body.dark #roleHome .p4fAcademicFilters .p4fBoardTabs button:not([aria-pressed=true]){background:#28223c!important;color:#e9dfff!important;border-color:#51406d!important}
+body.dark #roleHome .p4fAcademicFilters .p4fBoardTabs button:not([aria-pressed=true]){background:transparent!important;color:#e9dfff!important}
