@@ -751,7 +751,7 @@ function bind(context){context.parkNotifications=parkNotifications;
   ui=context;
   ensureStudio();
   bell=action('',()=>{newsMode='announcements';ui.go('news');ui.render()});bell.id='hubBell';bell.hidden=true;bell.title='Notifications';
-  bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4M12 1v2"/></svg><small></small>';
+  if(window.P4FUI?.headerIcon)bell.append(window.P4FUI.headerIcon('bell'),el('small',''));else bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4M12 1v2"/></svg><small></small>';
   document.getElementById('p4fWorkspaceDisplay')?.prepend(bell);
   if(ui.teacher){
     const teach=action('Teach',enterClass);teach.id='teachButton';teach.hidden=true;
