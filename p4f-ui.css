@@ -157,3 +157,8 @@ html.p4f-unified-ui body #roleHome .p4f-next-icon>svg.p4f-filled-art{
 html.p4f-unified-ui body>header :is(button,a) svg.p4f-header-glyph{width:25px!important;height:25px!important;background:transparent!important;filter:none!important;box-shadow:none!important;border:0!important;padding:0!important}
 html.p4f-unified-ui body>header :is(#p4fSectionTitle,#schoolTitle) svg.p4f-header-glyph{width:28px!important;height:28px!important;flex:none}
 html.p4f-unified-ui body>header :is(.p4f-header-download,#p4fDashboardDownload,#schoolDownload){display:none!important}
+
+/* Larger sculpted white-violet artwork, without changing header controls. */
+html.p4f-unified-ui body>header.p4f-right-shell.p4f-right-shell :is(#hubBell,#p4fDashboardToggle)>svg.p4f-header-glyph,html.p4f-unified-ui body>header #schoolMenu>svg.p4f-header-glyph{width:31px!important;height:31px!important;min-width:31px!important;max-width:31px!important;flex:0 0 31px!important;overflow:visible!important;filter:drop-shadow(0 2px 1px #35116877)!important}
+html.p4f-unified-ui body>header #schoolMenu{background:transparent!important;border:0!important;box-shadow:none!important}
+html.p4f-unified-ui body>header #hubBell small:not(:empty){z-index:1;top:3px!important;right:1px!important}
