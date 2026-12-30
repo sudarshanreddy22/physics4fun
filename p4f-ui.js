@@ -196,30 +196,36 @@ function gradient(id,colors){const g=node('linearGradient',{id,x1:'0%',y1:'0%',x
 function icon(name,path,light=false){
  const id=P+(++serial),svg=node('svg',{viewBox:'0 0 100 100','aria-hidden':'true',class:'p4f-depth-icon'+(light?' p4f-header-glyph':''),fill:'none',stroke:'none'});
  const defs=node('defs'),palettes={
-  V:light?[['0','#fff'],['.48','#e9dcff'],['1','#af86ed']]:[['0','#b78af8'],['.36','#9552ea'],['.68','#7c3aed'],['1','#5b21b6']],
-  D:light?[['0','#d6bdf9'],['1','#9568d3']]:[['0','#8252d2'],['1','#422083']],W:light?[['0','#fff'],['1','#e9dcff']]:[['0','#ffffff'],['.65','#f8f4ff'],['1','#e3d5fa']],L:light?[['0','#f5edff'],['1','#b792ec']]:[['0','#f4edff'],['.5','#d5bcfa'],['1','#a578e3']],I:light?[['0','#9574c6'],['1','#6736a9']]:[['0','#a883d9'],['1','#8054c3']],
-  S:light?[['0','#fff'],['1','#e2d0ff']]:[['0','#a77ce8'],['1','#6a2ad1']]
+  V:light?[['0','#f5edff'],['.19','#c9a6fa'],['.48','#a264ed'],['.76','#7c3aed'],['1','#4c1d95']]:[['0','#b78af8'],['.36','#9552ea'],['.68','#7c3aed'],['1','#5b21b6']],
+  D:light?[['0','#8350d4'],['1','#351065']]:[['0','#8252d2'],['1','#422083']],W:light?[['0','#fff'],['1','#e9dcff']]:[['0','#ffffff'],['.65','#f8f4ff'],['1','#e3d5fa']],L:light?[['0','#f5edff'],['1','#b792ec']]:[['0','#f4edff'],['.5','#d5bcfa'],['1','#a578e3']],I:light?[['0','#a16aee'],['1','#591bb2']]:[['0','#a883d9'],['1','#8054c3']],
+  S:light?[['0','#fff'],['.32','#e5caff'],['.65','#aa6df5'],['1','#6623c2']]:[['0','#a77ce8'],['1','#6a2ad1']]
  };
  for(const [key,stops] of Object.entries(palettes))defs.append(gradient(id+key,stops));
- const radial=node('radialGradient',{id:id+'B',cx:'32%',cy:'23%',r:'80%'});for(const [offset,color] of (light?[['0','#fff'],['.38','#f0e5ff'],['.75','#d3b7f9'],['1','#a27ad7']]:[['0','#f8efff'],['.38','#c2a0f8'],['.75','#9560e4'],['1','#6326bd']]))radial.append(node('stop',{offset,'stop-color':color}));defs.append(radial);svg.append(defs);
+ const radial=node('radialGradient',{id:id+'B',cx:'32%',cy:'23%',r:'80%'});for(const [offset,color] of (light?[['0','#fff'],['.35','#d8baff'],['.7','#a168ed'],['1','#5b21b6']]:[['0','#f8efff'],['.38','#c2a0f8'],['.75','#9560e4'],['1','#6326bd']]))radial.append(node('stop',{offset,'stop-color':color}));defs.append(radial);
+ // A fine white silhouette keeps the sculpted violet faces readable on the violet title bar.
+ if(light){const edge=node('filter',{id:id+'Edge',x:'-12%',y:'-12%',width:'124%',height:'124%','color-interpolation-filters':'sRGB'});edge.append(node('feMorphology',{in:'SourceAlpha',operator:'dilate',radius:'1.5',result:'rim'}),node('feFlood',{'flood-color':'#fff','flood-opacity':'.86',result:'white'}),node('feComposite',{in:'white',in2:'rim',operator:'in',result:'keyline'}));const merge=node('feMerge');merge.append(node('feMergeNode',{in:'keyline'}),node('feMergeNode',{in:'SourceGraphic'}));edge.append(merge);defs.append(edge)}
+ svg.append(defs);
  const key=(light&&art[name]?name:'')||artKind(name)||(!path&&art[kind(name)]?kind(name):'');
  // For unknown section labels, use their actual supplied geometry, but never
  // the old dark external outline + doubled white bevel. This is deliberately
  // a clean compact control glyph, not a faux embossed card illustration.
  if(key&&art[key]){
   if(!light)svg.append(node('ellipse',{cx:'50',cy:'93',rx:'30',ry:'3',fill:'#6d28d9',opacity:'.075'}));
-  const front=node('g',{transform:'translate(2 1) scale(.96)'});
+  const front=node('g',{transform:'translate(2 1) scale(.96)',...(light?{filter:'url(#'+id+'Edge)'}:{})});
   front.innerHTML=(light&&headerArtwork[key]?headerArtwork[key]():art[key]()).replace(/#([VDWLIBS])(?=\))/g,(_,n)=>'#'+id+n);
   svg.append(front);svg.classList.add('p4f-filled-art');svg.setAttribute('data-icon-art',key);
  }else{
   const g=node('g',{transform:'translate(9 7) scale(3.35)',fill:'none','stroke-linecap':'round','stroke-linejoin':'round'}),d=path||paths[kind(name)]||paths.file;
+  if(light)g.append(node('path',{d,stroke:'#f7efff','stroke-width':'3.15'}));
   g.append(node('path',{d,stroke:'url(#'+id+'S)','stroke-width':'2.25'}));svg.append(g);svg.classList.add('p4f-compact-art');
  }
  return svg;
 }
 const headerArtwork={
- bell:()=>ball(50,82,11,'D')+ball(48,80,9,'W')+depth('M14 65Q24 56 25 38Q26 18 45 14Q46 7 50 7Q54 7 55 14Q74 18 75 38Q76 56 86 65L88 72Q88 79 80 79H20Q12 79 12 72Z','V',3,4)+p('M15 68Q50 73 85 68L86 74Q86 78 80 78H20Q14 78 14 74Z','D')+p('M18 65Q50 70 82 65L84 71Q84 74 79 74H21Q16 74 16 71Z','W')+hi('M31 41Q31 23 44 20',3.5)+hi('M23 69Q50 73 77 69',2)+ball(50,12,4,'W'),
- menu:()=>depth('M13 15Q13 10 19 10H80Q87 10 87 17V79Q87 87 80 87H19Q13 87 13 80Z','V',4,5)+p('M18 16H81V80H18Z','W')+p('M18 16H26V80H18Z','L')+[28,47,66].map(y=>r(28,y-2,46,10,5,'D')+r(29,y-3,45,8,4,'I')+hi('M32 '+(y-2)+'H67',1.5)+ball(21,y+1,2.5,'I')).join('')+hi('M19 13H78',2.5)
+ bell:()=>ball(51,82,10,'D')+ball(48,80,8,'W')+depth('M14 65Q24 56 25 38Q26 18 45 14Q46 7 50 7Q54 7 55 14Q74 18 75 38Q76 56 86 65L88 72Q88 79 80 79H20Q12 79 12 72Z','V',3,4)+p('M15 68Q50 73 85 68L86 74Q86 78 80 78H20Q14 78 14 74Z','D')+p('M18 65Q50 70 82 65L84 71Q84 74 79 74H21Q16 74 16 71Z','L')+hi('M31 41Q31 23 44 20',4)+hi('M23 69Q50 73 77 69',2)+ball(50,12,4,'W'),
+ menu:()=>[25,49,73].map(y=>r(15,y+4,74,13,6,'D')+r(12,y,74,13,6,'V')+r(17,y+1,64,4,2,'W')+hi('M20 '+(y+3)+'H77',1.5)).join(''),
+ search:()=>group(block(0,0,16,35,6,'V')+hi('M4 5V23',2),'translate(55 55) rotate(-44)')+ball(40,40,28,'D')+ball(36,35,27,'V')+ball(36,35,19,'W')+ball(35,35,14,'L')+hi('M21 34Q23 21 36 20',3),
+ filter:()=>depth('M10 18H90L61 49V76L40 87V49Z','V',3,5)+p('M10 18H90L81 28H19Z','W')+p('M40 49L50 56V79L40 87Z','L')+hi('M20 31L41 49',2.5)
 };
 function headerIcon(name,path){return icon(name,path,true)}
 function symbol(value){
@@ -281,7 +287,7 @@ function styleGlyph(svg){
  // original geometry (including toggles and direction arrows) intact.
  const paint=shapes.map(shape=>{const cs=getComputedStyle(shape);return [shape,cs.stroke!=='none',cs.fill!=='none'&&cs.fill!=='transparent']});
  const id=P+'glyph-'+(++serial),defs=node('defs'),grad=gradient(id,[['0','#d8b4fe'],['.24','#a855f7'],['.62','#7c3aed'],['1','#5b21b6']]);
- const pale=gradient(id+'L',[['0','#fff'],['.55','#f4eaff'],['1','#c4a5ff']]);
+ const pale=gradient(id+'L',[['0','#fff'],['.30','#e5caff'],['.65','#ad78f3'],['1','#6d28d9']]);
  defs.append(grad,pale);svg.prepend(defs);svg.dataset.p4fGlyph='true';svg.classList.add('p4f-ui-glyph');
  svg.style.setProperty('--p4f-glyph-normal','url(#'+id+')');svg.style.setProperty('--p4f-glyph-light','url(#'+id+'L)');
  for(const [shape,stroke,fill] of paint){if(stroke)shape.classList.add('p4f-stroked-glyph');else if(fill)shape.classList.add('p4f-filled-glyph')}
