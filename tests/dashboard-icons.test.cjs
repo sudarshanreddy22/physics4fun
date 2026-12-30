@@ -43,7 +43,7 @@ test('a genuinely unknown control retains its supplied geometry without embossed
 });
 test('purple title bar uses the actual solid forms with rich violet faces and white highlights',()=>{
  const ui=api(),titles=['Learning Resources','Progress','Notifications','Download','Menu','Search','Filter','Refresh','Save','Back'];
- for(const label of titles){const icon=ui.headerIcon(label);assert.ok(icon.classList.contains('p4f-header-glyph'));assert.ok(icon.classList.contains('p4f-filled-art'));assert.ok(flatten(icon).some(n=>n.tag==='stop'&&n.attrs['stop-color']==='#fff'));assert.ok(flatten(icon).some(n=>n.tag==='stop'&&n.attrs['stop-color']==='#7c3aed'));assert.ok(flatten(icon).some(n=>n.tag==='feMorphology'))}
+ for(const label of titles){const icon=ui.headerIcon(label);assert.ok(icon.classList.contains('p4f-header-glyph'));assert.ok(icon.classList.contains('p4f-filled-art'));assert.ok(flatten(icon).some(n=>n.tag==='stop'&&n.attrs['stop-color']==='#fff'));assert.ok(flatten(icon).some(n=>n.tag==='stop'&&n.attrs['stop-color']==='#7c3aed'));assert.ok(!flatten(icon).some(n=>n.tag==='feMorphology'));assert.ok(!icon.children.find(n=>n.tag==='g').attrs.filter)}
 });
 test('original bottom-tab artwork stays unchanged; new artwork handles subsection cards',()=>{
  const s=read('dashboard-home.js');
@@ -54,8 +54,8 @@ test('original bottom-tab artwork stays unchanged; new artwork handles subsectio
 });
 test('all roles and the learning page use the cache-busted art; specialists and brands are excluded',()=>{
  for(const f of ['admin.html','student.html','teacher.html','school.html','index.html','signin.html','learning-interface.html']){
-  assert.match(read(f),/p4f-ui\.js\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2|20261230\.header3)/);
-  assert.match(read(f),/p4f-ui\.css\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2|20261230\.header3)/);
+  assert.match(read(f),/p4f-ui\.js\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2|20261230\.header3|20261230\.header4)/);
+  assert.match(read(f),/p4f-ui\.css\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2|20261230\.header3|20261230\.header4)/);
  }
  assert.equal(api('/smart-board'),undefined);
  assert.match(source,/\.ps-brand-icon/);assert.match(source,/\.p4fa-avatar-grid/);
@@ -78,4 +78,27 @@ test('five board names occupy one compact row without inheriting icon sizing',()
  assert.doesNotMatch(css.slice(css.indexOf('/* Compact board selector')), /grid-column:span/);
  assert.match(css,/font-size:clamp\(9px,2.75vw,12px\)/);
  assert.match(css,/overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important/);
+});
+
+test('dashboard headers do not mirror generic search, select or refresh controls',()=>{
+ const h=read('dashboard-home.js');
+ const block=h.slice(h.indexOf('function placeBack('),h.indexOf('backButton.onclick='));
+ assert.doesNotMatch(block,/const controls=|querySelector\('input\[type=search\]|querySelector\('select'\)|button\[id\^=refresh\]/);
+ assert.match(block,/of pendingHeaderActions/);
+ assert.match(block,/syncHeaderContext\(id\)/);
+ const tools=read('dashboard-tools.js');
+ assert.match(tools,/headerAction\?\.\('Mark all read'/);
+ assert.match(tools,/headerAction\?\.\('Publish notice'/);
+});
+test('global notification shortcut is only visible on actual top-level tabs',()=>{
+ const h=read('dashboard-home.js'),src=h.slice(h.indexOf('function syncHeaderContext('),h.indexOf('function openSubsection('));
+ const cases=[['overview',true,false,false],['learn',true,false,false],['learn',false,false,true],['learn',true,true,true],['news',true,false,true],['staffDoubts',true,false,true],['accountProfile',true,false,true]];
+ for(const [id,hidden,sub,expected] of cases){
+  let state;
+  const header={classList:{toggle:(name,on)=>{assert.equal(name,'p4f-contextual-header');state=on}}};
+  const tabs=['overview','learn','assessments','space','aiStudio'].map(x=>['',0,x]);
+  const fn=new Function('panel','subsection','tabs','header','id',src+'\n syncHeaderContext(id);');
+  fn({hidden},sub?{}:null,tabs,header,id);assert.equal(state,expected,id);
+ }
+ assert.match(h,/body:has\(#p4fLibraryPanel\)>header\.p4f-right-shell\.p4f-contextual-header #p4fWorkspaceDisplay #hubBell:not\(\[hidden\]\)\{display:none!important\}/);
 });
