@@ -560,14 +560,19 @@ function setSectionTitle(name,id=''){
  else{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');p.setAttribute('d',path||'M4 4h16v16H4z');svg.append(p);glyph.append(svg)}
  const label=document.createElement('span');label.textContent=name;headerTitle.replaceChildren(glyph,label);
 }
-function openSubsection(name,back){subsection={name,back};setSectionTitle(name);backButton.hidden=false;headerActions.replaceChildren();}
+function syncHeaderContext(id){
+ // Global notifications are a top-level destination, not a duplicate action in a subsection.
+ const topLevel=panel.hidden&&!subsection&&tabs.some(t=>t[2]===id);
+ header?.classList.toggle('p4f-contextual-header',!topLevel);
+}
+function openSubsection(name,back){subsection={name,back};setSectionTitle(name);backButton.hidden=false;headerActions.replaceChildren();syncHeaderContext(route());const refresh=byId('p4fAdminDoubtsRefresh');if(refresh){refresh.hidden=true;refresh.style.setProperty('display','none','important');}}
 function headerAction(label,path,fn){pendingHeaderActions.push({label,path,fn});}
 function placeBack(target,id){
  if((admin||!teacher)&&header&&menuToggle){
  let refresh=byId('p4fAdminDoubtsRefresh');
  if(!refresh){refresh=document.createElement('button');refresh.id='p4fAdminDoubtsRefresh';refresh.type='button';refresh.title='Refresh doubts';refresh.setAttribute('aria-label','Refresh doubts');refresh.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8a8 8 0 1 0 1 7M20 3v5h-5"/></svg>';refresh.style.cssText='order:4!important;position:static!important;flex:0 0 34px!important;width:34px!important;height:40px!important;padding:0!important;margin:0!important;background:transparent!important;color:white!important;border:0!important;box-shadow:none!important';refresh.onclick=()=>{if(admin)byId('p4fDoubtsRefresh')?.click();else render();};header.insertBefore(refresh,menuToggle);menuToggle.style.setProperty('order','5','important');}
  refresh.title=admin?'Refresh doubts':'Refresh learning history';refresh.setAttribute('aria-label',refresh.title);
- refresh.hidden=id!==(admin?'staffDoubts':'activity')||!panel.hidden||dash.hidden;
+ refresh.hidden=id!==(admin?'staffDoubts':'activity')||!panel.hidden||dash.hidden||!!subsection;
  refresh.style.setProperty('display',refresh.hidden?'none':'grid','important');refresh.style.placeItems='center';
  }
 
@@ -576,9 +581,8 @@ function placeBack(target,id){
  backButton.hidden=panel.hidden&&tabs.some(t=>t[2]===id)&&!(id==='userPanel'&&document.querySelector('#users details[open]'));backButton.disabled=false;
  headerActions.replaceChildren();
  for(const {label,path,fn} of pendingHeaderActions){const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=fn;headerActions.append(b);}
- const section=byId(id);
- const controls=[['Search','M21 21l-5-5 M10 17a7 7 0 1 0 0-14a7 7 0 0 0 0 14',section?.querySelector('input[type=search],#userSearch')],['Filters','M4 6h16M7 12h10M10 18h4',section?.querySelector('select')],['Refresh','M20 8a8 8 0 1 0 0 8M20 3v5h-5',section?.querySelector('button[id^=refresh]')]];
- for(const [label,path,source] of controls){if(!source||[...headerActions.children].some(b=>b.getAttribute('aria-label')===label))continue;if(id==='requestsPanel'&&label==='Refresh'){source.style.display='none';const wrap=source.parentElement;if(wrap&&wrap.children.length===1)wrap.style.display='none';}const b=document.createElement('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>';b.onclick=()=>{if(source.matches('button'))source.click();else{source.scrollIntoView({block:'center'});source.focus();if(source.matches('select'))try{source.showPicker?.()}catch{}}};headerActions.append(b);}
+ // Only actions explicitly registered by the open section belong in the title bar.
+ // Search and filter controls stay in their own content areas.
  // Suppress only headings that repeat the current title; retain meaningful subsections and controls.
  const normalizeTitle=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
  const aliases={overview:['overview','progress','my progress'],learn:['learn','learning resources'],assessments:['assessments'],space:[titleMap.space],activity:['activity','student activity','activity history'],aiStudio:['ai studio'],news:['notifications'],staffDoubts:['doubts','doubts inbox','student doubts'],doubts:['doubts'],accountProfile:['edit profile','profile & settings'],adminProfile:['profile','admin profile'],resourcePanel:['content hub'],studentAssignments:['assign students']};
@@ -593,7 +597,9 @@ function placeBack(target,id){
  }
  if(subsection){setSectionTitle(subsection.name);backButton.hidden=false;}
  header?.classList.toggle('p4f-viewing-resource',!panel.hidden);
- const selectedResource=menu.querySelector('[data-section].selected');const resourceKey=selectedResource?.dataset.section||'';header?.classList.toggle('p4f-hide-resource-bell',!panel.hidden&&/worksheet|objective|descriptive|(?:^|-)desc(?:-|$)/i.test(resourceKey));
+ const selectedResource=menu.querySelector('[data-section].selected');
+ if(!panel.hidden&&selectedResource?.textContent.trim()){setSectionTitle(selectedResource.textContent.trim());backButton.hidden=false;}
+ syncHeaderContext(id);
 }
 backButton.onclick=()=>{
  const userDetailBack=document.querySelector('.p4f-user-header-tools [data-p4f-user-detail-back]');if(userDetailBack&&document.querySelector('.p4f-activity-directory.has-selection')){userDetailBack.click();return;}
@@ -739,7 +745,7 @@ html body .panel-header:has(.p4f-repeated-title){padding-block:4px!important;min
 `;document.head.append(s)})();
 ;(()=>{const s=document.createElement('style');s.textContent='@media(max-width:767px){html body>header.p4f-right-shell.p4f-right-shell{height:48px!important;min-height:48px!important;max-height:48px!important;padding-block:0!important}html body>header.p4f-right-shell :is(#p4fSectionBack,#p4fDashboardToggle){height:40px!important;min-height:40px!important}}';document.head.append(s)})();
 
-;(()=>{const s=document.createElement('style');s.textContent='html body>header.p4f-hide-resource-bell #hubBell{display:none!important}';document.head.append(s)})();
+;(()=>{const s=document.createElement('style');s.textContent='html body:has(#p4fLibraryPanel)>header.p4f-right-shell.p4f-contextual-header #p4fWorkspaceDisplay #hubBell:not([hidden]){display:none!important}';document.head.append(s)})();
 ;(()=>{const drawer=document.getElementById('workspaceNav'),shade=document.getElementById('p4fDashboardShade');if(!drawer||!shade)return;drawer.style.setProperty('z-index','2147483001','important');shade.style.setProperty('z-index','2147483000','important');drawer.style.setProperty('isolation','isolate','important');const s=document.createElement('style');s.textContent='html.p4f-dashboard-open body #workspaceNav#workspaceNav{pointer-events:auto!important}html.p4f-dashboard-open body #workspaceNav :is(a,button,select,summary){pointer-events:auto!important;touch-action:manipulation}';document.head.append(s)})();
 
 ;(()=>{const s=document.createElement('style');s.textContent='html body #dashboard #overviewPanel.p4f-route-hidden{display:none!important}';document.head.append(s)})();
