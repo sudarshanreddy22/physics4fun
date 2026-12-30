@@ -54,10 +54,27 @@ test('original bottom-tab artwork stays unchanged; new artwork handles subsectio
 });
 test('all roles and the learning page use the cache-busted art; specialists and brands are excluded',()=>{
  for(const f of ['admin.html','student.html','teacher.html','school.html','index.html','signin.html','learning-interface.html']){
-  assert.match(read(f),/p4f-ui\.js\?v=(?:20261229\.polished2|20261230\.downloads1)/);
-  assert.match(read(f),/p4f-ui\.css\?v=(?:20261229\.polished2|20261230\.downloads1)/);
+  assert.match(read(f),/p4f-ui\.js\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2)/);
+  assert.match(read(f),/p4f-ui\.css\?v=(?:20261229\.polished2|20261230\.downloads1|20261230\.header2)/);
  }
  assert.equal(api('/smart-board'),undefined);
  assert.match(source,/\.ps-brand-icon/);assert.match(source,/\.p4fa-avatar-grid/);
  assert.match(source,/\.sec-icon-3d svg/);assert.match(source,/new MutationObserver/);
+});
+
+test('bell and menu header glyphs have distinct sculpted artwork, not plain strokes',()=>{
+ const ui=api();for(const key of ['bell','menu']){const icon=ui.headerIcon(key),normal=ui.icon(key);const art=icon.children.find(n=>n.tag==='g').innerHTML;assert.equal(icon.attrs['data-icon-art'],key);assert.ok(art.includes('fill="url(#'));assert.notEqual(art.replace(/p4f-ui-\d+/g,'ID'),normal.children.find(n=>n.tag==='g').innerHTML.replace(/p4f-ui-\d+/g,'ID'));assert.ok((art.match(/fill="url\(#/g)||[]).length>=6)}
+ assert.match(read('dashboard-home.js'),/menu\.replaceChildren\(window\.P4FUI\.headerIcon\('menu'\)\)/);
+ assert.match(read('dashboard-tools.js'),/bell\.append\(window\.P4FUI\.headerIcon\('bell'\),el\('small',''\)\)/);
+ assert.match(read('dashboard-tools.js'),/bell\.lastChild\.textContent=total/);
+});
+test('five board names fit in a balanced 3 + 2 mobile grid and preserve real selection',()=>{
+ const h=read('dashboard-home.js'),css=read('dashboard-home.css');
+ assert.match(h,/tabs\.dataset\.count=String\(count\)/);
+ assert.match(h,/b\.onclick=\(\)=>change\(board,opt\.value\)/);
+ assert.doesNotMatch(h,/tabs\.style\.setProperty\('display','flex'/);
+ assert.match(css,/data-count="5"\]\{grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
+ assert.match(css,/data-count="5"\] button\{grid-column:span 2/);
+ assert.match(css,/button:nth-last-child\(-n\+2\)\{grid-column:span 3/);
+ assert.match(css,/overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important/);
 });
