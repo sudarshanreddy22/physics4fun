@@ -21,17 +21,31 @@ function setup(uid,storage){
  const document={getElementById(id){if(id==='simRoot'&&!els.view?.innerHTML.includes('id="simRoot"'))return null;return els[id]??=new El()},querySelector(){return new El()},addEventListener(type,fn){listeners[type]=fn},body:new El()};
  const window={parent:{p4fTools:{reviewScope:()=>uid}},scrollTo(){},print(){}};
  const c=vm.createContext({console,document,window,localStorage:{getItem(k){return storage[k]??null},setItem(k,v){storage[k]=v}}});
- vm.runInContext(scripts.join('\n')+'\n globalThis.ui={go,doSet,render,printReport,makeSim,getQ};',c);
+ vm.runInContext(scripts.join('\n')+'\n globalThis.ui={go,doSet,render,printReport,makeSim,getQ,markingPlan,markingTotals,examDiagram,questionTextHtml};',c);
  return {c,els,ui:c.ui,listeners};
 }
 const storage={}, {c,els,ui,listeners}=setup('student-a',storage);
 assert(els.nav.innerHTML.includes('Previous'));assert(els.nav.innerHTML.includes('Next'));assert(els.view.innerHTML.includes('Q30'));
 assert(!els.view.innerHTML.includes('id="simRoot"'));
-let states=0;
+assert(!els.nav.innerHTML.includes('Papers'));
+assert(!els.view.innerHTML.includes('data-action="hint"'));
+assert(els.view.innerHTML.includes('Worked solution'));
+function click(dataset){listeners.click({target:{closest:()=>({dataset,disabled:false})}})}
+click({action:'solution'});assert(!els.view.innerHTML.includes('id="workedAnswer"'));
+click({action:'solution'});assert(els.view.innerHTML.includes('id="workedAnswer"'));
+click({q:'31'});assert(els.view.innerHTML.includes('Q31'));click({q:'30'});
+let states=0,diagramCount=0,paths=0;
 for(let s=1;s<=3;s++){
  ui.doSet(s);
  for(let n=30;n<=39;n++){
   ui.go('review',n);assert(els.view.innerHTML.includes('Q'+n));assert(!els.view.innerHTML.includes('id="simRoot"'));
+  assert(els.view.innerHTML.includes('id="workedAnswer"'));
+  assert(!els.view.innerHTML.includes('data-action="hint"'));
+  const question=ui.getQ(s,n);for(const total of ui.markingTotals(question)){assert.equal(total,question.m,'Marking route '+s+'/'+n);paths++}
+  const rows=ui.markingPlan(question).flatMap(g=>g.rows);assert(rows.every(r=>Number.isInteger(r.marks*2)&&r.marks>=0&&r.text));
+  if(ui.examDiagram(question)){assert(els.view.innerHTML.includes('class="exam-svg"'));diagramCount++}
+  if(n===34||n===38||n===39){assert(els.view.innerHTML.includes('class="or-rule"'));assert(ui.questionTextHtml(question).includes('class="question-part'))}
+
   vm.runInContext('shown[key()]=true;simOpen=true;renderReview()',c);
   assert(els.view.innerHTML.includes('Indicative step-wise marking'));assert(els.view.innerHTML.includes('Common mistake'));assert(els.view.innerHTML.includes('id="simRoot"'));
   const q=ui.getQ(s,n),sim=ui.makeSim(q);const models=sim.tabs?sim.tabs.map(([k])=>sim.builders[k]()):[sim];
@@ -40,12 +54,12 @@ for(let s=1;s<=3;s++){
    check();for(const control of model.controls(model.S).slice()){const prev={...model.S};for(const value of control.type==='buttons'?control.options.map(x=>x[0]):[control.min,control.max,(control.max+control.min)/2]){model.S[control.key]=value;model.on?.(model.S,control.key);check()}Object.assign(model.S,prev)}
   }
  }
- ui.go('papers');assert(els.view.innerHTML.includes('Original question papers'));ui.printReport('solutions');
+ ui.go('analysis');assert(!els.nav.innerHTML.includes('Papers'));assert(els.view.innerHTML.includes('Set '+s+' solutions'));ui.printReport('solutions');
  assert.equal((els.printContent.innerHTML.match(/class="print-question"/g)||[]).length,10);
 }
 ui.go('analysis');assert(els.view.innerHTML.includes('Difficulty heatmap'));assert(els.view.innerHTML.includes('Learner perspectives'));ui.printReport('analysis');assert.equal((els.printContent.innerHTML.match(/class="paperpage"/g)||[]).length,3);
 ui.go('review',30);listeners.change({target:{id:'reviewQuestion',value:'34'}});assert(els.view.innerHTML.includes('Q34'));
 listeners.change({target:{id:'reviewSet',value:'2'}});assert.equal(vm.runInContext('set',c),2);
-vm.runInContext('scores[key()]=2;save()',c);assert(Object.keys(storage).some(k=>k.endsWith(':student-a')));
+listeners.change({target:{id:'selfmark',value:'2'}});assert.equal(vm.runInContext('scores[key()]',c),2);assert(Object.keys(storage).some(k=>k.endsWith(':student-a')));
 const other=setup('student-b',storage);assert.equal(vm.runInContext('Object.keys(scores).length',other.c),0);
-console.log('PASS: 30 question views, '+states+' simulation states, set/question selectors, curriculum gate, account-separated progress and A4 reports.');
+assert.equal(diagramCount,10);assert.equal(paths,39);console.log('PASS: 30 question views, '+paths+' marking routes sum correctly, '+diagramCount+' inline exam diagrams, '+states+' simulation states, set/question selectors, curriculum gate, account-separated progress and A4 reports.');
