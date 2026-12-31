@@ -6,7 +6,7 @@ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
 assert.equal(scripts.length,3);
 assert(html.indexOf('id="nav"')<html.indexOf('id="view"'));
 const eligible=home.match(/function preboardEligible\(\)\{[\s\S]*?\n\}/)[0];
-for(const [board,grade,expected] of [['cbse','cbse-g10',true],['cbse','cbse-g9',false],['iitf','cbse-g10',false],['cbse','',false],['','10',false]]){
+for(const [board,grade,expected] of [['cbse-board','cbse-g10',true],['cbse-board','cbse-g9',false],['iit-foundation-board','iit-f-g10',false],['iit-foundation-board','cbse-g10',false],['cbse-board','',false],['','10',false],['cbse','cbse-g10',false]]){
  const menu={querySelector(selector){return {value:selector.includes('Board')?board:grade}}};
  assert.equal(vm.runInNewContext(eligible+'\npreboardEligible()', {menu}),expected);
 }
