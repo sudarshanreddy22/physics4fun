@@ -801,7 +801,7 @@ async function start(db,uid,profile,account){
   const previous=user?.uid===uid?user:null;
   stop(!!previous);const session=user={db,uid,profile,account:account??previous?.account,studio:previous?.studio};
   ensureStudio();
-  if(['assessments','aiStudio','doubts','staffDoubts','activity','studentAssignments'].includes(ui?.route())&&!ui.home.hidden)ui.render();
+  if(['assessments','preboardReview','aiStudio','doubts','staffDoubts','activity','studentAssignments'].includes(ui?.route())&&!ui.home.hidden)ui.render();
   captureTimer=setInterval(capture,1100);clock=setInterval(updateOnly,30000);badge();
   try{
     fs=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js');
@@ -865,7 +865,7 @@ function nextFeature(parent,name,back=()=>ui.render()){
  const session=user;parent.replaceChildren();ui.openSubsection(name,back);
  window.P4FNext.mount(parent,name,{...session,role:role(),fs,read,write,streak,resume,go:ui.go,record:recordActivity,current:()=>user===session});return true;
 }
-window.p4fTools={manageSubscriptions(parent){
+window.p4fTools={reviewScope(){return user?.uid||''},manageSubscriptions(parent){
  if(ui.admin&&user&&fs)P4FMembership.manage(parent,{...user,fs,role:role()});
  else parent.textContent='Account loading. Open this section again shortly.';
 },bulkRegistration,nextFeature,studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
