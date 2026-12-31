@@ -1,0 +1,51 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.join(__dirname,'..');
+const html=fs.readFileSync(path.join(root,'preboard-review.html'),'utf8');
+const home=fs.readFileSync(path.join(root,'dashboard-home.js'),'utf8');
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(x=>x[1]);
+assert.equal(scripts.length,3);
+assert(html.indexOf('id="nav"')<html.indexOf('id="view"'));
+const eligible=home.match(/function preboardEligible\(\)\{[\s\S]*?\n\}/)[0];
+for(const [board,grade,expected] of [['cbse','cbse-g10',true],['cbse','cbse-g9',false],['iitf','cbse-g10',false],['cbse','',false],['','10',false]]){
+ const menu={querySelector(selector){return {value:selector.includes('Board')?board:grade}}};
+ assert.equal(vm.runInNewContext(eligible+'\npreboardEligible()', {menu}),expected);
+}
+class El{
+ constructor(){this.innerHTML='';this.hidden=false;this.style={};this.dataset={};this.children={};this.classList={toggle(){},contains(){return false}}}
+ querySelector(sel){return this.children[sel]??=new El()}
+ querySelectorAll(){return []}
+ setAttribute(){} focus(){} replaceWith(){} scrollIntoView(){}
+}
+function setup(uid,storage){
+ const els={},listeners={};
+ const document={getElementById(id){if(id==='simRoot'&&!els.view?.innerHTML.includes('id="simRoot"'))return null;return els[id]??=new El()},querySelector(){return new El()},addEventListener(type,fn){listeners[type]=fn},body:new El()};
+ const window={parent:{p4fTools:{reviewScope:()=>uid}},scrollTo(){},print(){}};
+ const c=vm.createContext({console,document,window,localStorage:{getItem(k){return storage[k]??null},setItem(k,v){storage[k]=v}}});
+ vm.runInContext(scripts.join('\n')+'\n globalThis.ui={go,doSet,render,printReport,makeSim,getQ};',c);
+ return {c,els,ui:c.ui,listeners};
+}
+const storage={}, {c,els,ui,listeners}=setup('student-a',storage);
+assert(els.nav.innerHTML.includes('Previous'));assert(els.nav.innerHTML.includes('Next'));assert(els.view.innerHTML.includes('Q30'));
+assert(!els.view.innerHTML.includes('id="simRoot"'));
+let states=0;
+for(let s=1;s<=3;s++){
+ ui.doSet(s);
+ for(let n=30;n<=39;n++){
+  ui.go('review',n);assert(els.view.innerHTML.includes('Q'+n));assert(!els.view.innerHTML.includes('id="simRoot"'));
+  vm.runInContext('shown[key()]=true;simOpen=true;renderReview()',c);
+  assert(els.view.innerHTML.includes('Indicative step-wise marking'));assert(els.view.innerHTML.includes('Common mistake'));assert(els.view.innerHTML.includes('id="simRoot"'));
+  const q=ui.getQ(s,n),sim=ui.makeSim(q);const models=sim.tabs?sim.tabs.map(([k])=>sim.builders[k]()):[sim];
+  for(const model of models){
+   const check=()=>{const result=model.draw(model.S);assert(result.svg.startsWith('<svg'));assert(!/NaN|undefined|Infinity/.test(result.svg));states++};
+   check();for(const control of model.controls(model.S).slice()){const prev={...model.S};for(const value of control.type==='buttons'?control.options.map(x=>x[0]):[control.min,control.max,(control.max+control.min)/2]){model.S[control.key]=value;model.on?.(model.S,control.key);check()}Object.assign(model.S,prev)}
+  }
+ }
+ ui.go('papers');assert(els.view.innerHTML.includes('Original question papers'));ui.printReport('solutions');
+ assert.equal((els.printContent.innerHTML.match(/class="print-question"/g)||[]).length,10);
+}
+ui.go('analysis');assert(els.view.innerHTML.includes('Difficulty heatmap'));assert(els.view.innerHTML.includes('Learner perspectives'));ui.printReport('analysis');assert.equal((els.printContent.innerHTML.match(/class="paperpage"/g)||[]).length,3);
+ui.go('review',30);listeners.change({target:{id:'reviewQuestion',value:'34'}});assert(els.view.innerHTML.includes('Q34'));
+listeners.change({target:{id:'reviewSet',value:'2'}});assert.equal(vm.runInContext('set',c),2);
+vm.runInContext('scores[key()]=2;save()',c);assert(Object.keys(storage).some(k=>k.endsWith(':student-a')));
+const other=setup('student-b',storage);assert.equal(vm.runInContext('Object.keys(scores).length',other.c),0);
+console.log('PASS: 30 question views, '+states+' simulation states, set/question selectors, curriculum gate, account-separated progress and A4 reports.');
