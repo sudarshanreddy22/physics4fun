@@ -3369,7 +3369,11 @@ function applyPyqViewMode(sec) {
   if (idx < 0) idx = 0;
   PYQ_VIEW.index[typeId] = idx;
   const isPractice = PYQ_VIEW.mode === 'practice';
-  cards.forEach((c, i) => { c.style.display = (!isPractice || i === idx) ? '' : 'none'; });
+  cards.forEach((c, i) => {
+    const visible=!isPractice||i===idx;
+    if(!visible&&c.classList.contains('p4fm-open'))setMagneticPYQSolution(c,false);
+    c.style.display=visible?'':'none';
+  });
   const nav = document.getElementById('pyqNav-' + typeId);
   if (nav) {
     nav.classList.toggle('visible', isPractice);
@@ -3414,18 +3418,50 @@ function badges(q, marksType = '') {
   </div>`;
 }
 
-/* Magnetic PYQ solution controls are opt-in in the chapter data. */
-function setMagneticPYQSolution(card, open) {
-  const exp=card.querySelector('.p4fm-explanation'), button=card.querySelector('.p4fm-solution-btn');
-  if(!exp||!button)return;
-  exp.style.setProperty('display',open?'block':'none','important');
-  exp.setAttribute('aria-hidden',String(!open));
-  button.setAttribute('aria-expanded',String(open));
-  button.textContent=open?'Hide solution':'View solution';
-  if(open&&card._magneticLab){
-    const lab=exp.querySelector('.p4fm-lab');
-    if(lab)window.P4FMagneticPYQLab?.mount(lab,card._magneticLab)?.request();
+/* Follow the vector worksheet interaction: the question and solution share one card. */
+function setMagneticPYQSolution(card, open, focus=false) {
+  const exp=card.querySelector('.p4fm-explanation'), question=card.querySelector('.p4fm-question-content');
+  if(!exp||!question)return;
+  const trigger=question.querySelector('.p4fm-question-tap');
+  const lab=exp.querySelector('.p4fm-lab');
+  if(open){
+    question.hidden=true;
+    exp.style.setProperty('display','block','important');
+    exp.setAttribute('aria-hidden','false');
+    card.classList.add('p4fm-open');
+    trigger?.setAttribute('aria-expanded','true');
+    if(lab&&card._magneticLab)window.P4FMagneticPYQLab?.mount(lab,card._magneticLab)?.request();
+    if(focus)exp.querySelector('.p4fm-close')?.focus({preventScroll:true});
+  }else{
+    // Stop the simulation and exit full screen when returning or navigating.
+    if(lab)window.P4FMagneticPYQLab?.unmount(lab);
+    exp.style.setProperty('display','none','important');
+    exp.setAttribute('aria-hidden','true');
+    card.classList.remove('p4fm-open');
+    question.hidden=false;
+    trigger?.setAttribute('aria-expanded','false');
+    if(focus)trigger?.focus({preventScroll:true});
   }
+}
+function magneticPYQSolutionHTML(q,idx,accepted) {
+  const answerLabel=accepted.length>1?'Accepted answers: '+accepted.join(' and '):(q.intendedAnswer?'Intended answer: ':'Correct answer: ')+accepted[0];
+  return `<div id="p4fm-exp-${idx}" class="explanation p4fm-explanation" aria-hidden="true" style="display:none">
+    <div class="p4fm-toolbar" role="group" aria-label="Question ${idx+1} solution controls">
+      <span class="p4fm-number" aria-label="Question ${idx+1}">${idx+1}</span>
+      <span class="p4fm-title">Solution</span>
+      ${q.magneticLab?'<div class="p4fm-primary" role="group" aria-label="Simulation controls"></div>':''}
+      <button type="button" class="p4fm-close" aria-label="Return to question" title="Return to question">×</button>
+    </div>
+    <div class="p4fm-solution-grid${q.magneticLab?' has-lab':''}">
+      <div class="p4fm-written">
+        <div class="p4fm-feedback" role="status" hidden></div>
+        <div class="p4fm-answer">${answerLabel}</div>
+        <p>${escapeWorksheetLabel(q.explanation)}</p>
+        <div class="p4fm-paper">${q.set?'<span>'+escapeWorksheetLabel(q.set)+'</span>':''}${q.year?'<span>'+escapeWorksheetLabel(q.year)+'</span>':''}</div>
+      </div>
+      ${q.magneticLab?'<div class="p4fm-lab"></div>':''}
+    </div>
+  </div>`;
 }
 function renderObjectiveSection(data, el) {
   el.querySelectorAll('.p4fm-lab').forEach(lab => window.P4FMagneticPYQLab?.unmount(lab));
@@ -3439,21 +3475,27 @@ function renderObjectiveSection(data, el) {
     const enhanced = q.magneticSolution === true;
     const accepted = enhanced && Array.isArray(q.acceptedAnswers) ? q.acceptedAnswers.filter(k=>/^[A-D]$/.test(k)) : [q.answer];
     c._magneticLab=enhanced ? q.magneticLab : null;
-    const solutionId='p4fm-exp-'+idx;
-    c.innerHTML = `<div class="mcq-card-top">
+    if(enhanced)c.classList.add('p4fm-card');
+    c.innerHTML = `<div class="mcq-card-top${enhanced?' p4fm-question-content':''}">
       <div class="qno mcq">${idx+1}</div>
-      <div style="flex:1">
-        <div class="q-text" style="font-size:calc(13.5px*var(--qfs,1));line-height:1.8;margin-bottom:9px;">${mcqQ}</div>
+      <div style="flex:1;min-width:0">
+        <div class="q-text${enhanced?' p4fm-question-tap':''}" ${enhanced?`role="button" tabindex="0" aria-expanded="false" aria-controls="p4fm-exp-${idx}" title="Tap to view solution"`:''} style="font-size:calc(13.5px*var(--qfs,1));line-height:1.8;margin-bottom:9px;">${mcqQ}${enhanced?'<span class="p4fm-reveal" aria-hidden="true">›</span>':''}</div>
         <div class="options ${optionsLayoutClass(q.options)}" data-answer="${q.answer}"${enhanced?' data-p4fm-accepted="'+accepted.join(',')+'"':''}>
           ${Object.entries(q.options).map(([k,v])=>`<div class="option" data-opt="${k}"><span class="opt-label">${k}</span>${mathify(v)}</div>`).join('')}
         </div>
-        ${enhanced?`<button type="button" class="p4fm-solution-btn" aria-controls="${solutionId}" aria-expanded="false">View solution</button>`:'<div class="explanation">💡 Explanation will be updated shortly.</div>'}
+        ${enhanced?'':'<div class="explanation">💡 Explanation will be updated shortly.</div>'}
         <div class="qy-badges qy-badges-bottom">${q.set?`<span class="qy-badge qy-badge-paper qy-set-mcq">${q.set}</span>`:''}${q.year?`<span class="qy-badge qy-badge-year">${q.year}</span>`:''}</div>
       </div>
-    </div>${enhanced?`<div id="${solutionId}" class="explanation p4fm-explanation" aria-hidden="true" style="display:none;"><div class="p4fm-answer">${accepted.length>1?'Accepted answers: '+accepted.join(' and '):(q.intendedAnswer?'Intended answer: ':'Correct answer: ')+accepted[0]}</div><p>${escapeWorksheetLabel(q.explanation)}</p>${q.magneticLab?'<div class="p4fm-lab"></div>':''}</div>`:''}`;
-    if(enhanced)c.querySelector('.p4fm-solution-btn').addEventListener('click',e=>{
-      e.stopPropagation();setMagneticPYQSolution(c,e.currentTarget.getAttribute('aria-expanded')!=='true');
-    });
+    </div>${enhanced?magneticPYQSolutionHTML(q,idx,accepted):''}`;
+    if(enhanced){
+      const trigger=c.querySelector('.p4fm-question-tap');
+      trigger.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();setMagneticPYQSolution(c,true,true);}
+      });
+      c.querySelector('.p4fm-close').addEventListener('click',e=>{
+        e.stopPropagation();setMagneticPYQSolution(c,false,true);
+      });
+    }
     el.appendChild(c);
   });
   applyOptionsLayout(el);
@@ -3550,6 +3592,7 @@ function updatePYQToggleBtn(typeId) {
 }
 
 function renderNoPYQ() {
+  document.querySelectorAll('#pyq-mcq .p4fm-lab').forEach(lab=>window.P4FMagneticPYQLab?.unmount(lab));
   PYQ_TYPES.forEach(t => {
     const el = document.getElementById('pyq-'+t.id); if (!el) return;
     el.innerHTML = `<div class="no-content-state"><div class="no-content-icon">📚</div><h3>PYQs available for Class 10 &amp; 12 only</h3><p>Board exam previous year questions are provided for Class 10 and Class 12 chapters.</p><span class="no-content-tag">✨ Coming Soon</span></div>`;
@@ -3558,6 +3601,7 @@ function renderNoPYQ() {
 
 let CUR_PYQ_TAB = 'mcq';
 function showPyqSec(id, el) {
+  if(id!=='mcq')document.querySelectorAll('#pyq-mcq .p4fm-open').forEach(card=>setMagneticPYQSolution(card,false));
   document.querySelectorAll('#pyq-tabbar .pyq-tab').forEach(t=>t.classList.remove('active'));
   if(el) el.classList.add('active');
   document.querySelectorAll('.pyq-section').forEach(s=>s.style.display='none');
@@ -3587,7 +3631,13 @@ document.addEventListener('click', e => {
     const keys=box.dataset.p4fmAccepted.split(',');
     box.querySelectorAll('.option').forEach(choice=>{if(keys.includes(choice.dataset.opt))choice.classList.add('correct');});
     if(!keys.includes(sel))opt.classList.add('wrong');
-    setMagneticPYQSolution(box.closest('.mcq-card'),true);
+    const card=box.closest('.mcq-card'), feedback=card.querySelector('.p4fm-feedback');
+    if(feedback){
+      feedback.hidden=false;
+      feedback.textContent='Your answer: '+sel+' — '+(keys.includes(sel)?'Correct':'Incorrect');
+      feedback.classList.toggle('is-correct',keys.includes(sel));
+    }
+    setMagneticPYQSolution(card,true);
   } else if (sel===ans) opt.classList.add('correct');
   else { opt.classList.add('wrong'); const c=box.querySelector(`[data-opt="${ans}"]`); if(c) c.classList.add('correct'); }
 });
@@ -3596,7 +3646,7 @@ document.addEventListener('click', e => {
   if (e.target.closest('.option,.mock-opt,.p4f-multi-tools,.p4f-special')) return;
   const card = e.target.closest('.mcq-card,.question-item'); if (!card) return;
   if (card.matches('.iit-q-card[onclick]') || e.target.closest('button,a,input,label,select,textarea,.explanation,.iit-example-solution')) return;
-  if(card.querySelector('.p4fm-explanation')){setMagneticPYQSolution(card,card.querySelector('.p4fm-explanation').style.display!=='block');return;}
+  if(card.classList.contains('p4fm-card')){if(!card.classList.contains('p4fm-open'))setMagneticPYQSolution(card,true);return;}
   const exp = card.querySelector('.explanation'); if (exp) { const open=exp.style.display!=='block'; exp.style.setProperty('display',open?'block':'none','important'); exp.setAttribute('aria-hidden',String(!open)); if(card.closest('#objective-content-wrap')) syncObjectivePrimeLab(card,open); if(open)typesetMathSafe(exp); }
 });
 

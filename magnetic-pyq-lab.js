@@ -11,15 +11,15 @@
   const unit = a=>norm(a)>1e-9?mul(a,1/norm(a)):V();
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
-  const C={current:'#facc15',field:'#8b9fff',field2:'#fb923c',force:'#f472b6',net:'#38bdf8',attract:'#4ade80',repel:'#fb7185',wire:'#ddaa70',muted:'#9cacc3',white:'#f8fafc'};
+  const C={current:'#92400e',field:'#4338ca',field2:'#c2410c',force:'#be185d',net:'#0369a1',attract:'#15803d',repel:'#be123c',wire:'#dfaa76',muted:'#64748b',white:'#263449'};
   const mounted=new WeakMap();
   const PARTICLES={
-    pair:{field:V(1),items:[{name:'Electron',q:-1,v:V(0,-1),p:V(-66),color:'#38bdf8'},{name:'Positron',q:1,v:V(0,1),p:V(66),color:'#fb923c'}]},
-    alphaOut:{field:V(-1),items:[{name:'Alpha particle',q:1,v:V(0,1),p:V(0,-36),color:'#fbbf24'}]},
-    alphaDown:{field:V(1),items:[{name:'Alpha particle',q:1,v:V(0,-1),p:V(0,36),color:'#fbbf24'}]},
-    positron:{field:V(1),items:[{name:'Positron',q:1,v:V(0,1),p:V(0,-36),color:'#fb923c'}]},
-    electronCompass:{field:V(0,0,-1),items:[{name:'Electron',q:-1,v:V(1),p:V(-45,20),color:'#38bdf8'}]},
-    neutron:{field:V(1),items:[{name:'Neutron',q:0,v:V(0,1),p:V(-62,-36),color:'#94a3b8'},{name:'Proton',q:1,v:V(0,1),p:V(62,-36),color:'#fb923c'}]}
+    pair:{field:V(1),items:[{name:'Electron',q:-1,v:V(0,-1),p:V(-66),color:'#0369a1'},{name:'Positron',q:1,v:V(0,1),p:V(66),color:'#c2410c'}]},
+    alphaOut:{field:V(-1),items:[{name:'Alpha particle',q:1,v:V(0,1),p:V(0,-36),color:'#a16207'}]},
+    alphaDown:{field:V(1),items:[{name:'Alpha particle',q:1,v:V(0,-1),p:V(0,36),color:'#a16207'}]},
+    positron:{field:V(1),items:[{name:'Positron',q:1,v:V(0,1),p:V(0,-36),color:'#c2410c'}]},
+    electronCompass:{field:V(0,0,-1),items:[{name:'Electron',q:-1,v:V(1),p:V(-45,20),color:'#0369a1'}]},
+    neutron:{field:V(1),items:[{name:'Neutron',q:0,v:V(0,1),p:V(-62,-36),color:'#64748b'},{name:'Proton',q:1,v:V(0,1),p:V(62,-36),color:'#c2410c'}]}
   };
   function particleForce(v,field,q){return mul(cross(v,field),q)}
   function forceText(f){
@@ -30,9 +30,9 @@
   function init(container,config) {
     if(mounted.has(container))return mounted.get(container);
     const kind=config.kind;
-    const state={yaw:.53,pitch:.30,zoom:1,run:true,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,near:0,angle:90};
+    const state={yaw:.53,pitch:.30,zoom:1,spatial:true,run:false,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,near:0,angle:90};
     const initial={...state};
-    container.innerHTML='<div class="p4fm-stage"><canvas tabindex="0" aria-label="Interactive three-dimensional magnetic field diagram"></canvas><div class="p4fm-hint">Drag to rotate · Pinch to zoom</div></div><div class="p4fm-legend"></div><div class="p4fm-controls"></div><div class="p4fm-result" aria-live="polite"></div>';
+    container.innerHTML='<div class="p4fm-stage"><canvas tabindex="0" aria-label="Interactive three-dimensional magnetic field diagram"></canvas></div><div class="p4fm-viewbar"><span class="p4fm-hint">Drag to rotate · Pinch to zoom</span><div class="p4fm-zoom" role="group" aria-label="Zoom controls"></div></div><div class="p4fm-legend"></div><div class="p4fm-controls" role="group" aria-label="Experiment controls"></div><div class="p4fm-result" aria-live="polite"></div>';
     const canvas=container.querySelector('canvas'),g=canvas.getContext('2d'),controls=container.querySelector('.p4fm-controls'),legend=container.querySelector('.p4fm-legend'),result=container.querySelector('.p4fm-result');
     if(!g){container.textContent='The interactive diagram is unavailable on this device.';return null}
     const labels=[];
@@ -42,15 +42,55 @@
       kind==='angle'?[[C.current,'Current'],[C.field,'Magnetic field'],[C.force,'Force']]:kind==='compare'?[[C.current,'Current'],[C.field,'Solenoid field'],[C.field2,'Straight wire field']]:[[C.current,'Current'],[C.field,'Magnetic field']];
     if(['magnet','earth','compass'].includes(kind))legendItems.shift();
     legendItems.forEach(([color,name])=>{let span=document.createElement('span'),dot=document.createElement('i');dot.style.background=color;span.append(dot,document.createTextNode(name));legend.append(span)});
-    function button(title,fn,toggle=false){let b=document.createElement('button');b.type='button';b.textContent=title;if(toggle)b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>{fn(b);update();request()});controls.append(b);return b;}
+    const solution=container.closest('.p4fm-explanation')||container;
+    const primary=solution.querySelector('.p4fm-primary')||controls;
+    const zoomTools=container.querySelector('.p4fm-zoom');
+    function button(title,fn,toggle=false,group=controls,css='',accessible=title){
+      const b=document.createElement('button');b.type='button';b.textContent=title;
+      if(css)b.className=css;
+      b.title=accessible;b.setAttribute('aria-label',accessible);
+      if(toggle)b.setAttribute('aria-pressed','false');
+      b.addEventListener('click',()=>{fn(b);update();request()});
+      group.append(b);return b;
+    }
     function range(title,lo,hi,val,change){const label=document.createElement('label'),s=document.createElement('input');label.textContent=title;s.type='range';s.min=lo;s.max=hi;s.value=val;s.setAttribute('aria-label',title);s.addEventListener('input',()=>{change(Number(s.value));update();request()});label.append(s);controls.append(label);return s;}
-    const play=button('Pause',()=>state.run=!state.run);
+    const play=button('▶ Play',()=>{state.run=!state.run;prev=0},false,primary,'p4fm-play','Play simulation');
     const ranges=[];
-    button('Reset',()=>{Object.assign(state,initial,{run:false});for(const [el,key] of ranges)el.value=state[key]});
-    button('Front view',()=>{state.yaw=0;state.pitch=0;state.zoom=1});
-    button('3D view',()=>{state.yaw=.53;state.pitch=.30;state.zoom=1});
-    button('Zoom in',()=>state.zoom=clamp(state.zoom*1.2,.55,2.4));
-    button('Zoom out',()=>state.zoom=clamp(state.zoom/1.2,.55,2.4));
+    button('↻ Reset',()=>{Object.assign(state,initial);prev=0;for(const [el,key] of ranges)el.value=state[key]},false,primary,'p4fm-reset','Reset simulation');
+    const view=button('3D',()=>{
+      state.spatial=!state.spatial;
+      state.yaw=state.spatial ? .53 : 0;state.pitch=state.spatial ? .30 : 0;
+    },true,primary,'p4fm-3d','Toggle 3D view');
+    const expand=button('⛶',()=>toggleFullscreen(),false,primary,'p4fm-full','Full screen simulation');
+    // Keep zoom accessible to mouse, keyboard and IFP users without crowding the main toolbar.
+    button('−',()=>state.zoom=clamp(state.zoom/1.2,.55,2.4),false,zoomTools,'','Zoom out');
+    button('+',()=>state.zoom=clamp(state.zoom*1.2,.55,2.4),false,zoomTools,'','Zoom in');
+    function isFull(){return document.fullscreenElement===solution||solution.classList.contains('p4fm-expanded')}
+    function syncFullscreen(){
+      const full=isFull();
+      expand.innerHTML=full?'<span aria-hidden="true">↙</span><span class="p4fm-full-label">Exit</span>':'<span aria-hidden="true">⛶</span><span class="p4fm-full-label">Full screen</span>';
+      const text=full?'Exit full screen':'Full screen simulation';
+      expand.title=text;expand.setAttribute('aria-label',text);
+      request();
+    }
+    function exitFullscreen(){
+      if(document.fullscreenElement===solution)document.exitFullscreen?.().catch(()=>{});
+      solution.classList.remove('p4fm-expanded');syncFullscreen();
+    }
+    async function toggleFullscreen(){
+      if(isFull()){exitFullscreen();return}
+      try{
+        if(solution.requestFullscreen){
+          await solution.requestFullscreen();
+          if(!alive){if(document.fullscreenElement===solution)document.exitFullscreen?.().catch(()=>{});return}
+          syncFullscreen();return;
+        }
+      }catch(_){}
+      if(alive){solution.classList.add('p4fm-expanded');syncFullscreen()}
+    }
+    function onEscape(e){if(e.key==='Escape'&&solution.classList.contains('p4fm-expanded'))exitFullscreen()}
+    document.addEventListener('fullscreenchange',syncFullscreen);
+    document.addEventListener('keydown',onEscape);
     const reverseBtn=button(kind==='particle'||kind==='angle'?'Reverse magnetic field':kind==='parallel'?'Reverse current in CD':kind==='loopWire'?'Reverse current in XY':kind==='magnet'||kind==='compass'||kind==='earth'?'Reverse field direction':'Reverse current',()=>{state.reverse=!state.reverse;state.time=0},true);
     const fieldBtn=button('Hide field lines',()=>state.fields=!state.fields,true);
     if(kind==='loopWire')fieldBtn.hidden=true;
@@ -66,13 +106,17 @@
     function direction(){return state.reverse?-1:1}
     // The illustrated field strengths are relative and not calibrated measurements.
     function parallelResult(){let a=65/(65-state.near),b=65/(65+state.near),z=-a+b*direction();return {a,b,z}}
+    function setControlText(button,text){button.textContent=text;button.title=text;button.setAttribute('aria-label',text)}
     function update(){
-      play.textContent=state.run?'Pause':'Play';
+      play.textContent=state.run?'Ⅱ Pause':'▶ Play';
+      play.title=state.run?'Pause simulation':'Play simulation';
+      play.setAttribute('aria-label',play.title);
+      view.setAttribute('aria-pressed',String(state.spatial));
       reverseBtn.setAttribute('aria-pressed',String(state.reverse!==initial.reverse));
-      fieldBtn.textContent=state.fields?'Hide field lines':'Show field lines';fieldBtn.setAttribute('aria-pressed',String(state.fields));
-      if(currentBtn){currentBtn.textContent=state.current?'Hide conventional current':'Show conventional current';currentBtn.setAttribute('aria-pressed',String(state.current))}
-      if(coreBtn){coreBtn.textContent=state.core?'Remove iron core':'Insert soft iron core';coreBtn.setAttribute('aria-pressed',String(state.core))}
-      if(turnBtn){turnBtn.textContent=state.many?'Fewer turns':'More turns';turnBtn.setAttribute('aria-pressed',String(!state.many))}
+      setControlText(fieldBtn,state.fields?'Hide field lines':'Show field lines');fieldBtn.setAttribute('aria-pressed',String(state.fields));
+      if(currentBtn){setControlText(currentBtn,state.current?'Hide conventional current':'Show conventional current');currentBtn.setAttribute('aria-pressed',String(state.current))}
+      if(coreBtn){setControlText(coreBtn,state.core?'Remove iron core':'Insert soft iron core');coreBtn.setAttribute('aria-pressed',String(state.core))}
+      if(turnBtn){setControlText(turnBtn,state.many?'Fewer turns':'More turns');turnBtn.setAttribute('aria-pressed',String(!state.many))}
       let message='';
       if(kind==='parallel'){let {z}=parallelResult();message=Math.abs(z)<.001?'Equal and opposite fields cancel at P. The resultant magnetic field is zero.':state.reverse?'Both fields point into the paper and add together.':(z<0?'Into the paper: AB is nearer and its field is stronger.':'Out of the paper: CD is nearer and its field is stronger.')}
       else if(kind==='particle'){
@@ -101,17 +145,23 @@
       if(!pointers.has(e.pointerId))return;
       let a=pointers.get(e.pointerId),b=V(e.clientX,e.clientY);
       if(pointers.size===2){let other=[...pointers].find(([id])=>id!==e.pointerId)[1];state.zoom=clamp(state.zoom*norm(add(b,mul(other,-1)))/Math.max(1,norm(add(a,mul(other,-1)))),.55,2.4)}
-      else if(pointers.size===1){state.yaw+=(b[0]-a[0])*.012;state.pitch=clamp(state.pitch+(b[1]-a[1])*.012,-Math.PI/2+.01,Math.PI/2-.01)}
+      else if(pointers.size===1){state.yaw+=(b[0]-a[0])*.012;state.pitch=clamp(state.pitch+(b[1]-a[1])*.012,-Math.PI/2+.01,Math.PI/2-.01);state.spatial=true;view.setAttribute('aria-pressed','true')}
       pointers.set(e.pointerId,b);request()
     });
     function release(e){pointers.delete(e.pointerId);if(!pointers.size)canvas.style.cursor='grab'}
     ['pointerup','pointercancel','lostpointercapture'].forEach(name=>canvas.addEventListener(name,release));
     canvas.addEventListener('wheel',e=>{e.preventDefault();state.zoom=clamp(state.zoom*Math.exp(-e.deltaY*.001),.55,2.4);request()},{passive:false});
-    canvas.addEventListener('keydown',e=>{let key=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(key))return;e.preventDefault();if(key==='ArrowLeft'||key==='ArrowRight')state.yaw+=key==='ArrowLeft'?-.12:.12;else if(key==='ArrowUp'||key==='ArrowDown')state.pitch=clamp(state.pitch+(key==='ArrowUp'?-.12:.12),-1.56,1.56);else state.zoom=clamp(state.zoom*(key==='-'?.9:1.1),.55,2.4);request()});
+    canvas.addEventListener('keydown',e=>{let key=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','-','='].includes(key))return;e.preventDefault();if(key==='ArrowLeft'||key==='ArrowRight')state.yaw+=key==='ArrowLeft'?-.12:.12;else if(key==='ArrowUp'||key==='ArrowDown')state.pitch=clamp(state.pitch+(key==='ArrowUp'?-.12:.12),-1.56,1.56);else state.zoom=clamp(state.zoom*(key==='-'?.9:1.1),.55,2.4);if(key.startsWith('Arrow')){state.spatial=true;view.setAttribute('aria-pressed','true')}request()});
     const io=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{intersects=entries[0].isIntersecting;if(intersects){prev=0;request()}else if(frame){root.cancelAnimationFrame(frame);frame=0}}):null;
     io?.observe(canvas);
     const ro=typeof ResizeObserver==='function'?new ResizeObserver(request):null;ro?.observe(canvas);
-    function destroy(){alive=false;if(frame)root.cancelAnimationFrame(frame);io?.disconnect();ro?.disconnect();root.document.removeEventListener('visibilitychange',onVisibility);mounted.delete(container)}
+    function destroy(){
+      alive=false;if(frame)root.cancelAnimationFrame(frame);frame=0;
+      io?.disconnect();ro?.disconnect();root.document.removeEventListener('visibilitychange',onVisibility);
+      document.removeEventListener('fullscreenchange',syncFullscreen);document.removeEventListener('keydown',onEscape);
+      exitFullscreen();if(primary!==controls)primary.replaceChildren();
+      mounted.delete(container);
+    }
     function onVisibility(){if(!root.document.hidden){prev=0;request()}}
     root.document.addEventListener('visibilitychange',onVisibility);
     function draw(ms){
@@ -121,7 +171,8 @@
       if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
       g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
       if(state.run&&prev)state.time+=Math.min(50,ms-prev)*.001;prev=ms;labels.length=0;
-      const s=Math.min(w/370,h/290)*state.zoom,sy=Math.sin(state.yaw),cy=Math.cos(state.yaw),sp=Math.sin(state.pitch),cp=Math.cos(state.pitch);
+      const fitW=kind==='parallel'?405:385,fitH=kind==='parallel'?350:kind==='loopWire'?325:300;
+      const s=Math.min(w/fitW,h/fitH)*state.zoom,sy=Math.sin(state.yaw),cy=Math.cos(state.yaw),sp=Math.sin(state.pitch),cp=Math.cos(state.pitch);
       const q=v=>{const [x,y,z]=v,X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp-Z*sp,D=y*sp+Z*cp;let k=600/(600-D);return [w/2+s*X*k,h/2-s*Y*k,D,k]};
       const line=(a,b,col,l=1)=>{let u=q(a),v=q(b);g.strokeStyle=col;g.lineWidth=l;g.lineCap='round';g.beginPath();g.moveTo(u[0],u[1]);g.lineTo(v[0],v[1]);g.stroke()};
       const path=(vs,col,l=1)=>{if(!vs.length)return;g.strokeStyle=col;g.lineWidth=l;g.lineJoin='round';g.lineCap='round';g.beginPath();vs.forEach((v,i)=>{const p=q(v);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.stroke()};
@@ -144,9 +195,9 @@
         const t=(state.time*.7+1.05)%TAU;arrow(fn(t),fn(t+dir*.21),col,2);
       }
       function plane(){
-        let vs=[V(-153,-101),V(153,-101),V(153,101),V(-153,101)];g.beginPath();vs.forEach((v,i)=>{let p=q(v);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.fillStyle='#b9d7ff12';g.fill();g.strokeStyle='#64748b';g.lineWidth=1;g.stroke();
-        for(let x=-150;x<=150;x+=30)line(V(x,-101),V(x,101),'#334155',.6);
-        for(let y=-90;y<=90;y+=30)line(V(-153,y),V(153,y),'#334155',.6);
+        let vs=[V(-153,-101),V(153,-101),V(153,101),V(-153,101)];g.beginPath();vs.forEach((v,i)=>{let p=q(v);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();g.fillStyle='#e7eeff';g.fill();g.strokeStyle='#a3b3d0';g.lineWidth=1;g.stroke();
+        for(let x=-150;x<=150;x+=30)line(V(x,-101),V(x,101),'#cbd5e1',.6);
+        for(let y=-90;y<=90;y+=30)line(V(-153,y),V(153,y),'#cbd5e1',.6);
       }
       const dir=direction();
       function straight(y=0,z=0,len=150,currentDir=dir,fieldColor=C.field){
@@ -237,29 +288,90 @@
         label('Geographic north',V(93,16));label('Geographic south',V(-93,-16));const p=V(0,76,0);line(p,add(p,V(dir*22)),'#d34450',6);line(p,add(p,V(-dir*22)),'#5279d5',6);label('Magnetic needle',V(0,96));
       }
       g.font='600 12px system-ui';g.textAlign='center';g.textBaseline='middle';
-      for(const [t,v,col] of labels){const p=q(v);if(p[0]<-20||p[0]>w+20||p[1]<6||p[1]>h-20)continue;g.lineWidth=3;g.strokeStyle='#101827';g.strokeText(t,p[0],p[1]);g.fillStyle=col;g.fillText(t,p[0],p[1])}
+      for(const [t,v,col] of labels){const p=q(v);if(p[0]<-20||p[0]>w+20||p[1]<-10||p[1]>h+10)continue;const half=Math.min(w/2-4,g.measureText(t).width/2+4),x=clamp(p[0],half,w-half),y=clamp(p[1],9,h-9);g.lineWidth=3;g.strokeStyle='#ffffff';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
       if(state.run)request()
     }
-    const api={request,destroy,state};mounted.set(container,api);update();request();return api;
+    const api={request,destroy,state};mounted.set(container,api);update();syncFullscreen();return api;
   }
   const styleId='p4f-magnetic-pyq-styles';
   function styles(){
     if(document.getElementById(styleId))return;
     const s=document.createElement('style');s.id=styleId;s.textContent=`
-      #panel-pyq .p4fm-solution-btn{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--brand,#7c3aed);color:var(--brand,#7c3aed);background:transparent;border-radius:10px;padding:8px 12px;font:inherit;font-weight:650;margin:8px 0 0;cursor:pointer}
-      #panel-pyq .p4fm-explanation{font-size:calc(14px * var(--qfs,1));line-height:1.65;color:var(--text,#253044);max-width:100%;min-width:0;overflow-wrap:anywhere}
-      .p4fm-explanation p{margin:.35rem 0 .65rem}.p4fm-answer{font-weight:700;color:var(--brand,#7c3aed)}
-      .p4fm-lab{margin-top:12px;min-width:0;max-width:100%;box-sizing:border-box}.p4fm-stage{position:relative;background:#101827;border-radius:12px;overflow:hidden}
-      .p4fm-stage canvas{width:100%;height:clamp(240px,52vw,365px);display:block;touch-action:none;cursor:grab;outline-offset:-3px}
-      .p4fm-hint{position:absolute;bottom:8px;left:0;right:0;text-align:center;font:12px system-ui;color:#cbd5e1;pointer-events:none}
-      .p4fm-controls,.p4fm-legend{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:9px 0}
-      .p4fm-legend span{display:inline-flex;align-items:center;gap:5px;font-size:12px}.p4fm-legend i{width:9px;height:9px;border-radius:50%;display:block}
-      .p4fm-controls button{font:inherit;font-size:12px;min-height:38px;border:1px solid var(--border,#d7dfea);border-radius:8px;background:var(--card-bg,#fff);color:var(--text,#253044);padding:5px 9px;cursor:pointer}
-      .p4fm-controls button[aria-pressed=true]{border-color:#7c3aed;box-shadow:inset 0 0 0 1px #7c3aed}
-      .p4fm-controls button[hidden]{display:none}.p4fm-controls label{flex:1 0 100%;display:flex;align-items:center;gap:8px;font-size:12px}.p4fm-controls input{flex:1;min-width:65px;accent-color:#7c3aed}
-      .p4fm-result{padding:9px;border-radius:8px;background:var(--sbg-desc,#ede9fe);font-weight:600;line-height:1.55}
-      #panel-pyq .mcq-card-top>div:nth-child(2){min-width:0}
-      @media(max-width:520px){.p4fm-controls button{min-height:42px}.p4fm-stage canvas{height:290px}.p4fm-explanation{padding:8px!important}}
+      /* Same compact worksheet shell and violet toolbar as the Grade 9 vector solutions. */
+      #panel-pyq .p4fm-card{min-width:0;width:100%;max-width:none!important;box-sizing:border-box;margin-inline:0!important;padding:8px 10px!important;gap:5px!important;--p4fm-accent:#6d28d9}
+      #panel-pyq .p4fm-card [hidden]{display:none!important}
+      #panel-pyq .p4fm-card .mcq-card-top>div:nth-child(2){min-width:0}
+      #panel-pyq .p4fm-card .p4fm-question-tap{position:relative;padding-right:18px;cursor:pointer;outline-offset:3px;touch-action:manipulation}
+      .p4fm-reveal{position:absolute;right:0;top:0;font-size:24px;line-height:1.1;color:var(--p4fm-accent,#7c3aed)}
+      #panel-pyq .p4fm-card .options{gap:5px!important;margin:0!important}
+      #panel-pyq .p4fm-card .option{min-width:0;box-sizing:border-box;align-items:center;padding:5px 8px!important;min-height:34px;border-radius:8px;overflow-wrap:anywhere}
+      #panel-pyq .p4fm-explanation{width:100%;max-width:none!important;min-width:0;box-sizing:border-box;line-height:1.65;font-size:calc(14px * var(--qfs,1));color:var(--text,#253044);white-space:normal!important;overflow-wrap:break-word!important;text-align:left!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+      .p4fm-toolbar{display:flex;align-items:center;gap:6px;min-width:0;margin:0 0 10px}
+      .p4fm-number{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:50%;background:var(--p4fm-accent,#6d28d9);color:#fff;font:700 13px/1 system-ui}
+      .p4fm-title{color:var(--text,#253044);font-weight:650;font-size:13px}
+      .p4fm-primary{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-left:auto;min-width:0}
+      .p4fm-toolbar button{display:grid;place-items:center;white-space:nowrap;border:0;border-radius:6px;min-height:31px;padding:5px 8px;color:#fff;background:linear-gradient(145deg,#8152d8,#6234b5);box-shadow:0 2px 0 #47248c;font:650 12px/1.15 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+      .p4fm-toolbar button[aria-pressed=true]{background:#47248c;box-shadow:inset 0 0 0 2px #c4b5fd}
+      .p4fm-toolbar .p4fm-close{flex:0 0 31px;width:31px;height:31px;margin-left:0;padding:0;font-size:23px}
+      .p4fm-toolbar .p4fm-title+.p4fm-close{margin-left:auto}
+      .p4fm-toolbar .p4fm-full{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:32px;font-size:12px}.p4fm-full>span:first-child{font-size:17px}
+      .p4fm-solution-grid{display:grid;min-width:0;gap:12px;align-items:start}
+      .p4fm-written{min-width:0;color:var(--text,#253044);padding:6px 2px}
+      .p4fm-answer{font-weight:750;font-size:calc(16px*var(--qfs,1));color:var(--p4fm-accent,#6d28d9);margin-bottom:7px}
+      .p4fm-written p{font-size:calc(15px*var(--qfs,1));line-height:1.72;margin:0 0 8px;text-wrap:pretty}
+      .p4fm-feedback{font-size:12px;line-height:1.4;font-weight:700;color:#b91c1c;margin:0 0 5px}
+      .p4fm-feedback.is-correct{color:#15803d}
+      .p4fm-paper{display:flex;gap:6px;flex-wrap:wrap;color:var(--text-muted,#64748b);font-size:11px}
+      .p4fm-paper span{padding:2px 6px;border:1px solid var(--card-border,#e2e8f0);border-radius:5px}
+      .p4fm-lab{min-width:0;max-width:100%;box-sizing:border-box}
+      .p4fm-stage{position:relative;background:#fff;border:1px solid #ded9ed;border-radius:10px;overflow:hidden}
+      .p4fm-stage canvas{width:100%;height:clamp(230px,34vh,350px);display:block;touch-action:none;cursor:grab;outline-offset:-3px}
+      .p4fm-stage canvas:active{cursor:grabbing}
+      .p4fm-viewbar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:3px 0 4px}
+      .p4fm-hint{font-size:11px;line-height:1.35;color:var(--text-muted,#64748b)}
+      .p4fm-zoom{display:flex;gap:3px;align-items:center;flex:none}
+      .p4fm-zoom button{display:grid;place-items:center;width:30px;height:29px;border:1px solid #b9a3e5;border-radius:6px;background:var(--card-bg,#fff);color:var(--text,#253044);font:650 18px/1 system-ui;cursor:pointer}
+      .p4fm-legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 12px;margin:6px 0 8px}
+      .p4fm-legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.4}
+      .p4fm-legend i{width:9px;height:9px;border-radius:50%;flex:none;display:block;box-shadow:0 0 0 1px #fff8}
+      .p4fm-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:6px;align-items:stretch;margin:8px 0}
+      .p4fm-controls button{display:grid;place-items:center;min-height:34px;font:600 11.5px/1.35 system-ui,sans-serif;border:1px solid #b9a3e5;border-radius:7px;padding:6px 7px;background:var(--card-bg,#fff);color:var(--text,#253044);text-align:center;cursor:pointer;touch-action:manipulation}
+      .p4fm-controls button[aria-pressed=true]{background:#ede9fe;color:#5425aa;border-color:#8b5cf6}
+      .p4fm-controls label{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px}
+      .p4fm-controls input{flex:1;min-width:65px;accent-color:#7c3aed}
+      .p4fm-result{padding:7px 9px;border-radius:7px;border:1px solid #d8cef0;background:var(--sbg-desc,#f5f1ff);font-size:12px;font-weight:650;line-height:1.45;text-align:center}
+      .p4fm-toolbar button:focus-visible,.p4fm-controls button:focus-visible,.p4fm-zoom button:focus-visible,.p4fm-question-tap:focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}
+      @media(min-width:850px){
+        .p4fm-solution-grid.has-lab{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px;align-items:center}
+        .p4fm-written{padding:7px 8px}
+      }
+      @media(max-width:520px){
+        #panel-pyq .p4fm-card{padding:7px 8px!important}
+        .p4fm-toolbar{gap:4px;margin-bottom:7px}
+        .p4fm-toolbar .p4fm-number{flex-basis:27px;width:27px;height:27px;font-size:12px}
+        .p4fm-toolbar .p4fm-title{display:none}
+        .p4fm-primary{gap:4px}
+        .p4fm-toolbar button{min-height:33px;padding:5px 7px}
+        .p4fm-toolbar .p4fm-close{flex-basis:32px;height:33px;width:32px}
+        .p4fm-toolbar .p4fm-full{width:32px;padding:0}.p4fm-full-label{display:none}
+        .p4fm-solution-grid{gap:6px}
+        .p4fm-written{padding:2px 0}
+        .p4fm-written p{font-size:calc(14px*var(--qfs,1));line-height:1.65}
+        .p4fm-stage canvas{height:clamp(235px,67vw,305px)}
+        .p4fm-controls button,.p4fm-zoom button{min-height:36px}
+      }
+      @media(max-width:320px){
+        .p4fm-primary{gap:3px}.p4fm-toolbar button{font-size:11px;padding:5px}
+        .p4fm-toolbar .p4fm-number{flex-basis:25px;width:25px;height:25px}
+        .p4fm-toolbar .p4fm-close,.p4fm-toolbar .p4fm-full{width:28px;flex-basis:28px}
+      }
+      #panel-pyq .p4fm-explanation:is(:fullscreen,.p4fm-expanded){box-sizing:border-box;background:var(--card-bg,#fff)!important;color:var(--text,#253044);padding:10px!important;display:flex!important;flex-direction:column;overflow:auto;min-height:100%;height:100%;width:100%;z-index:99999}
+      .p4fm-explanation.p4fm-expanded{position:fixed;inset:0;z-index:99999}
+      .p4fm-explanation:is(:fullscreen,.p4fm-expanded) .p4fm-solution-grid{display:flex;flex:1;min-height:0;flex-direction:column}
+      .p4fm-explanation:is(:fullscreen,.p4fm-expanded) .p4fm-written{display:none}
+      .p4fm-explanation:is(:fullscreen,.p4fm-expanded) .p4fm-lab{display:flex;flex:1;flex-direction:column;min-height:0;width:100%}
+      .p4fm-explanation:is(:fullscreen,.p4fm-expanded) .p4fm-stage{flex:1;min-height:170px}
+      .p4fm-explanation:is(:fullscreen,.p4fm-expanded) .p4fm-stage canvas{height:100%;min-height:170px}
     `;document.head.append(s);
   }
   function mount(container,config){styles();return init(container,config)}
