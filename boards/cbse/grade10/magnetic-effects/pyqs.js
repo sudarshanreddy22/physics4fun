@@ -24,8 +24,7 @@ window.pyqsData.mcq = [
     set: "31/S/1",
     year: "2025",
     magneticSolution: true,
-    explanation: "Inside a long solenoid, magnetic field lines are nearly straight, parallel and equally spaced. This shows that its magnetic field is nearly uniform throughout the interior, away from the ends.",
-    magneticLab: {"kind": "solenoid"}
+    explanation: "Inside a long solenoid, magnetic field lines are nearly straight, parallel and equally spaced. This shows that its magnetic field is nearly uniform throughout the interior, away from the ends."
   },
   {
     question: "Which one of the following statements is <b><i>not</i></b> true about a bar magnet?",
@@ -56,8 +55,7 @@ window.pyqsData.mcq = [
     year: "2025",
     magneticSolution: true,
     explanation: "More turns packed into the same length and a soft iron core increase field strength. In an ideal long solenoid the cross-sectional area does not determine the interior field strength. Reversing the current changes its direction, not its strength. Both A and C are valid.",
-    acceptedAnswers: ["A", "C"],
-    magneticLab: {"kind": "solenoid", "strength": true}
+    acceptedAnswers: ["A", "C"]
   },
   {
     question: "In domestic electric circuits, the colour of insulation covers of wires in the cables of electric iron/electric toaster is generally:",
@@ -75,8 +73,7 @@ window.pyqsData.mcq = [
     set: "31(B)",
     year: "2025",
     magneticSolution: true,
-    explanation: "Point your right-hand thumb towards the west, along the current. Your curled fingers show the magnetic field direction. Directly above the wire, the field points towards the north.",
-    magneticLab: {"kind": "wire", "reverse": true, "point": "above", "compass": true}
+    explanation: "Point your right-hand thumb towards the west, along the current. Your curled fingers show the magnetic field direction. Directly above the wire, the field points towards the north."
   },
   {
     question: "A uniform magnetic field:",
@@ -98,8 +95,7 @@ window.pyqsData.mcq = [
     set: "2024C",
     year: "2024C",
     magneticSolution: true,
-    explanation: "Hold the conductor in your right hand with your thumb pointing along the current. Your curled fingers show the direction of the magnetic field around the wire. This is called the Right-Hand Thumb Rule.",
-    magneticLab: {"kind": "wire"}
+    explanation: "Hold the conductor in your right hand with your thumb pointing along the current. Your curled fingers show the direction of the magnetic field around the wire. This is called the Right-Hand Thumb Rule."
   },
   {
     question: "When we connect too many electrical appliances to a single socket in a circuit having a fixed value of current rating:",
@@ -119,8 +115,7 @@ window.pyqsData.mcq = [
     set: "2024",
     year: "2024",
     magneticSolution: true,
-    explanation: "Inside a long current-carrying solenoid, the field lines are straight, parallel and equally spaced. This represents a uniform magnetic field, as shown in diagram (a).",
-    magneticLab: {"kind": "solenoid"}
+    explanation: "Inside a long current-carrying solenoid, the field lines are straight, parallel and equally spaced. This represents a uniform magnetic field, as shown in diagram (a)."
   },
   {
     question: "Strength of magnetic field produced by a current carrying solenoid <b><u>DOES NOT</u></b> depend upon:",
@@ -130,8 +125,7 @@ window.pyqsData.mcq = [
     year: "2024",
     magneticSolution: true,
     explanation: "The number of turns packed along the solenoid and the core material affect field strength. For an ideal long solenoid, changing its radius alone does not affect the interior field strength. Reversing current only reverses field direction. Both B and C are valid.",
-    acceptedAnswers: ["B", "C"],
-    magneticLab: {"kind": "solenoid", "strength": true}
+    acceptedAnswers: ["B", "C"]
   },
   {
     question: "Study the following statements:<br>(a) A fuse in a circuit prevents damage to the circuit due to overloading.<br>(b) Total resistance in a circuit increases due to overloading.<br>(c) During short circuiting the current in the circuit abruptly increases.<br>(d) In order that each appliance has same current, they are connected in parallel to each other.<br>The correct statements are:",
@@ -161,8 +155,7 @@ window.pyqsData.mcq = [
     set: "2024",
     year: "2024",
     magneticSolution: true,
-    explanation: "A solenoid is a coil with many closely spaced turns. When current passes through it, one end acts like a north pole and the other like a south pole. Its magnetic field resembles that of a bar magnet.",
-    magneticLab: {"kind": "solenoid"}
+    explanation: "A solenoid is a coil with many closely spaced turns. When current passes through it, one end acts like a north pole and the other like a south pole. Its magnetic field resembles that of a bar magnet."
   },
   {
     question: "A uniform magnetic field exists in the plane of paper as shown in the diagram. In this field, an electron (e⁻) and a positron (p⁺) enter as shown. The electron and positron experience forces:",
@@ -183,8 +176,7 @@ window.pyqsData.mcq = [
     set: "2024",
     year: "2024",
     magneticSolution: true,
-    explanation: "A straight current-carrying wire produces magnetic field lines that form concentric circles around the wire. The wire passes through the centre of each circle.",
-    magneticLab: {"kind": "wire"}
+    explanation: "A straight current-carrying wire produces magnetic field lines that form concentric circles around the wire. The wire passes through the centre of each circle."
   },
   {
     question: "The shape of magnetic field lines produced (i) inside a solenoid (ii) around a straight conductor, both carrying current of the same magnitude are, respectively:",
@@ -229,8 +221,7 @@ window.pyqsData.mcq = [
     set: "2023",
     year: "2023",
     magneticSolution: true,
-    explanation: "The field of a current-carrying solenoid resembles the field of a bar magnet. It has two poles, an almost uniform interior field and can magnetise soft iron. Reversing current exchanges its poles. So the statement that their field patterns are different is incorrect.",
-    magneticLab: {"kind": "solenoid", "core": true}
+    explanation: "The field of a current-carrying solenoid resembles the field of a bar magnet. It has two poles, an almost uniform interior field and can magnetise soft iron. Reversing current exchanges its poles. So the statement that their field patterns are different is incorrect."
   },
   {
     question: "The magnetic field inside a long straight current carrying solenoid:",
@@ -239,8 +230,7 @@ window.pyqsData.mcq = [
     set: "2023",
     year: "2023",
     magneticSolution: true,
-    explanation: "Inside a long solenoid, magnetic field lines are nearly straight, parallel and equally spaced. This means the field strength is nearly the same throughout the interior, away from the ends.",
-    magneticLab: {"kind": "solenoid"}
+    explanation: "Inside a long solenoid, magnetic field lines are nearly straight, parallel and equally spaced. This means the field strength is nearly the same throughout the interior, away from the ends."
   },
   {
     question: "An alpha particle enters a uniform magnetic field as shown. The direction of force experienced by the alpha particle is:",
@@ -263,8 +253,7 @@ window.pyqsData.mcq = [
     set: "31/4/3",
     year: "2023",
     magneticSolution: true,
-    explanation: "The diagram already shows the alpha particle moving downwards. Interpreting the question as asking the direction of magnetic force, the current points down and the field points right. Fleming’s Left-Hand Rule gives a force out of the page.",
-    magneticLab: {"kind": "particle", "variant": "alphaDown"}
+    explanation: "The diagram already shows the alpha particle moving downwards. Interpreting the question as asking the direction of magnetic force, the current points down and the field points right. Fleming’s Left-Hand Rule gives a force out of the page."
   },
   {
     question: "A positron enters a uniform magnetic field at right angles to it as shown. The direction of force experienced by the positron will be:",
@@ -275,8 +264,7 @@ window.pyqsData.mcq = [
     set: "2023",
     year: "2023",
     magneticSolution: true,
-    explanation: "A positron is positively charged, so the current direction is the same as its upward motion. The magnetic field points right. Using Fleming’s Left-Hand Rule, the initial force points into the page.",
-    magneticLab: {"kind": "particle", "variant": "positron"}
+    explanation: "A positron is positively charged, so the current direction is the same as its upward motion. The magnetic field points right. Using Fleming’s Left-Hand Rule, the initial force points into the page."
   },
   {
     question: "A constant current flows in a horizontal wire in the plane of the paper from east to west as shown in the figure. The direction of the magnetic field will be north to south at a point:",
@@ -288,7 +276,7 @@ window.pyqsData.mcq = [
     year: "2023",
     magneticSolution: true,
     explanation: "Point your right-hand thumb towards the west, in the direction of current. Your curled fingers show that the field directly below the wire points south, while directly above it the field points north.",
-    magneticLab: {"kind": "wire", "reverse": true, "point": "below", "compass": true}
+    magneticLab: {"kind": "wire", "reverse": true, "point": "below", "compass": true, "probe": true}
   },
   {
     question: "An electron projected towards east is deflected towards south by a uniform magnetic field. The direction of the magnetic field is:",
@@ -327,8 +315,7 @@ window.pyqsData.mcq = [
     set: "2021C",
     year: "2021C",
     magneticSolution: true,
-    explanation: "A magnetic needle is a tiny bar magnet supported at its centre so that it can rotate freely. It has both a north and a south pole and aligns with the surrounding magnetic field.",
-    magneticLab: {"kind": "compass"}
+    explanation: "A magnetic needle is a tiny bar magnet supported at its centre so that it can rotate freely. It has both a north and a south pole and aligns with the surrounding magnetic field."
   },
   {
     question: "A freely suspended magnet always rests in geographically north and south direction because:",
@@ -337,8 +324,7 @@ window.pyqsData.mcq = [
     set: "2021C",
     year: "2021C",
     magneticSolution: true,
-    explanation: "Earth behaves like a huge magnet and has a magnetic field around it. A freely suspended magnet aligns with this field and settles approximately in the north–south direction.",
-    magneticLab: {"kind": "earth"}
+    explanation: "Earth behaves like a huge magnet and has a magnetic field around it. A freely suspended magnet aligns with this field and settles approximately in the north–south direction."
   },
   {
     question: "When a current flows through a straight conductor, a magnetic field is produced around it. The correct statement(s) is/are:<br>(I) The direction of the magnetic field of a current carrying straight conductor is determined by right-hand thumb rule.<br>(II) A charged body placed in this field experiences a force whose direction is given by Fleming's left hand rule.<br>(III) The magnetic field lines around a current carrying straight conductor are in the form of concentric circles with the conductor as the centre.",
@@ -347,8 +333,7 @@ window.pyqsData.mcq = [
     set: "2021C",
     year: "2021C",
     magneticSolution: true,
-    explanation: "A current-carrying straight wire produces circular magnetic field lines. The Right-Hand Thumb Rule gives their direction. A charged body merely placed in a magnetic field need not experience a force; it must move across the field. So only the first and third statements are correct.",
-    magneticLab: {"kind": "wire"}
+    explanation: "A current-carrying straight wire produces circular magnetic field lines. The Right-Hand Thumb Rule gives their direction. A charged body merely placed in a magnetic field need not experience a force; it must move across the field. So only the first and third statements are correct."
   },
   {
     question: "The strength of magnetic field of a current carrying solenoid is:",
@@ -357,8 +342,7 @@ window.pyqsData.mcq = [
     set: "2021C",
     year: "2021C",
     magneticSolution: true,
-    explanation: "Inside a long current-carrying solenoid, magnetic field lines are nearly parallel and equally spaced. This indicates an approximately uniform magnetic field throughout its interior, away from the ends.",
-    magneticLab: {"kind": "solenoid"}
+    explanation: "Inside a long current-carrying solenoid, magnetic field lines are nearly parallel and equally spaced. This indicates an approximately uniform magnetic field throughout its interior, away from the ends."
   },
   {
     question: "Which one of the following particles would NOT experience a force while moving perpendicular to a uniform magnetic field?",
@@ -367,8 +351,7 @@ window.pyqsData.mcq = [
     set: "2021C",
     year: "2021C",
     magneticSolution: true,
-    explanation: "A neutron has no electric charge, so it does not experience the magnetic force on a moving electric charge. An electron, proton and alpha particle are charged and can experience a force when moving across the field.",
-    magneticLab: {"kind": "particle", "variant": "neutron"}
+    explanation: "A neutron has no electric charge, so it does not experience the magnetic force on a moving electric charge. An electron, proton and alpha particle are charged and can experience a force when moving across the field."
   },
 
   /* ── 2020 ── */

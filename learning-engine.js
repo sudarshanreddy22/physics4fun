@@ -3305,7 +3305,9 @@ async function loadPYQ() {
   // Load single consolidated pyqs.js file
   await new Promise(res => {
     const s = document.createElement('script');
-    s.dataset.pyq = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/pyqs.js`;
+    s.dataset.pyq = '1';
+    const magneticRevision = board === 'cbse' && String(gradeNum) === '10' && CUR.slug === 'magnetic-effects' ? '?v=20261231.selective.1' : '';
+    s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/pyqs.js${magneticRevision}`;
     s.onload = () => res(true); s.onerror = () => { console.warn('Unable to load chapter resource:', s.src); s.remove(); res(false); }; document.head.appendChild(s);
   });
   const data = window.pyqsData || {};

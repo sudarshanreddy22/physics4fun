@@ -13,6 +13,15 @@
   const mix=(a,b,t)=>add(mul(a,1-t),mul(b,t));
   const C={current:'#92400e',field:'#4338ca',field2:'#c2410c',force:'#be185d',net:'#0369a1',attract:'#15803d',repel:'#be123c',wire:'#dfaa76',muted:'#64748b',white:'#263449'};
   const mounted=new WeakMap();
+  // Qualitative long-solenoid model; no calibrated field values or material model are implied.
+  function solenoidStrength(state){
+    if(!state.energized)return 0;
+    return clamp(Math.round((state.many?1:.55)*(state.currentHigh?1:.55)*(state.core?1.65:1)*3),1,5);
+  }
+  function solenoidPoles(state){
+    if(!state.energized)return {left:'',right:''};
+    return state.reverse?{left:'North',right:'South'}:{left:'South',right:'North'};
+  }
   const PARTICLES={
     pair:{field:V(1),items:[{name:'Electron',q:-1,v:V(0,-1),p:V(-66),color:'#0369a1'},{name:'Positron',q:1,v:V(0,1),p:V(66),color:'#c2410c'}]},
     alphaOut:{field:V(-1),items:[{name:'Alpha particle',q:1,v:V(0,1),p:V(0,-36),color:'#a16207'}]},
@@ -30,13 +39,13 @@
   function init(container,config) {
     if(mounted.has(container))return mounted.get(container);
     const kind=config.kind;
-    const state={yaw:.53,pitch:.30,zoom:1,spatial:true,run:false,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,near:0,angle:90};
+    const state={yaw:.53,pitch:.30,zoom:1,spatial:true,run:false,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,energized:true,currentHigh:true,wide:false,inside:false,probeAbove:config.point==='above',near:0,angle:90};
     const initial={...state};
     container.innerHTML='<div class="p4fm-stage"><canvas tabindex="0" aria-label="Interactive three-dimensional magnetic field diagram"></canvas></div><div class="p4fm-viewbar"><span class="p4fm-hint">Drag to rotate · Pinch to zoom</span><div class="p4fm-zoom" role="group" aria-label="Zoom controls"></div></div><div class="p4fm-legend"></div><div class="p4fm-controls" role="group" aria-label="Experiment controls"></div><div class="p4fm-result" aria-live="polite"></div>';
     const canvas=container.querySelector('canvas'),g=canvas.getContext('2d'),controls=container.querySelector('.p4fm-controls'),legend=container.querySelector('.p4fm-legend'),result=container.querySelector('.p4fm-result');
     if(!g){container.textContent='The interactive diagram is unavailable on this device.';return null}
     const labels=[];
-    const legendItems=kind==='particle'?[[C.field,'Magnetic field'],[C.current,'Motion'],[C.force,'Force'],[C.attract,'Conventional current (optional)']]:
+    const legendItems=kind==='solenoid'?[[C.current,'Conventional current'],[C.field,'Magnetic field'],['#dc2626','North pole'],['#2563eb','South pole']]:kind==='particle'?[[C.field,'Magnetic field'],[C.current,'Motion'],[C.force,'Force'],[C.attract,'Conventional current (optional)']]:
       kind==='parallel'?[[C.current,'Current'],[C.field,'Field due to AB'],[C.field2,'Field due to CD'],[C.net,'Resultant field']]:
       kind==='loopWire'?[[C.current,'Current'],[C.attract,'Attraction'],[C.repel,'Repulsion'],[C.net,'Resultant force']]:
       kind==='angle'?[[C.current,'Current'],[C.field,'Magnetic field'],[C.force,'Force']]:kind==='compare'?[[C.current,'Current'],[C.field,'Solenoid field'],[C.field2,'Straight wire field']]:[[C.current,'Current'],[C.field,'Magnetic field']];
@@ -95,12 +104,19 @@
     const fieldBtn=button('Hide field lines',()=>state.fields=!state.fields,true);
     if(kind==='loopWire')fieldBtn.hidden=true;
     if(kind==='earth')reverseBtn.hidden=true;
-    let currentBtn,coreBtn,turnBtn;
+    let currentBtn,coreBtn,turnBtn,powerBtn,strengthBtn,radiusBtn,insideBtn,probeBtn;
     if(kind==='particle')currentBtn=button('Show conventional current',()=>state.current=!state.current,true);
     if(kind==='solenoid'){
-      coreBtn=button('Insert soft iron core',()=>state.core=!state.core,true);
-      if(config.strength)turnBtn=button('Fewer turns',()=>state.many=!state.many,true);
+      powerBtn=button('Switch off',()=>{state.energized=!state.energized;state.time=0},true);
+      coreBtn=button('Core: Air',()=>state.core=!state.core,true);
+      insideBtn=button('See inside',()=>state.inside=!state.inside,true);
+      if(config.strength){
+        strengthBtn=button('Current: Strong',()=>state.currentHigh=!state.currentHigh,true);
+        turnBtn=button('Turns: More',()=>state.many=!state.many,true);
+        radiusBtn=button('Coil: Narrow',()=>state.wide=!state.wide,true);
+      }
     }
+    if(kind==='wire'&&config.probe)probeBtn=button('Point: Below wire',()=>state.probeAbove=!state.probeAbove,true);
     if(kind==='parallel')ranges.push([range('Move point P between wires',-35,35,0,v=>state.near=v),'near']);
     if(kind==='angle')ranges.push([range('Change direction of conductor',0,90,90,v=>state.angle=v),'angle']);
     function direction(){return state.reverse?-1:1}
@@ -115,8 +131,13 @@
       reverseBtn.setAttribute('aria-pressed',String(state.reverse!==initial.reverse));
       setControlText(fieldBtn,state.fields?'Hide field lines':'Show field lines');fieldBtn.setAttribute('aria-pressed',String(state.fields));
       if(currentBtn){setControlText(currentBtn,state.current?'Hide conventional current':'Show conventional current');currentBtn.setAttribute('aria-pressed',String(state.current))}
-      if(coreBtn){setControlText(coreBtn,state.core?'Remove iron core':'Insert soft iron core');coreBtn.setAttribute('aria-pressed',String(state.core))}
-      if(turnBtn){setControlText(turnBtn,state.many?'Fewer turns':'More turns');turnBtn.setAttribute('aria-pressed',String(!state.many))}
+      if(coreBtn){setControlText(coreBtn,state.core?'Core: Soft iron':'Core: Air');coreBtn.setAttribute('aria-pressed',String(state.core))}
+      if(turnBtn){setControlText(turnBtn,state.many?'Turns: More':'Turns: Fewer');turnBtn.setAttribute('aria-pressed',String(state.many))}
+      if(powerBtn){setControlText(powerBtn,state.energized?'Switch off':'Switch on');powerBtn.setAttribute('aria-pressed',String(state.energized))}
+      if(strengthBtn){setControlText(strengthBtn,state.currentHigh?'Current: Strong':'Current: Weak');strengthBtn.setAttribute('aria-pressed',String(state.currentHigh))}
+      if(radiusBtn){setControlText(radiusBtn,state.wide?'Coil: Wide':'Coil: Narrow');radiusBtn.setAttribute('aria-pressed',String(state.wide))}
+      if(insideBtn){setControlText(insideBtn,state.inside?'Restore windings':'See inside');insideBtn.setAttribute('aria-pressed',String(state.inside))}
+      if(probeBtn){setControlText(probeBtn,state.probeAbove?'Point: Above wire':'Point: Below wire');probeBtn.setAttribute('aria-pressed',String(state.probeAbove))}
       let message='';
       if(kind==='parallel'){let {z}=parallelResult();message=Math.abs(z)<.001?'Equal and opposite fields cancel at P. The resultant magnetic field is zero.':state.reverse?'Both fields point into the paper and add together.':(z<0?'Into the paper: AB is nearer and its field is stronger.':'Out of the paper: CD is nearer and its field is stronger.')}
       else if(kind==='particle'){
@@ -126,9 +147,17 @@
         else if(config.variant==='electronCompass')message=(state.reverse?'Upward':'Downward')+' magnetic field: the electron initially deflects '+(state.reverse?'north':'south')+'.';
         else message=forceText(particleForce(p.items[0].v,mul(p.field,direction()),p.items[0].q))+'.';
       } else if(kind==='loopWire')message=state.reverse?'AB repels XY more strongly than CD attracts it. XY moves away from AB.':'AB attracts XY more strongly than CD repels it. XY moves towards AB.';
-      else if(kind==='wire'&&config.compass){let north=(config.point==='above')===state.reverse;message='The magnetic field '+(config.point==='above'?'above':'below')+' the wire points '+(north?'north':'south')+'.'}
+      else if(kind==='wire'&&config.compass){let north=state.probeAbove===state.reverse;message='The magnetic field '+(state.probeAbove?'above':'below')+' the wire points '+(north?'north':'south')+'.'}
       else if(kind==='wire')message='Magnetic field lines form circles around the wire. Reversing current reverses their direction.';
-      else if(kind==='solenoid')message='The field inside a long solenoid is nearly uniform. '+(state.core?'The soft iron core strengthens it. ': '')+(config.strength?(state.many?'More turns packed together produce a stronger field.':'Fewer turns packed together produce a weaker field.'):'Reversing current exchanges its poles.');
+      else if(kind==='solenoid'){
+        const poles=solenoidPoles(state),strength=solenoidStrength(state);
+        const strengthLabel=['Off','Weak','Mild','Moderate','Strong','Very strong'][strength];
+        if(!state.energized)message='The circuit is open. No current flows, so the solenoid produces no magnetic field.';
+        else if(config.strength)message='More turns, stronger current and a soft iron core strengthen the field. Reversing current exchanges poles, while changing the width alone has little effect in the ideal long-solenoid model.';
+        else message=poles.left+' pole on the left; '+poles.right.toLowerCase()+' pole on the right. Inside, the field points from south to north. '+(state.core?'The soft iron core makes it an electromagnet.':'Insert the soft iron core to make a stronger electromagnet.');
+        result.innerHTML='<div class="p4fm-strength-head"><span>Relative field strength</span><strong>'+strengthLabel+'</strong></div><div class="p4fm-strength-meter" aria-label="Relative field strength: '+strengthLabel+'">'+Array.from({length:5},(_,i)=>'<span class="'+(i<strength?'active':'')+'"></span>').join('')+'</div><div class="p4fm-solenoid-message">'+message+'</div>';
+        return;
+      }
       else if(kind==='loop')message='The magnetic field passes through the centre of the loop. Reversing current reverses the field.';
       else if(kind==='compare')message='Solenoid: nearly straight field lines inside. Straight wire: circular field lines around it.';
       else if(kind==='angle')message=state.angle===0?'No force: current is parallel to the field.':state.angle===90?'Maximum force: current is at right angles to the field.':'A force acts when the current crosses the magnetic field at an angle.';
@@ -171,7 +200,7 @@
       if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
       g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
       if(state.run&&prev)state.time+=Math.min(50,ms-prev)*.001;prev=ms;labels.length=0;
-      const fitW=kind==='parallel'?405:385,fitH=kind==='parallel'?350:kind==='loopWire'?325:300;
+      const fitW=kind==='solenoid'?430:kind==='compare'?400:kind==='parallel'?405:385,fitH=kind==='solenoid'?365:kind==='compare'?345:kind==='parallel'?350:kind==='loopWire'?325:300;
       const s=Math.min(w/fitW,h/fitH)*state.zoom,sy=Math.sin(state.yaw),cy=Math.cos(state.yaw),sp=Math.sin(state.pitch),cp=Math.cos(state.pitch);
       const q=v=>{const [x,y,z]=v,X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp-Z*sp,D=y*sp+Z*cp;let k=600/(600-D);return [w/2+s*X*k,h/2-s*Y*k,D,k]};
       const line=(a,b,col,l=1)=>{let u=q(a),v=q(b);g.strokeStyle=col;g.lineWidth=l;g.lineCap='round';g.beginPath();g.moveTo(u[0],u[1]);g.lineTo(v[0],v[1]);g.stroke()};
@@ -200,8 +229,8 @@
         for(let y=-90;y<=90;y+=30)line(V(-153,y),V(153,y),'#cbd5e1',.6);
       }
       const dir=direction();
-      function straight(y=0,z=0,len=150,currentDir=dir,fieldColor=C.field){
-        if(state.fields)for(const x of [-len*.65,0,len*.65])for(const r of [28,52,76])curve(t=>V(x,y+r*Math.cos(t),z+r*Math.sin(t)),fieldColor,1.3,currentDir);
+      function straight(y=0,z=0,len=150,currentDir=dir,fieldColor=C.field,radii=[28,52,76]){
+        if(state.fields)for(const x of [-len*.65,0,len*.65])for(const r of radii)curve(t=>V(x,y+r*Math.cos(t),z+r*Math.sin(t)),fieldColor,1.3,currentDir);
         conductor(V(-len,y,z),V(len,y,z),currentDir);
       }
       function fieldLoop(origin,len,r,az,col,fieldDir){
@@ -213,15 +242,137 @@
         arrow(off(-len*.18*fieldDir,r*.17),off(len*.32*fieldDir,r*.17),col,2);
         const t=1.15;arrow(off(len*.72*Math.cos(t-fieldDir*.12),r*.17+r*Math.sin(t-fieldDir*.12)),off(len*.72*Math.cos(t+fieldDir*.12),r*.17+r*Math.sin(t+fieldDir*.12)),col,2)
       }
-      function solenoid(origin=V(),len=205,r=36,turns=state.many?10:5,fieldDir=dir){
-        const at=(x,y,z)=>add(origin,V(x,y,z));
-        if(state.fields){for(const az of [0,Math.PI/2,Math.PI,Math.PI*1.5])fieldLoop(origin,len,69,az,C.field,fieldDir);
-          for(const y of [-20,0,20])for(const z of [-15,15])arrow(at(-len*.6*fieldDir,y,z),at(len*.6*fieldDir,y,z),C.field,state.core||state.many?2.4:1.4)}
-        if(state.core){line(at(-len*.46,0,0),at(len*.46,0,0),'#64748b',25);line(at(-len*.46,4,2),at(len*.46,4,2),'#a5b4c8',8)}
-        const hel=t=>at(-len/2+len*t,r*Math.cos(t*TAU*turns),r*Math.sin(t*TAU*turns));
-        path(Array.from({length:turns*38+1},(_,i)=>hel(i/(turns*38))),C.wire,4.5);
-        for(let j=1;j<=3;j++){let t=(j/4+state.time*.05)%1;arrow(hel(t),hel(clamp(t+fieldDir*.024,0,1)),C.current,2.4)}
-        label(fieldDir>0?'S':'N',at(-len*.52,-r-12,0),fieldDir>0?C.field:C.repel);label(fieldDir>0?'N':'S',at(len*.52,-r-12,0),fieldDir>0?C.repel:C.field);
+      // Smooth closed field lines: nearly straight in the interior, flaring at the ends
+      // and returning outside. Nested meridians communicate the three-dimensional pattern.
+      function bezier(a,b,c,d,steps=24){
+        const out=[];for(let i=0;i<=steps;i++){
+          const t=i/steps,u=1-t;
+          out.push(V(...a.map((v,k)=>u*u*u*v+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k])));
+        }return out;
+      }
+      function fluxLoop(origin,half,r,inner,outer,angle,fieldDir,col,width){
+        const p=(x,rad)=>add(origin,V(x,rad*Math.cos(angle),rad*Math.sin(angle)));
+        const a=p(-half*.86,inner),b=p(half*.86,inner);
+        const far=half+(outer-r)*.72+13;
+        const c=p(half*.78,outer),d=p(-half*.78,outer);
+        const points=[a,b,...bezier(b,p(far,inner),p(far,outer),c).slice(1),
+          ...bezier(c,p(half*.3,outer+6),p(-half*.3,outer+6),d).slice(1),
+          ...bezier(d,p(-far,outer),p(-far,inner),a).slice(1)];
+        path(points,col,width);
+        // Arrows point along the field (not the current). Outside they point N to S.
+        const v=p(half*.05,inner),u=p(-half*.31,inner);
+        arrow(fieldDir>0?u:v,fieldDir>0?v:u,col,width+0.45);
+        const s0=p(half*.13,outer+4.2),s1=p(-half*.20,outer+4.2);
+        arrow(fieldDir>0?s0:s1,fieldDir>0?s1:s0,col,width+0.45);
+      }
+      function polygon(vs,fill,stroke){
+        if(!vs.length)return;g.beginPath();vs.forEach((v,i)=>{const p=q(v);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();
+        if(fill){g.fillStyle=fill;g.fill()}
+        if(stroke){g.strokeStyle=stroke;g.lineWidth=.75;g.stroke()}
+      }
+      // Depth-sorted cylindrical surfaces give the iron core, former and battery true
+      // perspective silhouettes while retaining the ability to inspect the interior.
+      function cylinder(origin,len,r,material,capLeft=null,capRight=null){
+        const n=32,ring=(x,a)=>add(origin,V(x,r*Math.cos(a),r*Math.sin(a)));
+        const faces=[],left=[],right=[];
+        const opacity=material==='glass' ? .12 : material==='cutaway' ? .20 : 1;
+        const cap=(side,verts,color)=>faces.push({vs:verts,col:color,depth:q(add(origin,V(side*len/2)))[2]});
+        for(let i=0;i<n;i++){
+          const a=i/n*TAU,b=(i+1)/n*TAU,m=(a+b)/2;
+          const vs=[ring(-len/2,a),ring(len/2,a),ring(len/2,b),ring(-len/2,b)];
+          left.push(vs[0]);right.push(vs[1]);
+          const lit=.5+.5*Math.cos(m-.55),base=material==='battery'?[47,61,77]:material==='glass'?[105,167,212]:[111,125,141];
+          const rgb=base.map(v=>Math.round(clamp(v+lit*(material==='battery'?57:89),0,255)));
+          faces.push({vs,col:'rgba('+rgb.join(',')+','+opacity+')',depth:vs.reduce((d,v)=>d+q(v)[2],0)/vs.length});
+        }
+        if(material!=='glass'){
+          cap(-1,left,capLeft|| (material==='cutaway'?'#acb9c34d':'#9aa8b7'));
+          cap(1,right,capRight|| (material==='cutaway'?'#acb9c34d':'#c1cbd5'));
+        }
+        faces.sort((a,b)=>a.depth-b.depth).forEach(f=>polygon(f.vs,f.col));
+        if(material==='glass'){path([...left,left[0]],'#79a9c8b3',1.3);path([...right,right[0]],'#79a9c8b3',1.3)}
+      }
+      function shadedCopper(a,b,width,front=true,cutaway=false){
+        const faded=cutaway&&front,alpha=faded?'4d':'ff';
+        line(a,b,'#824418'+alpha,width);line(a,b,'#d78b47'+alpha,width*.73);line(a,b,'#f4c48b'+alpha,width*.27);
+      }
+      function coilModel(origin,len,r,turns,fieldDir,opts={}){
+        const strength=opts.strength??3,showField=state.fields&&strength>0,cutaway=!!opts.cutaway;
+        const half=len/2,at=(x,y,z=0)=>add(origin,V(x,y,z));
+        const p=t=>at(-half+len*t,r*Math.cos(t*TAU*turns),r*Math.sin(t*TAU*turns));
+        const density=opts.compact?2:Math.min(4,Math.max(2,strength));
+        const fieldLineWidth=opts.compact?1.2:1.4+strength*.12;
+        if(showField){
+          for(const angle of [0,Math.PI]){
+            for(let i=0;i<density;i++){
+              const t=i/Math.max(1,density-1),inner=r*(.18+.55*t),outer=r+(opts.compact?27:64)*(1-.55*t);
+              fluxLoop(origin,half,r,inner,outer,angle,fieldDir,C.field+'bb',fieldLineWidth);
+            }
+          }
+          if(state.spatial){
+            for(const angle of [Math.PI/2,Math.PI*1.5]){
+              fluxLoop(origin,half,r,r*.46,r+(opts.compact?24:39),angle,fieldDir,C.field+'70',1.15);
+            }
+          }
+        }
+        // Render rear winding, transparent former and optional soft-iron rod, then near winding.
+        const segments=[];
+        for(let i=0;i<turns*28;i++){
+          const a=p(i/(turns*28)),b=p((i+1)/(turns*28)),mid=mix(a,b,.5);
+          const front=q(mid)[2]>q(V(mid[0],origin[1],origin[2]))[2];
+          segments.push({a,b,depth:q(mid)[2],front});
+        }
+        segments.sort((a,b)=>a.depth-b.depth);
+        const wireWidth=clamp((opts.compact?3.25:5.1)*state.zoom,2.2,9);
+        segments.filter(t=>!t.front).forEach(t=>shadedCopper(t.a,t.b,wireWidth,false,cutaway));
+        if(opts.core)cylinder(origin,len+16,r*.56,cutaway?'cutaway':'iron',
+          strength?(fieldDir>0?'#2563eb':'#dc2626'):'#93a3b4',
+          strength?(fieldDir>0?'#dc2626':'#2563eb'):'#b1becb');
+        cylinder(origin,len+6,r*.91,'glass');
+        segments.filter(t=>t.front).forEach(t=>shadedCopper(t.a,t.b,wireWidth,true,cutaway));
+        if(strength){
+          // Current flows along the actual helical conductor. Play animates current markers only.
+          for(let j=0;j<(opts.compact?2:4);j++){
+            let t=(.12+j/(opts.compact?2:4)+fieldDir*state.time*.10+100)%1;
+            let t2=clamp(t+fieldDir*.19/turns,0,1);
+            arrow(p(t),p(t2),C.current,2.5);
+            if(!opts.compact)bead(p(t),'#f9db83',2.3);
+          }
+        }
+        if(showField){
+          const radial=opts.compact?[0]:[-r*.46,0,r*.46];
+          for(const y of radial){
+            const first=at(-half*.65*fieldDir,y,0),last=at(half*.65*fieldDir,y,0);
+            // Draw the central field overlay clearly rather than letting the copper hide it.
+            line(first,last,'#fff9',4.6);arrow(first,last,C.field,1.7+Math.min(strength,4)*.32);
+          }
+        }
+        if(strength&&!opts.compact){
+          label(fieldDir>0?'S':'N',at(-half-11,r+14),fieldDir>0?'#2563eb':'#dc2626');
+          label(fieldDir>0?'N':'S',at(half+11,r+14),fieldDir>0?'#dc2626':'#2563eb');
+        }
+        return {start:p(0),end:p(1)};
+      }
+      function solenoidCircuit(){
+        const origin=V(0,20,0),len=206,r=state.wide?35:28,turns=state.many?14:8;
+        const strength=solenoidStrength(state),half=len/2,cap=35,baseY=-104;
+        // Wire leads are connected to a battery. The right-hand lead includes a visible switch.
+        const start=add(origin,V(-half,r)),end=add(origin,V(half,r));
+        const left=[start,V(-156,origin[1]+r),V(-156,baseY),V(-cap-11,baseY)];
+        const right=[end,V(156,origin[1]+r),V(156,baseY),V(94,baseY)];
+        for(const pts of [left,right]){path(pts,'#485366',4.4);path(pts,'#9aa8b7',2.2)}
+        line(V(cap+11,baseY),V(68,baseY),'#485366',4.4);bead(V(68,baseY),'#ad8b42',3.7);bead(V(94,baseY),'#ad8b42',3.7);
+        line(V(68,baseY),state.energized?V(94,baseY):V(94,baseY+17),'#a16207',4);
+        cylinder(V(0,baseY),70,12,'battery',dir>0?'#d63340':'#1e293b',dir>0?'#1e293b':'#d63340');
+        cylinder(V(-cap-5,baseY),10,6,'iron',dir>0?'#dc2626':'#334155',dir>0?'#dc2626':'#334155');
+        cylinder(V(cap+5,baseY),10,6,'iron',dir>0?'#334155':'#dc2626',dir>0?'#334155':'#dc2626');
+        label(dir>0?'+':'−',V(-cap-8,baseY+19),dir>0?'#dc2626':'#334155');label(dir>0?'−':'+',V(cap+8,baseY+19),dir>0?'#334155':'#dc2626');
+        label('Battery',V(0,baseY-21));label('Switch',V(81,baseY-21));
+        coilModel(origin,len,r,turns,dir,{strength,core:state.core,cutaway:state.inside});
+        if(strength){
+          const ca=V(-156,baseY+20),cb=V(-156,baseY+53),da=V(156,baseY+53),db=V(156,baseY+20);
+          arrow(dir>0?ca:cb,dir>0?cb:ca,C.current,2.7);arrow(dir>0?da:db,dir>0?db:da,C.current,2.7);
+        }
       }
       function bar(origin=V(),len=138,fieldDir=dir){
         if(state.fields)for(const az of [0,Math.PI/2,Math.PI,Math.PI*1.5])for(const r of [50,85])fieldLoop(origin,len*1.25,r,az,C.field,fieldDir);
@@ -238,10 +389,10 @@
       }
       if(kind==='wire'){
         straight();
-        if(config.compass){let z=config.point==='above'?66:-66;const at=V(0,0,z),f=mul(cross(V(dir),V(0,0,z)),.95);bead(at,C.white,5);arrow(at,add(at,f),C.net,4);label(config.point==='above'?'Above wire':'Below wire',add(at,V(0,18,0)));label('East',V(159,0,0));label('West',V(-159,0,0));label('North',V(0,98,0));label('South',V(0,-98,0))}
-      }else if(kind==='solenoid')solenoid();
+        if(config.compass){let z=state.probeAbove?66:-66;const at=V(0,0,z),f=mul(cross(V(dir),V(0,0,z)),.95);bead(at,C.white,5);arrow(at,add(at,f),C.net,4);label(state.probeAbove?'Above wire':'Below wire',add(at,V(0,18,0)));label('East',V(159,0,0));label('West',V(-159,0,0));label('North',V(0,98,0));label('South',V(0,-98,0))}
+      }else if(kind==='solenoid')solenoidCircuit();
       else if(kind==='magnet')bar();
-      else if(kind==='compare'){solenoid(V(0,66,0),150,24,7,dir);straight(-68,0,130,dir,C.field2);label('Solenoid',V(0,110));label('Straight conductor',V(0,-118))}
+      else if(kind==='compare'){coilModel(V(0,78,0),148,19,9,dir,{strength:3,compact:true});straight(-78,0,130,dir,C.field2,[18,30,43]);label('Solenoid — nearly straight inside',V(0,144));label('Straight wire — circular field',V(0,-139))}
       else if(kind==='loop'){
         const r=70,at=t=>V(0,r*Math.cos(t),r*Math.sin(t)),fd=-dir;
         if(state.fields){for(const az of [0,Math.PI/2,Math.PI,Math.PI*1.5])fieldLoop(V(),142,92,az,C.field,fd);
@@ -253,7 +404,8 @@
         straight(65,0,148,1,C.field);straight(-65,0,148,dir,C.field2);
         label('A',V(-162,65));label('B',V(162,65));label('C',V(-162,-65));label('D',V(162,-65));
         const p=V(0,state.near),{a,b,z}=parallelResult();bead(p,C.white,5);label('P',add(p,V(0,15)));
-        arrow(p,add(p,V(0,0,-34*a)),C.field,4);arrow(p,add(p,V(0,0,34*b*dir)),C.field2,4);
+        const pA=state.spatial?p:add(p,V(-13,0)),pB=state.spatial?p:add(p,V(13,0));
+        arrow(pA,add(pA,V(0,0,-34*a)),C.field,4);arrow(pB,add(pB,V(0,0,34*b*dir)),C.field2,4);
         if(Math.abs(z)>.001)arrow(add(p,V(28,0,0)),add(p,V(28,0,clamp(z*34,-100,100))),C.net,4);
         else label('Fields cancel',V(0,state.near-23),C.net);
       }else if(kind==='loopWire'){
@@ -339,6 +491,12 @@
       .p4fm-controls button[aria-pressed=true]{background:#ede9fe;color:#5425aa;border-color:#8b5cf6}
       .p4fm-controls label{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px}
       .p4fm-controls input{flex:1;min-width:65px;accent-color:#7c3aed}
+      .p4fm-strength-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11.5px}
+      .p4fm-strength-head strong{color:var(--p4fm-accent,#6d28d9)}
+      .p4fm-strength-meter{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 8px}
+      .p4fm-strength-meter span{height:7px;border-radius:4px;background:#ddd6ee}
+      .p4fm-strength-meter span.active{background:#6941c6}
+      .p4fm-solenoid-message{text-align:left;font-size:12px;line-height:1.45}
       .p4fm-result{padding:7px 9px;border-radius:7px;border:1px solid #d8cef0;background:var(--sbg-desc,#f5f1ff);font-size:12px;font-weight:650;line-height:1.45;text-align:center}
       .p4fm-toolbar button:focus-visible,.p4fm-controls button:focus-visible,.p4fm-zoom button:focus-visible,.p4fm-question-tap:focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}
       @media(min-width:850px){
@@ -375,5 +533,5 @@
     `;document.head.append(s);
   }
   function mount(container,config){styles();return init(container,config)}
-  root.P4FMagneticPYQLab={mount,styles,unmount:container=>mounted.get(container)?.destroy(),particleForce,forceText,PARTICLES};
+  root.P4FMagneticPYQLab={mount,styles,unmount:container=>mounted.get(container)?.destroy(),particleForce,forceText,PARTICLES,solenoidStrength,solenoidPoles};
 })(window);

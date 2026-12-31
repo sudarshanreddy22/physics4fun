@@ -83,19 +83,41 @@ for(const [idx,q] of window.pyqsData.mcq.entries()){
     assert.equal(api.state.spatial,true);assert.notEqual(api.state.yaw,0);
     canvas.dispatch('pointerdown',{pointerId:1,clientX:100,clientY:100});canvas.dispatch('pointerdown',{pointerId:2,clientX:140,clientY:100});canvas.dispatch('pointermove',{pointerId:2,clientX:180,clientY:100});canvas.dispatch('pointerup',{pointerId:1});canvas.dispatch('pointerup',{pointerId:2});tick();assert.ok(api.state.zoom>1);
     click(button('Reset simulation'));tick();assert.equal(api.state.zoom,1);assert.equal(api.state.time,0);assert.equal(api.state.run,false);
+    if(q.magneticLab.kind==='solenoid'){
+      const control=label=>lab.nodes['.p4fm-controls'].children.find(b=>b.attrs['aria-label']===label);
+      const strength=()=>window.P4FMagneticPYQLab.solenoidStrength(api.state);
+      const save=name=>{if(process.env.P4FM_PREVIEW_DIR&&nativeCanvas)fs.writeFileSync(path.join(process.env.P4FM_PREVIEW_DIR,'solenoid-'+(idx+1)+'-'+name+'.png'),canvas.native.toBuffer('image/png'))};
+      const original=strength();
+      click(control('Switch off'));tick();assert.equal(api.state.energized,false);assert.equal(strength(),0);save('off');
+      click(control('Switch on'));tick();assert.equal(strength(),original);
+      click(control('Reverse current'));tick();assert.equal(api.state.reverse,true);assert.equal(strength(),original);save('reversed');
+      click(control('See inside'));tick();assert.equal(api.state.inside,true);save('inside');
+      if(q.magneticLab.strength){
+        click(control('Coil: Narrow'));tick();assert.equal(api.state.wide,true);assert.equal(strength(),original);save('wide');
+        click(control('Current: Strong'));tick();assert.ok(strength()<original);
+        click(control('Turns: More'));tick();assert.ok(!api.state.many);
+        click(control('Core: Air'));tick();assert.ok(api.state.core);
+      }
+      click(button('Reset simulation'));tick();assert.equal(strength(),original);
+    }
+    if(q.magneticLab.probe){
+      const ctl=lab.nodes['.p4fm-controls'].children.find(b=>b.attrs['aria-label']==='Point: Below wire');
+      click(ctl);tick();assert.equal(api.state.probeAbove,true);assert.match(lab.nodes['.p4fm-result'].textContent,/north/);
+      click(button('Reset simulation'));tick();
+    }
     // Browser without native full-screen uses an expanded view. Verify enter/exit and cleanup.
     click(button('Full screen simulation'));assert.equal(exp.classList.contains('p4fm-expanded'),true);
     assert.ok(button('Exit full screen'));click(button('Exit full screen'));assert.equal(exp.classList.contains('p4fm-expanded'),false);
     for(const b of lab.nodes['.p4fm-controls'].children.filter(el=>el.tagName==='BUTTON'&&!el.hidden)){click(b);tick()}
     click(button('Reset simulation'));tick();
-    if(process.env.P4FM_PREVIEW_DIR&&nativeCanvas&&[13,15,18,22].includes(idx))fs.writeFileSync(path.join(process.env.P4FM_PREVIEW_DIR,'magnetic-q'+(idx+1)+'.png'),canvas.native.toBuffer('image/png'));
+    if(process.env.P4FM_PREVIEW_DIR&&nativeCanvas&&[0,2,3,13,15,17,18,19,22,25,26].includes(idx))fs.writeFileSync(path.join(process.env.P4FM_PREVIEW_DIR,'magnetic-q'+(idx+1)+'.png'),canvas.native.toBuffer('image/png'));
     click(button('Full screen simulation'));
   }
   context.setMagneticPYQSolution(card,false,true);
   assert.equal(question.hidden,false);assert.equal(exp.attrs['aria-hidden'],'true');assert.equal(trigger.attrs['aria-expanded'],'false');assert.equal(trigger.focused,true);assert.equal(exp.classList.contains('p4fm-expanded'),false);
   assert.equal(primary.children.length,0);assert.equal(frames.size,0);
 }
-assert.equal(count,29);
+assert.equal(count,12);
 const first=cardFor(window.pyqsData.mcq[0]),second=cardFor(window.pyqsData.mcq[1]);
 context.setMagneticPYQSolution(first.card,true);
 const sec={id:'pyq-mcq',querySelectorAll:()=>[first.card,second.card]};
@@ -103,4 +125,4 @@ vm.runInContext('PYQ_VIEW.index.mcq=1',context);
 context.applyPyqViewMode(sec);
 assert.equal(first.question.hidden,false);assert.equal(first.card.style.display,'none');assert.equal(second.card.style.display,'');
 assert.equal(first.primary.children.length,0);
-console.log('35 tap/close views, 29 simulation toolbars, play/pause, reset, 3D/front view, drag, pinch, full-screen fallback and navigation passed'+(nativeCanvas?' (native canvas rendering).':'.'));
+console.log('35 tap/close views, 12 simulation toolbars, play/pause, reset, 3D/front view, drag, pinch, full-screen fallback and navigation passed'+(nativeCanvas?' (native canvas rendering).':'.'));
