@@ -703,7 +703,7 @@ const labOverrides={
   'human-eye':{
     3:{experiment:'eye',variant:'accommodation',setting:1,spatial:true},
     5:{experiment:'prism',variant:'spectrum',spatial:true},
-    7:{experiment:'pupil',spatial:true},
+    7:{experiment:'pupil',spatial:false},
     9:{experiment:'eye',variant:'defects',setting:0,spatial:true},
     11:{experiment:'tyndall',setting:2},
     16:null,

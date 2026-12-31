@@ -86,11 +86,11 @@ function create(config,state,button,controls,legend,result){
     result.textContent=message;
   }
   function draw(api){
-    const {g,line,path,polygon,label,arrow,bead,cylinder}=api,a=state.setting,b=state.setting2;
+    const {g,line,path,polygon,label,arrow,bead,cylinder,project,w,h}=api,a=state.setting,b=state.setting2;
     const p=(x,y=0,z=0)=>V(x,y,z);
     function circle(x,y,r,fill,stroke,ry=r){const vs=Array.from({length:65},(_,j)=>p(x+r*Math.cos(j/64*Math.PI*2),y+ry*Math.sin(j/64*Math.PI*2)));polygon(vs,fill,stroke)}
     function dashed(pts,col,width=1.4){g.setLineDash([4,4]);path(pts,col,width);g.setLineDash([])}
-    function ray(x,y,col=light,width=2.6){arrow(x,y,col,width);if(state.run&&Math.hypot(...sub(y,x))>23)bead(mix(x,y,(state.time*.6)%1),col,2.1)}
+    function ray(x,y,col=light,width=2.6){if(col===light)line(x,y,'#ffe4ac88',width+2.6);arrow(x,y,col,width);if(state.run&&Math.hypot(...sub(y,x))>23)bead(mix(x,y,(state.time*.6)%1),col,2.1)}
     function text(t,x,y,col=ink){label(t,p(x,y,3),col)}
     function lensShape(x,height,thick,col='#9dd8f499',diverge=false){
       const left=[],right=[];
@@ -158,7 +158,12 @@ function create(config,state,button,controls,legend,result){
       text(a?'Dim light':'Bright light',-133,74,'#b45309');
     }else if(exp==='prism'||exp==='slab'){
       const prism=exp==='prism',verts=prism?[p(-67,-75),p(0,83),p(67,-75)]:[p(-49,-92),p(49,-92),p(49,92),p(-49,92)];
-      polygon(verts,'#dbeafeaa','#4483bc');const behind=verts.map(v=>add(v,p(0,0,-12)));if(state.spatial){for(let i=0;i<verts.length;i++)polygon([verts[i],verts[(i+1)%verts.length],behind[(i+1)%verts.length],behind[i]],'#7ec6ed35','#7fb1d1')}
+      const behind=verts.map(v=>add(v,p(0,0,-28)));
+      if(state.spatial){polygon(behind,'#b5dced55','#80adca');for(let i=0;i<verts.length;i++)polygon([verts[i],verts[(i+1)%verts.length],behind[(i+1)%verts.length],behind[i]],'#89c5e55b','#7fb1d1')}
+      const ps=verts.map(project),minX=Math.min(...ps.map(v=>v[0])),maxX=Math.max(...ps.map(v=>v[0])),minY=Math.min(...ps.map(v=>v[1])),maxY=Math.max(...ps.map(v=>v[1]));
+      const glass=g.createLinearGradient(minX,minY,maxX,maxY);glass.addColorStop(0,'#e8faffbb');glass.addColorStop(.42,'#addcf386');glass.addColorStop(.66,'#f5fdffbb');glass.addColorStop(1,'#79b8e299');
+      polygon(verts,glass,'#4483bc');path([verts[0],verts[1]],'#edfaff',1.5);
+
       const angle=[.18,.34,.02][a],start=p(-174,-29),d=unit(p(1,angle));
       const spec=variant==='spectrum',indices=spec?(b===1?[0]:b===2?[6]:[0,1,2,3,4,5,6]):[2];
       let last=null;
@@ -181,11 +186,21 @@ function create(config,state,button,controls,legend,result){
       }
       text('Water droplet',0,96,blue);text('Internal reflection',78,-62);text('Sunlight',-128,72,'#b45309');text('Separated colours',-120,-95,purple);
     }else if(exp==='atmosphere'){
-      const star=p(-123,84),eye=p(139,-79);bead(star,'#eab308',9);text('Star',-141,107);
-      const wobble=a===0?Math.sin(state.time*3.2)*11:0;
-      if(a<2){for(let i=0;i<5;i++){let y=55-i*29;polygon([p(-170,y),p(173,y),p(173,y-27),p(-170,y-27)],'rgba(66,153,225,'+(.05+i*.034)+')','#bfdbfe80')}
-        const pts=[star,p(-70,55+wobble*.1),p(-25,26+wobble*.3),p(20,-3+wobble*.55),p(59,-32+wobble*.9),p(98,-58+wobble),eye];for(let i=1;i<pts.length;i++)ray(pts[i-1],pts[i],light,2.5);dashed([eye,p(-98,90+wobble*2)],purple,1.5);mark(-98,90+wobble*2,purple);text('Apparent star',-39,107,purple);
+      const star=p(-139,70),eye=p(139,-79),wobble=a===0?Math.sin(state.time*3.2)*.044:0;
+      const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#e5effc');sky.addColorStop(.48,'#f3f7ff');sky.addColorStop(1,'#c2ddec');g.fillStyle=sky;g.fillRect(0,0,w,h);
+      if(a<2){
+        for(let i=0;i<5;i++){let y=55-i*29;polygon([p(-170,y),p(173,y),p(173,y-29),p(-170,y-29)],'rgba(66,153,225,'+(.025+i*.045)+')','#bfdbfe66')}
+        // Downward refraction becomes steeper in denser air. Extrapolating the
+        // final tangent makes the apparent star higher than its actual position.
+        const slope=-.74+wobble,dx=star[0]-eye[0],c=(star[1]-eye[1]-slope*dx)/(dx*dx);
+        const pts=Array.from({length:65},(_,i)=>{const x=star[0]+(eye[0]-star[0])*i/64,d=x-eye[0];return p(x,eye[1]+slope*d+c*d*d)});
+        path(pts,'#ffe5a688',5);path(pts,light,2.6);
+        for(const i of [14,31,48])arrow(pts[i],pts[i+3],light,1.8);
+        const apparent=p(-112,eye[1]+slope*(-112-eye[0]));
+        dashed([eye,apparent],purple,1.5);bead(apparent,purple,3.8);label('Apparent star',p(-45,115),purple,apparent);
+        if(state.run)bead(pts[Math.floor(state.time*.52%1*65)],light,2.5);
       }else ray(star,eye);
+      const bright=a===0?1+.15*Math.sin(state.time*3.2):1;bead(star,'#f3bb32',8*bright);label('Actual star',p(-131,91),ink,star);
       circle(144,-79,10,'#ffffff',ink,6);circle(144,-79,3.5,ink,ink);text('Observer',142,-101);
     }else if(exp==='scattering'){
       const air=a!==2;polygon([p(-176,-102),p(176,-102),p(176,100),p(-176,100)],air?'#dbeafe80':'#15263e',null);
@@ -235,11 +250,13 @@ function create(config,state,button,controls,legend,result){
       else{wire([p(-176,0),p(-150,0)],ink,2.5,1);for(let i=0;i<5;i++){const x=-120+60*i;zig(x-22,0,x+22,0,green);text('10 ohms',x,27,green);if(i<4)wire([p(x+22,0),p(x+38,0)],ink,2.5,1)}wire([p(142,0),p(176,0)],ink,2.5,1);text('Single current path',0,-38)}
     }else if(exp==='graph'){
       const origin=p(-122,-83),right=161,top=103;
+      for(let xx=-122;xx<=right;xx+=32)line(p(xx,-83),p(xx,top),'#cbd5e177',.75);
+      for(let yy=-83;yy<=top;yy+=28)line(p(-122,yy),p(right,yy),'#cbd5e177',.75);
       arrow(origin,p(right,-83),ink,2);arrow(origin,p(-122,top),ink,2);text('Voltage',124,-105);text('Current',-131,112);
       const voltage=[.35,.57,.77][a],x=-122+192*voltage;
-      dashed([p(x,-83),p(x,96)],'#64748b',1.3);
+      dashed([p(x,-83),p(x,96)],'#64748b',1.3);label('Same voltage',p(x,-105),'#64748b',p(x,-83));
       for(const [slope,col,name]of [[1.05,green,'R1'],[.68,blue,'R2'],[.40,red,'R3']]){
-        const endX=Math.min(161,-122+165/slope),endY=-83+(endX+122)*slope;line(origin,p(endX,endY),col,3);bead(p(x,-83+(x+122)*slope),col,5);text(name,endX-12,endY+12,col);
+        const endX=Math.min(161,-122+165/slope),endY=-83+(endX+122)*slope;line(origin,p(endX,endY),col,3);const y=-83+(x+122)*slope;dashed([p(-122,y),p(x,y)],col+'99',1);bead(p(x,y),col,5);text(name,endX-12,endY+12,col);
       }
     }
   }

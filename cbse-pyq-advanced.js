@@ -29,26 +29,163 @@ function hexRGB(h){return [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),p
 function shade(hex,light,alpha=1){const rgb=hexRGB(hex);return 'rgba('+rgb.map(v=>Math.round(clamp(v*light+(light>1?(light-1)*30:0),0,255))).join(',')+','+alpha+')'}
 function painter(api,faces){faces.sort((a,b)=>a.depth-b.depth).forEach(f=>api.polygon(f.v,f.fill,f.stroke))}
 function face(api,v,fill,stroke){return {v,fill,stroke,depth:sum(v.map(p=>api.project(p)[2]))/v.length}}
-function tube(api,a,b,r,col,alpha=1,cap=true,sides=18){
-  if(norm(sub(b,a))<.01)return;
-  const axis=unit(sub(b,a)),ref=Math.abs(axis[2])>.85?V(0,1):V(0,0,1),u=unit(cross(axis,ref)),v=cross(axis,u);
-  const ring=(center,i)=>add(center,mul(add(mul(u,Math.cos(i/sides*Math.PI*2)),mul(v,Math.sin(i/sides*Math.PI*2))),r));
-  const f=[];
-  for(let i=0;i<sides;i++){const j=(i+1)%sides,rad=unit(sub(ring(a,i+.5),a)),light=.65+.55*Math.max(0,dot(rad,unit(V(-.2,.8,1))));
-    f.push(face(api,[ring(a,i),ring(b,i),ring(b,j),ring(a,j)],shade(col,light,alpha)))}
-  if(cap){f.push(face(api,Array.from({length:sides},(_,i)=>ring(a,i)),shade(col,.8,alpha)));f.push(face(api,Array.from({length:sides},(_,i)=>ring(b,i)),shade(col,1.1,alpha)))}
-  painter(api,f);
+// Continuous projected silhouettes avoid mesh seams on mobile and interactive boards.
+function hull(points){
+  const ps=points.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]),turn=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),lower=[],upper=[];
+  for(const p of ps){while(lower.length>1&&turn(lower[lower.length-2],lower[lower.length-1],p)<=0)lower.pop();lower.push(p)}
+  for(const p of ps.slice().reverse()){while(upper.length>1&&turn(upper[upper.length-2],upper[upper.length-1],p)<=0)upper.pop();upper.push(p)}
+  return lower.slice(0,-1).concat(upper.slice(0,-1));
 }
-function ellipsoid(api,center,radii,base,{alpha=.65,cut=false,axis='x',part=null,lat=14,lon=24}={}){
-  const faces=[],point=(t,p)=>{let v=V(Math.cos(t),Math.sin(t)*Math.cos(p),Math.sin(t)*Math.sin(p));if(axis==='z')v=V(v[1],v[2],v[0]);return add(center,v.map((x,i)=>x*radii[i]))};
-  for(let i=0;i<lat;i++)for(let j=0;j<lon;j++){
-    const t1=i/lat*Math.PI,t2=(i+1)/lat*Math.PI,p1=j/lon*2*Math.PI,p2=(j+1)/lon*2*Math.PI;
-    const vs=[point(t1,p1),point(t1,p2),point(t2,p2),point(t2,p1)],m=mul(vs.reduce(add,V()),.25),n=unit(sub(m,center).map((x,k)=>x/radii[k]));
-    if(cut&&m[2]>center[2]+.1||part&&!part(m,n))continue;
-    const sun=.72+.48*Math.max(0,dot(n,unit(V(-.4,.6,1))));
-    faces.push(face(api,vs,shade(base,sun,alpha)));
+function screenShape(g,pts,fill,stroke=null,width=1){
+  if(pts.length<3)return;g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.closePath();
+  if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.lineWidth=width;g.strokeStyle=stroke;g.stroke()}
+}
+function projectedShape(api,pts,stops,stroke=null){
+  const {g,project}=api,ps=pts.map(project),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys),rad=Math.max(1,Math.hypot(r-l,b-t)*.64);
+  const grad=g.createRadialGradient(l+(r-l)*.32,t+(b-t)*.24,0,(l+r)/2,(t+b)/2,rad);
+  stops.forEach(([v,col])=>grad.addColorStop(v,col));screenShape(g,ps,grad,stroke);
+}
+const circle3=(center,r,axis='z',ry=r)=>Array.from({length:97},(_,i)=>{const t=i/96*Math.PI*2;return add(center,axis==='x'?V(0,r*Math.cos(t),ry*Math.sin(t)):V(r*Math.cos(t),ry*Math.sin(t)))});
+function tube(api,a,b,r,col,alpha=1,cap=true,sides=24){
+  if(norm(sub(b,a))<.01)return;
+  const {g,project}=api,axis=unit(sub(b,a)),ref=Math.abs(axis[2])>.85?V(0,1):V(0,0,1),u=unit(cross(axis,ref)),v=cross(axis,u),n=Math.max(32,sides);
+  const ring=c=>Array.from({length:n},(_,i)=>project(add(c,mul(add(mul(u,Math.cos(i/n*Math.PI*2)),mul(v,Math.sin(i/n*Math.PI*2))),r))));
+  const ra=ring(a),rb=ring(b),pa=project(a),pb=project(b),dx=pb[0]-pa[0],dy=pb[1]-pa[1],len=Math.hypot(dx,dy),nx=len? -dy/len:0,ny=len?dx/len:1;
+  const mid=[(pa[0]+pb[0])/2,(pa[1]+pb[1])/2],wide=Math.max(1,...ra.concat(rb).map(p=>Math.abs((p[0]-mid[0])*nx+(p[1]-mid[1])*ny)));
+  const grad=g.createLinearGradient(mid[0]-nx*wide,mid[1]-ny*wide,mid[0]+nx*wide,mid[1]+ny*wide);
+  [[0,.57],[.22,.93],[.39,1.23],[.57,1],[.8,.78],[1,.52]].forEach(([t,k])=>grad.addColorStop(t,shade(col,k,alpha)));
+  screenShape(g,hull(ra.concat(rb)),grad);
+  if(cap){const near=pa[2]>pb[2]?ra:rb;screenShape(g,near,shade(col,.93,alpha),shade(col,.65,alpha),.65)}
+}
+function ellipsoid(api,center,radii,base,{alpha=.65}={}){
+  const {g,project}=api,pts=[];
+  for(let i=0;i<=12;i++){const t=i/12*Math.PI;for(let j=0;j<48;j++){const p=j/48*2*Math.PI;pts.push(project(add(center,[radii[0]*Math.cos(t),radii[1]*Math.sin(t)*Math.cos(p),radii[2]*Math.sin(t)*Math.sin(p)])))}}
+  const silhouette=hull(pts),xs=silhouette.map(p=>p[0]),ys=silhouette.map(p=>p[1]),l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...ys),b=Math.max(...ys),rad=Math.max(1,Math.hypot(r-l,b-t)*.69);
+  const grad=g.createRadialGradient(l+(r-l)*.3,t+(b-t)*.23,0,(l+r)/2,(t+b)/2,rad);
+  [[0,1.28],[.27,1.13],[.56,.98],[.82,.74],[1,.53]].forEach(([x,k])=>grad.addColorStop(x,shade(base,k,alpha)));
+  screenShape(g,silhouette,grad,shade(base,.73,alpha),.7);
+}
+// Anatomical iris texture, continuous muscle fibres and a single aperture.
+// The pupils are drawn in the same plane as the iris, not as detached spheres.
+function irisFace(api,center,r,pupil,axis='z',dim=false){
+  const {g,line,path}=api,at=(u,v,d=0)=>{const curve=4.5*Math.max(0,1-(u*u+v*v)/(r*r));return add(center,axis==='x'?V(-d-curve,u,v):V(u,v,d+curve))};
+  const ring=(radius,depth=0)=>Array.from({length:100},(_,i)=>{const t=i/100*Math.PI*2;return at(radius*Math.cos(t),radius*Math.sin(t),depth)});
+  projectedShape(api,ring(r),[[0,'#d6a05d'],[.37,'#af7b42'],[.72,'#855528'],[1,'#372821']],'#4c3324');
+  for(let i=0;i<228;i++){
+    const t=i/228*Math.PI*2,j=Math.sin(i*31.77),a=pupil+1.4,b=r-2-Math.abs(j)*4,shift=.018*Math.sin(i*2.78);
+    const mid=(a+b)/2,point=(radius,angle)=>at(radius*Math.cos(angle),radius*Math.sin(angle),.7);
+    path([point(a,t),point(a+(b-a)*.27,t+shift*1.7),point(mid,t+shift),point(mid+(b-mid)*.52,t-shift),point(b,t)],i%5===0?'#efc78bae':i%3===0?'#c89052a8':'#6845218a',i%5===0?.8:.48);
+    if(i%6===0)line(point(a+2,t),point(a+(b-a)*.31,t+shift),'#432c209f',.75);
   }
-  painter(api,faces);
+  projectedShape(api,ring(pupil,1.3),[[0,'#02070d'],[1,'#0a1621']],'#352e24');
+  // Reflections on the cornea, not on the pupil itself.
+  const reflection=(u,v,r0)=>projectedShape(api,Array.from({length:48},(_,i)=>{const a=i/48*Math.PI*2;return at(u+r0*Math.cos(a),v+r0*.65*Math.sin(a),3)}),[[0,dim?'#ffffffad':'#fffffff2'],[1,'#ffffff0a']]);
+  reflection(-r*.34,r*.40,r*.14);reflection(r*.28,-r*.32,r*.06);
+}
+function pupilFront(api,state){
+  const {label,path,project}=api,dim=state.setting===1,t=state.pupilVisual??state.setting,rad=13+21*t;
+  const p=(x,y,z=0)=>V(x,y,z);
+  if(state.spatial){
+    // Orbit the actual smooth globe; anterior corneal dome and iris rotate with it.
+    ellipsoid(api,p(0,0,-22),[87,87,87],'#eaf0ee',{alpha:1});
+    ellipsoid(api,p(0,0,50),[47,47,15],'#c2dfe5',{alpha:.26});
+    irisFace(api,p(0,0,53),43,rad,'z',dim);
+    label('Sclera',p(-116,-47),'#475569',p(-65,-28,4));
+  }else{
+    // Natural anterior opening: smooth curved eyelids, sclera and textured iris.
+    const upper=Array.from({length:81},(_,i)=>{const u=-1+2*i/80;return p(145*u,61*Math.pow(Math.max(0,1-u*u),.78),10+28*(1-u*u))});
+    const lower=Array.from({length:81},(_,i)=>{const u=1-2*i/80;return p(145*u,-53*Math.pow(Math.max(0,1-u*u),.83),10+26*(1-u*u))});
+    const outer=Array.from({length:100},(_,i)=>{const a=i/100*Math.PI*2;return p(163*Math.cos(a),89*Math.sin(a),-3)});
+    projectedShape(api,outer,dim?[[0,'#bd9584'],[.45,'#b0806c'],[.82,'#916251'],[1,'#684035']]:[[0,'#ffe4cb'],[.42,'#d6a48b'],[.78,'#bc826c'],[1,'#895244']],'#b88771');
+    projectedShape(api,[...upper,...lower],[[0,'#ffffff'],[.42,'#f6fafc'],[.79,'#c3d7e5'],[1,'#99b0bf']],'#a57465');
+    // Clip iris to the actual eyelid opening. Its muscle texture is fully continuous.
+    const {g}=api;g.save();g.beginPath();[...upper,...lower].map(project).forEach((v,i)=>i?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.clip();
+    irisFace(api,p(0,0,43),50,rad,'z',dim);g.restore();
+    const crease=upper.map(v=>add(v,p(0,14,-6)));
+    path(crease,'#9f695b88',2.1);path(upper,'#8c544b',4);path(upper,'#4d312e',1.6);path(lower,'#aa6459',3);
+    for(let i=6;i<74;i+=3){const v=upper[i],dx=v[0]*.07,dy=5+Math.abs(v[0])*.025;path([v,add(v,p(dx*.5,dy*.65,1)),add(v,p(dx,dy,2))],'#54352cc2',.85)}
+  }
+  label(dim?'Dim light':'Bright light',p(0,108),'#334155');
+  label('Iris',p(112,79),'#805329',p(39,24,state.spatial?55:44));
+  label(dim?'Wide pupil':'Narrow pupil',p(0,-106),'#6d28d9',p(0,-rad,state.spatial?57:45));
+}
+function anatomicalEye(api,state,variant,pupilMode=false){
+  const {g,line,path,label,bead,arrow}=api,acc=variant==='accommodation',a=state.setting,b=state.setting2,near=!pupilMode&&(acc?a===1:a===0),corrected=!pupilMode&&!acc&&a!==2&&b===1,normal=pupilMode||acc||a===2;
+  const p=V,rx=normal?83:a===0?70:97,cx=27,ry=67,front=cx-rx,lensX=front+34,retina=cx+rx-4,focus=normal||corrected?retina:a===0?retina+32:retina-35,pupil=pupilMode?8+20*(state.pupilVisual??a):24;
+  const orbit=(X,Y,center=cx)=>Array.from({length:121},(_,i)=>{const t=i/120*Math.PI*2;return p(center+X*Math.cos(t),Y*Math.sin(t),0)});
+  const note=(t,x,y,col,anchor)=>label(t,p(x,y,4),col,anchor);
+  // Optic nerve enters the rear wall below the optical axis.
+  tube(api,p(retina-12,-35,-9),p(Math.min(159,retina+29),-56,-9),10,'#d7a486',1);
+  if(!pupilMode&&state.inside){
+    ellipsoid(api,p(cx),[rx,ry,ry],'#eef2f2',{alpha:1});
+    ellipsoid(api,p(front-3),[18,40,40],'#9fcae3',{alpha:.64});
+    irisFace(api,p(front-12),30,12,'x');
+    note('Optic nerve',130,-88,'#8b4e3c',p(retina+10,-46));note('Cornea',front-13,73,'#2563eb',p(front-16,20));return;
+  }
+  // The real globe is rendered behind the exposed optical section, so orbiting
+  // reveals the convex wall rather than a flat, rotating picture.
+  if(state.spatial)ellipsoid(api,p(cx,0,-10),[rx,ry,ry],'#e8efed',{alpha:.98});
+  // Continuous section surfaces: sclera, choroid, vitreous chamber and posterior retina.
+  projectedShape(api,orbit(rx,ry),[[0,'#ffffff'],[.64,'#e7e8e5'],[1,'#96a5a8']],'#a6b3b4');
+  projectedShape(api,orbit(rx-4,ry-4),[[0,'#c9ad98'],[.5,'#a87560'],[1,'#795148']]);
+  projectedShape(api,orbit(rx-8,ry-8),[[0,'#f9f3df'],[.54,'#eecfb5'],[1,'#c99172']],'#bd8067');
+  // Posterior inner curved light-sensitive layer (not a flat screen).
+  const retArc=Array.from({length:81},(_,i)=>{const t=-1.12+2.24*i/80;return p(cx+(rx-4)*Math.cos(t),(ry-4)*Math.sin(t),1)});
+  path(retArc,'#9f5140',6);path(retArc,'#19a178',2.8);
+  // Cornea and aqueous chamber are translucent and smoothly curved.
+  const cornea=Array.from({length:81},(_,i)=>{const t=i/80*Math.PI*2;return p(front+3+21*Math.cos(t),40*Math.sin(t),2)});
+  projectedShape(api,cornea,[[0,'#e8fbffeb'],[.55,'#bce5f4dc'],[1,'#56a4cbad']],'#78b4ce');
+  const irisX=front+14;
+  for(const sign of [-1,1]){
+    const irisPts=[p(irisX+5,sign*45,3),p(irisX-1,sign*37,3),p(irisX-2,sign*pupil,3),p(irisX+3,sign*pupil,3),p(irisX+8,sign*41,3)];
+    projectedShape(api,irisPts,[[0,'#cd9b62'],[1,'#644329']],'#80542f');
+    const muscle=Array.from({length:32},(_,i)=>{const t=i/31;return p(lensX-17+42*t,sign*(47+8*Math.sin(t*Math.PI)),3)});
+    path(muscle,'#a45042',8);path(muscle,'#d97b67',3);
+    for(let j=0;j<5;j++){const t=j/4;line(p(lensX-18+t*38,sign*(46+7*Math.sin(t*Math.PI)),3),p(lensX-6+t*13,sign*(27+5*Math.sin(t*Math.PI)),3),'#b49876',.85)}
+  }
+  const thick=near?15:9,lens=Array.from({length:100},(_,i)=>{const t=i/100*Math.PI*2;return p(lensX+thick*Math.cos(t),33*Math.sin(t),4)});
+  projectedShape(api,lens,[[0,'#f0fdffec'],[.48,'#b9e7f3d9'],[1,'#4299c4b0']],'#4394bc');
+  const correctionX=-120;
+  if(corrected){
+    const profile=[];
+    for(let i=0;i<=60;i++){const y=-44+88*i/60;profile.push(p(correctionX-(a===0?4+10*Math.sqrt(Math.max(0,1-(y/44)**2)):3+10*(y/44)**2),y,2))}
+    for(let i=60;i>=0;i--){const y=-44+88*i/60;profile.push(p(correctionX+(a===0?4+10*Math.sqrt(Math.max(0,1-(y/44)**2)):3+10*(y/44)**2),y,2))}
+    projectedShape(api,profile,[[0,'#eaffffdd'],[.59,'#82cbe6a6'],[1,'#54a7d5b0']],'#4b9ac7');
+    note(a===0?'Convex lens':'Concave lens',-119,-71,'#2563eb',p(correctionX,-35,2));
+  }
+  const raycol='#d78b07',darkgold='#bf7f03';
+  function beam(points,col=raycol){
+    path(points,'#ffe5a2aa',4);path(points,col,2);
+    for(let j=1;j<points.length;j++){
+      const u=points[j-1],v=points[j];if(norm(sub(u,v))>24)arrow(mix(u,v,.45),mix(u,v,.62),col,1.6);
+    }
+    if(state.run){const lengths=points.slice(1).map((v,i)=>norm(sub(v,points[i]))),total=sum(lengths);for(let k=0;k<2;k++){let d=((state.time*.63+k/2)%1)*total,j=0;while(j<lengths.length-1&&d>lengths[j])d-=lengths[j++];bead(mix(points[j],points[j+1],d/(lengths[j]||1)),'#f5ba30',2.4)}}
+  }
+  function hitRetina(start,foc){
+    const dx=foc[0]-start[0],dy=foc[1]-start[1],R=rx-4,Y=ry-4,x=start[0]-cx,y=start[1];
+    const A=dx*dx/(R*R)+dy*dy/(Y*Y),B=2*(x*dx/(R*R)+y*dy/(Y*Y)),D=B*B-4*A*(x*x/(R*R)+y*y/(Y*Y)-1);
+    return mix(start,foc,(-B+Math.sqrt(Math.max(0,D)))/(2*A));
+  }
+  const heights=pupilMode?[-33,-22,-10,0,10,22,33]:[-22,0,22],foc=p(focus,0,5);
+  for(const y of heights){
+    const start=p(-174,near?0:corrected&&a===1?y*.58:y,5),points=[start];
+    if(corrected)points.push(p(correctionX,near?y*.45:y*.58,5));
+    const cor=p(front-13,y*(near?.76:1),5),opening=p(irisX,y*.79,5),lensPt=p(lensX,y*.73,5);
+    points.push(cor,opening);
+    if(pupilMode&&Math.abs(opening[1])>pupil){beam(points,'#b58c40');bead(opening,'#e2aa4a',2);continue}
+    points.push(lensPt);const hit=hitRetina(lensPt,foc);
+    if(hit[0]<focus-.1){beam([...points,hit]);g.setLineDash([4,4]);path([hit,foc],'#8756d3',1.5);g.setLineDash([])}
+    else{beam([...points,foc,...(hit[0]>focus+.1?[hit]:[])])}
+    bead(hit,'#e0a126',1.8);
+  }
+  bead(foc,C.purple,3.4);
+  note('Cornea',front-22,83,'#2563eb',p(front-17,25,3));
+  note('Eye lens',lensX+7,-83,'#2563eb',p(lensX,-20,5));
+  note('Retina',retina-9,81,'#047857',p(retina-10,30,3));
+  if(!pupilMode)note('Ciliary muscles',lensX+40,104,'#a34c3e',p(lensX+8,54,3));
+  else note('Iris',front-22,-55,'#805329',p(irisX,-36,4));
+  note(pupilMode?(a?'More rays enter':'Fewer rays enter'):(focus===retina?'Focus on retina':focus<retina?'Focus in front':'Focus behind retina'),Math.min(128,focus),-105,C.purple,foc);
+  note(pupilMode?(a?'Dim light':'Bright light'):near?'Near object':'Distant object',-132,48,darkgold);
 }
 function disk(api,center,r,col,stroke,axis='z',ry=r){
   const vs=Array.from({length:65},(_,j)=>{const t=j/64*2*Math.PI;return add(center,axis==='x'?V(0,r*Math.cos(t),ry*Math.sin(t)):V(r*Math.cos(t),ry*Math.sin(t),0))});
@@ -65,13 +202,13 @@ function hookGraphics(api,state){
   const {g,path,line,label,bead,arrow,polygon}=api;
   const text=(t,x,y,col=C.ink,z=3)=>label(t,V(x,y,z),col);
   const dashed=(points,col,width=1.4)=>{g.setLineDash([5,4]);path(points,col,width);g.setLineDash([])};
-  const ray=(a,b,col=C.gold,width=2.4)=>{arrow(a,b,col,width);if(state.run&&norm(sub(b,a))>14)bead(mix(a,b,(state.time*.5)%1),col,2.1)};
+  const ray=(a,b,col=C.gold,width=2.4)=>{if(col===C.gold||col==='#f8fafc')line(a,b,col===C.gold?'#ffe3a588':'#dbeafe38',width+2.4);arrow(a,b,col,width);if(state.run&&norm(sub(b,a))>14)bead(mix(a,b,(state.time*.5)%1),col,2.1)};
   function wire(points,col=C.cyan,flow=0,r=3.8,alpha=.76){
     if(points.length<2)return;
     for(let i=1;i<points.length;i++){tube(api,points[i-1],points[i],r,col,alpha,false,10);if(i<points.length-1)bead(points[i],col,r*.65)}
     if(!flow)return;
     let lengths=points.slice(1).map((p,i)=>norm(sub(p,points[i]))),total=sum(lengths),count=Math.max(1,Math.min(12,Math.ceil(total/28)));
-    for(let i=0;i<count;i++){let f=((i/count+.12-state.time*.29*Math.abs(flow))%1+1)%1;if(flow<0)f=1-f;let d=f*total,j=0;while(j<lengths.length-1&&d>lengths[j])d-=lengths[j++];const pos=mix(points[j],points[j+1],d/(lengths[j]||1));bead(pos,'#38bdf8',2.4)}
+    for(let i=0;i<count;i++){let f=((i/count+.12-state.time*.29*Math.abs(flow))%1+1)%1;if(flow<0)f=1-f;let d=f*total,j=0;while(j<lengths.length-1&&d>lengths[j])d-=lengths[j++];const pos=mix(points[j],points[j+1],d/(lengths[j]||1));bead(pos,'#38bdf8',2.8)}
   }
   function resistor(a,b,value,col=C.cyan,caption=true,offset=20,copper=false){
     const axis=unit(sub(b,a)),length=norm(sub(b,a)),center=mix(a,b,.5),body=Math.min(42,length*.65),radius=copper?(value===20?12:6):8.2;
@@ -158,7 +295,7 @@ function create(config,state,button,controls,legend,result){
     else {choices('setting',[['Hypermetropia',0],['Myopia',1],['Normal eye',2]],()=>state.setting2=0);choose('Without lens','setting2',0);const correction=choose('With corrective lens','setting2',1);bindings.push(()=>correction.disabled=state.setting===2)}
     toggle('Whole eye','Cutaway view','inside');addLegend([[C.gold,'Light rays'],['#38bdf8','Eye lens'],['#16a34a','Retina'],[C.purple,'Focus']]);
   }else if(exp==='pupil'){
-    choices('setting',[['Bright light',0],['Dim light',1]]);addLegend([[C.gold,'Incoming light'],['#b8793b','Iris'],['#0f172a','Pupil']]);
+    choices('setting',[['Bright light',0],['Dim light',1]]);toggle('Show light path','Front view','inside');addLegend([[C.gold,'Incoming light'],['#b8793b','Iris'],['#0f172a','Pupil']]);
   }else if(exp==='prism'){
     choices('setting2',[['White light',0],['Red ray',1],['Violet ray',2],['Single ray',3]]);cycle('Incidence','setting',[0,1,2],['Medium','Steeper','Shallower']);toggle('Show normals','Hide normals','inside');toggle('Show screen','Hide screen','trail');addLegend([[C.gold,'Incident ray'],['#8ecae6','Glass prism']]);
   }else if(exp==='rainbow'){
@@ -288,16 +425,15 @@ function create(config,state,button,controls,legend,result){
       else parallelRows(branches,variant==='wirePair');
     }else if(exp==='wire'){
       const stretch=variant==='stretch',length=stretch?[1,2,3][a]:state.factorL,area=stretch?1/length:state.factorA;
-      const scale=235/Math.max(2.3,length),rscale=28/Math.max(1.5,Math.sqrt(area));
+      const scale=218/Math.max(1.12,length),rscale=28/Math.max(1.35,Math.sqrt(area));
       function sample(l,A,y,caption,col){
         let L=scale*l,R=rscale*Math.sqrt(A),x1=-L/2,x2=L/2;
         tube(api,p(x1,y),p(x2,y),R,col,.86,true,24);
         // Copper is translucent in the teaching cross-section; carriers remain within its silhouette.
         for(let j=0;j<Math.min(7,Math.max(2,Math.round(L/25)));j++){let t=((j/7-state.time*.23)%1+1)%1;bead(p(x1+L*t,y,Math.min(R*.35,6)),'#38bdf8',2.5)}
-        const yy=y+R+17;arrow(p(x1,yy),p(x2,yy),C.green,1.6);text(caption,0,yy+14,C.ink);text('Area '+ratio(A)+'×',Math.min(153,x2+35),y,C.blue);
+        const yy=y+R+17;arrow(p(x1,yy),p(x2,yy),C.green,1.6);text(caption,0,yy+14,C.ink);label('Area '+ratio(A)+'×',p(-Math.min(135,Math.max(48,L/2+22)),y-R-15,4),C.blue,p(x1,y,0));
       }
       sample(1,1,55,'Reference: original length','#b87945');sample(length,area,-50,'Selected: length '+ratio(length)+'×','#d08a43');
-      text('Same material',0,-107,C.muted);
     }else if(exp==='cutWire'){
       const cols=palette.slice(0,3);
       function piece(left,right,y,i,labelValue=true){tube(api,p(left,y),p(right,y),9,cols[i],.82,true,20);if(labelValue)text('R/3',(left+right)/2,y+20,cols[i]);if(a>=2)for(let j=0;j<3;j++){let t=((j/3-state.time*.27)%1+1)%1;bead(p(left+(right-left)*t,y,3),'#38bdf8',2.5)}}
@@ -318,7 +454,11 @@ function create(config,state,button,controls,legend,result){
       dashed([p(-175,0),p(175,0)],'#94a3b8');
       if(mirror){
         const points=Array.from({length:61},(_,i)=>{const y=-70+140*i/60;return p(cx-y*y/280,y,0)});
-        path(points,'#9eb7cb',7);path(points,'#6a8da8',2.4);
+        if(state.spatial){
+          const rim=Array.from({length:81},(_,i)=>{const t=i/80*2*Math.PI;return p(cx-70*70/280,70*Math.cos(t),70*Math.sin(t))});
+          projectedShape(api,rim,[[0,'#d9f1fecc'],[.42,'#a5c3d9bb'],[.82,'#65849cbb'],[1,'#46627acb']],'#7194aa');
+        }
+        path(points,'#7d9eb8',8);path(points,'#b8dfef',4.5);path(points,'#f5fcff',1.1);
         for(let j=0;j<9;j++){let y=-62+j*15;line(p(cx-y*y/280,y),p(cx-y*y/280+9,y+6),'#94a3b8',1.2)}
       }else{
         // Axially symmetric biconvex lens surface, translucent for seeing the rays.
@@ -337,49 +477,15 @@ function create(config,state,button,controls,legend,result){
         else{const img=p(ix,ih);if(virt){dashed([H,img],C.purple);dashed([axis,img],C.purple)}arrow(p(ix),img,C.purple,3.7);text(virt?'Virtual image':'Real image',ix,ih+(ih>=0?14:-13),C.purple)}
       }
     }else if(exp==='eye'){
-      const acc=variant==='accommodation',near=acc?a===1:a===0,corrected=!acc&&a!==2&&b===1,normal=acc||a===2;
-      const rx=normal?83:a===0?70:97,center=p(22,0,0),retina=22+rx-4,lensX=-31,focus=normal||corrected?retina:a===0?retina+34:retina-35;
-      const cut=!state.inside;
-      ellipsoid(api,center,[rx,78,78],'#f1f3f6',{alpha:cut?.75:.96,cut,lat:20,lon:32});
-      // The concave inner retina covers the posterior wall.
-      if(cut)ellipsoid(api,center,[rx-4,73,73],'#d69b79',{alpha:.5,cut:true,part:(m)=>m[0]>28,lat:18,lon:30});
-      // Raised transparent cornea and iris/pupil in the anterior opening.
-      const front=22-rx;
-      ellipsoid(api,p(front+5,0),[19,42,42],'#8acdec',{alpha:.33,cut,lat:14,lon:26});
-      if(cut){
-        const irisTop=[p(front+15,48),p(front+18,19),p(front+18,15)],irisBot=irisTop.map(v=>p(v[0],-v[1]));
-        path(irisTop,'#9b6b39',5);path(irisBot,'#9b6b39',5);
-        ellipsoid(api,p(lensX),[near?17:10,36,36],'#8fcde8',{alpha:.48,lat:15,lon:26});
-        const retArc=Array.from({length:36},(_,i)=>{const t=-.94+1.88*i/35;return p(22+(rx-4)*Math.cos(t),73*Math.sin(t))});path(retArc,'#16a34a',4);
-        path([p(lensX-14,-35),p(lensX-27,-49),p(lensX+7,-58)],C.red,3.5);path([p(lensX-14,35),p(lensX-27,49),p(lensX+7,58)],C.red,3.5);
-        if(corrected){const x=-120;if(a===0)ellipsoid(api,p(x),[12,47,47],'#73bce9',{alpha:.5,lat:14,lon:24});else{
-          // Diverging lens: concave side profiles and circular edge.
-          for(const sign of [-1,1]){const facePts=Array.from({length:41},(_,i)=>{const y=-43+86*i/40;return p(x+sign*(4+9*(y/43)**2),y)});path(facePts,'#60a5fa',3)}
-          const edge=Array.from({length:49},(_,i)=>p(x,43*Math.cos(i/48*2*Math.PI),43*Math.sin(i/48*2*Math.PI)));path(edge,'#77b7e3aa',1.4);
-        }text(a===0?'Convex correction':'Concave correction',-120,-65,C.blue)}
-        for(const y of [-27,27]){
-          const start=p(-174,near?0:y),external=p(-120,near?y*.55:y),hit=p(lensX,y),foc=p(focus,0),end=p(retina,y*(retina-focus)/(lensX-focus));
-          if(corrected){ray(start,external);ray(external,hit)}else ray(start,hit);
-          if(focus>retina){ray(hit,end);dashed([end,foc],C.purple)}else{ray(hit,foc);if(focus<retina)ray(foc,end)}
-        }
-        bead(p(focus),C.purple,3.6);text(focus===retina?'On retina':focus<retina?'In front':'Behind retina',focus,-38,C.purple);
-        text('Retina',retina-7,73,C.green);text('Eye lens',lensX,50,C.blue);text('Ciliary muscles',lensX,-85,C.red);text(near?'Near object':'Distant object',-133,94,C.ink);
-      }else{
-        // External view: iris annulus and pupil face the incoming light.
-        disk(api,p(front-9,0,0),28,'#96663b','#66452d','x');disk(api,p(front-10,0,0),12,'#19212c',null,'x');text('Rotate to inspect the eyeball',0,-103,C.blue);text('Cornea',front+5,55,C.blue);
-      }
+      anatomicalEye(api,state,variant);
     }else if(exp==='pupil'){
-      sphere(p(10,0,-12),[71,70,70],'#f1f5f9',{alpha:.98,axis:'z',lat:20,lon:32});
-      const center=p(10,0,56),rad=a?25:12;disk(api,center,40,'#a77547','#6b4426');
-      for(let i=0;i<56;i++){let t=i/56*Math.PI*2;line(add(center,p(rad*Math.cos(t),rad*Math.sin(t),1)),add(center,p(39*Math.cos(t),39*Math.sin(t),1)),'#6c442a88',1.1)}
-      disk(api,add(center,p(0,0,2)),rad,'#101a25','#132233');bead(add(center,p(-9,11,3)),'#ffffff',4);
-      text('Iris',76,44,C.ink);text(a?'Large pupil':'Small pupil',10,-90,C.purple);
-      for(let i=0;i<(a?3:7);i++)ray(p(-170,36-i*11,12),p(-91,36-i*11,12),C.gold,1.7);
-      text(a?'Dim light':'Bright light',-132,65,C.gold);
+      if(state.inside)anatomicalEye(api,state,'',true);else pupilFront(api,state);
     }else if(exp==='prism'){
       const vertices=[p(-64,-72),p(0,84),p(64,-72)],back=vertices.map(v=>add(v,p(0,0,-27))),front=vertices.map(v=>add(v,p(0,0,27))),faces=[];
       faces.push(face(api,back,'#8ecae650','#629abe80'));faces.push(face(api,front,'#dbeafe38','#629abeaa'));
-      for(let i=0;i<3;i++){let j=(i+1)%3;faces.push(face(api,[back[i],back[j],front[j],front[i]],i===1?'#61b2df48':'#b6ddf350','#629abe90'))}painter(api,faces);
+      for(let i=0;i<3;i++){let j=(i+1)%3;faces.push(face(api,[back[i],back[j],front[j],front[i]],i===1?'#61b2df48':'#b6ddf350','#629abe90'))}
+      faces.sort((a,b)=>a.depth-b.depth).forEach((f,i)=>projectedShape(api,f.v,[[0,'#effcff78'],[.48,i%2?'#9dd8f453':'#c1e8fb66'],[1,'#5895c477']],'#77aaceb0'));
+      path([front[0],front[1],front[2]],'#c8f3ff',1.4);
       const start=p(-174,-29),d=unit(p(1,[.18,.34,.02][a])),rays=b===0?[0,1,2,3,4,5,6]:b===1?[0]:b===2?[6]:[3],ends=[];
       let first=null;
       for(const i of rays){
@@ -414,30 +520,38 @@ function create(config,state,button,controls,legend,result){
       text('Spherical water droplet',13,98,C.blue);text('Sunlight',-119,72,C.gold);
       text(k===0?'Refraction at entry':k===1?'Internal reflection':'Refraction at exit',k===1?103:-76,k===1?-36:-95,C.purple);
     }else if(exp==='scattering'){
-      g.fillStyle='#080f20';g.fillRect(0,0,w,h);
-      const particleColors=['#60a5fa','#a5b4fc','#e2e8f0'],radii=[2.1,5,10],y=8;
-      ray(p(-174,y),p(-111,y),'#f8fafc',4.8);text('White light',-139,38,'#f8fafc');
-      if(a===3){ray(p(-111,y),p(170,y),'#f8fafc',4.2);text('No scattering',0,-69,'#f8fafc');return}
-      const count=b?9:5,dx=225/(count-1);
+      const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#080d18');bg.addColorStop(1,'#152641');g.fillStyle=bg;g.fillRect(0,0,w,h);
+      const radii=[2.1,5.5,10],y=6;
+      ray(p(-174,y),p(-112,y),'#f8fafc',4.4);text('White light',-132,42,'#f8fafc');
+      if(a===3){ray(p(-112,y),p(172,y),'#f8fafc',4.2);text('No scattering',0,-77,'#f8fafc');return}
+      const count=b?9:5,dx=225/(count-1),transmitted=a===0&&b?'#f08a64':a===0?'#f9e4b6':'#f1f5f9';
+      line(p(-112,y),p(168,y),'#fff3a322',10);ray(p(-112,y),p(168,y),transmitted,3.6);
       for(let i=0;i<count;i++){
-        const x=-106+i*dx,py=y+Math.sin(i*1.7)*13,center=p(x,py,Math.sin(i)*8);
+        const x=-106+i*dx,center=p(x,y,0),colors=a===0?['#60a5fa','#479cff','#a78bfa','#60a5fa']:a===1?['#60a5fa','#f8fafc','#fbbf24','#b9a4fa']:['#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9'];
+        const at=project(center),glow=Math.max(7,radii[a]*1.9),halo=g.createRadialGradient(at[0],at[1],0,at[0],at[1],glow);halo.addColorStop(0,a===0?'#60a5fa99':'#ffffff77');halo.addColorStop(1,'#00000000');g.fillStyle=halo;g.beginPath();g.arc(at[0],at[1],glow,0,2*Math.PI);g.fill();
         bead(center,'#e9edf8',radii[a]);
-        for(let j=0;j<4;j++){const theta=(j/4*Math.PI*2)+i*.9+.35,rr=a===0?35:a===1?39:48,col=a===0?(j<3?'#60a5fa':'#8b5cf6'):a===1?['#60a5fa','#f8fafc','#fbbf24','#b9a4fa'][j]:'#eef2ff';ray(center,add(center,p(rr*Math.cos(theta),rr*Math.sin(theta),j%2?14:-10)),col,a===2?2.3:1.9)}
+        for(let j=0;j<4;j++){const theta=(j/4*Math.PI*2)+i*.66+.53,rr=a===0?39:a===1?41:45,col=colors[j];const end=add(center,p(rr*Math.cos(theta),rr*Math.sin(theta),j%2?12:-8));line(center,end,col+'45',4.5);ray(center,end,col,a===2?2.1:1.7)}
       }
-      ray(p(-112,y),p(167,y),a===0&&b?'#ef835b':a===0?'#f5e5bd':'#f1f5f9',3.7);
-      text(a===0?'Blue dominates':a===1?'Mixed colours':'Nearly white',0,-82,'#f8fafc');text(a===0&&b?'Redder direct light':'Transmitted light',122,55,a===0&&b?'#fb923c':'#f8fafc');
+      text(a===0?'Blue dominates':a===1?'Mixed colours':'Nearly white',0,-88,'#f8fafc');
+      text(a===0&&b?'Redder direct light':'Transmitted light',128,59,a===0&&b?'#fb923c':'#f8fafc');
     }else if(exp==='sunrise'){
       const sign=a?-1:1,P=(x,y,z=0)=>p(x*sign,y,z),observer=P(126,-23);
-      polygon([P(-176,-118),P(176,-118),P(176,-56),...Array.from({length:51},(_,i)=>{const x=176-i/50*352;return P(x,Math.max(-118,-26-Math.pow(x-126,2)*.0013))})],'#5f9966','#47794f');
-      if(!b)for(let i=0;i<4;i++){const y=-6+i*24;polygon([P(-176,y),P(176,y),P(176,y+22),P(-176,y+22)],'rgba(91,163,227,'+(.055+(3-i)*.035)+')','#a8d2ee60')}
-      dashed([P(-175,-23),P(175,-23)],'#64748b',1.6);text('Geometric horizon',0,-12,C.ink);
-      const trueSun=P(-141,-52),apparent=P(-141,62);
-      disk(api,trueSun,14,'#ef865a','#c2410c','z');
-      text('Actual Sun',trueSun[0],-83,C.red);
       if(!b){
-        const pts=[trueSun,P(-103,-9),P(-52,15),P(5,10),P(66,-3),observer];for(let i=1;i<pts.length;i++)ray(pts[i-1],pts[i],C.gold,2.7);
-        dashed([observer,apparent],C.purple,1.5);disk(api,apparent,15,'#fde68a','#d97706','z',12);text('Apparent Sun',apparent[0],89,C.orange);
-        text('Bending in atmosphere',0,59,C.blue);
+        const sky=g.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#a6c8ed');sky.addColorStop(.56,'#e9eef6');sky.addColorStop(1,'#fadcb9');g.fillStyle=sky;g.fillRect(0,0,w,h);
+        for(let i=0;i<5;i++){const y=-5+i*22;polygon([P(-178,y),P(178,y),P(178,y+22),P(-178,y+22)],'rgba(77,153,218,'+(.02+(4-i)*.024)+')')}
+      }
+      const ground=[P(-177,-124),P(177,-124),P(177,-56),...Array.from({length:81},(_,i)=>{const x=177-i/80*354;return P(x,Math.max(-124,-27-Math.pow(x-126,2)*.0013))})];
+      projectedShape(api,ground,[[0,'#829865'],[.4,'#4f805e'],[1,'#183d36']],'#47794f');
+      dashed([P(-175,-23),P(175,-23)],'#526278',1.4);text('Geometric horizon',0,-10,C.ink);
+      const trueSun=P(-141,-55),slope=-.32,curvature=(-55+23-slope*(-141-126))/((-141-126)**2),apparent=P(-141,-23+slope*(-141-126));
+      bead(trueSun,'#f18b4c',15);text('Actual Sun',trueSun[0],-85,C.red);
+      if(!b){
+        const pts=Array.from({length:61},(_,i)=>{const x=-141+267*i/60,d=x-126;return P(x,-23+slope*d+curvature*d*d)});
+        path(pts,'#ffedb0aa',5);path(pts,C.gold,2.4);
+        for(const i of [12,30,48])arrow(pts[i],pts[i+3],C.gold,1.9);
+        if(state.run)bead(pts[Math.min(60,Math.floor(state.time*.45%1*61))],C.gold,3);
+        dashed([observer,apparent],C.purple,1.4);projectedShape(api,circle3(apparent,15),[[0,'#fff5ccbb'],[1,'#ffc84665']],'#d97706');
+        text('Apparent Sun',apparent[0],89,C.orange);text('Bending in atmosphere',0,59,C.blue);
       }else{dashed([trueSun,observer],C.muted);text('No refracted ray reaches observer',0,62,C.ink)}
       bead(observer,C.ink,5);line(add(observer,p(0,-5)),add(observer,p(0,-24)),C.ink,3);text('Observer',observer[0],-65,C.ink);
     }else if(exp==='tyndall'){
@@ -481,5 +595,5 @@ function create(config,state,button,controls,legend,result){
   }
   return {update,draw,dark:exp==='scattering'||exp==='tyndall'};
 }
-root.P4FCBSEAdvanced={create,equivalent,wireRatio,cutResistance,geometryCases,networkSets,bandColors};
+root.P4FCBSEAdvanced={create,tube,ellipsoid,equivalent,wireRatio,cutResistance,geometryCases,networkSets,bandColors};
 })(window);

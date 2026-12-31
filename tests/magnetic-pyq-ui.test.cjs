@@ -7,16 +7,17 @@ const root=path.join(__dirname,'..');
 let nativeCanvas;
 try{nativeCanvas=require('@napi-rs/canvas').createCanvas}catch(_){}
 const events=()=>new Map();
+const testWidth=Number(process.env.P4FM_TEST_WIDTH)||350,testHeight=Number(process.env.P4FM_TEST_HEIGHT)||290;
 class Element{
   constructor(tag){
     this.tagName=tag.toUpperCase();this.nodes={};this.children=[];this.events=events();this.attrs={};this.hidden=false;
-    this.style={setProperty:(k,v)=>this.style[k]=v};this.isConnected=true;this.clientWidth=350;this.clientHeight=290;
+    this.style={setProperty:(k,v)=>this.style[k]=v};this.isConnected=true;this.clientWidth=testWidth;this.clientHeight=testHeight;
     const classes=new Set();this.classList={contains:k=>classes.has(k),add:k=>classes.add(k),remove:k=>classes.delete(k),toggle:(k,v)=>v?classes.add(k):classes.delete(k)};
     if(tag==='canvas'){
-      this.width=350;this.height=290;
-      this.native=nativeCanvas?.(350,290);
+      this.width=testWidth;this.height=testHeight;
+      this.native=nativeCanvas?.(testWidth,testHeight);
       this.drawCount=0;
-      this.fakeContext=new Proxy({createRadialGradient:()=>({addColorStop(){}}),measureText:t=>({width:t.length*7})},{get:(o,k)=>o[k]||(()=>this.drawCount++)});
+      this.fakeContext=new Proxy({createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}}),measureText:t=>({width:t.length*7})},{get:(o,k)=>o[k]||(()=>this.drawCount++)});
     }
   }
   set textContent(value){this.text=value;this.children=[]}
@@ -88,6 +89,13 @@ for(const [idx,q] of window.pyqsData.mcq.entries()){
     assert.equal(api.state.spatial,true);assert.notEqual(api.state.yaw,0);
     canvas.dispatch('pointerdown',{pointerId:1,clientX:100,clientY:100});canvas.dispatch('pointerdown',{pointerId:2,clientX:140,clientY:100});canvas.dispatch('pointermove',{pointerId:2,clientX:180,clientY:100});canvas.dispatch('pointerup',{pointerId:1});canvas.dispatch('pointerup',{pointerId:2});tick();assert.ok(api.state.zoom>1);
     click(button('Reset simulation'));tick();assert.equal(api.state.zoom,1);assert.equal(api.state.time,0);assert.equal(api.state.run,false);
+    if(['particle','angle'].includes(q.magneticLab.kind)){
+      const control=name=>lab.nodes['.p4fm-controls'].children.find(b=>b.attrs['aria-label']===name);
+      click(control('Show hand rule'));tick();assert.equal(api.state.rule,true);assert.equal(api.state.spatial,true);
+      if(process.env.P4FM_PREVIEW_DIR&&nativeCanvas)fs.writeFileSync(path.join(process.env.P4FM_PREVIEW_DIR,'hand-q'+(idx+1)+'.png'),canvas.native.toBuffer('image/png'));
+      click(control('Show field diagram'));tick();assert.equal(api.state.rule,false);
+      click(button('Reset simulation'));tick();
+    }
     if(q.magneticLab.kind==='solenoid'){
       const control=label=>lab.nodes['.p4fm-controls'].children.find(b=>b.attrs['aria-label']===label);
       const strength=()=>window.P4FMagneticPYQLab.solenoidStrength(api.state);
@@ -160,6 +168,15 @@ for(const [chapter,expectedCount,expectedLabs] of [['light',6,4],['human-eye',73
       const save=state=>{if(process.env.P4FM_PREVIEW_DIR&&nativeCanvas)fs.writeFileSync(path.join(process.env.P4FM_PREVIEW_DIR,chapter+'-q'+(idx+1)+'-'+state+'.png'),canvas.native.toBuffer('image/png'))};
       if(nativeCanvas)assert.ok(canvas.native.toBuffer('image/png').length>2500,chapter+' '+(idx+1));
       save('initial');
+      if(q.magneticLab.experiment==='pupil'){
+        const ctrl=name=>lab.nodes['.p4fm-controls'].children.find(b=>b.attrs['aria-label']===name);
+        click(ctrl('Dim light'));for(let i=0;i<24;i++)tick();save('dim-front');
+        click(ctrl('Show light path'));tick();save('dim-cutaway');
+        click(ctrl('Bright light'));for(let i=0;i<24;i++)tick();save('bright-cutaway');
+        click(ctrl('Front view'));tick();
+        click(primary.children.find(b=>b.attrs['aria-label']==='Toggle 3D view'));tick();save('globe');
+        click(primary.children.find(b=>b.attrs['aria-label']==='Reset simulation'));tick();
+      }
       for(const b of lab.nodes['.p4fm-controls'].children.filter(el=>el.tagName==='BUTTON'&&!el.hidden)){click(b);tick();assert.ok(lab.nodes['.p4fm-result'].textContent.length>8)}
       save('changed');
       if(q.magneticLab.experiment==='network'){
@@ -231,6 +248,7 @@ check=mountQuestion('electricity',49);check.press('Double area');assert.equal(ch
 check=mountQuestion('electricity',56);check.press('Option D');assert.equal(check.api.state.factorA,.4);check.press('Option A');assert.equal(check.stat('Resistance'),'1/2 × original');check.close();
 check=mountQuestion('electricity',10);check.press('Join parallel');assert.equal(check.stat('Original ÷ equivalent'),'9');check.press('Join series');assert.equal(check.stat('Original ÷ equivalent'),'1');check.close();
 check=mountQuestion('light',1);assert.equal(check.stat('Image distance'),'30 cm');check.press('At focus');assert.equal(check.stat('Image distance'),'Infinity');check.close();
+check=mountQuestion('human-eye',7);assert.equal(check.stat('Pupil'),'Small');check.press('Dim light');assert.equal(check.stat('Pupil'),'Large');for(let i=0;i<24;i++)tick();assert.ok(check.api.state.pupilVisual>.98);check.press('Show light path');assert.equal(check.api.state.inside,true);check.press('Bright light');for(let i=0;i<24;i++)tick();assert.ok(check.api.state.pupilVisual<.02);check.press('Front view');assert.equal(check.api.state.inside,false);check.close();
 check=mountQuestion('human-eye',9);assert.equal(check.stat('Image focus'),'Behind retina');check.press('With corrective lens');assert.equal(check.stat('Image focus'),'On retina');check.press('Myopia');assert.equal(check.stat('Image focus'),'In front of retina');check.press('With corrective lens');assert.equal(check.stat('Image focus'),'On retina');check.close();
 check=mountQuestion('human-eye',26);check.press('Large particles');assert.equal(check.stat('Scattered colour'),'Whitish');check.press('No particles');assert.equal(check.stat('Scattered colour'),'None');check.close();
 check=mountQuestion('human-eye',28);check.press('Delayed sunset');assert.equal(check.stat('Effect'),'Delayed sunset');check.press('No refraction');assert.equal(check.stat('Apparent Sun'),'Not visible');check.close();

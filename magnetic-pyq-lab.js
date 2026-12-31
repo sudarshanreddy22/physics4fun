@@ -40,8 +40,9 @@
   function init(container,config) {
     if(mounted.has(container))return mounted.get(container);
     const kind=config.kind, supplemental=!!config.experiment;
-    const state={yaw:.53,pitch:.30,zoom:1,spatial:true,run:false,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,energized:true,currentHigh:true,currentLevel:1,turnLevel:1,fieldMode:0,wide:false,inside:false,parallelMotion:false,particleSpeed:1,trail:true,setting:config.setting??(config.experiment==='mirror'?2:0),setting2:config.setting2??0,step:config.step??0,choice:-1,factorL:config.factorL??1,factorA:config.factorA??1,probeAbove:config.point==='above',near:0,angle:90};
+    const state={rule:false,yaw:.53,pitch:.30,zoom:1,spatial:true,run:false,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,energized:true,currentHigh:true,currentLevel:1,turnLevel:1,fieldMode:0,wide:false,inside:false,parallelMotion:false,particleSpeed:1,trail:true,setting:config.setting??(config.experiment==='mirror'?2:0),setting2:config.setting2??0,step:config.step??0,choice:-1,factorL:config.factorL??1,factorA:config.factorA??1,probeAbove:config.point==='above',near:0,angle:90};
     if(supplemental){state.spatial=!!config.spatial;state.yaw=state.spatial?.32:0;state.pitch=state.spatial?.18:0;}
+    if(config.experiment==='pupil')state.pupilVisual=state.setting;
     const initial={...state};
     container.innerHTML='<div class="p4fm-stage"><canvas tabindex="0" aria-label="Interactive physics simulation"></canvas></div><div class="p4fm-viewbar"><span class="p4fm-hint">Drag to rotate · Pinch to zoom</span><div class="p4fm-zoom" role="group" aria-label="Zoom controls"></div></div><div class="p4fm-legend"></div><div class="p4fm-controls" role="group" aria-label="Experiment controls"></div><div class="p4fm-result" aria-live="polite"></div>';
     const canvas=container.querySelector('canvas'),g=canvas.getContext('2d'),controls=container.querySelector('.p4fm-controls'),legend=container.querySelector('.p4fm-legend'),result=container.querySelector('.p4fm-result');
@@ -107,7 +108,7 @@
     const fieldBtn=supplemental?null:button('Hide field lines',()=>state.fields=!state.fields,true);
     if(kind==='loopWire')fieldBtn.hidden=true;
     if(kind==='earth')reverseBtn.hidden=true;
-    let currentBtn,coreBtn,turnBtn,powerBtn,strengthBtn,radiusBtn,insideBtn,probeBtn,modeBtn,motionBtn,speedBtn,trailBtn,pointBtn,angleBtn;
+    let currentBtn,coreBtn,turnBtn,powerBtn,strengthBtn,radiusBtn,insideBtn,probeBtn,modeBtn,motionBtn,speedBtn,trailBtn,pointBtn,angleBtn,handBtn;
     if(kind==='particle'){
       currentBtn=button('Show conventional current',()=>state.current=!state.current,true);
       motionBtn=button('Motion: Across field',()=>{state.parallelMotion=!state.parallelMotion;state.time=0},true);
@@ -130,6 +131,7 @@
     if(kind==='wire'&&config.probe)probeBtn=button('Point: Below wire',()=>state.probeAbove=!state.probeAbove,true);
     if(kind==='parallel')pointBtn=button('Point: Centre',()=>state.near=state.near===0?35:state.near===35?-35:0);
     if(kind==='angle')angleBtn=button('Direction: Across field',()=>state.angle=state.angle===90?0:state.angle===0?45:90);
+    if(kind==='particle'||kind==='angle')handBtn=button('Show hand rule',()=>{state.rule=!state.rule;if(state.rule){state.spatial=true;state.yaw=.65;state.pitch=.42}},true);
     const extra=supplemental?root.P4FCBSEConcepts?.create(config,state,button,controls,legend,result):null;
     if(supplemental&&!extra){container.textContent='Concept simulation unavailable. The written solution remains available.';if(primary!==controls)primary.replaceChildren();document.removeEventListener('fullscreenchange',syncFullscreen);document.removeEventListener('keydown',onEscape);return null;}
     function direction(){return state.reverse?-1:1}
@@ -155,6 +157,7 @@
       if(speedBtn)setControlText(speedBtn,'Speed: '+['Slow','Medium','Fast'][state.particleSpeed]);
       if(trailBtn)setControlText(trailBtn,state.trail?'Hide path':'Show path');
       if(pointBtn)setControlText(pointBtn,'Point: '+(state.near===0?'Centre':state.near>0?'Near AB':'Near CD'));
+      if(handBtn){setControlText(handBtn,state.rule?'Show field diagram':'Show hand rule');handBtn.setAttribute('aria-pressed',String(state.rule))}
       if(angleBtn)setControlText(angleBtn,'Direction: '+(state.angle===90?'Across field':state.angle===0?'Along field':'Slanted'));
       if(supplemental){extra.update();return}
       if(probeBtn){setControlText(probeBtn,state.probeAbove?'Point: Above wire':'Point: Below wire');probeBtn.setAttribute('aria-pressed',String(state.probeAbove))}
@@ -220,8 +223,18 @@
       if(w<2||h<2)return;
       if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
       g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
-      if(state.run&&prev)state.time+=Math.min(50,ms-prev)*.001;prev=ms;labels.length=0;
-      const fitW=supplemental?390:kind==='solenoid'?360:kind==='compare'?400:kind==='parallel'?405:385,fitH=supplemental?265:kind==='solenoid'?270:kind==='compare'?345:kind==='parallel'?350:kind==='loopWire'?325:300;
+      const elapsed=prev?Math.max(0,Math.min(50,ms-prev)):16;
+      if(state.run&&prev)state.time+=elapsed*.001;prev=ms;labels.length=0;
+      let transitioning=false;
+      if(config.experiment==='pupil'){
+        const diff=state.setting-state.pupilVisual;transitioning=Math.abs(diff)>.006;
+        state.pupilVisual=transitioning?state.pupilVisual+diff*(1-Math.exp(-elapsed/85)):state.setting;
+      }
+      // A quiet, high-contrast stage; transparent glass and white rays remain visible.
+      if(!extra?.dark){
+        const bg=g.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#edf3f8');g.fillStyle=bg;g.fillRect(0,0,w,h);
+      }
+      const fitW=config.experiment==='pupil'&&!state.inside?370:supplemental?390:kind==='solenoid'?360:kind==='compare'?400:kind==='parallel'?405:385,fitH=supplemental?265:kind==='solenoid'?270:kind==='compare'?345:kind==='parallel'?350:kind==='loopWire'?325:300;
       const s=Math.min(w/fitW,h/fitH)*state.zoom,sy=Math.sin(state.yaw),cy=Math.cos(state.yaw),sp=Math.sin(state.pitch),cp=Math.cos(state.pitch);
       const q=v=>{const [x,y,z]=v,X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp-Z*sp,D=y*sp+Z*cp;let k=600/(600-D);return [w/2+s*X*k,h/2-s*Y*k,D,k]};
       const line=(a,b,col,l=1)=>{let u=q(a),v=q(b);g.strokeStyle=col;g.lineWidth=l;g.lineCap='round';g.beginPath();g.moveTo(u[0],u[1]);g.lineTo(v[0],v[1]);g.stroke()};
@@ -231,9 +244,9 @@
         if(len<4){if(norm(add(b,mul(a,-1)))>10){g.strokeStyle=col;g.fillStyle=col;g.lineWidth=1.8;g.beginPath();g.arc(u[0],u[1],6,0,TAU);g.stroke();g.font='bold 12px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(v[2]>u[2]?'•':'×',u[0],u[1]);g.textBaseline='alphabetic'}return}
         line(a,b,col,l);let ang=Math.atan2(dy,dx),head=Math.min(10,len*.48);g.fillStyle=col;g.beginPath();g.moveTo(v[0],v[1]);g.lineTo(v[0]-head*Math.cos(ang-.5),v[1]-head*Math.sin(ang-.5));g.lineTo(v[0]-head*Math.cos(ang+.5),v[1]-head*Math.sin(ang+.5));g.closePath();g.fill()
       }
-      function label(text,v,col=C.white){labels.push([text,v,col])}
+      function label(text,v,col=C.white,anchor=null){labels.push([text,v,col,anchor])}
       function bead(v,col,r=6){
-        const [x,y,,k]=q(v);r=clamp(r*k*state.zoom,2,28);let grad=g.createRadialGradient(x-r*.35,y-r*.4,0,x,y,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.35,col);grad.addColorStop(1,col+'88');g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=grad;g.fill();
+        const [x,y,,k]=q(v);r=clamp(r*k*s,1.8,Math.max(24,60*s));let grad=g.createRadialGradient(x-r*.35,y-r*.4,0,x,y,r);grad.addColorStop(0,'#ffffff');grad.addColorStop(.35,col);grad.addColorStop(1,col+'88');g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=grad;g.fill();
       }
       function conductor(a,b,dir=1){
         line(a,b,'#75491f',12);line(a,b,C.wire,8);
@@ -297,6 +310,20 @@
       // Depth-sorted cylindrical surfaces give the iron core, former and battery true
       // perspective silhouettes while retaining the ability to inspect the interior.
       function cylinder(origin,len,r,material,capLeft=null,capRight=null){
+        const smooth=root.P4FCBSEAdvanced?.tube;
+        if(smooth&&material!=='glass'){
+          smooth({g,project:q},add(origin,V(-len/2)),add(origin,V(len/2)),r,material==='battery'?'#536579':'#8396a8',material==='cutaway'?.22:1,true,48);
+          if(capLeft||capRight){
+            const side=q(add(origin,V(-len/2)))[2]>q(add(origin,V(len/2)))[2]?-1:1,capColor=side<0?capLeft:capRight;
+            if(capColor)polygon(Array.from({length:64},(_,i)=>add(origin,V(side*len/2,r*Math.cos(i/64*TAU),r*Math.sin(i/64*TAU)))),capColor);
+          }
+          return;
+        }
+        if(smooth&&material==='glass'){
+          smooth({g,project:q},add(origin,V(-len/2)),add(origin,V(len/2)),r,'#8dc7e3',.16,false,48);
+          for(const side of [-1,1])path(Array.from({length:65},(_,i)=>add(origin,V(side*len/2,r*Math.cos(i/64*TAU),r*Math.sin(i/64*TAU)))),'#79a9c8b3',1.3);
+          return;
+        }
         const n=32,ring=(x,a)=>add(origin,V(x,r*Math.cos(a),r*Math.sin(a)));
         const faces=[],left=[],right=[];
         const opacity=material==='glass' ? .12 : material==='cutaway' ? .20 : 1;
@@ -411,7 +438,37 @@
         if(Math.abs(u[2])>.5){for(let x=-112;x<=112;x+=56)for(let y=-72;y<=72;y+=48)arrow(V(x,y,-35*u[2]),V(x,y,35*u[2]),C.field,1.5)}
         else{for(let i=-80;i<=80;i+=40){let off=V(-u[1]*i,u[0]*i,0);arrow(add(off,mul(u,-145)),add(off,mul(u,145)),C.field,1.7)}}
       }
+      // Left-hand model: index = magnetic field, middle = conventional current,
+      // thumb = force. Its axes use the same charge/field vectors as the trajectory.
+      function leftHandRule(){
+        const data=PARTICLES[config.variant]||PARTICLES.positron,chosen=kind==='angle'?{name:'Conductor',q:1,v:V(Math.cos(state.angle*Math.PI/180),Math.sin(state.angle*Math.PI/180))}:data.items.find(x=>x.q!==0);
+        const B=kind==='angle'?V(dir):mul(data.field,dir),vel=state.parallelMotion?unit(B):chosen.v,I=unit(mul(vel,chosen.q)),F=unit(cross(I,B));
+        if(norm(F)<.01){uniform(B);label('Current along field — no force',V(0,92),C.force);arrow(mul(I,-70),mul(I,70),C.current,3);return}
+        const J=unit(cross(B,F)),at=(x,y,z=0)=>add(add(mul(F,x),mul(B,y)),mul(J,z)),api={g,project:q},tube=root.P4FCBSEAdvanced?.tube,ellipsoid=root.P4FCBSEAdvanced?.ellipsoid;
+        if(!tube||!ellipsoid){arrow(V(),mul(B,86),C.field,3);arrow(V(),mul(J,86),C.attract,3);arrow(V(),mul(F,86),C.force,3);return}
+        const skin='#d6a183',joint='#dea889',segments=[],addSegment=(a,b,r,c=skin)=>segments.push({a,b,r,c,d:q(mix(a,b,.5))[2]});
+        const finger=(points,r)=>{for(let i=1;i<points.length;i++)addSegment(points[i-1],points[i],r*(1-.095*(i-1)),skin)};
+        // Palm and wrist, then the bent ring and little fingers.
+        addSegment(at(0,-80,0),at(0,-39,0),17,'#c18e73');
+        addSegment(at(0,-40,0),at(0,7,0),28,skin);
+        finger([at(-17,8,0),at(-18,28,6),at(-18,20,24),at(-17,4,29)],9);
+        finger([at(-31,3,0),at(-32,20,4),at(-32,13,20),at(-30,1,23)],7.5);
+        // Extended index, middle and thumb end on mutually perpendicular axes.
+        finger([at(16,6,0),at(16,39,0),at(16,66,0),at(16,83,0)],9);
+        finger([at(-1,15,2),at(-1,15,29),at(-1,15,54),at(-1,15,76)],10);
+        finger([at(20,-18,0),at(43,-18,0),at(64,-18,0),at(79,-18,0)],10.5);
+        segments.sort((a,b)=>a.d-b.d).forEach(({a,b,r,c})=>{tube(api,a,b,r,c,1,true,32);ellipsoid(api,b,[r,r,r],joint,{alpha:1})});
+        const index=at(16,83),middle=at(-1,15,76),thumb=at(79,-18);
+        arrow(at(16,32,0),at(16,109,0),C.field,3.4);
+        arrow(at(-1,15,28),at(-1,15,105),C.attract,3.4);
+        arrow(at(39,-18,0),at(109,-18,0),C.force,3.4);
+        label('Index: field',at(20,122,0),C.field,index);
+        label(kind==='angle'&&state.angle===45?'Middle: perpendicular current':'Middle: current',at(-17,17,118),C.attract,middle);
+        label('Thumb: force',at(128,-19,0),C.force,thumb);
+        label(chosen.name==='Electron'?'Current is opposite to electron motion':chosen.name==='Conductor'?'Fleming’s left-hand rule':chosen.name+' — Fleming’s left-hand rule',V(0,-121,0),C.white);
+      }
       if(supplemental){extra.draw({g,line,path,polygon,label,arrow,bead,cylinder,project:q,w,h});}
+      else if(state.rule&&(kind==='particle'||kind==='angle'))leftHandRule();
       else if(kind==='wire'){
         straight();
         if(config.compass){let z=state.probeAbove?66:-66;const at=V(0,0,z),f=mul(cross(V(dir),V(0,0,z)),.95);bead(at,C.white,5);arrow(at,add(at,f),C.net,4);label(state.probeAbove?'Above wire':'Below wire',add(at,V(0,18,0)));label('East',V(159,0,0));label('West',V(-159,0,0));label('North',V(0,98,0));label('South',V(0,-98,0))}
@@ -458,9 +515,9 @@
             g.setLineDash([4,4]);path(Array.from({length:56},(_,i)=>at(i/55*1.55)),obj.color+'a0',2);g.setLineDash([]);
             path(Array.from({length:40},(_,i)=>at(i/39*phase)),obj.color,3);
           }
-          bead(p,obj.color,10);arrow(p,add(p,mul(velocity,43)),C.current,3.4);
+          bead(p,obj.color,10);const pc=q(p);g.fillStyle='#fff';g.font='700 10px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillText(obj.q===0?'0':obj.q>0?'+':'−',pc[0],pc[1]);arrow(p,add(p,mul(velocity,43)),C.current,3.4);
           const f=particleForce(velocity,B,obj.q);
-          if(norm(f)>.01)arrow(p,add(p,mul(f,54)),C.force,4);
+          if(norm(f)>.01){const tip=add(p,mul(f,54));arrow(p,tip,C.force,4);if(data.items.length===1)label(forceText(f).replace('Force towards the ','Force: ').replace('Force ','Force: '),add(tip,V(12,-15,0)),C.force,tip)}
           if(state.current&&obj.q)arrow(add(p,V(12,0,0)),add(add(p,V(12,0,0)),mul(velocity,42*obj.q)),C.attract,2.5);
           label(obj.name,add(p,V(0,21,0)),obj.color);
         }
@@ -474,9 +531,25 @@
         bead(V(),'#287e98',58);for(const k of [-.6,-.3,0,.3,.6])path(Array.from({length:65},(_,i)=>V(k*55,Math.sqrt(1-k*k)*55*Math.cos(i/64*TAU),Math.sqrt(1-k*k)*55*Math.sin(i/64*TAU))),'#a8e0de55',1);
         label('Geographic north',V(93,16));label('Geographic south',V(-93,-16));const p=V(0,76,0);line(p,add(p,V(dir*22)),'#d34450',6);line(p,add(p,V(-dir*22)),'#5279d5',6);label('Magnetic needle',V(0,96));
       }
-      g.font='600 12px system-ui';g.textAlign='center';g.textBaseline='middle';
-      for(const [t,v,col] of labels){const p=q(v);if(p[0]<-20||p[0]>w+20||p[1]<-10||p[1]>h+10)continue;const half=Math.min(w/2-4,g.measureText(t).width/2+4),x=clamp(p[0],half,w-half),y=clamp(p[1],9,h-9);g.lineWidth=3;g.strokeStyle=supplemental&&extra?.dark?'#0a1020':'#ffffff';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
-      if(state.run)request()
+      // Keep labels readable at phone size and during rotation. Leader lines identify
+      // real anatomy/geometry when a label needs to sit away from the feature.
+      const font=clamp(w/29,10.5,14),placed=[],isDark=!!extra?.dark;
+      g.font='600 '+font+'px system-ui';g.textAlign='center';g.textBaseline='middle';
+      for(const [t,v,col,anchor] of labels){
+        const p=q(v);if(p[0]<-20||p[0]>w+20||p[1]<-16||p[1]>h+16)continue;
+        const half=Math.min(w/2-4,g.measureText(t).width/2+3),hh=font*.65;
+        const offsets=[[0,0],[0,-font*1.5],[0,font*1.5],[-font*2,-font],[font*2,-font],[-font*2,font],[font*2,font],[0,-font*2.9],[0,font*2.9]];
+        let best=null,penalty=Infinity;
+        for(const [dx,dy] of offsets){
+          const x=clamp(p[0]+dx,half,w-half),y=clamp(p[1]+dy,hh+2,h-hh-2),box=[x-half,y-hh,x+half,y+hh];
+          const cost=placed.reduce((acc,b)=>acc+Math.max(0,Math.min(box[2],b[2])-Math.max(box[0],b[0]))*Math.max(0,Math.min(box[3],b[3])-Math.max(box[1],b[1])),0)*10+Math.hypot(x-p[0],y-p[1]);
+          if(cost<penalty){best={x,y,box};penalty=cost}
+        }
+        const {x,y,box}=best;placed.push(box);
+        if(anchor){const target=q(anchor);g.strokeStyle=col;g.globalAlpha=.62;g.lineWidth=.85;g.beginPath();g.moveTo(target[0],target[1]);g.lineTo(x,clamp(target[1],y-hh,y+hh));g.stroke();g.globalAlpha=1}
+        g.lineWidth=2.6;g.strokeStyle=isDark?'#080f20':'#ffffff';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y);
+      }
+      if(state.run||transitioning)request()
     }
     const api={request,destroy,state};mounted.set(container,api);update();syncFullscreen();return api;
   }
@@ -555,7 +628,7 @@
         .p4fm-solution-grid{gap:6px}
         .p4fm-written{padding:2px 0}
         .p4fm-written p{font-size:calc(14px*var(--qfs,1));line-height:1.65}
-        .p4fm-stage canvas{height:clamp(235px,67vw,305px)}
+        .p4fm-stage canvas{height:clamp(230px,66vw,300px)}
         .p4fm-controls button,.p4fm-zoom button{min-height:36px}
       }
       @media(max-width:320px){
