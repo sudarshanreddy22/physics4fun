@@ -314,12 +314,20 @@ function preboardEligible(){
  const board=menu.querySelector('select[data-control="p4fBoardSelect"]'),grade=menu.querySelector('select[data-control="p4fClassSelect"]');
  return board?.value==='cbse-board'&&grade?.value==='cbse-g10';
 }
+// Match the PYQ reader's fixed workspace without introducing page-wide scroll.
+const preboardStyle=document.createElement('style');
+preboardStyle.textContent=`html.p4f-preboard-fit,html.p4f-preboard-fit body{overflow:hidden!important}
+html body #roleHome.preboardFit:not([hidden]){position:fixed!important;inset:var(--preboard-top,56px) 0 var(--preboard-bottom,60px) 0!important;display:block!important;width:auto!important;max-width:none!important;height:auto!important;min-height:0!important;max-height:none!important;padding:0!important;margin:0!important;overflow:hidden!important;background:transparent!important;z-index:1}
+html body #roleHome.preboardFit iframe[data-preboard-review]{width:100%!important;height:100%!important;display:block!important;min-height:0!important;border:0!important;border-radius:0!important;margin:0!important}`;
+document.head.append(preboardStyle);
 function resizePreboard(){
  const frame=home.querySelector('iframe[data-preboard-review]');if(!frame||home.hidden)return;
- const top=frame.getBoundingClientRect().top,bottom=bar.getBoundingClientRect().top;
- frame.style.height=Math.max(240,Math.floor((bottom>top?Math.min(bottom,window.innerHeight):window.innerHeight)-top-6))+'px';
+ const header=document.querySelector('body>header'),top=Math.max(0,Math.ceil(header?.getBoundingClientRect().bottom||0)),barTop=bar.getBoundingClientRect().top;
+ const bottom=barTop>top?Math.max(0,Math.ceil(window.innerHeight-barTop)):0;
+ home.style.setProperty('--preboard-top',top+'px');home.style.setProperty('--preboard-bottom',bottom+'px');
 }
 window.addEventListener('resize',resizePreboard);
+window.visualViewport?.addEventListener('resize',resizePreboard);
 function preboardReview(){
  const scope=window.p4fTools?.reviewScope?.();
  if(!preboardEligible()||!scope){
@@ -329,8 +337,8 @@ function preboardReview(){
  }
  const frame=document.createElement('iframe');
  frame.title='Pre-Board I Physics – interactive review';frame.dataset.preboardReview='1';frame.dataset.reviewScope=scope;
- frame.src='/preboard-review.html?v=20261231.3';
- frame.style.cssText='display:block;width:100%;height:calc(100dvh - 138px);min-height:240px;border:0;border-radius:10px;background:transparent';
+ frame.src='/preboard-review.html?v=20261231.4';
+ frame.style.cssText='display:block;width:100%;height:100%;min-height:0;border:0;border-radius:0;background:transparent';
  frame.referrerPolicy='same-origin';
  home.append(frame);requestAnimationFrame(resizePreboard);
 }
@@ -653,6 +661,8 @@ function render() {
   dash.classList.toggle('homeReplaced',!home.hidden);
   if(admin){const legacyOverview=byId('overviewPanel');if(legacyOverview){legacyOverview.hidden=true;legacyOverview.classList.add('p4f-route-hidden');}}
   home.classList.toggle('studioHome',!home.hidden&&id==='aiStudio'&&(admin||teacher));
+  const fitReview=!home.hidden&&id==='preboardReview'&&preboardEligible()&&!!window.p4fTools?.reviewScope?.();
+  home.classList.toggle('preboardFit',fitReview);document.documentElement.classList.toggle('p4f-preboard-fit',fitReview);
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
     const active = id==='preboardReview'?tabs[i][2]==='assessments':id==='news'?false:admin&&!viewing&&!adminMainRoutes.includes(id)?tabs[i][2]===adminParent:id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':['staffDoubts','studentAssignments','userPanel','doubts'].includes(id)?'space':id==='studentReview'?'overview':id)===tabs[i][2];
