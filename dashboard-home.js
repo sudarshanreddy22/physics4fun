@@ -312,7 +312,7 @@ function worksheetMatrix(tree) {
 // Pre-board review belongs only to the authorised CBSE Class 10 curriculum.
 function preboardEligible(){
  const board=menu.querySelector('select[data-control="p4fBoardSelect"]'),grade=menu.querySelector('select[data-control="p4fClassSelect"]');
- return !!board&&!!grade&&String(board.value).toLowerCase()==='cbse'&&/^(?:cbse-g10|10)$/.test(String(grade.value).toLowerCase());
+ return board?.value==='cbse-board'&&grade?.value==='cbse-g10';
 }
 function resizePreboard(){
  const frame=home.querySelector('iframe[data-preboard-review]');if(!frame||home.hidden)return;
@@ -386,7 +386,7 @@ function learn(assessing,parent=home,subtabs=false) {
   if(!assessing)grid.append(button('Downloads','download',()=>{if(!window.P4FDownloads){location.href='/downloads';return;}parent.replaceChildren();openSubsection('Downloads',()=>render());window.P4FDownloads.render(parent);}));
   function emptyMocks(){parent.replaceChildren();const status=document.createElement('p');status.setAttribute('role','status');status.textContent='No mock tests available for this chapter yet.';parent.append(status);openSubsection('Mock Tests',()=>render());}
   if(assessing&&!grid.children.length)grid.append(button('Mock Tests',6,emptyMocks));
-   if(assessing&&preboardEligible())grid.append(button('Pre-Board I Review',8,()=>go('preboardReview')));
+   if(assessing&&preboardEligible())grid.prepend(button('Pre-Board I Review',8,()=>go('preboardReview')));
   if (!grid.children.length) {
     const status = document.createElement('p');
     status.setAttribute('role','status');
