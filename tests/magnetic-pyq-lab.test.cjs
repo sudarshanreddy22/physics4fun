@@ -38,3 +38,7 @@ assert.equal(lab.solenoidPoles(base).right,'North');
 assert.equal(lab.solenoidPoles({...base,reverse:true}).left,'North');
 assert.equal(lab.solenoidPoles({...base,energized:false}).right,'');
 console.log('35 solution records, selective labs, particle force directions and qualitative solenoid state checks passed.');
+const graded={energized:true,turnLevel:1,currentLevel:1,core:false};
+assert.ok(lab.solenoidStrength({...graded,currentLevel:2})>lab.solenoidStrength(graded));
+assert.ok(lab.solenoidStrength({...graded,turnLevel:2})>lab.solenoidStrength(graded));
+assert.ok(lab.solenoidStrength({...graded,core:true})>lab.solenoidStrength(graded));

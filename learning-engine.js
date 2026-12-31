@@ -3310,7 +3310,8 @@ async function loadPYQ() {
     s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/pyqs.js${magneticRevision}`;
     s.onload = () => res(true); s.onerror = () => { console.warn('Unable to load chapter resource:', s.src); s.remove(); res(false); }; document.head.appendChild(s);
   });
-  const data = window.pyqsData || {};
+  const rawData = window.pyqsData || {};
+  const data = board === 'cbse' && String(gradeNum) === '10' ? (window.P4FCBSEPYQSolutions?.apply(CUR.slug,rawData) || rawData) : rawData;
   PYQ_TYPES.forEach(t => { window[t.varName] = data[t.id] || []; });
   renderAllPYQ();
 }

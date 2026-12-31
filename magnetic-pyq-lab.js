@@ -16,7 +16,8 @@
   // Qualitative long-solenoid model; no calibrated field values or material model are implied.
   function solenoidStrength(state){
     if(!state.energized)return 0;
-    return clamp(Math.round((state.many?1:.55)*(state.currentHigh?1:.55)*(state.core?1.65:1)*3),1,5);
+    if(state.turnLevel!=null&&state.currentLevel!=null)return 1+state.turnLevel+state.currentLevel+(state.core?2:0);
+    return clamp(Math.round((state.turnLevel==null?(state.many?1:.55):[.45,.72,1][state.turnLevel])*(state.currentLevel==null?(state.currentHigh?1:.55):[.42,.72,1][state.currentLevel])*(state.core?1.65:1)*3),1,5);
   }
   function solenoidPoles(state){
     if(!state.energized)return {left:'',right:''};
@@ -38,22 +39,23 @@
   }
   function init(container,config) {
     if(mounted.has(container))return mounted.get(container);
-    const kind=config.kind;
-    const state={yaw:.53,pitch:.30,zoom:1,spatial:true,run:false,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,energized:true,currentHigh:true,wide:false,inside:false,probeAbove:config.point==='above',near:0,angle:90};
+    const kind=config.kind, supplemental=!!config.experiment;
+    const state={yaw:.53,pitch:.30,zoom:1,spatial:true,run:false,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,energized:true,currentHigh:true,currentLevel:1,turnLevel:1,fieldMode:0,wide:false,inside:false,parallelMotion:false,particleSpeed:1,trail:true,setting:config.experiment==='mirror'?2:config.setting??0,setting2:config.setting2??0,probeAbove:config.point==='above',near:0,angle:90};
+    if(supplemental){state.spatial=false;state.yaw=0;state.pitch=0;}
     const initial={...state};
-    container.innerHTML='<div class="p4fm-stage"><canvas tabindex="0" aria-label="Interactive three-dimensional magnetic field diagram"></canvas></div><div class="p4fm-viewbar"><span class="p4fm-hint">Drag to rotate · Pinch to zoom</span><div class="p4fm-zoom" role="group" aria-label="Zoom controls"></div></div><div class="p4fm-legend"></div><div class="p4fm-controls" role="group" aria-label="Experiment controls"></div><div class="p4fm-result" aria-live="polite"></div>';
+    container.innerHTML='<div class="p4fm-stage"><canvas tabindex="0" aria-label="Interactive physics simulation"></canvas></div><div class="p4fm-viewbar"><span class="p4fm-hint">Drag to rotate · Pinch to zoom</span><div class="p4fm-zoom" role="group" aria-label="Zoom controls"></div></div><div class="p4fm-legend"></div><div class="p4fm-controls" role="group" aria-label="Experiment controls"></div><div class="p4fm-result" aria-live="polite"></div>';
     const canvas=container.querySelector('canvas'),g=canvas.getContext('2d'),controls=container.querySelector('.p4fm-controls'),legend=container.querySelector('.p4fm-legend'),result=container.querySelector('.p4fm-result');
     if(!g){container.textContent='The interactive diagram is unavailable on this device.';return null}
     const labels=[];
-    const legendItems=kind==='solenoid'?[[C.current,'Conventional current'],[C.field,'Magnetic field'],['#dc2626','North pole'],['#2563eb','South pole']]:kind==='particle'?[[C.field,'Magnetic field'],[C.current,'Motion'],[C.force,'Force'],[C.attract,'Conventional current (optional)']]:
+    const legendItems=supplemental?[]:kind==='solenoid'?[[C.current,'Conventional current'],[C.field,'Field inside'],['#0891b2','Field outside']]:kind==='particle'?[[C.field,'Magnetic field'],[C.current,'Motion'],[C.force,'Force'],[C.attract,'Conventional current (optional)']]:
       kind==='parallel'?[[C.current,'Current'],[C.field,'Field due to AB'],[C.field2,'Field due to CD'],[C.net,'Resultant field']]:
       kind==='loopWire'?[[C.current,'Current'],[C.attract,'Attraction'],[C.repel,'Repulsion'],[C.net,'Resultant force']]:
       kind==='angle'?[[C.current,'Current'],[C.field,'Magnetic field'],[C.force,'Force']]:kind==='compare'?[[C.current,'Current'],[C.field,'Solenoid field'],[C.field2,'Straight wire field']]:[[C.current,'Current'],[C.field,'Magnetic field']];
-    if(['magnet','earth','compass'].includes(kind))legendItems.shift();
+    if(kind==='magnet')legendItems.splice(0,legendItems.length,[C.field,'Field inside'],['#0891b2','Field outside']);else if(['earth','compass'].includes(kind))legendItems.shift();
     legendItems.forEach(([color,name])=>{let span=document.createElement('span'),dot=document.createElement('i');dot.style.background=color;span.append(dot,document.createTextNode(name));legend.append(span)});
     const solution=container.closest('.p4fm-explanation')||container;
     const primary=solution.querySelector('.p4fm-primary')||controls;
-    const zoomTools=container.querySelector('.p4fm-zoom');
+    const zoomTools=primary;
     function button(title,fn,toggle=false,group=controls,css='',accessible=title){
       const b=document.createElement('button');b.type='button';b.textContent=title;
       if(css)b.className=css;
@@ -65,15 +67,16 @@
     function range(title,lo,hi,val,change){const label=document.createElement('label'),s=document.createElement('input');label.textContent=title;s.type='range';s.min=lo;s.max=hi;s.value=val;s.setAttribute('aria-label',title);s.addEventListener('input',()=>{change(Number(s.value));update();request()});label.append(s);controls.append(label);return s;}
     const play=button('▶ Play',()=>{state.run=!state.run;prev=0},false,primary,'p4fm-play','Play simulation');
     const ranges=[];
-    button('↻ Reset',()=>{Object.assign(state,initial);prev=0;for(const [el,key] of ranges)el.value=state[key]},false,primary,'p4fm-reset','Reset simulation');
+    const reset=button('↻ Reset',()=>{Object.assign(state,initial);prev=0;for(const [el,key] of ranges)el.value=state[key]},false,primary,'p4fm-reset','Reset simulation');
+    reset.innerHTML='<span aria-hidden="true">↻</span><span class="p4fm-control-label"> Reset</span>';
     const view=button('3D',()=>{
       state.spatial=!state.spatial;
       state.yaw=state.spatial ? .53 : 0;state.pitch=state.spatial ? .30 : 0;
     },true,primary,'p4fm-3d','Toggle 3D view');
     const expand=button('⛶',()=>toggleFullscreen(),false,primary,'p4fm-full','Full screen simulation');
     // Keep zoom accessible to mouse, keyboard and IFP users without crowding the main toolbar.
-    button('−',()=>state.zoom=clamp(state.zoom/1.2,.55,2.4),false,zoomTools,'','Zoom out');
-    button('+',()=>state.zoom=clamp(state.zoom*1.2,.55,2.4),false,zoomTools,'','Zoom in');
+    button('−',()=>state.zoom=clamp(state.zoom/1.2,.55,2.4),false,zoomTools,'p4fm-zoom-top','Zoom out');
+    button('+',()=>state.zoom=clamp(state.zoom*1.2,.55,2.4),false,zoomTools,'p4fm-zoom-top','Zoom in');
     function isFull(){return document.fullscreenElement===solution||solution.classList.contains('p4fm-expanded')}
     function syncFullscreen(){
       const full=isFull();
@@ -100,49 +103,67 @@
     function onEscape(e){if(e.key==='Escape'&&solution.classList.contains('p4fm-expanded'))exitFullscreen()}
     document.addEventListener('fullscreenchange',syncFullscreen);
     document.addEventListener('keydown',onEscape);
-    const reverseBtn=button(kind==='particle'||kind==='angle'?'Reverse magnetic field':kind==='parallel'?'Reverse current in CD':kind==='loopWire'?'Reverse current in XY':kind==='magnet'||kind==='compass'||kind==='earth'?'Reverse field direction':'Reverse current',()=>{state.reverse=!state.reverse;state.time=0},true);
-    const fieldBtn=button('Hide field lines',()=>state.fields=!state.fields,true);
+    const reverseBtn=supplemental?null:button(kind==='particle'||kind==='angle'?'Reverse magnetic field':kind==='parallel'?'Reverse current in CD':kind==='loopWire'?'Reverse current in XY':kind==='magnet'||kind==='compass'||kind==='earth'?'Reverse field direction':'Reverse current',()=>{state.reverse=!state.reverse;state.time=0},true);
+    const fieldBtn=supplemental?null:button('Hide field lines',()=>state.fields=!state.fields,true);
     if(kind==='loopWire')fieldBtn.hidden=true;
     if(kind==='earth')reverseBtn.hidden=true;
-    let currentBtn,coreBtn,turnBtn,powerBtn,strengthBtn,radiusBtn,insideBtn,probeBtn;
-    if(kind==='particle')currentBtn=button('Show conventional current',()=>state.current=!state.current,true);
+    let currentBtn,coreBtn,turnBtn,powerBtn,strengthBtn,radiusBtn,insideBtn,probeBtn,modeBtn,motionBtn,speedBtn,trailBtn,pointBtn,angleBtn;
+    if(kind==='particle'){
+      currentBtn=button('Show conventional current',()=>state.current=!state.current,true);
+      motionBtn=button('Motion: Across field',()=>{state.parallelMotion=!state.parallelMotion;state.time=0},true);
+      speedBtn=button('Speed: Medium',()=>{state.particleSpeed=(state.particleSpeed+1)%3;state.time=0});
+      trailBtn=button('Hide path',()=>state.trail=!state.trail,true);
+    }
     if(kind==='solenoid'){
       powerBtn=button('Switch off',()=>{state.energized=!state.energized;state.time=0},true);
       coreBtn=button('Core: Air',()=>state.core=!state.core,true);
+      strengthBtn=button('Current: Medium',()=>state.currentLevel=(state.currentLevel+1)%3);
+      turnBtn=button('Turns: Medium',()=>state.turnLevel=(state.turnLevel+1)%3);
       insideBtn=button('See inside',()=>state.inside=!state.inside,true);
-      if(config.strength){
-        strengthBtn=button('Current: Strong',()=>state.currentHigh=!state.currentHigh,true);
-        turnBtn=button('Turns: More',()=>state.many=!state.many,true);
-        radiusBtn=button('Coil: Narrow',()=>state.wide=!state.wide,true);
-      }
+      if(config.strength)radiusBtn=button('Coil: Narrow',()=>state.wide=!state.wide,true);
+    }
+    if(kind==='solenoid'||kind==='magnet'){
+      fieldBtn.hidden=true;
+      modeBtn=button('Field: All',()=>state.fieldMode=(state.fieldMode+1)%4);
+      if(kind==='magnet')insideBtn=button('See inside',()=>state.inside=!state.inside,true);
     }
     if(kind==='wire'&&config.probe)probeBtn=button('Point: Below wire',()=>state.probeAbove=!state.probeAbove,true);
-    if(kind==='parallel')ranges.push([range('Move point P between wires',-35,35,0,v=>state.near=v),'near']);
-    if(kind==='angle')ranges.push([range('Change direction of conductor',0,90,90,v=>state.angle=v),'angle']);
+    if(kind==='parallel')pointBtn=button('Point: Centre',()=>state.near=state.near===0?35:state.near===35?-35:0);
+    if(kind==='angle')angleBtn=button('Direction: Across field',()=>state.angle=state.angle===90?0:state.angle===0?45:90);
+    const extra=supplemental?root.P4FCBSEConcepts?.create(config,state,button,controls,legend,result):null;
+    if(supplemental&&!extra){container.textContent='Concept simulation unavailable. The written solution remains available.';if(primary!==controls)primary.replaceChildren();document.removeEventListener('fullscreenchange',syncFullscreen);document.removeEventListener('keydown',onEscape);return null;}
     function direction(){return state.reverse?-1:1}
     // The illustrated field strengths are relative and not calibrated measurements.
     function parallelResult(){let a=65/(65-state.near),b=65/(65+state.near),z=-a+b*direction();return {a,b,z}}
     function setControlText(button,text){button.textContent=text;button.title=text;button.setAttribute('aria-label',text)}
     function update(){
-      play.textContent=state.run?'Ⅱ Pause':'▶ Play';
+      play.innerHTML=state.run?'<span aria-hidden="true">Ⅱ</span><span class="p4fm-control-label"> Pause</span>':'<span aria-hidden="true">▶</span><span class="p4fm-control-label"> Play</span>';
       play.title=state.run?'Pause simulation':'Play simulation';
       play.setAttribute('aria-label',play.title);
       view.setAttribute('aria-pressed',String(state.spatial));
-      reverseBtn.setAttribute('aria-pressed',String(state.reverse!==initial.reverse));
-      setControlText(fieldBtn,state.fields?'Hide field lines':'Show field lines');fieldBtn.setAttribute('aria-pressed',String(state.fields));
+      if(reverseBtn)reverseBtn.setAttribute('aria-pressed',String(state.reverse!==initial.reverse));
+      if(fieldBtn){setControlText(fieldBtn,state.fields?'Hide field lines':'Show field lines');fieldBtn.setAttribute('aria-pressed',String(state.fields))}
       if(currentBtn){setControlText(currentBtn,state.current?'Hide conventional current':'Show conventional current');currentBtn.setAttribute('aria-pressed',String(state.current))}
       if(coreBtn){setControlText(coreBtn,state.core?'Core: Soft iron':'Core: Air');coreBtn.setAttribute('aria-pressed',String(state.core))}
-      if(turnBtn){setControlText(turnBtn,state.many?'Turns: More':'Turns: Fewer');turnBtn.setAttribute('aria-pressed',String(state.many))}
+      if(turnBtn)setControlText(turnBtn,'Turns: '+['Fewer','Medium','More'][state.turnLevel]);
       if(powerBtn){setControlText(powerBtn,state.energized?'Switch off':'Switch on');powerBtn.setAttribute('aria-pressed',String(state.energized))}
-      if(strengthBtn){setControlText(strengthBtn,state.currentHigh?'Current: Strong':'Current: Weak');strengthBtn.setAttribute('aria-pressed',String(state.currentHigh))}
+      if(strengthBtn)setControlText(strengthBtn,'Current: '+['Weak','Medium','Strong'][state.currentLevel]);
       if(radiusBtn){setControlText(radiusBtn,state.wide?'Coil: Wide':'Coil: Narrow');radiusBtn.setAttribute('aria-pressed',String(state.wide))}
-      if(insideBtn){setControlText(insideBtn,state.inside?'Restore windings':'See inside');insideBtn.setAttribute('aria-pressed',String(state.inside))}
+      if(insideBtn){setControlText(insideBtn,state.inside?'Solid view':'See inside');insideBtn.setAttribute('aria-pressed',String(state.inside))}
+      if(modeBtn)setControlText(modeBtn,'Field: '+['All','Inside','Outside','Hidden'][state.fieldMode]);
+      if(motionBtn)setControlText(motionBtn,'Motion: '+(state.parallelMotion?'Along field':'Across field'));
+      if(speedBtn)setControlText(speedBtn,'Speed: '+['Slow','Medium','Fast'][state.particleSpeed]);
+      if(trailBtn)setControlText(trailBtn,state.trail?'Hide path':'Show path');
+      if(pointBtn)setControlText(pointBtn,'Point: '+(state.near===0?'Centre':state.near>0?'Near AB':'Near CD'));
+      if(angleBtn)setControlText(angleBtn,'Direction: '+(state.angle===90?'Across field':state.angle===0?'Along field':'Slanted'));
+      if(supplemental){extra.update();return}
       if(probeBtn){setControlText(probeBtn,state.probeAbove?'Point: Above wire':'Point: Below wire');probeBtn.setAttribute('aria-pressed',String(state.probeAbove))}
       let message='';
       if(kind==='parallel'){let {z}=parallelResult();message=Math.abs(z)<.001?'Equal and opposite fields cancel at P. The resultant magnetic field is zero.':state.reverse?'Both fields point into the paper and add together.':(z<0?'Into the paper: AB is nearer and its field is stronger.':'Out of the paper: CD is nearer and its field is stronger.')}
       else if(kind==='particle'){
         const p=PARTICLES[config.variant]||PARTICLES.positron;
-        if(config.variant==='neutron')message='Neutron: no deflection. Proton: '+forceText(particleForce(p.items[1].v,mul(p.field,direction()),1)).toLowerCase()+'.';
+        if(state.parallelMotion)message='Motion along the field: there is no magnetic force or deflection.';
+        else if(config.variant==='neutron')message='Neutron: no deflection. Proton: '+forceText(particleForce(p.items[1].v,mul(p.field,direction()),1)).toLowerCase()+'.';
         else if(config.variant==='pair')message='Both particles initially experience a force '+(state.reverse?'out of':'into')+' the paper.';
         else if(config.variant==='electronCompass')message=(state.reverse?'Upward':'Downward')+' magnetic field: the electron initially deflects '+(state.reverse?'north':'south')+'.';
         else message=forceText(particleForce(p.items[0].v,mul(p.field,direction()),p.items[0].q))+'.';
@@ -151,11 +172,11 @@
       else if(kind==='wire')message='Magnetic field lines form circles around the wire. Reversing current reverses their direction.';
       else if(kind==='solenoid'){
         const poles=solenoidPoles(state),strength=solenoidStrength(state);
-        const strengthLabel=['Off','Weak','Mild','Moderate','Strong','Very strong'][strength];
-        if(!state.energized)message='The circuit is open. No current flows, so the solenoid produces no magnetic field.';
-        else if(config.strength)message='More turns, stronger current and a soft iron core strengthen the field. Reversing current exchanges poles, while changing the width alone has little effect in the ideal long-solenoid model.';
+        const strengthLabel=['Off','Very weak','Weak','Moderate','Strong','Very strong','Stronger','Strongest'][strength];
+        if(!state.energized)message='Current is off. The solenoid produces no magnetic field.';
+        else if(config.strength)message=poles.left+' pole on the left; '+poles.right.toLowerCase()+' on the right. More turns, stronger current or soft iron increase field strength. Width alone has little effect for an ideal long coil.';
         else message=poles.left+' pole on the left; '+poles.right.toLowerCase()+' pole on the right. Inside, the field points from south to north. '+(state.core?'The soft iron core makes it an electromagnet.':'Insert the soft iron core to make a stronger electromagnet.');
-        result.innerHTML='<div class="p4fm-strength-head"><span>Relative field strength</span><strong>'+strengthLabel+'</strong></div><div class="p4fm-strength-meter" aria-label="Relative field strength: '+strengthLabel+'">'+Array.from({length:5},(_,i)=>'<span class="'+(i<strength?'active':'')+'"></span>').join('')+'</div><div class="p4fm-solenoid-message">'+message+'</div>';
+        result.innerHTML='<div class="p4fm-strength-head"><span>Relative field strength</span><strong>'+strengthLabel+'</strong></div><div class="p4fm-strength-meter" aria-label="Relative field strength: '+strengthLabel+'">'+Array.from({length:7},(_,i)=>'<span class="'+(i<strength?'active':'')+'"></span>').join('')+'</div><div class="p4fm-solenoid-message">'+message+'</div>';
         return;
       }
       else if(kind==='loop')message='The magnetic field passes through the centre of the loop. Reversing current reverses the field.';
@@ -200,7 +221,7 @@
       if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
       g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,h);
       if(state.run&&prev)state.time+=Math.min(50,ms-prev)*.001;prev=ms;labels.length=0;
-      const fitW=kind==='solenoid'?430:kind==='compare'?400:kind==='parallel'?405:385,fitH=kind==='solenoid'?365:kind==='compare'?345:kind==='parallel'?350:kind==='loopWire'?325:300;
+      const fitW=supplemental?390:kind==='solenoid'?360:kind==='compare'?400:kind==='parallel'?405:385,fitH=supplemental?265:kind==='solenoid'?270:kind==='compare'?345:kind==='parallel'?350:kind==='loopWire'?325:300;
       const s=Math.min(w/fitW,h/fitH)*state.zoom,sy=Math.sin(state.yaw),cy=Math.cos(state.yaw),sp=Math.sin(state.pitch),cp=Math.cos(state.pitch);
       const q=v=>{const [x,y,z]=v,X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cp-Z*sp,D=y*sp+Z*cp;let k=600/(600-D);return [w/2+s*X*k,h/2-s*Y*k,D,k]};
       const line=(a,b,col,l=1)=>{let u=q(a),v=q(b);g.strokeStyle=col;g.lineWidth=l;g.lineCap='round';g.beginPath();g.moveTo(u[0],u[1]);g.lineTo(v[0],v[1]);g.stroke()};
@@ -250,20 +271,23 @@
           out.push(V(...a.map((v,k)=>u*u*u*v+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k])));
         }return out;
       }
-      function fluxLoop(origin,half,r,inner,outer,angle,fieldDir,col,width){
+      function fluxLoop(origin,half,r,inner,outer,angle,fieldDir,col,width,mode='all'){
         const p=(x,rad)=>add(origin,V(x,rad*Math.cos(angle),rad*Math.sin(angle)));
-        const a=p(-half*.86,inner),b=p(half*.86,inner);
-        const far=half+(outer-r)*.72+13;
+        const a=p(-half,inner),b=p(half,inner),far=half+(outer-r)*.85+16;
         const c=p(half*.78,outer),d=p(-half*.78,outer);
-        const points=[a,b,...bezier(b,p(far,inner),p(far,outer),c).slice(1),
-          ...bezier(c,p(half*.3,outer+6),p(-half*.3,outer+6),d).slice(1),
-          ...bezier(d,p(-far,outer),p(-far,inner),a).slice(1)];
-        path(points,col,width);
-        // Arrows point along the field (not the current). Outside they point N to S.
-        const v=p(half*.05,inner),u=p(-half*.31,inner);
-        arrow(fieldDir>0?u:v,fieldDir>0?v:u,col,width+0.45);
-        const s0=p(half*.13,outer+4.2),s1=p(-half*.20,outer+4.2);
-        arrow(fieldDir>0?s0:s1,fieldDir>0?s1:s0,col,width+0.45);
+        if(mode!=='inside'){
+          const points=[b,...bezier(b,p(far,inner),p(far,outer),c).slice(1),
+            ...bezier(c,p(half*.3,outer+6),p(-half*.3,outer+6),d).slice(1),
+            ...bezier(d,p(-far,outer),p(-far,inner),a).slice(1)];
+          path(points,col,width);
+          const u=p(half*.18,outer+4.4),v=p(-half*.18,outer+4.4);
+          arrow(fieldDir>0?u:v,fieldDir>0?v:u,col,width+.4);
+        }
+        if(mode!=='outside'){
+          line(a,b,col,width);
+          const u=p(-half*.22,inner),v=p(half*.22,inner);
+          arrow(fieldDir>0?u:v,fieldDir>0?v:u,col,width+.4);
+        }
       }
       function polygon(vs,fill,stroke){
         if(!vs.length)return;g.beginPath();vs.forEach((v,i)=>{const p=q(v);i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])});g.closePath();
@@ -297,22 +321,20 @@
         line(a,b,'#824418'+alpha,width);line(a,b,'#d78b47'+alpha,width*.73);line(a,b,'#f4c48b'+alpha,width*.27);
       }
       function coilModel(origin,len,r,turns,fieldDir,opts={}){
-        const strength=opts.strength??3,showField=state.fields&&strength>0,cutaway=!!opts.cutaway;
+        const strength=opts.strength??3,showField=state.fields&&strength>0,cutaway=!!opts.cutaway,fieldMode=opts.compact?0:state.fieldMode;
         const half=len/2,at=(x,y,z=0)=>add(origin,V(x,y,z));
         const p=t=>at(-half+len*t,r*Math.cos(t*TAU*turns),r*Math.sin(t*TAU*turns));
         const density=opts.compact?2:Math.min(4,Math.max(2,strength));
         const fieldLineWidth=opts.compact?1.2:1.4+strength*.12;
-        if(showField){
+        if(showField&&(fieldMode===0||fieldMode===2)){
           for(const angle of [0,Math.PI]){
             for(let i=0;i<density;i++){
-              const t=i/Math.max(1,density-1),inner=r*(.18+.55*t),outer=r+(opts.compact?27:64)*(1-.55*t);
-              fluxLoop(origin,half,r,inner,outer,angle,fieldDir,C.field+'bb',fieldLineWidth);
+              const t=i/Math.max(1,density-1),inner=r*(.18+.55*t),outer=r+(opts.compact?27:65)*(1-.60*t);
+              fluxLoop(origin,half,r,inner,outer,angle,fieldDir,opts.compact?C.field+'aa':'#0891b2b9',fieldLineWidth,'outside');
             }
           }
-          if(state.spatial){
-            for(const angle of [Math.PI/2,Math.PI*1.5]){
-              fluxLoop(origin,half,r,r*.46,r+(opts.compact?24:39),angle,fieldDir,C.field+'70',1.15);
-            }
+          if(state.spatial&&!opts.compact)for(const angle of [Math.PI/2,Math.PI*1.5]){
+              fluxLoop(origin,half,r,r*.45,r+40,angle,fieldDir,'#0891b245',1,'outside');
           }
         }
         // Render rear winding, transparent former and optional soft-iron rod, then near winding.
@@ -339,10 +361,10 @@
             if(!opts.compact)bead(p(t),'#f9db83',2.3);
           }
         }
-        if(showField){
-          const radial=opts.compact?[0]:[-r*.46,0,r*.46];
+        if(showField&&(fieldMode===0||fieldMode===1)){
+          const radial=opts.compact?[0]:strength>=4?[-r*.65,-r*.32,0,r*.32,r*.65]:strength>=2?[-r*.47,0,r*.47]:[0];
           for(const y of radial){
-            const first=at(-half*.65*fieldDir,y,0),last=at(half*.65*fieldDir,y,0);
+            const first=at(-half*.97*fieldDir,y,0),last=at(half*.97*fieldDir,y,0);
             // Draw the central field overlay clearly rather than letting the copper hide it.
             line(first,last,'#fff9',4.6);arrow(first,last,C.field,1.7+Math.min(strength,4)*.32);
           }
@@ -353,44 +375,47 @@
         }
         return {start:p(0),end:p(1)};
       }
-      function solenoidCircuit(){
-        const origin=V(0,20,0),len=206,r=state.wide?35:28,turns=state.many?14:8;
-        const strength=solenoidStrength(state),half=len/2,cap=35,baseY=-104;
-        // Wire leads are connected to a battery. The right-hand lead includes a visible switch.
-        const start=add(origin,V(-half,r)),end=add(origin,V(half,r));
-        const left=[start,V(-156,origin[1]+r),V(-156,baseY),V(-cap-11,baseY)];
-        const right=[end,V(156,origin[1]+r),V(156,baseY),V(94,baseY)];
-        for(const pts of [left,right]){path(pts,'#485366',4.4);path(pts,'#9aa8b7',2.2)}
-        line(V(cap+11,baseY),V(68,baseY),'#485366',4.4);bead(V(68,baseY),'#ad8b42',3.7);bead(V(94,baseY),'#ad8b42',3.7);
-        line(V(68,baseY),state.energized?V(94,baseY):V(94,baseY+17),'#a16207',4);
-        cylinder(V(0,baseY),70,12,'battery',dir>0?'#d63340':'#1e293b',dir>0?'#1e293b':'#d63340');
-        cylinder(V(-cap-5,baseY),10,6,'iron',dir>0?'#dc2626':'#334155',dir>0?'#dc2626':'#334155');
-        cylinder(V(cap+5,baseY),10,6,'iron',dir>0?'#334155':'#dc2626',dir>0?'#334155':'#dc2626');
-        label(dir>0?'+':'−',V(-cap-8,baseY+19),dir>0?'#dc2626':'#334155');label(dir>0?'−':'+',V(cap+8,baseY+19),dir>0?'#334155':'#dc2626');
-        label('Battery',V(0,baseY-21));label('Switch',V(81,baseY-21));
-        coilModel(origin,len,r,turns,dir,{strength,core:state.core,cutaway:state.inside});
-        if(strength){
-          const ca=V(-156,baseY+20),cb=V(-156,baseY+53),da=V(156,baseY+53),db=V(156,baseY+20);
-          arrow(dir>0?ca:cb,dir>0?cb:ca,C.current,2.7);arrow(dir>0?da:db,dir>0?db:da,C.current,2.7);
-        }
+      function solenoidOnly(){
+        const r=state.wide?40:30,turns=[7,12,18][state.turnLevel];
+        coilModel(V(),220,r,turns,dir,{strength:solenoidStrength(state),core:state.core,cutaway:state.inside||state.fieldMode===1});
+        if(state.core)label('Soft iron core',V(0,-r-21),C.white);
+        else label('Air core',V(0,-r-21),C.white);
       }
-      function bar(origin=V(),len=138,fieldDir=dir){
-        if(state.fields)for(const az of [0,Math.PI/2,Math.PI,Math.PI*1.5])for(const r of [50,85])fieldLoop(origin,len*1.25,r,az,C.field,fieldDir);
-        let ends=[add(origin,V(-len/2)),origin,add(origin,V(len/2))];
-        line(ends[0],ends[1],fieldDir>0?'#4766b8':'#d34450',24);line(ends[1],ends[2],fieldDir>0?'#d34450':'#4766b8',24);
-        line(add(ends[0],V(0,6,3)),add(ends[2],V(0,6,3)),'#ffffff55',3);
-        label(fieldDir>0?'S':'N',add(origin,V(-len*.35,20)),C.white);label(fieldDir>0?'N':'S',add(origin,V(len*.35,20)),C.white);
-        if(state.fields)arrow(add(origin,V(-len*.28*fieldDir,0,16)),add(origin,V(len*.28*fieldDir,0,16)),C.field,2.5);
+      function bar(origin=V(),len=175,fieldDir=dir){
+        const half=len/2,r=25,mode=state.fieldMode;
+        if(state.fields&&(mode===0||mode===2)){
+          for(const az of [0,Math.PI])for(let i=0;i<3;i++)fluxLoop(origin,half,r,5+i*7,56+i*24,az,fieldDir,'#0891b2bd',1.8,'outside');
+          if(state.spatial)for(const az of [Math.PI/2,Math.PI*1.5])fluxLoop(origin,half,r,12,74,az,fieldDir,'#0891b24d',1.2,'outside');
+        }
+        const translucent=state.inside||mode===1,faces=[];
+        for(const side of [-1,1]){
+          const a=side<0?-half:0,b=side<0?0:half,north=side*fieldDir>0;
+          const color=north?['#be2535','#e34c58','#f87e83']:['#214ba7','#427ddd','#78a7f3'];
+          const at=(x,y,z)=>add(origin,V(x,y,z)),v=[at(a,-r,-17),at(b,-r,-17),at(b,r,-17),at(a,r,-17),at(a,-r,17),at(b,-r,17),at(b,r,17),at(a,r,17)];
+          for(const [ix,col] of [[[0,1,2,3],color[0]],[[4,5,6,7],color[1]],[[0,1,5,4],color[0]],[[3,2,6,7],color[2]],[[0,3,7,4],color[0]],[[1,2,6,5],color[0]]]){
+            const vs=ix.map(i=>v[i]);faces.push({vs,color:col+(translucent?'55':''),depth:vs.reduce((d,v)=>d+q(v)[2],0)/4});
+          }
+        }
+        faces.sort((a,b)=>a.depth-b.depth).forEach(f=>polygon(f.vs,f.color,'#34415530'));
+        if(state.fields&&(mode===0||mode===1)){
+          for(const y of [-14,0,14]){
+            const a=add(origin,V(-half*fieldDir,y,0)),b=add(origin,V(half*fieldDir,y,0));
+            line(a,b,'#ffffffcc',4);arrow(a,b,C.field,2.2);
+          }
+        }
+        label(fieldDir>0?'SOUTH':'NORTH',add(origin,V(-half*.62,r+17)),fieldDir>0?'#214ba7':'#b91c1c');
+        label(fieldDir>0?'NORTH':'SOUTH',add(origin,V(half*.62,r+17)),fieldDir>0?'#b91c1c':'#214ba7');
       }
       function uniform(B){
         if(!state.fields)return;const u=unit(B);
-        if(Math.abs(u[2])>.5){for(let x=-120;x<=120;x+=40)for(let y=-80;y<=80;y+=40)arrow(V(x,y,-35*u[2]),V(x,y,35*u[2]),C.field,1.5)}
+        if(Math.abs(u[2])>.5){for(let x=-112;x<=112;x+=56)for(let y=-72;y<=72;y+=48)arrow(V(x,y,-35*u[2]),V(x,y,35*u[2]),C.field,1.5)}
         else{for(let i=-80;i<=80;i+=40){let off=V(-u[1]*i,u[0]*i,0);arrow(add(off,mul(u,-145)),add(off,mul(u,145)),C.field,1.7)}}
       }
-      if(kind==='wire'){
+      if(supplemental){extra.draw({g,line,path,polygon,label,arrow,bead,cylinder});}
+      else if(kind==='wire'){
         straight();
         if(config.compass){let z=state.probeAbove?66:-66;const at=V(0,0,z),f=mul(cross(V(dir),V(0,0,z)),.95);bead(at,C.white,5);arrow(at,add(at,f),C.net,4);label(state.probeAbove?'Above wire':'Below wire',add(at,V(0,18,0)));label('East',V(159,0,0));label('West',V(-159,0,0));label('North',V(0,98,0));label('South',V(0,-98,0))}
-      }else if(kind==='solenoid')solenoidCircuit();
+      }else if(kind==='solenoid')solenoidOnly();
       else if(kind==='magnet')bar();
       else if(kind==='compare'){coilModel(V(0,78,0),148,19,9,dir,{strength:3,compact:true});straight(-78,0,130,dir,C.field2,[18,30,43]);label('Solenoid — nearly straight inside',V(0,144));label('Straight wire — circular field',V(0,-139))}
       else if(kind==='loop'){
@@ -418,16 +443,26 @@
         arrow(V(wx,-14),V(wx-dir*22,-14),dir>0?C.repel:C.attract,3);
         arrow(V(wx,-44),V(wx+dir*31,-44),C.net,4);
       }else if(kind==='particle'){
-        plane();let data=PARTICLES[config.variant]||PARTICLES.positron,B=mul(data.field,dir);uniform(B);
+        plane();let data=PARTICLES[config.variant]||PARTICLES.positron,B=mul(data.field,dir);uniform(B);label(config.variant==='electronCompass'?'Field region':'Magnetic field region',V(config.variant==='electronCompass'?-92:0,117),C.field);
         for(const obj of data.items){
-          const f=particleForce(obj.v,B,obj.q),R=78,t=state.time%4.3/4.3*1.35;
-          const at=k=>obj.q?add(obj.p,add(mul(obj.v,R*Math.sin(k)),mul(f,R*(1-Math.cos(k))))):add(obj.p,mul(obj.v,R*k));
-          const velocity=obj.q?add(mul(obj.v,Math.cos(t)),mul(f,Math.sin(t))):obj.v;
-          const p=at(t);path(Array.from({length:40},(_,i)=>at(i/39*t)),obj.color,2.5);bead(p,obj.color,9);
-          arrow(p,add(p,mul(velocity,42)),C.current,3);
-          if(obj.q)arrow(p,add(p,mul(particleForce(velocity,B,obj.q),50)),C.force,3.7);
-          if(state.current&&obj.q)arrow(add(p,V(13,0,0)),add(add(p,V(13,0,0)),mul(velocity,42*obj.q)),C.attract,2.5);
-          label(obj.name,add(p,V(0,19,0)),obj.color);
+          const velocity0=state.parallelMotion?unit(B):obj.v;
+          const f0=particleForce(velocity0,B,obj.q),curves=norm(f0)>.01;
+          const R=[54,78,104][state.particleSpeed],phase=state.time%4.8/4.8*1.55;
+          const origin=obj.p,entry=add(origin,mul(velocity0,-42));
+          const at=k=>curves?add(origin,add(mul(velocity0,R*Math.sin(k)),mul(f0,R*(1-Math.cos(k))))):add(origin,mul(velocity0,R*k*.78));
+          const velocity=curves?add(mul(velocity0,Math.cos(phase)),mul(f0,Math.sin(phase))):velocity0;
+          const p=at(phase);
+          path([entry,origin],obj.color+'90',1.5);bead(origin,obj.color,3);if(data.items.length===1)label('Entry',add(entry,V(0,-12)),obj.color);
+          // Show the predicted trajectory even when paused. The moving particle and tangent/force arrows follow it.
+          if(state.trail){
+            g.setLineDash([4,4]);path(Array.from({length:56},(_,i)=>at(i/55*1.55)),obj.color+'a0',2);g.setLineDash([]);
+            path(Array.from({length:40},(_,i)=>at(i/39*phase)),obj.color,3);
+          }
+          bead(p,obj.color,10);arrow(p,add(p,mul(velocity,43)),C.current,3.4);
+          const f=particleForce(velocity,B,obj.q);
+          if(norm(f)>.01)arrow(p,add(p,mul(f,54)),C.force,4);
+          if(state.current&&obj.q)arrow(add(p,V(12,0,0)),add(add(p,V(12,0,0)),mul(velocity,42*obj.q)),C.attract,2.5);
+          label(obj.name,add(p,V(0,21,0)),obj.color);
         }
         if(config.variant==='electronCompass'){label('East',V(145,-110));label('North',V(0,112));label('South',V(0,-112))}
       }else if(kind==='angle'){
@@ -462,11 +497,11 @@
       .p4fm-number{display:grid;place-items:center;flex:0 0 29px;width:29px;height:29px;border-radius:50%;background:var(--p4fm-accent,#6d28d9);color:#fff;font:700 13px/1 system-ui}
       .p4fm-title{color:var(--text,#253044);font-weight:650;font-size:13px}
       .p4fm-primary{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-left:auto;min-width:0}
-      .p4fm-toolbar button{display:grid;place-items:center;white-space:nowrap;border:0;border-radius:6px;min-height:31px;padding:5px 8px;color:#fff;background:linear-gradient(145deg,#8152d8,#6234b5);box-shadow:0 2px 0 #47248c;font:650 12px/1.15 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+      .p4fm-toolbar button{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:0;border-radius:6px;min-height:31px;padding:5px 8px;color:#fff;background:linear-gradient(145deg,#8152d8,#6234b5);box-shadow:0 2px 0 #47248c;font:650 12px/1.15 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
       .p4fm-toolbar button[aria-pressed=true]{background:#47248c;box-shadow:inset 0 0 0 2px #c4b5fd}
       .p4fm-toolbar .p4fm-close{flex:0 0 31px;width:31px;height:31px;margin-left:0;padding:0;font-size:23px}
       .p4fm-toolbar .p4fm-title+.p4fm-close{margin-left:auto}
-      .p4fm-toolbar .p4fm-full{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:32px;font-size:12px}.p4fm-full>span:first-child{font-size:17px}
+      .p4fm-toolbar .p4fm-zoom-top{min-width:25px;padding:4px 5px;font-size:15px}.p4fm-toolbar .p4fm-full{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:32px;font-size:12px}.p4fm-full>span:first-child{font-size:17px}
       .p4fm-solution-grid{display:grid;min-width:0;gap:12px;align-items:start}
       .p4fm-written{min-width:0;color:var(--text,#253044);padding:6px 2px}
       .p4fm-answer{font-weight:750;font-size:calc(16px*var(--qfs,1));color:var(--p4fm-accent,#6d28d9);margin-bottom:7px}
@@ -481,19 +516,19 @@
       .p4fm-stage canvas:active{cursor:grabbing}
       .p4fm-viewbar{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:3px 0 4px}
       .p4fm-hint{font-size:11px;line-height:1.35;color:var(--text-muted,#64748b)}
-      .p4fm-zoom{display:flex;gap:3px;align-items:center;flex:none}
+      .p4fm-zoom:empty{display:none}.p4fm-zoom{display:flex;gap:3px;align-items:center;flex:none}
       .p4fm-zoom button{display:grid;place-items:center;width:30px;height:29px;border:1px solid #b9a3e5;border-radius:6px;background:var(--card-bg,#fff);color:var(--text,#253044);font:650 18px/1 system-ui;cursor:pointer}
       .p4fm-legend{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px 12px;margin:6px 0 8px}
       .p4fm-legend span{display:inline-flex;align-items:center;gap:5px;font-size:11px;line-height:1.4}
       .p4fm-legend i{width:9px;height:9px;border-radius:50%;flex:none;display:block;box-shadow:0 0 0 1px #fff8}
       .p4fm-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:6px;align-items:stretch;margin:8px 0}
-      .p4fm-controls button{display:grid;place-items:center;min-height:34px;font:600 11.5px/1.35 system-ui,sans-serif;border:1px solid #b9a3e5;border-radius:7px;padding:6px 7px;background:var(--card-bg,#fff);color:var(--text,#253044);text-align:center;cursor:pointer;touch-action:manipulation}
-      .p4fm-controls button[aria-pressed=true]{background:#ede9fe;color:#5425aa;border-color:#8b5cf6}
+      .p4fm-controls button{display:grid;place-items:center;min-height:34px;font:600 11.5px/1.35 system-ui,sans-serif;border:0;border-radius:7px;padding:7px 8px;background:linear-gradient(145deg,#8152d8,#6234b5);color:#fff;box-shadow:0 2px 0 #47248c;text-align:center;cursor:pointer;touch-action:manipulation}
+      .p4fm-controls button[aria-pressed=true]{background:#47248c;color:#fff;box-shadow:inset 0 0 0 2px #c4b5fd}
       .p4fm-controls label{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px}
       .p4fm-controls input{flex:1;min-width:65px;accent-color:#7c3aed}
       .p4fm-strength-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:11.5px}
       .p4fm-strength-head strong{color:var(--p4fm-accent,#6d28d9)}
-      .p4fm-strength-meter{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:6px 0 8px}
+      .p4fm-strength-meter{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 8px}
       .p4fm-strength-meter span{height:7px;border-radius:4px;background:#ddd6ee}
       .p4fm-strength-meter span.active{background:#6941c6}
       .p4fm-solenoid-message{text-align:left;font-size:12px;line-height:1.45}
@@ -507,8 +542,8 @@
         #panel-pyq .p4fm-card{padding:7px 8px!important}
         .p4fm-toolbar{gap:4px;margin-bottom:7px}
         .p4fm-toolbar .p4fm-number{flex-basis:27px;width:27px;height:27px;font-size:12px}
-        .p4fm-toolbar .p4fm-title{display:none}
-        .p4fm-primary{gap:4px}
+        .p4fm-toolbar .p4fm-title{display:none}.p4fm-control-label{display:none}
+        .p4fm-primary{gap:3px}.p4fm-toolbar .p4fm-zoom-top{min-width:22px;padding:4px 4px}
         .p4fm-toolbar button{min-height:33px;padding:5px 7px}
         .p4fm-toolbar .p4fm-close{flex-basis:32px;height:33px;width:32px}
         .p4fm-toolbar .p4fm-full{width:32px;padding:0}.p4fm-full-label{display:none}
@@ -519,7 +554,7 @@
         .p4fm-controls button,.p4fm-zoom button{min-height:36px}
       }
       @media(max-width:320px){
-        .p4fm-primary{gap:3px}.p4fm-toolbar button{font-size:11px;padding:5px}
+        .p4fm-primary{gap:2px}.p4fm-toolbar button{font-size:11px;padding:4px}.p4fm-toolbar .p4fm-zoom-top{min-width:19px;padding:3px}
         .p4fm-toolbar .p4fm-number{flex-basis:25px;width:25px;height:25px}
         .p4fm-toolbar .p4fm-close,.p4fm-toolbar .p4fm-full{width:28px;flex-basis:28px}
       }
