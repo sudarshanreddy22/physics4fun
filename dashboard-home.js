@@ -309,6 +309,31 @@ function worksheetMatrix(tree) {
   }
   return list;
 }
+// Pre-board review belongs only to the authorised CBSE Class 10 curriculum.
+function preboardEligible(){
+ const board=menu.querySelector('select[data-control="p4fBoardSelect"]'),grade=menu.querySelector('select[data-control="p4fClassSelect"]');
+ return !!board&&!!grade&&String(board.value).toLowerCase()==='cbse'&&/^(?:cbse-g10|10)$/.test(String(grade.value).toLowerCase());
+}
+function resizePreboard(){
+ const frame=home.querySelector('iframe[data-preboard-review]');if(!frame||home.hidden)return;
+ const top=frame.getBoundingClientRect().top,bottom=bar.getBoundingClientRect().top;
+ frame.style.height=Math.max(240,Math.floor((bottom>top?Math.min(bottom,window.innerHeight):window.innerHeight)-top-6))+'px';
+}
+window.addEventListener('resize',resizePreboard);
+function preboardReview(){
+ const scope=window.p4fTools?.reviewScope?.();
+ if(!preboardEligible()||!scope){
+   const message=document.createElement('p');
+   message.textContent=!menu.querySelector('select[data-control="p4fClassSelect"]')||!scope?'Loading your curriculum…':'Select CBSE Class 10 in Assessments to open this review.';
+   message.setAttribute('role','status');home.append(message,button('Back to Assessments',6,()=>go('assessments')));return;
+ }
+ const frame=document.createElement('iframe');
+ frame.title='Pre-Board I Physics – interactive review';frame.dataset.preboardReview='1';frame.dataset.reviewScope=scope;
+ frame.src='/preboard-review.html?v=20261231.1';
+ frame.style.cssText='display:block;width:100%;height:calc(100dvh - 138px);min-height:240px;border:0;border-radius:10px;background:transparent';
+ frame.referrerPolicy='same-origin';
+ home.append(frame);requestAnimationFrame(resizePreboard);
+}
 function learn(assessing,parent=home,subtabs=false) {
   const controls=[...menu.querySelectorAll(':scope > select')];
   if(controls.length){
@@ -361,6 +386,7 @@ function learn(assessing,parent=home,subtabs=false) {
   if(!assessing)grid.append(button('Downloads','download',()=>{if(!window.P4FDownloads){location.href='/downloads';return;}parent.replaceChildren();openSubsection('Downloads',()=>render());window.P4FDownloads.render(parent);}));
   function emptyMocks(){parent.replaceChildren();const status=document.createElement('p');status.setAttribute('role','status');status.textContent='No mock tests available for this chapter yet.';parent.append(status);openSubsection('Mock Tests',()=>render());}
   if(assessing&&!grid.children.length)grid.append(button('Mock Tests',6,emptyMocks));
+   if(assessing&&preboardEligible())grid.append(button('Pre-Board I Review',8,()=>go('preboardReview')));
   if (!grid.children.length) {
     const status = document.createElement('p');
     status.setAttribute('role','status');
@@ -549,7 +575,7 @@ const header=document.querySelector('body>header'), headerTools=byId('p4fWorkspa
 const headerTitle=document.createElement('strong');headerTitle.id='p4fSectionTitle';
 const headerActions=document.createElement('div');headerActions.id='p4fSectionActions';
 if(header&&headerTools&&menuToggle){header.append(backButton,headerTitle,headerActions,headerTools,menuToggle);header.classList.add('p4f-right-shell');const drawer=byId('workspaceNav');const close=document.createElement('button');close.id='p4fDrawerClose';close.type='button';close.setAttribute('aria-label','Close menu');close.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>';close.onclick=()=>{if(document.documentElement.classList.contains('p4f-dashboard-open'))menuToggle.click()};drawer?.prepend(close);menuToggle.setAttribute('aria-label','Open right-side menu');}
-const titleMap={overview:admin||teacher?'Progress':'My Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':teacher?'Activity':'My Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Profile & settings',settings:'Profile & settings',practiceResults:'Results',studentReview:'Review & Improve'};
+const titleMap={overview:admin||teacher?'Progress':'My Progress',learn:'Learning Resources',assessments:'Assessments',aiStudio:'AI Studio',activity:admin?'Users':teacher?'Activity':'My Activity',space:admin?'Manage':teacher?'Classroom':'My Space',staffDoubts:'Doubts',doubts:'Doubts',studentAssignments:'Assign Students',userPanel:'User Management',resourcePanel:'Content Hub',bookmarksPanel:'Bookmarks',reportsPanel:'Question Reports',requestsPanel:'User Requests',notificationsPanel:'Notifications',news:'Notifications',adminProfile:'Profile',accountProfile:'Profile & settings',settings:'Profile & settings',practiceResults:'Results',studentReview:'Review & Improve',preboardReview:'Pre-Board I Review'};
 let subsection=null;let pendingHeaderActions=[];
 
 
@@ -607,7 +633,7 @@ backButton.onclick=()=>{
  if(!panel.hidden){go(['learn','assessments'].includes(route())?route():'learn');return;}
  if(route()==='aiStudio'&&studioMode!=='create'){document.getElementById('p4fStudioTab-create')?.click();return;}
  const current=route();const expanded=document.querySelector('#users details[open]');if(current==='userPanel'&&expanded){expanded.open=false;return;}let target=backTrail.pop();while(target===current)target=backTrail.pop();
- returning=true;go(({activity:'overview',staffDoubts:'space',studentAssignments:'space',userPanel:'space',adminProfile:'space',settings:'space',accountProfile:'space',resourcePanel:'space',reportsPanel:'space',bookmarksPanel:'space',requestsPanel:'space',practiceResults:'overview'}[current]||target||'overview'));if(route()===backRoute)returning=false;
+ returning=true;go(({activity:'overview',staffDoubts:'space',studentAssignments:'space',userPanel:'space',adminProfile:'space',settings:'space',accountProfile:'space',resourcePanel:'space',reportsPanel:'space',bookmarksPanel:'space',requestsPanel:'space',practiceResults:'overview',preboardReview:'assessments'}[current]||target||'overview'));if(route()===backRoute)returning=false;
 };
 function render() {
   const legacy=document.getElementById('notifications'),legacyPanel=document.getElementById('notificationsPanel');if(legacy&&legacyPanel&&legacy.parentElement!==legacyPanel)legacyPanel.append(legacy);
@@ -623,19 +649,24 @@ function render() {
   const viewing = !panel.hidden;
   for(const a of rightDrawer?.querySelectorAll('a[href^="#"]')||[]){const key=a.hash.slice(1);const active=key===id||(id==='news'&&key==='notificationsPanel')||(id==='accountProfile'&&['adminProfile','profileSummary','settings'].includes(key));a.classList.toggle('selected',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
   bar.hidden = dash.hidden;
-  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','space','news','activity','settings','accountProfile'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):['doubts','studentReview'].includes(id)))||(admin && ['adminProfile','studentAssignments'].includes(id)));
+  home.hidden = dash.hidden || viewing || !((['overview','learn','assessments','preboardReview','space','news','activity','settings','accountProfile'].includes(id)||((admin||teacher)?['aiStudio','staffDoubts'].includes(id):['doubts','studentReview'].includes(id)))||(admin && ['adminProfile','studentAssignments'].includes(id)));
   dash.classList.toggle('homeReplaced',!home.hidden);
   if(admin){const legacyOverview=byId('overviewPanel');if(legacyOverview){legacyOverview.hidden=true;legacyOverview.classList.add('p4f-route-hidden');}}
   home.classList.toggle('studioHome',!home.hidden&&id==='aiStudio'&&(admin||teacher));
   document.body.classList.toggle('hasRoleTabs',!bar.hidden);
   [...bar.children].forEach((tab,i)=>{
-    const active = id==='news'?false:admin&&!viewing&&!adminMainRoutes.includes(id)?tabs[i][2]===adminParent:id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':['staffDoubts','studentAssignments','userPanel','doubts'].includes(id)?'space':id==='studentReview'?'overview':id)===tabs[i][2];
+    const active = id==='preboardReview'?tabs[i][2]==='assessments':id==='news'?false:admin&&!viewing&&!adminMainRoutes.includes(id)?tabs[i][2]===adminParent:id==='news'&&!viewing ? tabs[i][2]==='space' : viewing ? i===(menu.querySelector('[data-section=btn-iit-practice].selected, [data-section=btn-mock].selected') ? 1 : 0) : (['practiceResults','activity'].includes(id)?'overview':['staffDoubts','studentAssignments','userPanel','doubts'].includes(id)?'space':id==='studentReview'?'overview':id)===tabs[i][2];
     if (active) tab.setAttribute('aria-current','page');
     else tab.removeAttribute('aria-current');
   });
-  if (home.hidden) {if(!viewing&&!dash.hidden){const destination=byId(id);if(destination&&dash.contains(destination)){for(const child of dash.children){if(child===destination||child.contains(destination)){child.hidden=false;child.classList.remove('p4f-route-hidden');}else if(child.matches('section,#overviewPanel')){child.hidden=true;child.classList.add('p4f-route-hidden');}}destination.hidden=false;destination.classList.remove('p4f-route-hidden');}}if(!dash.hidden)placeBack(viewing?panel:dash,id);else {backBar.remove();backButton.hidden=true;}return;}
+  if (home.hidden) {home.querySelector('iframe[data-preboard-review]')?.remove();if(!viewing&&!dash.hidden){const destination=byId(id);if(destination&&dash.contains(destination)){for(const child of dash.children){if(child===destination||child.contains(destination)){child.hidden=false;child.classList.remove('p4f-route-hidden');}else if(child.matches('section,#overviewPanel')){child.hidden=true;child.classList.add('p4f-route-hidden');}}destination.hidden=false;destination.classList.remove('p4f-route-hidden');}}if(!dash.hidden)placeBack(viewing?panel:dash,id);else {backBar.remove();backButton.hidden=true;}return;}
   window.p4fTools?.parkSettings();
-  home.replaceChildren();
+   // Keep the selected question and simulation stable during background curriculum updates.
+   const existingReview=home.querySelector('iframe[data-preboard-review]');
+   if(id==='preboardReview'&&preboardEligible()&&existingReview&&existingReview.dataset.reviewScope===window.p4fTools?.reviewScope?.()){
+      placeBack(home,id);requestAnimationFrame(resizePreboard);return;
+   }
+   home.replaceChildren();
   if(id==='settings')window.p4fTools?.settingsPage(home);
   else if(id==='accountProfile')window.p4fTools?.profilePage(home);
   else if(id==='space'||id==='news'){
@@ -644,7 +675,8 @@ function render() {
     window.p4fTools?.page(id);
     if(id==='space'&&(admin||teacher))group('',home).append(button('Doubts inbox','doubts',()=>go('staffDoubts')));
   }
-  else if(id==='studentReview'&&!admin&&!teacher)window.p4fTools?.studentReview(home);
+  else if(id==='preboardReview')preboardReview();
+   else if(id==='studentReview'&&!admin&&!teacher)window.p4fTools?.studentReview(home);
   else if(id==='activity') window.p4fTools?.activityPage(home);
   else if(id==='studentAssignments'&&admin)window.p4fTools?.assignmentPage(home);
   else if(id==='aiStudio'&&(admin||teacher)) studioSubsections();
@@ -667,7 +699,7 @@ for (const target of [dash,panel]) new MutationObserver(render).observe(target,{
 new MutationObserver(()=>{
   // Filters may refresh in the background; do not disturb a teacher's AI draft or focus.
   if(panel.hidden&&((route()==='aiStudio'&&(admin||teacher))||(route()==='learn'&&!!subsection)))return;
-  if (!panel.hidden || (['learn','assessments'].includes(route()) && !home.hidden)) render();
+  if (!panel.hidden || (['learn','assessments','preboardReview'].includes(route()) && !home.hidden)) render();
 }).observe(menu,{childList:true});
 const metrics = admin ? ['overviewPanel'] : teacher ? ['totalMetric','chapterMetric','extraMetric'] : ['practiceHistory'];
 const refresh = new MutationObserver(()=>{
