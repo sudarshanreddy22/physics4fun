@@ -19,6 +19,8 @@ class Element{
       this.fakeContext=new Proxy({createRadialGradient:()=>({addColorStop(){}}),measureText:t=>({width:t.length*7})},{get:(o,k)=>o[k]||(()=>this.drawCount++)});
     }
   }
+  set textContent(value){this.text=value;this.children=[]}
+  get textContent(){return this.text||''}
   set innerHTML(value){
     this.markup=value;
     if(value.includes('p4fm-stage')){
@@ -47,6 +49,7 @@ const window={document:doc,requestAnimationFrame:fn=>(frames.set(++id,fn),id),ca
 const context=vm.createContext({window,document:doc,escapeWorksheetLabel:s=>String(s)});
 function read(file){return fs.readFileSync(path.join(root,file),'utf8')}
 vm.runInContext(read('boards/cbse/grade10/magnetic-effects/pyqs.js'),context);
+vm.runInContext(read('cbse-pyq-advanced.js'),context);
 vm.runInContext(read('cbse-pyq-concepts.js'),context);
 vm.runInContext(read('cbse-pyq-solutions.js'),context);
 vm.runInContext(read('magnetic-pyq-lab.js'),context);
@@ -132,7 +135,7 @@ assert.equal(first.primary.children.length,0);
 console.log('35 magnetic tap/close views, 12 simulation toolbars, play/pause, reset, 3D/front view, drag, pinch, full-screen fallback and navigation passed'+(nativeCanvas?' (native canvas rendering).':'.'));
 
 let extraQuestions=0,extraLabs=0;
-for(const [chapter,expectedCount,expectedLabs] of [['light',6,3],['human-eye',73,10],['electricity',58,11]]){
+for(const [chapter,expectedCount,expectedLabs] of [['light',6,4],['human-eye',73,10],['electricity',58,25]]){
   vm.runInContext(read('boards/cbse/grade10/'+chapter+'/pyqs.js'),context);
   const original=window.pyqsData;
   const data=window.P4FCBSEPYQSolutions.apply(chapter,original);
@@ -152,15 +155,31 @@ for(const [chapter,expectedCount,expectedLabs] of [['light',6,3],['human-eye',73
     assert.match(context.magneticPYQSolutionHTML(q,idx,[q.answer]),/p4fm-answer/);
     if(lab){
       extraLabs++;const api=window.P4FMagneticPYQLab.mount(lab,q.magneticLab),canvas=lab.nodes.canvas;
-      assert.equal(primary.children.length,6);assert.equal(api.state.spatial,false);
+      assert.equal(primary.children.length,6);assert.equal(api.state.spatial,!!q.magneticLab.spatial);
       tick();assert.ok(lab.nodes['.p4fm-result'].textContent.length>8);
       const save=state=>{if(process.env.P4FM_PREVIEW_DIR&&nativeCanvas)fs.writeFileSync(path.join(process.env.P4FM_PREVIEW_DIR,chapter+'-q'+(idx+1)+'-'+state+'.png'),canvas.native.toBuffer('image/png'))};
       if(nativeCanvas)assert.ok(canvas.native.toBuffer('image/png').length>2500,chapter+' '+(idx+1));
       save('initial');
       for(const b of lab.nodes['.p4fm-controls'].children.filter(el=>el.tagName==='BUTTON'&&!el.hidden)){click(b);tick();assert.ok(lab.nodes['.p4fm-result'].textContent.length>8)}
       save('changed');
+      if(q.magneticLab.experiment==='network'){
+        const stepButton=lab.nodes['.p4fm-controls'].children.find(el=>/Equivalent/.test(el.textContent||''));
+        click(stepButton);tick();assert.ok(api.state.step>=2);
+        save('equivalent');
+      }
+      if(q.magneticLab.experiment==='cutWire'){
+        const btns=lab.nodes['.p4fm-controls'].children,by=t=>btns.find(x=>x.attrs['aria-label']===t);
+        click(by('Cut into 3'));tick();assert.equal(api.state.setting,1);
+        click(by('Join series'));tick();assert.equal(api.state.setting,2);save('series');
+        click(by('Join parallel'));tick();assert.equal(api.state.setting,3);save('parallel');
+      }
+      if(q.magneticLab.experiment==='lens'||q.magneticLab.experiment==='mirror'){
+        const btns=lab.nodes['.p4fm-controls'].children,by=t=>btns.find(x=>x.attrs['aria-label']===t);
+        click(by('At focus'));tick();assert.match(lab.nodes['.p4fm-result'].textContent,/at infinity/);save('focus');
+        click(by('Inside focus'));tick();assert.match(lab.nodes['.p4fm-result'].textContent,/virtual/);save('virtual');
+      }
       const find=name=>primary.children.find(b=>b.attrs['aria-label']===name);
-      click(find('Toggle 3D view'));tick();assert.equal(api.state.spatial,true);
+      click(find('Toggle 3D view'));tick();assert.equal(api.state.spatial,!q.magneticLab.spatial);
       click(find('Zoom in'));tick();assert.ok(api.state.zoom>1);
       click(find('Play simulation'));tick();tick();assert.ok(api.state.time>0);
       click(find('Pause simulation'));tick();click(find('Reset simulation'));tick();assert.equal(api.state.zoom,1);assert.equal(api.state.run,false);
@@ -169,8 +188,8 @@ for(const [chapter,expectedCount,expectedLabs] of [['light',6,3],['human-eye',73
     context.setMagneticPYQSolution(card,false);assert.equal(question.hidden,false);assert.equal(primary.children.length,0);assert.equal(frames.size,0);
   }
 }
-assert.equal(extraQuestions,137);assert.equal(extraLabs,24);
-console.log('137 additional solutions, 24 selected concept simulations, all unique/common controls and lifecycle passed.');
+assert.equal(extraQuestions,137);assert.equal(extraLabs,39);
+console.log('137 additional solutions, 39 selected concept simulations, all unique/common controls and lifecycle passed.');
 const optical=window.P4FCBSEConcepts;
 assert.equal(optical.lensImage(116,58).distance,116);
 assert.equal(optical.lensImage(116,58).magnification,-1);
@@ -184,3 +203,36 @@ const redRay=optical.traceGlass(prism,[-174,-29,0],direction,1.43);
 const violetRay=optical.traceGlass(prism,[-174,-29,0],direction,1.574);
 assert.ok(violetRay.out[1]<redRay.out[1]);
 console.log('Optical checks: equal-size convex lens image, virtual image, parallel slab exit and prism colour deviation passed.');
+
+const advanced=window.P4FCBSEAdvanced;
+for(const [branches,expected] of [[[[12],[12,12,12]],9],[[[2],[3],[6]],1],[[[10],[10],[10],[10],[10]],2],[[[8,8,8,8]],32],[[[8],[8],[8],[8]],2],[[[20,80]],100],[[[20],[80]],16]])assert.ok(Math.abs(advanced.equivalent(branches)-expected)<1e-8);
+assert.deepEqual(Array.from(advanced.networkSets,advanced.equivalent),[1,1,3,.25]);
+assert.equal(advanced.wireRatio(3,1/3),9);assert.equal(advanced.wireRatio(2,2),1);assert.equal(advanced.wireRatio(2.5,5),.5);
+assert.equal(advanced.cutResistance(3,'series'),1);assert.equal(advanced.cutResistance(3,'parallel'),1/9);
+assert.deepEqual(Array.from(advanced.bandColors(12)),['#78350f','#dc2626','#1c1917','#d3a845']);
+console.log('Exact circuit reductions, four original Q23 networks, resistance/area ratios, cut-wire joins and physical resistor bands passed.');
+function mountQuestion(chapter,number){
+  vm.runInContext(read('boards/cbse/grade10/'+chapter+'/pyqs.js'),context);
+  const q=window.P4FCBSEPYQSolutions.apply(chapter,window.pyqsData).mcq[number-1],x=cardFor(q);
+  context.setMagneticPYQSolution(x.card,true);tick();
+  const api=window.P4FMagneticPYQLab.mount(x.lab,q.magneticLab);
+  function press(label){const el=x.lab.nodes['.p4fm-controls'].children.find(b=>b.attrs['aria-label']===label);click(el);tick()}
+  function stat(name){const row=x.lab.nodes['.p4fm-result'].children[0];const card=row?.children.find(c=>c.children[0]?.textContent===name);return card?.children[1]?.textContent}
+  function close(){context.setMagneticPYQSolution(x.card,false);assert.equal(frames.size,0)}
+  return {api,press,stat,close};
+}
+let check=mountQuestion('electricity',20);
+check.press('3. Equivalent');assert.equal(check.stat('Equivalent resistance'),'2 Ω');
+check.press('Join series');check.press('3. Equivalent');assert.equal(check.stat('Equivalent resistance'),'50 Ω');check.close();
+check=mountQuestion('electricity',22);check.press('2. Rearrange parallel');check.press('3. Combine two');assert.equal(check.stat('Combined pair'),'1.2 Ω');check.press('4. Equivalent');assert.equal(check.stat('Equivalent resistance'),'1 Ω');check.close();
+check=mountQuestion('electricity',23);for(const [c,v] of [['I','1 Ω'],['II','1 Ω'],['III','3 Ω'],['IV','1/4 Ω']]){check.press('Circuit '+c);check.press('3. Equivalent');assert.equal(check.stat('Equivalent resistance'),v)}check.close();
+check=mountQuestion('electricity',37);check.press('3. Equivalent');assert.equal(check.stat('Series ÷ parallel'),'16');check.close();
+check=mountQuestion('electricity',49);check.press('Double area');assert.equal(check.stat('Resistance'),'1 × original');check.press('Triple length');check.press('Half area');assert.equal(check.stat('Resistance'),'6 × original');check.close();
+check=mountQuestion('electricity',56);check.press('Option D');assert.equal(check.api.state.factorA,.4);check.press('Option A');assert.equal(check.stat('Resistance'),'1/2 × original');check.close();
+check=mountQuestion('electricity',10);check.press('Join parallel');assert.equal(check.stat('Original ÷ equivalent'),'9');check.press('Join series');assert.equal(check.stat('Original ÷ equivalent'),'1');check.close();
+check=mountQuestion('light',1);assert.equal(check.stat('Image distance'),'30 cm');check.press('At focus');assert.equal(check.stat('Image distance'),'Infinity');check.close();
+check=mountQuestion('human-eye',9);assert.equal(check.stat('Image focus'),'Behind retina');check.press('With corrective lens');assert.equal(check.stat('Image focus'),'On retina');check.press('Myopia');assert.equal(check.stat('Image focus'),'In front of retina');check.press('With corrective lens');assert.equal(check.stat('Image focus'),'On retina');check.close();
+check=mountQuestion('human-eye',26);check.press('Large particles');assert.equal(check.stat('Scattered colour'),'Whitish');check.press('No particles');assert.equal(check.stat('Scattered colour'),'None');check.close();
+check=mountQuestion('human-eye',28);check.press('Delayed sunset');assert.equal(check.stat('Effect'),'Delayed sunset');check.press('No refraction');assert.equal(check.stat('Apparent Sun'),'Not visible');check.close();
+check=mountQuestion('human-eye',11);check.press('True solution');assert.equal(check.stat('Tyndall effect'),'No');check.press('Colloidal solution');assert.equal(check.stat('Tyndall effect'),'Yes');check.close();
+console.log('Question-specific interactive statistics and reduction step values passed.');

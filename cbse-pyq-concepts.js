@@ -31,6 +31,7 @@ function traceGlass(vertices,start,d,n){
 }
 function lensImage(distance,f){const image=f*distance/(distance-f);return {distance:image,magnification:-image/distance}}
 function create(config,state,button,controls,legend,result){
+  const advanced=root.P4FCBSEAdvanced?.create(config,state,button,controls,legend,result);if(advanced)return advanced;
   const exp=config.experiment,variant=config.variant||'',bindings=[];
   function cycle(key,title,values,reset=true){
     const b=button(title+': '+values[state[key]],()=>{state[key]=(state[key]+1)%values.length;if(reset)state.time=0});

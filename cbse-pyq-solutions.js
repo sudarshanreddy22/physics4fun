@@ -691,6 +691,54 @@ const records={
     ]
   ]
 };
+// Targeted experiments are keyed to the validated source records, not the current list order.
+// A null entry deliberately keeps a repeated question text-only.
+const labOverrides={
+  light:{
+    1:{experiment:'lens',setting:1,focal:15,actualDistance:30},
+    2:{experiment:'mirror',setting:2},
+    3:{experiment:'mirror',setting:2,focal:20,actualDistance:30},
+    6:{experiment:'lens',setting:4,focal:25,actualDistance:20}
+  },
+  'human-eye':{
+    3:{experiment:'eye',variant:'accommodation',setting:1,spatial:true},
+    5:{experiment:'prism',variant:'spectrum',spatial:true},
+    7:{experiment:'pupil',spatial:true},
+    9:{experiment:'eye',variant:'defects',setting:0,spatial:true},
+    11:{experiment:'tyndall',setting:2},
+    16:null,
+    24:{experiment:'rainbow',step:2,spatial:true},
+    26:{experiment:'scattering',setting:0},
+    28:{experiment:'sunrise',setting:0},
+    39:null
+  },
+  electricity:{
+    1:{experiment:'meters',spatial:true},
+    2:{experiment:'resistance',spatial:true},
+    5:{experiment:'wire',variant:'radius',spatial:true},
+    7:{experiment:'network',variant:'square',spatial:true},
+    9:{experiment:'wire',variant:'stretch',spatial:true},
+    10:{experiment:'cutWire',spatial:true},
+    13:{experiment:'wire',variant:'maxDiameter',spatial:true},
+    15:{experiment:'wire',variant:'minDiameter',spatial:true},
+    16:{experiment:'heating',spatial:true},
+    17:{experiment:'network',variant:'seriesParallel',count:5,resistorValue:.2,setting2:1,spatial:true},
+    20:{experiment:'network',variant:'seriesParallel',count:5,resistorValue:10,spatial:true},
+    21:{experiment:'wire',variant:'minDiameter2',spatial:true},
+    22:{experiment:'network',variant:'three',spatial:true},
+    23:{experiment:'network',variant:'combinations',spatial:true},
+    25:{experiment:'network',variant:'split',spatial:true},
+    26:{experiment:'network',variant:'wirePair',values:[20,80],setting2:1,spatial:true},
+    37:{experiment:'network',variant:'seriesParallel',count:4,resistorValue:8,setting2:1,spatial:true},
+    45:{experiment:'short',spatial:true},
+    47:{experiment:'network',variant:'seriesParallel',count:4,resistorValue:2,setting2:1,spatial:true},
+    49:{experiment:'wire',variant:'same',factorL:2,spatial:true},
+    50:{experiment:'network',variant:'seriesParallel',count:4,resistorValue:.5,setting2:1,spatial:true},
+    51:{experiment:'network',variant:'seriesParallel',count:5,resistorValue:.2,setting2:1,spatial:true},
+    54:{experiment:'wire',variant:'half',factorL:2.5,spatial:true},
+    56:{experiment:'wire',variant:'halfAlt',factorL:2.5,spatial:true}
+  }
+};
 const fingerprint=q=>{let h=2166136261;for(const c of JSON.stringify([q.question,q.options,q.set||'',q.year||''])){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(16)};
 function apply(chapter,data){
   if(!records[chapter]||!Array.isArray(data?.mcq))return data;
@@ -705,6 +753,12 @@ function apply(chapter,data){
     const row=lookup.get(fingerprint(q));
     if(!row)return q;
     const copy={...q,magneticSolution:true,explanation:row[1],...(row[2]?{magneticLab:{kind:'concept',...row[2]}}:{}),...(row[3]?{answer:row[3]}:{})};
+    const number=records[chapter].indexOf(row)+1,override=labOverrides[chapter]?.[number];
+    if(override===null)delete copy.magneticLab;
+    else if(override)copy.magneticLab={kind:'concept',...override};
+    // Shared eye correction and prism models cover the repeated concepts.
+    if(chapter==='human-eye'&&number===16)copy.explanation+=' The corrective-eye simulation in Question 9 includes myopia as well as hypermetropia.';
+    if(chapter==='human-eye'&&number===39)copy.explanation+=' Select the single ray in the prism simulation in Question 5 to explore both refractions.';
     if(chapter==='human-eye'&&row===records[chapter][37]||chapter==='electricity'&&[records[chapter][2],records[chapter][9]].includes(row))copy.intendedAnswer=true;
     // The source placed two consecutive question figures in Q52. Restore the second to Q53.
     if(chapter==='human-eye'&&row===records[chapter][51]){

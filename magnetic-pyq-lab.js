@@ -40,8 +40,8 @@
   function init(container,config) {
     if(mounted.has(container))return mounted.get(container);
     const kind=config.kind, supplemental=!!config.experiment;
-    const state={yaw:.53,pitch:.30,zoom:1,spatial:true,run:false,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,energized:true,currentHigh:true,currentLevel:1,turnLevel:1,fieldMode:0,wide:false,inside:false,parallelMotion:false,particleSpeed:1,trail:true,setting:config.experiment==='mirror'?2:config.setting??0,setting2:config.setting2??0,probeAbove:config.point==='above',near:0,angle:90};
-    if(supplemental){state.spatial=false;state.yaw=0;state.pitch=0;}
+    const state={yaw:.53,pitch:.30,zoom:1,spatial:true,run:false,time:0,reverse:!!config.reverse,fields:true,current:false,core:!!config.core,many:true,energized:true,currentHigh:true,currentLevel:1,turnLevel:1,fieldMode:0,wide:false,inside:false,parallelMotion:false,particleSpeed:1,trail:true,setting:config.setting??(config.experiment==='mirror'?2:0),setting2:config.setting2??0,step:config.step??0,choice:-1,factorL:config.factorL??1,factorA:config.factorA??1,probeAbove:config.point==='above',near:0,angle:90};
+    if(supplemental){state.spatial=!!config.spatial;state.yaw=state.spatial?.32:0;state.pitch=state.spatial?.18:0;}
     const initial={...state};
     container.innerHTML='<div class="p4fm-stage"><canvas tabindex="0" aria-label="Interactive physics simulation"></canvas></div><div class="p4fm-viewbar"><span class="p4fm-hint">Drag to rotate · Pinch to zoom</span><div class="p4fm-zoom" role="group" aria-label="Zoom controls"></div></div><div class="p4fm-legend"></div><div class="p4fm-controls" role="group" aria-label="Experiment controls"></div><div class="p4fm-result" aria-live="polite"></div>';
     const canvas=container.querySelector('canvas'),g=canvas.getContext('2d'),controls=container.querySelector('.p4fm-controls'),legend=container.querySelector('.p4fm-legend'),result=container.querySelector('.p4fm-result');
@@ -411,7 +411,7 @@
         if(Math.abs(u[2])>.5){for(let x=-112;x<=112;x+=56)for(let y=-72;y<=72;y+=48)arrow(V(x,y,-35*u[2]),V(x,y,35*u[2]),C.field,1.5)}
         else{for(let i=-80;i<=80;i+=40){let off=V(-u[1]*i,u[0]*i,0);arrow(add(off,mul(u,-145)),add(off,mul(u,145)),C.field,1.7)}}
       }
-      if(supplemental){extra.draw({g,line,path,polygon,label,arrow,bead,cylinder});}
+      if(supplemental){extra.draw({g,line,path,polygon,label,arrow,bead,cylinder,project:q,w,h});}
       else if(kind==='wire'){
         straight();
         if(config.compass){let z=state.probeAbove?66:-66;const at=V(0,0,z),f=mul(cross(V(dir),V(0,0,z)),.95);bead(at,C.white,5);arrow(at,add(at,f),C.net,4);label(state.probeAbove?'Above wire':'Below wire',add(at,V(0,18,0)));label('East',V(159,0,0));label('West',V(-159,0,0));label('North',V(0,98,0));label('South',V(0,-98,0))}
@@ -475,7 +475,7 @@
         label('Geographic north',V(93,16));label('Geographic south',V(-93,-16));const p=V(0,76,0);line(p,add(p,V(dir*22)),'#d34450',6);line(p,add(p,V(-dir*22)),'#5279d5',6);label('Magnetic needle',V(0,96));
       }
       g.font='600 12px system-ui';g.textAlign='center';g.textBaseline='middle';
-      for(const [t,v,col] of labels){const p=q(v);if(p[0]<-20||p[0]>w+20||p[1]<-10||p[1]>h+10)continue;const half=Math.min(w/2-4,g.measureText(t).width/2+4),x=clamp(p[0],half,w-half),y=clamp(p[1],9,h-9);g.lineWidth=3;g.strokeStyle='#ffffff';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
+      for(const [t,v,col] of labels){const p=q(v);if(p[0]<-20||p[0]>w+20||p[1]<-10||p[1]>h+10)continue;const half=Math.min(w/2-4,g.measureText(t).width/2+4),x=clamp(p[0],half,w-half),y=clamp(p[1],9,h-9);g.lineWidth=3;g.strokeStyle=supplemental&&extra?.dark?'#0a1020':'#ffffff';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
       if(state.run)request()
     }
     const api={request,destroy,state};mounted.set(container,api);update();syncFullscreen();return api;
@@ -523,6 +523,7 @@
       .p4fm-legend i{width:9px;height:9px;border-radius:50%;flex:none;display:block;box-shadow:0 0 0 1px #fff8}
       .p4fm-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(125px,100%),1fr));gap:6px;align-items:stretch;margin:8px 0}
       .p4fm-controls button{display:grid;place-items:center;min-height:34px;font:600 11.5px/1.35 system-ui,sans-serif;border:0;border-radius:7px;padding:7px 8px;background:linear-gradient(145deg,#8152d8,#6234b5);color:#fff;box-shadow:0 2px 0 #47248c;text-align:center;cursor:pointer;touch-action:manipulation}
+      .p4fm-controls.p4fm-geometry-controls{grid-template-columns:repeat(4,minmax(0,1fr))}.p4fm-geometry-controls button{grid-column:span 2}.p4fm-geometry-controls .p4fm-option-choice{grid-column:span 1;font-size:11px;padding-inline:3px}.p4fm-controls button:disabled{opacity:.5;cursor:default;box-shadow:none}
       .p4fm-controls button[aria-pressed=true]{background:#47248c;color:#fff;box-shadow:inset 0 0 0 2px #c4b5fd}
       .p4fm-controls label{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px}
       .p4fm-controls input{flex:1;min-width:65px;accent-color:#7c3aed}
@@ -532,6 +533,10 @@
       .p4fm-strength-meter span{height:7px;border-radius:4px;background:#ddd6ee}
       .p4fm-strength-meter span.active{background:#6941c6}
       .p4fm-solenoid-message{text-align:left;font-size:12px;line-height:1.45}
+      .p4fm-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(104px,100%),1fr));gap:5px;margin-top:8px;text-align:left}
+      .p4fm-stat{background:#fff;border:1px solid #e1d9f2;border-radius:7px;padding:7px 8px;min-width:0;overflow-wrap:anywhere;box-shadow:0 1px 2px #45247d12}
+      .p4fm-stat span{display:block;font-size:10px;line-height:1.3;color:#64748b;font-weight:600}
+      .p4fm-stat strong{display:block;font-size:12px;line-height:1.4;margin-top:3px;color:#342155;font-weight:750}
       .p4fm-result{padding:7px 9px;border-radius:7px;border:1px solid #d8cef0;background:var(--sbg-desc,#f5f1ff);font-size:12px;font-weight:650;line-height:1.45;text-align:center}
       .p4fm-toolbar button:focus-visible,.p4fm-controls button:focus-visible,.p4fm-zoom button:focus-visible,.p4fm-question-tap:focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}
       @media(min-width:850px){
