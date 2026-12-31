@@ -329,7 +329,7 @@ function preboardReview(){
  }
  const frame=document.createElement('iframe');
  frame.title='Pre-Board I Physics – interactive review';frame.dataset.preboardReview='1';frame.dataset.reviewScope=scope;
- frame.src='/preboard-review.html?v=20261231.2';
+ frame.src='/preboard-review.html?v=20261231.3';
  frame.style.cssText='display:block;width:100%;height:calc(100dvh - 138px);min-height:240px;border:0;border-radius:10px;background:transparent';
  frame.referrerPolicy='same-origin';
  home.append(frame);requestAnimationFrame(resizePreboard);
