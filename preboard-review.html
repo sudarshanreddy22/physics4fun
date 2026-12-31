@@ -248,6 +248,154 @@ body{background:var(--bg);font-size:15px;line-height:1.55}
 }
 
 .solution-bar h2{font-size:15px;font-weight:750;margin:0;line-height:1.35}
+/* Reuse the native PYQ single-question reader proportions and toolbar. */
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{height:100dvh;display:flex;flex-direction:column;line-height:1.45;font-size:14px;background:#f8f7fb}
+.review-toolbar{position:relative;top:auto;flex:0 0 auto;padding:3px 7px 2px;min-height:0;border-bottom:1px solid #e8e4f0}
+#nav{max-width:none;width:100%;padding:0;display:flex;flex-direction:row;align-items:center;gap:10px}
+.compact-row{width:auto;flex:0 0 auto;gap:5px;min-width:0}
+.compact-row select{flex:0 0 70px;min-height:29px;font-size:12px;padding:2px 4px;border-radius:5px}
+.view-tabs{max-width:none;width:auto;min-height:0;flex:0 0 auto;gap:2px;border-radius:5px;padding:2px;background:#f0ecf7}
+.view-tabs button{flex:0 0 auto;font-size:12px;min-height:27px;padding:3px 10px;border-radius:4px}
+.sv-nav-row{flex:1;min-width:0;justify-content:flex-start;padding:2px 0;gap:5px}
+.sv-nav-btn{padding:3px 8px;min-height:27px;border-radius:6px;font-size:11px;gap:3px;box-shadow:none}
+.sv-nav-btn svg{width:12px;height:12px}
+.sv-circles{flex:1;justify-content:center;gap:5px;padding:3px;overflow-x:auto;scrollbar-width:none;min-width:0}
+.sv-circle{width:25px;height:25px;flex:0 0 25px;font-size:10.5px;border-width:1.5px}
+.sv-circle.current{box-shadow:0 0 0 2px #7c3aed29}
+.sv-progress{font-size:11px;padding:0 2px}
+.simple-main{flex:1;min-height:0;width:100%;max-width:none;padding:5px 6px;margin:0;overflow:hidden}
+#view{height:100%;width:100%;min-height:0;min-width:0;overflow:hidden}
+#view.analysis-view{overflow:auto;overscroll-behavior:contain;padding:5px}
+.p4fm-card{width:100%;min-width:0;border:1px solid #e4dfeb;border-radius:8px;background:#fff;padding:6px 8px;margin:0;box-shadow:none}
+.p4fm-toolbar{display:flex;align-items:center;gap:5px;min-width:0;margin:0 0 6px;padding:0 0 5px;border-bottom:1px solid #eeeaf2;flex:0 0 auto}
+.p4fm-number{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:50%;background:#6d28d9;color:#fff;font:700 13px/1 system-ui}
+.p4fm-title{font-size:14px;color:#442077;font-weight:750}
+.fit-qmark{font-size:11px;color:#706881;white-space:nowrap;font-weight:600}
+.fit-spacer{flex:1;min-width:0}
+.p4fm-toolbar button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:29px;padding:3px 7px;border:0;border-radius:5px;background:#7541cb;color:white;font-size:12px;font-weight:650;white-space:nowrap}
+.p4fm-toolbar button svg{width:14px;height:14px}
+.p4fm-toolbar .fit-flag{color:#6d28d9;background:#f4effa;min-width:28px;padding:4px}
+.p4fm-toolbar .fit-flag.flagged{color:#a45d08;background:#fef3c7}
+.p4fm-toolbar .p4fm-close{flex:0 0 29px;width:29px;height:29px;padding:0;font-size:22px;line-height:1}
+.fit-question-card{display:flex;flex-direction:column;max-height:100%;overflow:hidden}
+.fit-question-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.p4fm-question-tap{cursor:pointer!important;position:relative;min-width:0}
+.p4fm-question-tap:focus-visible{outline:2px solid #8b5cf6;outline-offset:2px}
+.pyq-question-body{gap:5px;margin:0;align-items:start}
+.question-text{font-size:14px;line-height:1.5;margin:0}
+.question-text p{margin-bottom:4px}
+.question-part{gap:.4em}
+.question-part.choice-heading{margin-top:4px}
+.attempt-note{margin-bottom:4px;font-size:12px}
+.or-rule{margin:6px 0;font-size:11px}
+.pyq-question-body .exam-figure{max-width:440px;margin:3px auto;align-self:start}
+.pyq-question-body .exam-svg{max-height:min(30dvh,220px)}
+.exam-options{gap:3px;margin-top:5px}
+.exam-option{padding:4px 6px;min-height:30px;font-size:13px;border-radius:6px;border:1px solid #e9e4f0;background:#faf9fc}
+.exam-option .option-letter{flex-basis:18px}
+.fit-solution-card{height:100%;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.p4fm-solution-grid{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:9px;align-items:stretch;min-height:0;overflow:hidden}
+.p4fm-written,.p4fm-lab{min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d6caea transparent}
+.p4fm-written{padding:1px 5px 2px 0}
+.fit-lab{border-left:1px solid #ece7f2;padding-left:8px}
+.fit-rubric{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;color:#777080;font-size:11px}
+.fit-rubric strong{font-size:11px;color:#522998;white-space:nowrap}
+.fit-markgroup{margin:2px 0 5px}
+.fit-markgroup h3{font-size:13px;line-height:1.35;color:#51248b;margin:0 0 2px;padding:2px 0;font-weight:750}
+.fit-markgroup h3 span{font-size:11px;color:#70677f;font-weight:600}
+.fit-markrow{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:start;gap:5px;padding:4px 0;border-bottom:1px solid #f2eff5}
+.fit-markrow p{font-size:13px;line-height:1.45;margin:0;overflow-wrap:anywhere;color:#322d40}
+.fit-markrow p strong{color:#342b47}
+.fit-markrow .inline-mark{font-size:11px;padding:0;white-space:nowrap;align-self:start;color:#168052}
+.fit-total{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#51248b;border-top:1px solid #e1daea;margin-top:5px;padding:5px 0}
+.fit-details{margin:3px 0 0;padding:4px 0;color:#5f4388;font-size:12px}
+.fit-details summary{cursor:pointer;font-weight:650}
+.fit-details .mistake{font-size:12px;padding:3px 0}
+.fit-worked .note{margin:3px 0;padding:4px 6px;font-size:11px;line-height:1.35;border-radius:5px}
+.fit-choice,.fit-lab-tabs,.fit-mobile-switch{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0;margin:0 0 5px}
+.fit-choice strong{font-size:11px;color:#5b5170}
+.fit-choice button,.fit-lab-tabs button{background:#f1ecf8;color:#5e4288;border-radius:5px;padding:3px 7px;font-size:11px;font-weight:700;min-height:25px}
+.fit-choice button[aria-pressed=true],.fit-lab-tabs button[aria-pressed=true]{background:#6d28d9;color:#fff}
+.fit-mobile-switch{display:none;margin:0}
+.fit-sim-task{font-size:11px;color:#6d6579;margin:4px 0 0;line-height:1.35}
+.fit-lab .simulation{min-width:0}
+.fit-lab .stage{min-height:0;border-radius:6px}
+.fit-lab .stage svg{width:100%;height:auto;max-height:min(38dvh,300px)}
+.fit-lab .sim-stats{gap:3px;margin-top:4px}
+.fit-lab .sim-stat{padding:4px 2px;border-radius:5px}
+.fit-lab .sim-stat small{font-size:10px;line-height:1.15}
+.fit-lab .sim-stat strong{font-size:13px;margin-top:1px;line-height:1.25}
+.fit-lab .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px}
+.fit-lab .control{gap:2px;min-width:0}
+.fit-lab .control label{font-size:11px;line-height:1.25}
+.fit-lab .segments{gap:2px;padding:2px;flex-wrap:wrap}
+.fit-lab .segments button{font-size:11px;min-height:24px;padding:3px 5px;white-space:normal;line-height:1.2;flex:1}
+.fit-lab .sim-subnav{margin:0 0 5px}
+.fit-lab .sim-note{font-size:11px;line-height:1.35;margin-top:4px}
+.fit-lab input[type=range]{margin:1px 0;height:18px}
+.fit-lab input[type=number]{max-width:55px;font-size:11px;padding:3px}
+.fit-answer-diagram .answer-figures{display:grid;gap:5px;grid-template-columns:1fr}
+.fit-answer-diagram .answer-figure svg{max-height:28dvh;width:100%;height:auto}
+.fit-answer-diagram figcaption{font-size:11px}
+.fit-lab.focused{position:fixed;inset:4px;z-index:90;border:1px solid #e2dcec;border-radius:8px;background:white;box-shadow:0 0 0 100vmax #17152ab8;padding:8px;overflow:auto}
+.fit-lab.focused .stage svg{max-height:58dvh}
+.fit-lab.focused .simulation{min-height:0}
+.fit-lab.focused .fit-full-close{display:block}
+.fit-full-close{display:none}
+@media(min-width:800px){
+ .pyq-question-body.with-diagram{grid-template-columns:minmax(0,1fr) minmax(230px,.65fr);gap:10px}
+ .exam-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:980px){
+ #nav{flex-direction:column;align-items:stretch;gap:2px}
+ .compact-row{justify-content:flex-start}
+ .view-tabs{flex:1}
+ .view-tabs button{flex:1}
+ .sv-nav-row{display:flex;gap:4px}
+ .sv-circles{display:flex;justify-content:flex-start;gap:4px;overflow-x:auto}
+ .sv-circle{flex-basis:24px;width:24px;height:24px}
+}
+@media(max-width:650px){
+ .review-toolbar{padding:3px 5px}
+ .simple-main{padding:4px}
+ .sv-nav-row{display:grid;grid-template-columns:1fr 1fr auto;gap:2px}
+ .sv-circles{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));justify-items:center;gap:3px;overflow:visible;padding:3px}
+ .sv-circle{width:min(100%,27px);height:auto;aspect-ratio:1;min-height:23px;font-size:11px}
+ .sv-progress{grid-column:3;grid-row:1;min-width:35px;text-align:right;font-size:10px}
+ .sv-nav-btn{min-height:24px;font-size:11px;padding:2px 6px}
+ .p4fm-card{padding:5px 6px}
+ .p4fm-toolbar{gap:3px;padding-bottom:4px;margin-bottom:4px}
+ .p4fm-number{width:26px;height:26px;flex-basis:26px;font-size:12px}
+ .p4fm-title{display:none}
+ .p4fm-toolbar .fit-qmark{font-size:10px}
+ .fit-mobile-switch{display:flex;gap:2px}
+ .fit-mobile-switch button{min-height:27px;font-size:11px;padding:3px 5px;color:#664897;background:#f2ebfa}
+ .fit-mobile-switch button[aria-pressed=true]{color:white;background:#6d28d9}
+ .fit-solution-card:has(.show-written) .fit-lab-action{display:none}
+ .p4fm-solution-grid{grid-template-columns:minmax(0,1fr);gap:0}
+ .p4fm-solution-grid.show-written>.fit-lab,.p4fm-solution-grid.show-lab>.fit-written{display:none}
+ .p4fm-written{padding:0 1px}
+ .fit-lab{border:0;padding:0}
+ .fit-lab .stage svg{max-height:min(30dvh,220px)}
+ .fit-lab.focused .stage svg{max-height:58dvh}
+ .fit-markrow p{font-size:13px;line-height:1.4}
+ .fit-rubric{font-size:10px}
+ .pyq-question-body .exam-svg{max-height:min(25dvh,180px)}
+ .exam-option{font-size:13px}
+ .exam-options{grid-template-columns:1fr}
+}
+@media(max-height:440px) and (min-width:651px){
+ .fit-lab .stage svg{max-height:135px}
+ .fit-lab .controls{gap:3px;margin-top:3px}
+ .fit-markrow{padding:2px 0}
+}
+@media print{
+ html,body{height:auto!important;overflow:visible!important;display:block!important}
+}
+
+.fit-full-close{margin:0 0 6px auto;padding:4px 8px;border-radius:5px;background:#6d28d9;color:#fff;font-size:12px;font-weight:650}
+.p4fm-toolbar button:disabled{opacity:.45}
 </style></head><body>
 <header class="top review-toolbar"><nav id="nav" aria-label="Review navigation"></nav></header>
 <main id="main" class="simple-main"><div id="view"></div></main>
@@ -510,8 +658,13 @@ function eyeSim(){return {S:{mode:"hyper",object:"near",correct:"off"},controls:
  body+=dot(focus,Y,5,bad||over?"#dc2626":"#059669")+txt(focus,265,bad?"Behind retina":over?"In front of retina":"On retina",'text-anchor="middle" class="small"')+ln(focus,Y+9,focus,251,'stroke="#64748b" stroke-dasharray="4 4"');
  return {svg:scene(body),stats:[["Eye type",hyper?"Hypermetropic":"Normal"],["Focus",bad?"Behind":over?"In front":"On retina"],["Vision",bad||over?"Blurred":"Clear"]],note:bad?"Near-object rays tend to focus behind the retina. Turn on the convex correction.":over?"A normal model does not need this added convex correction for the selected object.":hyper&&correct?"A suitable convex lens makes rays less divergent, allowing focus on the retina.":near?"The normal eye accommodates by increasing converging power for a near object.":"For a normal eye, a distant object is focused on the retina; far point is infinity."}
  }}}
-function mountSim(root,q,print=false){
+function mountSim(root,q,print=false,choice=null){
  let model=makeSim(q),base=model.tabs?model.current:model;
+ function selectChoice(){
+  if(q.n===34&&choice==="B"&&base.S.mode==="power")base.S.mode="diameter";
+  if(q.n===39&&choice==="B"&&model.tabs){model.key="mirror";base=model.builders.mirror()}
+ }
+ selectChoice();
  function renderUI(){
  root.innerHTML='<div class="simulation">'+(model.tabs?'<div class="segments sim-subnav">'+model.tabs.map(([k,l])=>'<button type="button" data-tab="'+k+'" class="'+(model.key===k?"active":"")+'">'+l+'</button>').join("")+'</div>':"")+'<div class="stage" data-stage></div><div class="sim-stats" data-stats></div>'+(print?"":'<div class="controls" data-controls></div>')+'<div class="sim-note" data-note></div></div>';
  if(!print)renderControls();draw();
@@ -529,7 +682,7 @@ function mountSim(root,q,print=false){
  base.S[k]=v;base.on?.(base.S,k);let c=base.controls(base.S).find(c=>c.key===k),o=root.querySelector('[data-out="'+k+'"]');if(o&&c?.format)o.textContent=c.format(v);root.querySelectorAll("[data-key]").forEach(b=>b.classList.toggle("active",String(base.S[b.dataset.key])===b.dataset.val));draw()
  };
  root.onchange=e=>{if(e.target.type==="number"){const k=e.target.dataset.input;if(k)e.target.value=base.S[k]}};
- return ()=>{model=makeSim(q);base=model.tabs?model.current:model;renderUI()}
+ return ()=>{model=makeSim(q);base=model.tabs?model.current:model;selectChoice();renderUI()}
 }
 
 </script><script>
@@ -562,7 +715,7 @@ const storageKey=embedded?(scope?"physics4fun-preboard-2026-12-31:"+scope:null):
 let persisted={};try{persisted=JSON.parse(storageKey?localStorage.getItem(storageKey)||"{}":"{}")}catch{}
 let set=Number(persisted.set)||1;if(![1,2,3].includes(set))set=1;
 let n=Number(persisted.n)||30;if(n<30||n>39)n=30;
-let page="review",simOpen=!!window.matchMedia?.("(min-width: 800px)")?.matches,drawer=false,shown={},scores=persisted.scores||{},flags=persisted.flags||{},answers=persisted.answers||{},resetSim;
+let page="review",mobileLab=false,labMode="sim",answerChoice=n===38?"C":"A",drawer=false,shown={},scores=persisted.scores||{},flags=persisted.flags||{},answers=persisted.answers||{},resetSim;
 function save(){try{if(storageKey)localStorage.setItem(storageKey,JSON.stringify({set,n,scores,flags,answers}))}catch{}}
 function key(s=set,num=n){return s+"-"+num}
 const main=document.getElementById("view"),side=document.getElementById("sidebar"),nav=document.getElementById("nav");
@@ -580,9 +733,9 @@ function renderShell(){
  nav.innerHTML='<div class="compact-row"><label class="sr-only" for="reviewSet">Set</label><select id="reviewSet" aria-label="Set">'+[1,2,3].map(s=>'<option value="'+s+'" '+(s===set?'selected':'')+'>Set '+s+'</option>').join('')+'</select><div class="view-tabs" role="group" aria-label="Review sections">'+mode.map(([id,label])=>'<button class="'+(page===id?'active':'')+'" aria-pressed="'+(page===id)+'" data-page="'+id+'">'+label+'</button>').join('')+'</div></div>'+
   (page==='review'?'<div class="sv-nav-row visible" role="group" aria-label="Question navigation"><button class="sv-nav-btn" data-q="'+(n-1)+'" '+(n===30?'disabled':'')+'>'+icons.prev+' Previous</button><button class="sv-nav-btn" data-q="'+(n+1)+'" '+(n===39?'disabled':'')+'>Next '+icons.next+'</button><div class="sv-circles" role="group" aria-label="Choose question">'+circles+'</div><span class="sv-progress" aria-live="polite">'+(n-29)+' / 10</span></div>':'');
 }
-function doSet(s){if(![1,2,3].includes(s)||set===s)return;set=s;shown[key()]=true;save();render();window.scrollTo(0,0)}
-function go(p,num){document.body.style.overflow="";page=p==="analysis"?"analysis":"review";if(num)n=Number(num);if(page==="review")shown[key()]=true;drawer=false;save();render();window.scrollTo(0,0);if(num&&page==="review")nav.querySelector(".sv-circle.current")?.focus({preventScroll:true})}
-function render(){renderShell();if(page==="review")renderReview();else renderAnalysis()}
+function doSet(s){if(![1,2,3].includes(s)||set===s)return;set=s;resetReader();save();render()}
+function go(p,num){document.body.style.overflow="";page=p==="analysis"?"analysis":"review";if(num)n=Number(num);if(page==="review")resetReader();drawer=false;save();render();if(num&&page==="review")nav.querySelector(".sv-circle.current")?.focus({preventScroll:true})}
+function render(){renderShell();main.classList.toggle("analysis-view",page==="analysis");if(page==="review")renderReview();else{renderAnalysis();main.scrollTop=0}}
 function chapterChart(){return '<div class="donut-layout"><div class="donut"><div>25<small>marks</small></div></div><div class="legend">'+[["Light",7,"#7c3aed"],["Electricity",6,"#f59e0b"],["Magnetic effects",7,"#0d9488"],["Eye / Light choice",5,"#db2777"]].map(([l,m,c])=>'<div class="row"><span class="key"><i class="swatch" style="background:'+c+'"></i>'+l+'</span><b>'+m+' M · '+m*4+'%</b></div>').join("")+'</div></div>'}
 function commonChart(){return '<div class="splitbar"><span style="width:64%;background:#0d9488">16 M · 64%</span><span style="width:36%;background:#8b5cf6">9 M · 36%</span></div><div class="bar-legend"><span class="key"><i class="swatch" style="background:#0d9488"></i>Common to all sets</span><span class="key"><i class="swatch" style="background:#8b5cf6"></i>Varied</span></div><p class="tiny">Common: Q30, 32, 34, 37, 38, 39. Q37 assumes matching values in blurred Set 1 &amp; 3 images; Sets 1 and 3 also share Q31 (17 common marks).</p>'}
 function setCards(){return '<div class="grid3 set-grid">'+[1,2,3].map(s=>{const t=stats[s],a=scoreData(s);return '<article class="setcard" style="--set:'+t.color+'"><div class="set-label"><span class="num">Set '+s+'</span><span class="pill '+(s===2?"green":"amber")+'">'+t.rating+'</span></div><h3>'+t.label+'</h3><p>'+t.note+'</p><div class="row tiny" style="margin-bottom:8px"><span>Self-marked</span><b>'+a.count+'/10</b></div><button data-open-set="'+s+'" class="btn">Review Set '+s+' '+icons.next+'</button></article>'}).join("")+'</div>'}
@@ -765,7 +918,7 @@ function solutionDiagram(q,name){
 }
 function uniqueSvg(svg,prefix){return svg.replace(/id="([^"]+)"/g,(_,id)=>'id="'+prefix+'-'+id+'"').replace(/url\(#([^)]*)\)/g,(_,id)=>'url(#'+prefix+'-'+id+')')}
 
-function isShown(k=key()){return shown[k]!==false}
+function isShown(k=key()){return shown[k]===true}
 function questionTextHtml(q){
  // Preserve the supplied text but put every numbered part onto its own readable line.
  let raw=q.q.replace(/\s+(?=(?:[A-D]\.|II?\.|\((?:i{1,3}|iv|[abc])\))\s)/g,'\n');
@@ -799,27 +952,66 @@ function choiceHtml(q){
   return '<button class="exam-option '+(correct?'correct ':wrong?'wrong ':selected===i?'selected ':'')+'" data-answer="'+i+'" aria-pressed="'+(selected===i)+'"><span class="option-letter">'+letters[i]+'.</span><span class="option-text">'+esc(opt)+'</span>'+(correct?'<span class="correct-note" aria-label="Correct answer">✓</span>':wrong?'<span class="wrong-note" aria-label="Incorrect answer">×</span>':'')+'</button>';
  }).join('')+'</div>';
 }
+// The PYQ reader swaps the question for its solution, rather than stacking them.
+function activeQuestion(q){
+ if(q.n===34||q.n===39){
+  const pieces=q.q.split("\nOR\n");if(pieces.length!==2)return q;
+  return {...q,q:answerChoice==='B'?'Attempt either option A or B.\n'+pieces[1]:pieces[0]};
+ }
+ if(q.n===38){const index=q.q.indexOf("\nOR D.");if(index>=0&&answerChoice==='D')return {...q,q:q.q.slice(0,q.q.indexOf("\nC. "))+q.q.slice(index).replace("\nOR D.","\nD.")};if(index>=0)return {...q,q:q.q.slice(0,index)}}
+ return q;
+}
+function activeReviewGroups(q){
+ const all=markingPlan(q);
+ if(q.n===34||q.n===39)return [all[answerChoice==='B'?1:0]];
+ if(q.n===38)return [all[0],all[1],all[answerChoice==='D'?3:2]];
+ return all;
+}
+function choiceControls(q){
+ const names=q.n===34||q.n===39?['A','B']:q.n===38?['C','D']:null;
+ if(!names)return '';
+ return '<div class="fit-choice" role="group" aria-label="Internal choice (attempt only one)">'+(q.n===38?'<strong>A & B +</strong>':'')+names.map(v=>'<button type="button" data-choice="'+v+'" aria-pressed="'+(answerChoice===v)+'">Option '+v+'</button>').join('')+'</div>';
+}
+function workspaceMarking(q){
+ const groups=activeReviewGroups(q);
+ const inner=groups.map(g=>'<section class="fit-markgroup">'+(g.title?'<h3>'+esc(g.title)+' <span>— '+markText(g.rows.reduce((a,r)=>a+r.marks,0))+'</span></h3>':'')+
+  g.rows.map(r=>'<div class="fit-markrow"><p><strong>'+esc(r.label)+': </strong>'+esc(r.text)+'</p>'+(r.marks?'<span class="inline-mark">'+markText(r.marks)+'</span>':'')+'</div>').join('')+'</section>').join('');
+ const d=diff[set][n-30];
+ return '<section id="workedAnswer" class="fit-worked" aria-label="Worked solution and marking scheme">'+choiceControls(q)+'<div class="fit-rubric"><span>Indicative step-wise marking</span><strong>Max. '+markText(q.m)+'</strong></div>'+reviewNote(q)+inner+
+ '<div class="fit-total"><strong>'+((q.n===34||q.n===38||q.n===39)?'Total for selected choice':'Total')+'</strong><strong>'+markText(q.m)+'</strong></div>'+
+ '<details class="fit-details"><summary>Review notes &amp; self-assessment</summary><p class="mistake"><strong>Common mistake:</strong> '+esc(q.trap)+'</p><div class="chip-list">'+[...d].map((v,i)=>'<span class="pill '+difficultyClass[v]+'">'+groupNames[i]+': '+difficultyNames[v]+'</span>').join('')+'</div>'+selfmarkHtml(q)+'<p class="rubric-note">Teacher review guide; follow your school’s official marking scheme.</p></details></section>';
+}
 function renderReview(){
- const q=getQ(set,n),k=key(),d=diff[set][n-30],expanded=isShown(k),diagram=questionDiagramHtml(q);
- const questionHeader='<div class="question-head compact-head"><div class="question-id"><span class="question-num" aria-label="Question '+n+'">'+n+'</span><span class="question-mark">'+markText(q.m)+'</span></div><div class="question-actions"><button class="plain-action" data-action="jump-sim" aria-expanded="'+simOpen+'">'+icons.lab+' '+(simOpen?'Hide simulation':'Simulation')+'</button><button class="iconbtn compact-flag '+(flags[k]?'flagged':'')+'" data-action="flag" title="Flag question" aria-label="Flag question" aria-pressed="'+!!flags[k]+'">'+icons.flag+'</button></div></div>';
- const question='<section class="question-card compact-question">'+questionHeader+'<div class="pyq-question-body '+(diagram?'with-diagram':'')+'"><div class="question-tap" role="button" tabindex="0" aria-expanded="'+expanded+'" aria-controls="workedAnswer" title="Tap to view worked solution">'+questionTextHtml(q)+'</div>'+diagram+'</div>'+choiceHtml(q)+'</section>';
- const solution='<section class="solution-pane" aria-label="Worked solution">'+(expanded?'<div class="solution-bar"><h2>Solution &amp; marking scheme</h2><button class="solution-close" data-action="solution" aria-expanded="true" aria-controls="workedAnswer" title="Return to question" aria-label="Hide solution">×</button></div>'+solutionHtml(q)+'<details class="compact-details"><summary>Difficulty &amp; self-assessment</summary><div class="chip-list">'+[...d].map((v,i)=>'<span class="pill '+difficultyClass[v]+'">'+groupNames[i]+': '+difficultyNames[v]+'</span>').join('')+'</div>'+selfmarkHtml(q)+'</details>':'<button class="solution-toggle" data-action="solution" aria-expanded="false">View solution &amp; marking scheme <span aria-hidden="true">›</span></button>')+'</section>';
- const simulation=simOpen?'<section class="sim-panel compact-simulation" aria-label="Interactive simulation"><div class="sim-top"><strong>Simulation</strong><div class="buttons"><button class="iconbtn" data-action="focus-sim" aria-label="Expand simulation" title="Expand">'+icons.expand+'</button><button class="iconbtn" data-action="reset-sim" aria-label="Reset simulation" title="Reset">'+icons.reset+'</button><button class="iconbtn sim-close" data-action="close-sim" title="Hide simulation" aria-label="Hide simulation">×</button></div></div><div class="sim-body"><div id="simRoot"></div><p class="sim-instruction">'+esc(q.task)+'</p></div></section>':'';
- main.innerHTML='<div class="pyq-review-layout">'+question+'<div class="pyq-solution-grid '+(simOpen?'has-sim':'')+'">'+solution+simulation+'</div></div>';
- const simRoot=document.getElementById("simRoot");if(simRoot){resetSim=mountSim(simRoot,q);simRoot._resetSim=resetSim}else resetSim=null;
+ const q=getQ(set,n),k=key(),diagram=questionDiagramHtml(q),expanded=isShown(k);
+ const number='<span class="p4fm-number" aria-label="Question '+n+'">'+n+'</span>';
+ const flag='<button type="button" class="fit-flag '+(flags[k]?'flagged':'')+'" data-action="flag" title="Flag question" aria-label="Flag question" aria-pressed="'+!!flags[k]+'">'+icons.flag+'</button>';
+ if(!expanded){
+  main.innerHTML='<article class="p4fm-card fit-question-card"><div class="p4fm-toolbar">'+number+'<span class="fit-qmark">'+markText(q.m)+'</span><div class="fit-spacer"></div>'+flag+'<button type="button" class="fit-reveal" data-action="solution" aria-label="View solution and marking scheme">Solution '+icons.next+'</button></div><div class="fit-question-scroll">'+choiceControls(q)+'<div class="pyq-question-body '+(diagram?'with-diagram':'')+'"><div class="p4fm-question-tap question-tap" role="button" tabindex="0" aria-expanded="false" title="Tap to view solution">'+questionTextHtml(activeQuestion(q))+'</div>'+diagram+'</div>'+choiceHtml(q)+'</div></article>';
+  resetSim=null;return;
+ }
+ const answerDiagrams=activeReviewGroups(q).flatMap(g=>g.diagrams||[]);
+ const labTabs=answerDiagrams.length?'<div class="fit-lab-tabs" role="group" aria-label="Simulation view"><button type="button" data-lab="sim" aria-pressed="'+(labMode==='sim')+'">Simulation</button><button type="button" data-lab="diagram" aria-pressed="'+(labMode==='diagram')+'">Answer diagram</button></div>':'';
+ const lab='<section class="p4fm-lab fit-lab" aria-label="Interactive simulation"><button type="button" class="fit-full-close" data-action="focus-sim" aria-label="Exit expanded simulation">× Exit expanded view</button>'+labTabs+
+ (labMode==='diagram'&&answerDiagrams.length?'<div class="fit-answer-diagram">'+answerDiagrams.map(name=>solutionDiagram(q,name)).join('')+'</div>':'<div id="simRoot"></div><p class="fit-sim-task">'+esc(q.task)+'</p>')+'</section>';
+ main.innerHTML='<article class="p4fm-card fit-solution-card"><div class="p4fm-toolbar">'+number+'<strong class="p4fm-title">Solution</strong><span class="fit-qmark">'+markText(q.m)+'</span><div class="fit-spacer"></div><div class="fit-mobile-switch" role="group" aria-label="Solution or simulation"><button type="button" data-mobile="written" aria-pressed="'+!mobileLab+'">Solution</button><button type="button" data-mobile="lab" aria-pressed="'+mobileLab+'">Simulation</button></div><button class="fit-lab-action" data-action="reset-sim" '+(labMode==='diagram'?'disabled':'')+' aria-label="Reset simulation" title="Reset simulation">'+icons.reset+'</button><button class="fit-lab-action" data-action="focus-sim" aria-label="Expand simulation" title="Expand simulation">'+icons.expand+'</button><button type="button" class="p4fm-close" data-action="solution" aria-label="Return to question" title="Return to question">×</button></div><div class="p4fm-solution-grid has-lab '+(mobileLab?'show-lab':'show-written')+'"><div class="p4fm-written fit-written">'+workspaceMarking(q)+'</div>'+lab+'</div></article>';
+ const simRoot=document.getElementById("simRoot");if(simRoot){resetSim=mountSim(simRoot,q,false,answerChoice);simRoot._resetSim=resetSim}else resetSim=null;
+}
+function resetReader(resetChoice=true){
+ shown[key()]=false;mobileLab=false;labMode='sim';if(resetChoice)answerChoice=getQ(set,n).n===38?'C':'A';document.body.style.overflow='';
 }
 function revealQuestion(){
- const wasOpen=isShown();shown[key()]=true;if(!wasOpen)updateReviewOnly();
- const answer=document.getElementById("workedAnswer");answer?.scrollIntoView({behavior:"smooth",block:"start"});
+ shown[key()]=true;mobileLab=false;labMode='sim';renderReview();main.querySelector('.p4fm-close')?.focus({preventScroll:true});
 }
 function selfmarkHtml(q){const k=key(),saved=Object.hasOwn(scores,k)?String(scores[k]):'';return '<div class="review-selfmark"><label for="selfmark">Your marks for this question</label><select id="selfmark" aria-label="Marks earned"><option value="">Not assessed</option>'+Array.from({length:2*q.m+1},(_,i)=>i/2).map(v=>'<option value="'+v+'" '+(saved===String(v)?'selected':'')+'>'+v+' / '+q.m+'</option>').join('')+'</select><p class="rubric-note">Self-assessed on this device.</p></div>'}
 
 function refocusAction(action){main.querySelector('[data-action="'+action+'"]')?.focus({preventScroll:true})}
-function updateReviewOnly(action){
- const old=main.querySelector('#simRoot'),detailsOpen=main.querySelector('.compact-details')?.open,scroll=window.scrollY;renderReview();
- if(detailsOpen){const details=main.querySelector('.compact-details');if(details)details.open=true}
- if(old&&simOpen){const fresh=main.querySelector('#simRoot');fresh?.replaceWith(old);resetSim=old._resetSim||resetSim}
- window.scrollTo({top:scroll,behavior:"instant"});if(action)refocusAction(action);renderShell();
+function updateReviewOnly(action,preserveLab=true){
+ const old=main.querySelector('#simRoot'),detailsOpen=main.querySelector('.fit-details')?.open,oldWritten=main.querySelector('.fit-written'),oldLab=main.querySelector('.fit-lab'),writtenTop=oldWritten?.scrollTop||0,labTop=oldLab?.scrollTop||0;
+ renderReview();
+ if(detailsOpen){const details=main.querySelector('.fit-details');if(details)details.open=true}
+ const fresh=main.querySelector('#simRoot');if(preserveLab&&old&&fresh){fresh.replaceWith(old);resetSim=old._resetSim||resetSim}
+ const written=main.querySelector('.fit-written'),lab=main.querySelector('.fit-lab');if(written)written.scrollTop=writtenTop;if(lab)lab.scrollTop=labTop;
+ if(action)refocusAction(action);renderShell();
 }
 function scoreRanges(){return '<div class="grid3 set-grid">'+groupNames.map((g,j)=>'<div class="chartbox"><h3>'+g+'</h3><small>Estimated range / 25</small>'+[1,2,3].map(s=>{let [lo,hi]=stats[s].range[j],c=stats[s].color;return '<div class="range-line"><span>Set '+s+'</span><div class="range-track"><span style="width:'+hi*4+'%;background:'+c+'44"></span><span style="width:'+lo*4+'%;background:'+c+'"></span></div><b>'+lo+'–'+hi+'</b></div>'}).join("")+'</div>').join("")+'</div>'}
 function cognition(){const labels=["Remember","Understand","Apply","Analyse"],colors=["#7c3aed","#2563eb","#b45309","#0d9488"];return '<div class="bar-legend">'+labels.map((l,i)=>'<span class="key"><i class="swatch" style="background:'+colors[i]+'"></i>'+l+'</span>').join("")+'</div>'+[1,2,3].map(s=>'<div class="cogrow"><b>Set '+s+'</b><div class="cog">'+stats[s].cog.map((v,i)=>'<span title="'+labels[i]+': '+v+' marks" style="background:'+colors[i]+';width:'+v*4+'%">'+v+' M</span>').join("")+'</div></div>').join("")+'<p class="tiny">Indicative cognitive classification; not an official CBSE blueprint. Internal choices may shift the distribution.</p>'}
@@ -833,7 +1025,11 @@ function actualScores(){return '<div class="grid3 set-grid">'+[1,2,3].map(s=>{le
 function renderAnalysis(){main.innerHTML='<div class="pagehead"><div><div class="eyebrow">All three sets</div><h1>Set-wise analysis</h1><p>Difficulty, expected marks, cognitive demand and post-exam improvement.</p></div><div class="buttons"><button class="btn primary" data-action="print-analysis">'+icons.print+' A4 analysis</button><button class="btn ghost" data-action="print-solutions">'+icons.print+' Set '+set+' solutions</button></div></div><div class="grid2"><div class="chartbox"><h3>Chapter weightage</h3>'+chapterChart()+'<p class="tiny" style="margin-top:8px">Q39(B) increases Light to 12 M (48%).</p></div><div class="chartbox"><h3>Common vs changed marks</h3>'+commonChart()+'</div></div><section class="section"><div class="section-title"><h2>Question-wise comparison</h2></div>'+compareTable()+'</section><section class="section"><div class="section-title"><h2>Difficulty heatmap</h2></div>'+heatmap()+'</section><section class="section"><div class="section-title"><h2>Estimated score ranges</h2></div>'+scoreRanges()+'<p class="tiny" style="margin-top:8px">Illustrative ranges from question complexity only, not actual exam results. Dark bars show lower end; lighter extensions show upper end. Individual preparation may change the ranking.</p></section><section class="section"><div class="section-title"><h2>Learner perspectives</h2></div>'+learnerPerspective()+'</section><section class="section grid2"><div class="chartbox"><h3>Cognitive demand (marks)</h3>'+cognition()+'</div><div class="chartbox"><h3>Relative difficulty</h3>'+rankList()+'</div></section><section class="section"><div class="section-title"><h2>Your review progress</h2><button class="btn ghost" data-action="reset-progress">Reset selected set</button></div>'+actualScores()+'</section><section class="section grid2"><div class="chartbox"><h3>60-minute remedial plan</h3>'+remedial()+'</div><div class="chartbox"><h3>Fairness and marking notes</h3><div class="list-simple"><div>All sets have identical total marks, chapter distribution and internal-choice structure.</div><div>Set 2 is qualitatively easier; Sets 1 and 3 are broadly comparable. The estimated score ranges are not measured data.</div><div>Q35 (Set 2): treat the virtual printed diagram and real-image numerical separately.</div><div>Q38: credit increased lifting capacity; exact weight change cannot be concluded.</div><div>Q37: confirm labels with original Set 1 and 3 printed copies before official marking.</div></div></div></section>'}
 function showModal(html){document.getElementById("modalBody").innerHTML=html;document.getElementById("modal").hidden=false;document.getElementById("closeModal").focus();document.body.style.overflow="hidden"}
 function closeModal(){document.getElementById("modal").hidden=true;document.body.style.overflow=""}
-function toggleFocusSim(){let el=document.querySelector(".sim-panel");if(!el)return;let focused=el.classList.toggle("focused");document.body.style.overflow=focused?"hidden":"";let b=el.querySelector("[data-action=focus-sim]");if(b){b.title=focused?"Exit expanded view":"Expand simulation";b.setAttribute("aria-label",b.title);b.setAttribute("aria-pressed",String(focused))}}
+function toggleFocusSim(){
+ const lab=main.querySelector('.fit-lab');if(!lab)return;const focused=lab.classList.toggle('focused');
+ const button=main.querySelector('.fit-lab-action[data-action="focus-sim"]');if(button){button.title=focused?'Exit expanded view':'Expand simulation';button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(focused))}
+ if(focused)lab.querySelector('.fit-full-close')?.focus({preventScroll:true});else button?.focus({preventScroll:true});
+}
 function paperHead(title,sub){return '<div class="paperhead"><div class="eyebrow">Physics4Fun · CBSE Class X Science</div><h1>'+title+'</h1><p>Pre-Board I · Section C · 31 December 2026 · '+sub+'</p></div>'}
 function printReport(mode){
  let out=document.getElementById("printContent");
@@ -842,7 +1038,7 @@ function printReport(mode){
  window.print();
 }
 document.addEventListener("change",e=>{if(e.target.id==="selfmark"){if(e.target.value==="")delete scores[key()];else scores[key()]=Number(e.target.value);save();renderShell();return}if(e.target.id==="reviewSet")doSet(Number(e.target.value));});
-document.getElementById("closeModal").onclick=closeModal;document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target?.closest?.(".question-tap")){e.preventDefault();revealQuestion();return}if(e.key==="Escape"){if(!document.getElementById("modal").hidden)closeModal();else if(document.querySelector(".sim-panel.focused"))toggleFocusSim()}});
+document.getElementById("closeModal").onclick=closeModal;document.getElementById("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target?.closest?.(".question-tap")){e.preventDefault();revealQuestion();return}if(e.key==="Escape"){if(!document.getElementById("modal").hidden)closeModal();else if(document.querySelector(".fit-lab.focused"))toggleFocusSim()}});
 document.addEventListener("click",e=>{
  if(e.target.closest(".question-tap")){revealQuestion();return}
  const b=e.target.closest("button");if(!b||b.disabled)return;
@@ -850,15 +1046,16 @@ document.addEventListener("click",e=>{
  if(b.dataset.set!==undefined){doSet(Number(b.dataset.set));return}
  if(b.dataset.openSet!==undefined){set=Number(b.dataset.openSet);go("review",30);return}
  if(b.dataset.q!==undefined){let num=Number(b.dataset.q);if(num>=30&&num<=39)go("review",num);return}
- if(b.dataset.answer!==undefined){answers[key()]=Number(b.dataset.answer);shown[key()]=true;save();updateReviewOnly();return}
+ if(b.dataset.answer!==undefined){answers[key()]=Number(b.dataset.answer);save();revealQuestion();return}
  if(b.dataset.score!==undefined){scores[key()]=Number(b.dataset.score);save();updateReviewOnly();return}
+ if(b.dataset.choice!==undefined){answerChoice=b.dataset.choice;updateReviewOnly(undefined,n!==34&&n!==39);return}
+ if(b.dataset.lab!==undefined){labMode=b.dataset.lab;updateReviewOnly(undefined,false);return}
+ if(b.dataset.mobile!==undefined){mobileLab=b.dataset.mobile==="lab";updateReviewOnly();return}
  let a=b.dataset.action;if(!a)return;
  if(a==="drawer"){drawer=!drawer;renderShell();return}
  if(a==="continue"){go("review",n);return}
  if(a==="flag"){flags[key()]=!flags[key()];save();updateReviewOnly("flag");return}
- if(a==="solution"){shown[key()]=!isShown();updateReviewOnly("solution");return}
- if(a==="jump-sim"){simOpen=!simOpen;if(!simOpen)document.body.style.overflow="";updateReviewOnly("jump-sim");if(simOpen)document.querySelector(".sim-panel")?.scrollIntoView({behavior:"smooth",block:"start"});return}
- if(a==="close-sim"){simOpen=false;document.body.style.overflow="";updateReviewOnly("jump-sim");return}
+ if(a==="solution"){if(isShown()){resetReader(false);renderReview();main.querySelector(".question-tap")?.focus({preventScroll:true})}else revealQuestion();return}
  if(a==="focus-sim"){toggleFocusSim();return}
  if(a==="reset-sim"){resetSim?.();return}
  if(a==="clear-score"){delete scores[key()];save();updateReviewOnly();return}
