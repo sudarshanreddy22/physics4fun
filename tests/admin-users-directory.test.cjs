@@ -29,7 +29,7 @@ test('admin status, grade, board and name/registration ID search combine; sort c
  matches.sortSelect.value='createdAt:-1';matches.sortSelect.onchange();assert.deepEqual(sort,['createdAt',-1]);assert.equal(changes,2);
 });
 test('selected user compact profile shows only additional known fields and registration time; empty activity count omitted',()=>{
- const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,cb)=>{callbacks[p]=cb;return ()=>{}}};
+ const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,options,cb)=>{assert.equal(options.includeMetadataChanges,true);callbacks[p]=cb;return ()=>{}}};
  accountActivity(root,{fs:sdk,db:{},uid:'s1',compact:true,profile:{name:'Student Example',createdAt:1700000000000,status:'active',role:'student',email:'student@example.com',contactEmail:'student@example.com',registrationId:'P4F-S-1',mobile:'1234567890',gender:'Female',board:'CBSE',grade:'10',country:'India',referralId:'P4F-R-1'}});
  const details=nodes(root).find(n=>n.tag==='dl');
  assert.match(text(root),/Registered:/);assert.match(text(details),/India/);assert.match(text(details),/P4F-R-1/);
@@ -40,7 +40,7 @@ test('selected user compact profile shows only additional known fields and regis
 });
 
 test('session ledger has all history, active status, duration, and working last-24-hour and active filters',()=>{
- const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,cb)=>{callbacks[p]=cb;return ()=>{}}};
+ const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,options,cb)=>{assert.equal(options.includeMetadataChanges,true);callbacks[p]=cb;return ()=>{}}};
  accountActivity(root,{fs:sdk,db:{},uid:'s1',compact:true});
  nodes(root).find(n=>n.tag==='button'&&text(n).trim()==='Activity & devices').onclick();
  const now=Date.now(),session=(id,state,lastSeen,browser,start=now-3600000)=>({id,data:()=>({state,lastSeen,authTime:Math.floor(start/1000),device:'Mobile',browser,os:'Android'})});
@@ -97,7 +97,7 @@ test('top-level user tabs contain only the appropriate content, identity remains
 });
 
 test('all session history shows older records in groups of 20, active records stay visible',()=>{
- const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,cb)=>{callbacks[p]=cb;return ()=>{}}};
+ const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,options,cb)=>{assert.equal(options.includeMetadataChanges,true);callbacks[p]=cb;return ()=>{}}};
  accountActivity(root,{fs:sdk,db:{},uid:'s1',compact:true});
  nodes(root).find(n=>n.tag==='button'&&text(n).trim()==='Activity & devices').onclick();
  const now=Date.now(),docs=Array.from({length:25},(_,i)=>({id:'session-'+i,data:()=>({state:'active',authTime:Math.floor((now-(i+2)*86400000)/1000),lastSeen:now-(i+1)*86400000,device:'Mobile',browser:'Chrome',os:'Android'})}));

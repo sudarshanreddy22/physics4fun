@@ -481,7 +481,7 @@
     }
     const profileCard=el('div',null,'p4f-account-activity-card p4f-profile-facts'),registered=el('small',null,'p4f-account-registered'),grid=el('dl',null,'p4f-account-data-grid');
     profileCard.append(registered,grid);section.append(profileCard);if(accessPanel)section.append(accessPanel);
-    const sessionsCard=el('div',null,'p4f-account-activity-card p4f-account-sessions'),sessionTitle=el('strong','Device sessions'),sessionNote=el('small','IST · Active means a check-in within 12 min. Session span is elapsed time, not continuous screen time.'),sessionToolbar=el('div',null,'p4f-session-filters'),sessionStatus=el('div',null,'p4f-session-status'),sessionList=el('div',null,'p4f-account-session-list');
+    const sessionsCard=el('div',null,'p4f-account-activity-card p4f-account-sessions'),sessionTitle=el('strong','Device sessions'),sessionNote=el('small','IST · Active means a check-in within 12 min. Device details are approximate; session span is elapsed time, not continuous screen time.'),sessionToolbar=el('div',null,'p4f-session-filters'),sessionStatus=el('div',null,'p4f-session-status'),sessionList=el('div',null,'p4f-account-session-list');
     sessionToolbar.setAttribute('aria-label','Filter device sessions');
     const sessionMore=btn('Show older sessions',()=>{sessionLimit+=20;drawSessions()},'clock');sessionMore.className='p4f-session-more';sessionMore.hidden=true;
     const sessionFilters=[['all','All sessions'],['active','Active'],['recent','Last 24 hours']];
@@ -571,7 +571,7 @@
       for(const [key,querySource] of sources){
         const accept=snap=>{if(!available()||snap.metadata?.fromCache||snap.metadata?.hasPendingWrites)return;sessionSources[key]=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));sessionReady.add(key);sessionErrors.delete(key);drawSessions()};
         const failed=e=>{if(available()){sessionReady.add(key);sessionErrors.set(key,e);drawSessions()}};
-        try{const q=querySource();if(!q){sessionReady.add(key);continue}if(fs.onSnapshot){const stop=fs.onSnapshot(q,accept,failed);sessionStops.push(stop)}else fs.getDocsFromServer(q).then(accept).catch(failed)}catch(e){failed(e)}
+        try{const q=querySource();if(!q){sessionReady.add(key);continue}if(fs.onSnapshot){const stop=fs.onSnapshot(q,{includeMetadataChanges:true},accept,failed);sessionStops.push(stop)}else fs.getDocsFromServer(q).then(accept).catch(failed)}catch(e){failed(e)}
       }
       if(typeof g.setInterval==='function')sessionTimer=g.setInterval(()=>{if(available())drawSessions();else if(sessionTimer){g.clearInterval(sessionTimer);sessionTimer=null}},60000);
       drawSessions()
@@ -617,11 +617,11 @@
     function start(){
       if(started||!available())return;started=true;
       try{
-        if(fs.onSnapshot)unsub.push(fs.onSnapshot(query(),snap=>{if(available()&&!snap.metadata?.fromCache&&!snap.metadata?.hasPendingWrites)accept(snap,true)},e=>{if(available())status.textContent=errorText(e)}));
+        if(fs.onSnapshot)unsub.push(fs.onSnapshot(query(),{includeMetadataChanges:true},snap=>{if(available()&&!snap.metadata?.fromCache&&!snap.metadata?.hasPendingWrites)accept(snap,true)},e=>{if(available())status.textContent=errorText(e)}));
         else fs.getDocsFromServer(query()).then(snap=>{if(available())accept(snap,true)}).catch(e=>{if(available())status.textContent=errorText(e)});
       }catch(e){status.textContent=errorText(e)}
     }
-    if(fs.onSnapshot)unsub.push(fs.onSnapshot(fs.doc(db,scope,uid),snap=>{if(available()&&snap.exists()&&!snap.metadata?.fromCache&&!snap.metadata?.hasPendingWrites)showProfile(snap.data())},()=>{}));
+    if(fs.onSnapshot)unsub.push(fs.onSnapshot(fs.doc(db,scope,uid),{includeMetadataChanges:true},snap=>{if(available()&&snap.exists()&&!snap.metadata?.fromCache&&!snap.metadata?.hasPendingWrites)showProfile(snap.data())},()=>{}));
     if(typeof MutationObserver!=='undefined'){
       const observer=new MutationObserver(()=>{if(!available()){unsub.forEach(fn=>fn());sessionStops.splice(0).forEach(fn=>fn());if(sessionTimer)g.clearInterval(sessionTimer);observer.disconnect()}});
       observer.observe(document.body,{childList:true,subtree:true});

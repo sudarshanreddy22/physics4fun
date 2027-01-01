@@ -71,7 +71,7 @@ test('private activity panel uses the live profile and event listener, filter an
  const env={document:{createElement:t=>new Node(t)},console};
  vm.createContext(env);vm.runInContext(code,env);
  const pane=new Node('section'),callbacks={},queries=[];
- const store={collection:(_db,...p)=>p.join('/'),doc:(_db,...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,cb)=>{queries.push(p);callbacks[p]=cb;return ()=>{}}};
+ const store={collection:(_db,...p)=>p.join('/'),doc:(_db,...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,options,cb)=>{assert.equal(options.includeMetadataChanges,true);queries.push(p);callbacks[p]=cb;return ()=>{}}};
  env.P4FAdminActivity.accountActivity(pane,{fs:store,db:{},uid:'s1',profile:{name:'Student',registrationId:'P4F-S-TEST',createdAt:1700000000000}});
  assert.match(text(pane),/Registered:/);assert.match(text(pane),/P4F-S-TEST/);
  const activityTab=walk(pane).find(n=>n.tag==='button'&&text(n).trim()==='Activity & devices');activityTab.onclick();
