@@ -10,8 +10,8 @@ class Node{
 const nodes=n=>[n,...n.children.flatMap(nodes)],text=n=>nodes(n).map(x=>x.textContent).join(' ');
 const exportMarker='g.P4FAdminActivity={render,notifications,directory,assignments,accountActivity};';
 const env={document:{createElement:t=>new Node(t)},console};
-vm.createContext(env);vm.runInContext(source.slice(0,source.indexOf(exportMarker))+'g.api={registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan};})(this);',env);
-const {registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan}=env.api;
+vm.createContext(env);vm.runInContext(source.slice(0,source.indexOf(exportMarker))+'g.api={registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan,userReport};})(this);',env);
+const {registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan,userReport}=env.api;
 test('registered sort uses chronological dates and keeps missing dates last in both directions',()=>{
  const items=[{name:'Missing',createdAt:null},{name:'Newest',createdAt:{toMillis:()=>1800000000000}},{name:'Oldest',createdAt:1600000000000},{name:'Middle',createdAt:'2024-01-01T00:00:00Z'}];
  assert.equal(registeredTime({seconds:1700000000,nanoseconds:0}),1700000000000);
@@ -110,4 +110,43 @@ test('all session history shows older records in groups of 20, active records st
  assert.equal(more.hidden,false);more.onclick();
  assert.equal(nodes(root).filter(n=>n.className==='p4f-session-card').length,26);
  assert.equal(more.hidden,true);
+});
+
+
+test('selected-user report uses selected account only and combines sign-ins without duplicates',async()=>{
+ const now=Date.now(),uid='student-1',authTime=Math.floor((now-3600000)/1000),reads=[];
+ const data={
+  ['users/'+uid]:{name:'Example',registrationId:'S10001',role:'student',createdAt:now-86400000,status:'active',email:'student@example.com'},
+  ['subscriptions/'+uid]:{startedAt:now-86400000},
+  'billing/plans':{student:{enabled:false}},
+  ['subscriptionAccess/'+uid]:{until:now+86400000}
+ };
+ const records={
+  ['accountActivity/'+uid+'/sessions']:[{id:'session1',data:{authTime,state:'active',lastSeen:now,device:'Mobile',browser:'Chrome',browserVersion:'125',os:'Android',country:'IN'}}],
+  ['accountActivity/'+uid+'/events']:[{id:'login1',data:{kind:'sign-in',session:'session1',authTime,createdAt:now-3600000,country:'IN'}},{id:'event1',data:{kind:'navigation',session:'session1',action:'Opened page',context:'Learning',createdAt:now-1000}}],
+  ['users/'+uid+'/activityHistory']:[{id:'sign-in-'+authTime*1000,data:{kind:'sign-in',createdAt:now-3600000}},{id:'learn1',data:{kind:'learn',title:'Lesson',createdAt:now-5000}},{id:'hidden',data:{kind:'learn',title:'Deleted lesson',recycled:true}}],
+  ['users/'+uid+'/dashboardAttempts']:[]
+ };
+ const fs={doc:(_, ...p)=>p.join('/'),collection:(_, ...p)=>p.join('/'),getDocFromServer:async p=>{reads.push(p);return {exists:()=>!!data[p],data:()=>data[p]}},getDocsFromServer:async p=>{reads.push(p);return {docs:(records[p]||[]).map(x=>({id:x.id,data:()=>x.data}))}}};
+ const report=await userReport({fs,db:{},uid});
+ assert.equal(report.partial,false);assert.match(report.filename,/S10001/);
+ const rows=report.rows;assert.equal(rows.filter(r=>r[0]==='Sign-ins').length,1);
+ assert.ok(rows.some(r=>r[0]==='Sign-ins'&&r.includes('India')&&r.includes('Android')));
+ assert.ok(rows.some(r=>r[0]==='Account activity'&&r.includes('Opened page')));
+ assert.ok(rows.some(r=>r[0]==='Subscription'&&r.includes('Complimentary access expiry')));
+ assert.ok(rows.some(r=>r[0]==='Learning history'&&r.includes('Lesson')));
+ assert.ok(rows.every(r=>r.length===rows[0].length));
+ assert.doesNotMatch(JSON.stringify(rows),/Deleted lesson|student-1/);
+ assert.ok(reads.every(p=>p==='billing/plans'||p.includes(uid)));
+ const partial=await userReport({fs:{...fs,getDocsFromServer:async p=>{if(p.endsWith('/sessions'))throw Error('unavailable');return fs.getDocsFromServer(p)}},db:{},uid});
+ assert.equal(partial.partial,true);assert.ok(partial.rows.some(r=>r[2]==='Device sessions'&&r[3].includes('Unavailable')));
+});
+test('admin sign-ins reuses one live ledger and toolbar contains deactivate and report controls',()=>{
+ assert.match(source,/if\(unifiedSessions&&!sessionLedger\)delete filters.signin/);
+ assert.match(source,/if\(filter==='signin'&&sessionLedger\)\{root.append\(sessionLedger.node\);return\}/);
+ assert.match(source,/sessionLedger\?\.restore\(\);root.replaceChildren/);
+ assert.match(source,/tools.append\(deactivate,download\)/);
+ assert.match(source,/Reactivate account/);assert.match(source,/Deactivate account/);
+ assert.match(source,/Download user report \(CSV\)/);
+ assert.doesNotMatch(source,/const blockButton=btn/);
 });

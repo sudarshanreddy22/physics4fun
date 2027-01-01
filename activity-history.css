@@ -458,3 +458,11 @@ html body>header .p4f-user-header-tools:not(.p4f-user-list-tools) button{min-wid
 html body .p4f-session-detail{min-height:32px!important;font-size:11px!important;padding:4px 8px!important}
 .p4f-selected-session{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px;background:var(--ah-soft);border-radius:8px}
 html body .p4f-selected-session button{white-space:nowrap;font-size:11px!important}
+/* Selected-account title bar: five compact, labelled buttons; no duplicate block action. */
+html body>header .p4f-user-header-tools:not(.p4f-user-list-tools){gap:2px!important}
+html body>header .p4f-user-header-tools:not(.p4f-user-list-tools) button{width:32px!important;min-width:32px!important;flex:0 0 32px!important}
+html body>header .p4f-user-header-tools button[data-account-status=disabled] .p4f-icon{color:#bdf8d0!important}
+html body>header .p4f-user-header-tools button[aria-busy=true]{opacity:.55}
+.p4f-user-learning .p4f-detail-tabs{grid-template-columns:repeat(auto-fit,minmax(58px,1fr))}
+.p4f-user-learning .p4f-account-sessions{border:0!important;padding:9px 0 0!important;background:transparent!important}
+@media(max-width:400px){html body>header .p4f-user-header-tools:not(.p4f-user-list-tools){gap:1px!important}html body>header .p4f-user-header-tools:not(.p4f-user-list-tools) button{width:28px!important;min-width:28px!important;flex:0 0 28px!important}html body>header .p4f-user-header-tools:not(.p4f-user-list-tools) button svg{width:21px!important;height:21px!important}}
