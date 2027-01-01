@@ -1,17 +1,18 @@
 const assert=require('node:assert/strict'),test=require('node:test'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../admin-activity.js'),'utf8');
 class Node{
- constructor(tag){this.tag=tag;this.children=[];this.attributes={};this.dataset={};this.className='';this.textContent='';this.value='';this.isConnected=true;this.hidden=false;this.classList={add:(...v)=>{this.className=[this.className,...v].join(' ')}}}
- append(...nodes){this.children.push(...nodes);if(this.tag==='select'&&this.children.length===nodes.length)this.value=nodes[0]?.value||''}
- replaceChildren(...nodes){this.children=[];this.append(...nodes)}
+ constructor(tag){this.tag=tag;this.children=[];this.parentNode=null;this.attributes={};this.dataset={};this.className='';this.textContent='';this.value='';this.isConnected=true;this.hidden=false;this.classList={add:(...v)=>{this.className=[this.className,...v].join(' ')}}}
+ append(...nodes){for(const node of nodes){if(node.parentNode)node.parentNode.children=node.parentNode.children.filter(x=>x!==node);node.parentNode=this;this.children.push(node)}if(this.tag==='select'&&this.children.length===nodes.length)this.value=nodes[0]?.value||''}
+ replaceChildren(...nodes){for(const node of this.children)node.parentNode=null;this.children=[];this.append(...nodes)}
+ closest(selector){let item=this;while(item){if(selector.startsWith('.')&&item.className.split(' ').includes(selector.slice(1)))return item;item=item.parentNode}return null}
  setAttribute(k,v){this.attributes[k]=v}
  focus(){this.focused=true}
 }
 const nodes=n=>[n,...n.children.flatMap(nodes)],text=n=>nodes(n).map(x=>x.textContent).join(' ');
 const exportMarker='g.P4FAdminActivity={render,notifications,directory,assignments,accountActivity};';
 const env={document:{createElement:t=>new Node(t)},console};
-vm.createContext(env);vm.runInContext(source.slice(0,source.indexOf(exportMarker))+'g.api={registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan,userReport};})(this);',env);
-const {registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan,userReport}=env.api;
+vm.createContext(env);vm.runInContext(source.slice(0,source.indexOf(exportMarker))+'g.api={registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan,userReport,render};})(this);',env);
+const {registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan,userReport,render}=env.api;
 test('registered sort uses chronological dates and keeps missing dates last in both directions',()=>{
  const items=[{name:'Missing',createdAt:null},{name:'Newest',createdAt:{toMillis:()=>1800000000000}},{name:'Oldest',createdAt:1600000000000},{name:'Middle',createdAt:'2024-01-01T00:00:00Z'}];
  assert.equal(registeredTime({seconds:1700000000,nanoseconds:0}),1700000000000);
@@ -149,4 +150,27 @@ test('admin sign-ins reuses one live ledger and toolbar contains deactivate and 
  assert.match(source,/Reactivate account/);assert.match(source,/Deactivate account/);
  assert.match(source,/Download user report \(CSV\)/);
  assert.doesNotMatch(source,/const blockButton=btn/);
+});
+
+
+test('admin four-view workspace shows one content panel and parks all inactive device/account records',async()=>{
+ const root=new Node('div'),pane=new Node('div');pane.className='activityInline';
+ const callbacks={},fs={
+  collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',
+  getDocsFromServer:async()=>({docs:[]}),getDocFromServer:async()=>({data:()=>undefined}),
+  onSnapshot:(p,opts,cb)=>{callbacks[p]=cb;return ()=>{}}
+ };
+ const profile={role:'student',name:'Example',status:'active'};
+ const ledger=accountActivity(root,{fs,db:{},uid:'s1',profile,learningPanel:pane,compact:true});
+ await render(pane,{fs,db:{},uid:'s1',profile,hideIdentity:true,canModerate:true,unifiedSessions:true,externalRecycle:true,sessionLedger:ledger});
+ const nav=pane.children.find(x=>x.className.includes('p4f-admin-activity-nav'));
+ assert.equal(pane.children[0],nav);assert.deepEqual(nav.children.map(x=>text(x).trim()),['Sign-ins','Visits','Mocks','Activity']);
+ assert.equal(nav.children[0].attributes['aria-pressed'],'true');
+ assert.equal(ledger.node.parentNode,pane);assert.equal(ledger.activityNode.parentNode.hidden,true);
+ nav.children[1].onclick();assert.equal(ledger.node.parentNode.hidden,true);assert.equal(ledger.activityNode.parentNode.hidden,true);assert.match(text(pane),/No recorded activity/);
+ pane.children[0].children[2].onclick();assert.match(text(pane),/No completed mock tests recorded/);assert.equal(ledger.node.parentNode.hidden,true);
+ pane.children[0].children[3].onclick();assert.equal(ledger.activityNode.parentNode,pane);assert.equal(ledger.node.parentNode.hidden,true);
+ pane.children[0].children[0].onclick();assert.equal(ledger.node.parentNode,pane);assert.equal(ledger.activityNode.parentNode.hidden,true);
+ assert.equal(nodes(root).filter(n=>n.className.includes('p4f-account-sessions')).length,1);
+ assert.doesNotMatch(text(pane),/Learning history|Audit Log/);
 });

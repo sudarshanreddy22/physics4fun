@@ -337,22 +337,30 @@
     const get=kind=>fs.getDocFromServer(fs.doc(db,'users',uid,'dashboardActivity',kind));
     const eventQuery=path('activityHistory'),attemptQuery=path('dashboardAttempts');
     const read=(collection,field,cursor)=>fs.getDocsFromServer(fs.query(collection,fs.orderBy(field,'desc'),...(cursor?[fs.startAfter(cursor)]:[]),fs.limit(50)));
-    const student=profile.role!=='teacher';
-    let events=[],attempts=[],recent=[],days=[],eventCursor,attemptCursor,moreEvents=true,moreAttempts=student,filter=view==='mocks'?'assessment':view==='timeline'?'all':student?'learn':'all',errors=[];
+    const student=profile.role!=='teacher'&&profile.role!=='school',schoolOnly=profile.role==='school'&&!!sessionLedger;
+    let events=[],attempts=[],recent=[],days=[],eventCursor,attemptCursor,moreEvents=!schoolOnly,moreAttempts=student,filter=sessionLedger?'signin':view==='mocks'?'assessment':view==='timeline'?'all':student?'learn':'all',errors=[];
     const state={from:'',to:'',exam:'',chapter:'',preset:'all'};
-    const initial=await Promise.allSettled([read(eventQuery,'createdAt'),student?read(attemptQuery,'date'):Promise.resolve(null),get('recent'),get('days')]);
+    const initial=await Promise.allSettled(schoolOnly?[null,null,null,null]:[read(eventQuery,'createdAt'),student?read(attemptQuery,'date'):Promise.resolve(null),get('recent'),get('days')]);
     if(!valid())return;
     function eventsFrom(snap){eventCursor=snap.docs.at(-1);moreEvents=snap.docs.length===50;events.push(...snap.docs.map(d=>{const x=d.data();return {...x,eventId:d.id,time:x.kind==='smart-board'&&Number.isFinite(x.occurredAt)&&x.occurredAt>0?x.occurredAt:ms(x.createdAt)}}))}
     function attemptsFrom(snap){if(!snap)return;attemptCursor=snap.docs.at(-1);moreAttempts=snap.docs.length===50;attempts.push(...snap.docs.map(normalizeAttempt))}
-    initial.forEach((r,i)=>{if(r.status==='rejected'){errors.push(['Activity timeline','Assessments','Recent learning','Learning days'][i]);if(i===0)moreEvents=false;if(i===1)moreAttempts=false;return}if(i===0)eventsFrom(r.value);else if(i===1)attemptsFrom(r.value);else if(i===2)recent=rows(r.value.data());else days=rows(r.value.data())});
+    initial.forEach((r,i)=>{if(r.status==='rejected'){errors.push(['Activity timeline','Assessments','Recent learning','Learning days'][i]);if(i===0)moreEvents=false;if(i===1)moreAttempts=false;return}if(!r.value)return;if(i===0)eventsFrom(r.value);else if(i===1)attemptsFrom(r.value);else if(i===2)recent=rows(r.value.data());else days=rows(r.value.data())});
     const learned=()=>recent.filter(x=>x&&typeof x==='object').map(x=>({kind:'learn',title:[x.className,x.name,x.group,x.sheet||x.label,x.sheet&&x.level].filter(Boolean).join(' · '),format:resourceKind(x),board:x.board,grade:x.grade,time:x.at||Date.parse(x.day)}));
     const normalizedTitle=t=>String(t||'').replace(/\s*·\s*Q\d+$/i,'').trim();
     // A recent-resource fallback never suppresses repeat visits recorded on other days.
     const fallback=()=>learned().filter(x=>!events.some(e=>e.kind==='learn'&&dateKey(e.time)===dateKey(x.time)&&normalizedTitle(e.title)===normalizedTitle(x.title)&&String(e.board||'')===String(x.board||'')&&String(e.grade||'')===String(x.grade||'')));
-    const filters=view==='mocks'?{assessment:'Mock performance'}:view==='timeline'?{all:'All activity',learn:'Day-wise visits',signin:'Sign-ins'}:student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio','smart-board':'Smart Board',signin:'Sign-ins'};
+    const filters=sessionLedger?{signin:'Sign-ins',learn:'Visits',assessment:'Mocks',all:'Activity'}:view==='mocks'?{assessment:'Mock performance'}:view==='timeline'?{all:'All activity',learn:'Day-wise visits',signin:'Sign-ins'}:student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio','smart-board':'Smart Board',signin:'Sign-ins'};
     if(unifiedSessions&&!sessionLedger)delete filters.signin;
     const options={fs,db,uid,profile,hideIdentity,view,canModerate,unifiedSessions,externalRecycle,sessionLedger,actorUid,isCurrent};
     let bin=view==='recycle',busy=false,message='',audit=false;const selected=new Set();
+    function selectHistory(value,deviceSpecific=false){
+      if(!valid())return;
+      filter=value;bin=false;audit=false;selected.clear();
+      if(!deviceSpecific)sessionLedger?.clearSession();
+      else{state.preset='all';state.from='';state.to=''}
+      draw();
+    }
+    sessionLedger?.bindSelector(selectHistory);
     async function moderate(records,wholeDay=false,all=false,purge=false){
       if(!canModerate||!actorUid||busy||!valid()||purge&&!bin)return;
       busy=true;const recycle=!bin;
@@ -382,7 +390,7 @@
       b.title=(bin?'Restore':'Delete')+(wholeDay?' entire day':' activity');b.setAttribute('aria-label',b.title);b.style.marginLeft='auto';row.append(b);if(bin){const p=btn('Permanently delete',()=>moderate(eligible,wholeDay,false,true),'trash');p.style.color='#b91c1c';row.append(p)}
     }
     function bulk(records){
-      const eligible=records.filter(x=>x.eventId),chosen=eligible.filter(x=>selected.has(x.eventId));
+      const eligible=records.filter(x=>x.eventId),chosen=eligible.filter(x=>selected.has(x.eventId));if(!eligible.length&&sessionLedger)return;
       const bar=el('div',null,'p4f-history-tabs p4f-moderation-bulk'),check=el('input');check.type='checkbox';check.checked=eligible.length>0&&chosen.length===eligible.length;check.setAttribute('aria-label','Select all visible activities');check.onchange=()=>{eligible.forEach(x=>check.checked?selected.add(x.eventId):selected.delete(x.eventId));draw()};
       const label=el('label');label.append(check,el('span','Select all ('+chosen.length+'/'+eligible.length+')'));bar.append(label);
       const b=btn(bin?'Restore selected':'Delete selected',()=>moderate(chosen),bin?'refresh':'trash');b.disabled=!chosen.length||busy;bar.append(b);
@@ -398,30 +406,39 @@
       sessionLedger?.restore();root.replaceChildren();
       if(hideIdentity&&canModerate&&!root.closest('.activityInline')){const refresh=btn('Refresh activity',()=>render(root,options),'refresh');refresh.classList.add('p4f-activity-refresh');root.append(refresh);}
       if(!hideIdentity){const header=el('div',null,'p4f-history-heading'),identity=person({...profile,name:profile.name||'My activity'});if(profile.email)identity.children[1].append(el('small',profile.email));header.append(identity,btn('Refresh',()=>render(root,options),'refresh'));if(filter==='assessment'){const compact=el('details',null,'activityProfileFold');compact.append(el('summary',profile.name||'My activity'),header);root.append(compact)}else root.append(header);}
-      if(!sessionLedger&&errors.length===initial.length-(student?0:1)){root.append(el('p','Activity history unavailable. Check access, Firebase rules and your connection.','p4f-history-error'));return}
+      if(!sessionLedger&&view!=='recycle'&&errors.length===initial.length-(student?0:1)){root.append(el('p','Activity history unavailable. Check access, Firebase rules and your connection.','p4f-history-error'));return}
       if(filter!=='assessment'&&!hideIdentity)root.append(el('small',(!hideIdentity&&profile.createdAt?'Registered: '+date(ms(profile.createdAt))+'. ':'')+'Dates and times are in IST. Only recorded, synced activity is shown.'));
-      if(errors.length)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
-      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio','smart-board':'Smart Board',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;bin=false;audit=false;selected.clear();draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai','smart-board':'book',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v&&!bin&&!audit));tabs.append(b)}if(view!=='mocks'&&!canModerate)root.append(tabs);
+      if(errors.length&&!sessionLedger)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
+      const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs'+(sessionLedger?' p4f-admin-activity-nav':''));if(sessionLedger)tabs.setAttribute('aria-label','Activity views');for(const [v,t] of Object.entries(filters)){const compact=sessionLedger?filters:student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio','smart-board':'Smart Board',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>selectHistory(v),({learn:'eye',assessment:'check',all:'pulse',ai:'ai','smart-board':'book',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v&&!bin&&!audit));tabs.append(b)}if(sessionLedger||view!=='mocks'&&!canModerate)root.append(tabs);if(sessionLedger&&filter!=='signin'&&errors.length)root.append(el('p','Some records are unavailable: '+errors.join(', ')+'.','p4f-history-error'));
       if(canModerate&&view!=='mocks'){
         const bar=el('div',null,'p4f-history-tabs p4f-moderation-tabs');
         if(!externalRecycle&&view!=='recycle')for(const [label,value] of [['Recycle Bin ('+events.filter(x=>x.recycled).length+(moreEvents?'+':'')+')',true]]){const b=btn(label,()=>{bin=value;audit=false;selected.clear();draw()},value?'trash':'clock');b.setAttribute('aria-pressed',String(bin===value));bar.append(b)}
-        if(view!=='recycle'){bar.append(btn('Audit Log',showAudit,'list'));root.append(bar,tabs)}if(audit)return;if(message)root.append(el('p',message,'p4f-activity-count'));
+        if(view==='recycle'){
+          const deleted=btn('Deleted records',()=>{audit=false;bin=true;selected.clear();draw()},'trash'),log=btn('Audit Log',showAudit,'list');
+          deleted.setAttribute('aria-pressed',String(!audit));log.setAttribute('aria-pressed',String(audit));bar.append(deleted,log);root.append(bar);
+        }else if(!sessionLedger){bar.append(btn('Audit Log',showAudit,'list'));root.append(bar,tabs)}
+        if(audit)return;if(message)root.append(el('p',message,'p4f-activity-count'));
         if(bin){bulk(events.filter(x=>x.recycled));root.append(btn('Restore all',()=>moderate([],false,true),'refresh'));renderDays(root,events.filter(x=>x.recycled),'Recycle Bin is empty.',controls);if(moreEvents)root.append(btn('Load older records',async()=>{if(busy)return;busy=true;try{eventsFrom(await read(eventQuery,'createdAt',eventCursor))}catch(e){message=errorText(e)}finally{busy=false;draw()}}));return}
       }
       if(filter==='signin'&&sessionLedger){root.append(sessionLedger.node);return}
+      if(schoolOnly&&filter!=='all'){root.append(el('p',filter==='assessment'?'No mock-test history for school accounts.':'No lesson-visit history for school accounts.','p4f-empty'));return}
       dateBounds(root,state,draw);
       const range=x=>inRange(x,state);
-      if(filter==='assessment')renderMocks(root,attempts,moreAttempts,range,state,draw,view==='mocks');
+      if(sessionLedger&&filter==='all'){sessionLedger.setRange(range);root.append(sessionLedger.activityNode);if(sessionLedger.isDeviceFiltered())return}
+      if(filter==='assessment'){if(sessionLedger&&!attempts.length&&!moreAttempts)root.append(el('p','No completed mock tests recorded.','p4f-empty'));else renderMocks(root,attempts,moreAttempts,range,state,draw,view==='mocks')}
       else{
         const ai=['generation','analysis','export','share','drive'];
-        const list=[...events.filter(x=>!x.recycled&&(!unifiedSessions||x.kind!=='sign-in')),...attempts,...fallback()].filter(x=>range(x)&&(filter==='all'||filter==='ai'&&ai.includes(x.kind)||filter==='signin'&&x.kind==='sign-in'||x.kind===filter)).sort((a,b)=>b.time-a.time);
-        if(filter==='learn'&&view!=='timeline')root.append(el('p',list.length+' recorded visit'+(list.length===1?'':'s')+' · '+groupByDay(list).length+' day'+(groupByDay(list).length===1?'':'s'),'p4f-activity-count'));
-        if(canModerate)bulk(list);renderDays(root,list,'No recorded activity matches these filters.',canModerate?controls:null);
+        const list=[...events.filter(x=>!x.recycled&&(!unifiedSessions||x.kind!=='sign-in')),...attempts,...fallback()].filter(x=>range(x)&&(sessionLedger&&filter==='all'?!['learn','assessment','sign-in'].includes(x.kind):filter==='all'||filter==='ai'&&ai.includes(x.kind)||filter==='signin'&&x.kind==='sign-in'||x.kind===filter)).sort((a,b)=>b.time-a.time);
+        if(filter==='learn'&&view!=='timeline'&&(!sessionLedger||list.length))root.append(el('p',list.length+' recorded visit'+(list.length===1?'':'s')+' · '+groupByDay(list).length+' day'+(groupByDay(list).length===1?'':'s'),'p4f-activity-count'));
+        if(!sessionLedger||filter!=='all'||list.length){
+          if(sessionLedger&&filter==='all')root.append(el('strong','Other recorded activity','p4f-other-recorded-title'));
+          if(canModerate)bulk(list);renderDays(root,list,'No recorded activity matches these filters.',canModerate?controls:null);
+        }
       }
-      const loadEvents=filter!=='assessment'&&moreEvents,loadAttempts=(filter==='assessment'||filter==='all')&&moreAttempts;
+      const loadEvents=filter!=='assessment'&&moreEvents,loadAttempts=(filter==='assessment'||!sessionLedger&&filter==='all')&&moreAttempts;
       if(loadEvents||loadAttempts){const older=btn('Load older records',async()=>{older.disabled=true;try{const results=await Promise.allSettled([loadEvents?read(eventQuery,'createdAt',eventCursor):Promise.resolve(null),loadAttempts?read(attemptQuery,'date',attemptCursor):Promise.resolve(null)]);if(!valid())return;if(results[0].status==='fulfilled'&&results[0].value)eventsFrom(results[0].value);if(results[1].status==='fulfilled'&&results[1].value)attemptsFrom(results[1].value);draw();if(results.some(r=>r.status==='rejected'))root.append(el('p','Some older activity could not be loaded.','p4f-history-error'))}finally{older.disabled=false}});root.append(older)}
     }draw();
-    if(canModerate&&fs.onSnapshot&&typeof MutationObserver!=='undefined'){
+    if(!schoolOnly&&canModerate&&fs.onSnapshot&&typeof MutationObserver!=='undefined'){
       const stops=[];
       function watch(collection,field,merge){
         stops.push(fs.onSnapshot(fs.query(collection,fs.orderBy(field,'desc'),fs.limit(50)),snap=>{
@@ -524,7 +541,7 @@
     }
     const profileCard=el('div',null,'p4f-account-activity-card p4f-profile-facts'),registered=el('small',null,'p4f-account-registered'),grid=el('dl',null,'p4f-account-data-grid');
     profileCard.append(registered,grid);if(identityPanel)section.append(identityPanel);section.append(profileCard);if(accessPanel)section.append(accessPanel);
-    const sessionsCard=el('div',null,'p4f-account-activity-card p4f-account-sessions'),sessionTitle=el('strong','Device sessions'),sessionNote=el('small','IST · Active = check-in within 12 min. Country is estimated from the network (VPNs may change it). Session span is elapsed time, not screen time.'),sessionToolbar=el('div',null,'p4f-session-filters'),sessionStatus=el('div',null,'p4f-session-status'),sessionList=el('div',null,'p4f-account-session-list');
+    const sessionsCard=el('div',null,'p4f-account-activity-card p4f-account-sessions'),sessionTitle=el('strong','Device sessions'),sessionNote=el('small','All times are IST. Active: check-in within 12 min. Country is approximate (VPNs may change it). Session span is not screen time.'),sessionToolbar=el('div',null,'p4f-session-filters'),sessionStatus=el('div',null,'p4f-session-status'),sessionList=el('div',null,'p4f-account-session-list');
     sessionToolbar.setAttribute('aria-label','Filter device sessions');
     const sessionMore=btn('Show older sessions',()=>{sessionLimit+=20;drawSessions()},'clock');sessionMore.className='p4f-session-more';sessionMore.hidden=true;
     const sessionFilters=[['all','All sessions'],['active','Active'],['recent','Last 24 hours']];
@@ -537,8 +554,10 @@
     const subscriptionCard=el('div',null,'p4f-account-activity-card p4f-admin-subscription');
     if(typeof fs.getDoc==='function')section.append(subscriptionCard);
     if(scope==='users'&&g.P4FIds?.adminReferrals)section.append(referralCard);
-    eventCard.append(head,toolbar,status,list,moreButton);history.append(sessionsCard,eventCard);
-    if(learningPanel){const learning=el('section',null,'p4f-account-activity-card p4f-user-learning');learning.append(el('strong','Learning history'),learningPanel);history.append(learning)}
+    eventCard.append(head,toolbar,status,list,moreButton);
+    const parking=el('div',null,'p4f-activity-parking');parking.hidden=true;
+    if(learningPanel){parking.append(sessionsCard,eventCard);history.append(learningPanel,parking);learningPanel.classList.add('p4f-admin-activity-workspace')}
+    else history.append(sessionsCard,eventCard);
     root.replaceChildren(tabs,section,history);
     let currentProfile=profile,referralRequest=0,referralsLoaded=false,subscriptionLoaded=false,subscriptionRevision=0;
     async function loadSubscription(){
@@ -606,7 +625,7 @@
       if(compact&&!visible.length)grid.append(el('small','No additional profile details recorded.','p4f-account-no-details'));
     }
     showProfile(profile);
-    let filter='all',selectedSession='',selectedSessionLabel='',cursor=null,more=false,loading=false,started=false,latest=new Map(),older=new Map(),unsub=[];
+    let filter='all',selectedSession='',selectedSessionLabel='',historySelect=null,eventRange=()=>true,cursor=null,more=false,loading=false,started=false,latest=new Map(),older=new Map(),unsub=[];
     let sessionsStarted=false,sessionTimer=null,sessionFilter='all',sessionLimit=20;
     const sessionSources={presence:new Map(),auth:new Map(),legacy:new Map()},sessionReady=new Set(),sessionErrors=new Map();
     function drawSessions(){
@@ -633,7 +652,7 @@
         if(x.country&&x.country!==x.signInCountry)fact('Last observed country',countryName(x.country));
         row.append(facts);
         if(!x.id.startsWith('legacy:')&&!x.id.startsWith('unkeyed:')){
-          const detail=btn('View session activity',()=>{selectedSession=x.id;selectedSessionLabel=[x.device,x.browser,x.startedAt?precise(x.startedAt):''].filter(Boolean).join(' · ');filter='all';draw();eventCard.scrollIntoView?.({block:'start',behavior:'smooth'})},'list');detail.className='p4f-session-detail';row.append(detail)
+          const detail=btn('View session activity',()=>{selectedSession=x.id;selectedSessionLabel=[x.device,x.browser,x.startedAt?precise(x.startedAt):''].filter(Boolean).join(' · ');filter='all';if(historySelect)historySelect('all',true);else draw();eventCard.scrollIntoView?.({block:'start',behavior:'smooth'})},'list');detail.className='p4f-session-detail';row.append(detail)
         }
         return row;
       };
@@ -643,8 +662,12 @@
         if(!items.length)section.append(el('small',empty,'p4f-session-empty'));else for(const x of items.slice(0,limit))section.append(sessionRow(x));
         sessionList.append(section)
       };
-      if(sessionFilter!=='recent'||active.length)group('Active now',active,Infinity,'No active sessions.');
-      if(sessionFilter!=='active')group('Past sessions',past,sessionLimit,'No past sessions recorded.');
+      if(!visible.length&&sessionReady.size===3&&!sessionErrors.size){
+        sessionList.append(el('p',sessionFilter==='active'?'No active devices.':sessionFilter==='recent'?'No sessions in the last 24 hours.':'No device sessions recorded.','p4f-session-empty'));
+      }else{
+        if(active.length)group('Active now',active,Infinity,'No active sessions.');
+        if(sessionFilter!=='active'&&past.length)group('Past sessions',past,sessionLimit,'No past sessions recorded.');
+      }
       sessionMore.hidden=sessionFilter==='active'||past.length<=sessionLimit;
       sessionMore.children[sessionMore.children.length-1].textContent='Show older sessions ('+(Math.max(0,past.length-sessionLimit))+' remaining)';
     }
@@ -684,9 +707,9 @@
       if(!available())return;
       toolbar.replaceChildren(...filters.map(([v,label])=>{const b=btn(label,()=>{filter=v;draw()});b.setAttribute('aria-pressed',String(filter===v));return b}));
       const all=[...new Map([...older,...latest]).values()].filter(x=>!['sign-in','sign-out'].includes(x.kind)).sort((a,b)=>ms(b.createdAt)-ms(a.createdAt));
-      const filtered=all.filter(x=>(!selectedSession||x.session===selectedSession)&&(filter==='all'||filter==='account'&&['profile','security'].includes(x.kind)||x.kind===filter));
+      const filtered=all.filter(x=>eventRange({time:ms(x.createdAt)})&&(!selectedSession||x.session===selectedSession)&&(filter==='all'||filter==='account'&&['profile','security'].includes(x.kind)||x.kind===filter));
       list.replaceChildren();
-      if(selectedSession){const selected=el('div',null,'p4f-selected-session');selected.append(el('small',selectedSessionLabel),btn('All devices',()=>{selectedSession='';selectedSessionLabel='';draw()}));list.append(selected)}
+      if(selectedSession){const selected=el('div',null,'p4f-selected-session');selected.append(el('small',selectedSessionLabel),btn('All devices',()=>{selectedSession='';selectedSessionLabel='';if(historySelect)historySelect('all');else draw()}));list.append(selected)}
       for(const x of filtered){
         const row=el('div',null,'p4f-account-event'),body=el('div');
         body.append(el('strong',x.action||'Account activity'),el('small',precise(ms(x.createdAt))+' IST'));
@@ -696,7 +719,7 @@
         row.append(icon(x.kind==='resource'?'book':x.kind==='navigation'?'eye':'check'),body);list.append(row)
       }
       if(!filtered.length)list.append(el('p',more?'No matching records in the loaded history. Load older records.':'No matching account events recorded.','p4f-empty'));
-      status.textContent=all.length?filtered.length+' of '+all.length+' loaded record'+(all.length===1?'':'s'):'';moreButton.hidden=!more;moreButton.disabled=loading;
+      status.textContent=all.length&&more?filtered.length+' matching records loaded':'';moreButton.hidden=!more;moreButton.disabled=loading;
     }
     async function loadOlder(){
       if(!available()||loading||!cursor||!more)return;
@@ -717,7 +740,12 @@
       const observer=new MutationObserver(()=>{if(!available()){unsub.forEach(fn=>fn());sessionStops.splice(0).forEach(fn=>fn());if(sessionTimer)g.clearInterval(sessionTimer);observer.disconnect()}});
       observer.observe(document.body,{childList:true,subtree:true});
     }
-    return {node:sessionsCard,restore:()=>{if(sessionsCard.parentNode!==history)history.insertBefore(sessionsCard,eventCard)}};
+    return {node:sessionsCard,activityNode:eventCard,
+      restore:()=>{if(learningPanel){if(sessionsCard.parentNode!==parking)parking.append(sessionsCard);if(eventCard.parentNode!==parking)parking.append(eventCard)}},
+      bindSelector:fn=>{historySelect=fn},
+      clearSession:()=>{selectedSession='';selectedSessionLabel=''},
+      setRange:range=>{eventRange=range;draw()},
+      isDeviceFiltered:()=>!!selectedSession};
   }
   async function directory(root,{fs,db,uid,profile={},role,selectedUid='',isCurrent=()=>root.isConnected}){
     root.classList.add('p4f-history','p4f-activity-directory');
@@ -810,14 +838,14 @@
               // Keep the private view outside the learning renderer, which redraws its own root.
               const privatePane=el('div',null,'p4f-account-activity');
               content.append(privatePane);
-              options.sessionLedger=accountActivity(privatePane,{...options,compact:true,identityPanel:identity,accessPanel:mode==='schools'?null:access,learningPanel:mode==='schools'?null:pane,scope:mode==='schools'?'schools':'users',navigate:async target=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=target;mode='students';show()},onProfile:p=>{
+              options.sessionLedger=accountActivity(privatePane,{...options,compact:true,identityPanel:identity,accessPanel:mode==='schools'?null:access,learningPanel:pane,scope:mode==='schools'?'schools':'users',navigate:async target=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=target;mode='students';show()},onProfile:p=>{
                 syncDeactivate(p);const updated=person({...p,uid:x.uid},{academic:mode==='schools',interactive:false});
                 if(p.email)updated.children[1].append(el('small',p.email));
                 if(mode==='schools'&&p.status)updated.children[1].append(el('small','Status: '+p.status));
                 identity.replaceChildren(...updated.childNodes);
               }});
             }else content.append(pane);
-            if(mode!=='schools')render(pane,options);return;
+            if(mode!=='schools'||role==='admin')render(pane,options);return;
           }
         }
       }drawPeople();
