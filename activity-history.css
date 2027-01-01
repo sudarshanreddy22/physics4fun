@@ -321,3 +321,38 @@ body.dark .p4f-account-activity-card{background:#252139}
 .p4f-account-activity-card:not([open])>.p4f-account-registered{display:block}
 @media(min-width:850px){.p4f-account-data-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .p4f-account-activity-card>summary>.p4f-account-registered{display:block;margin:4px 0 1px;font-size:11px;color:inherit;font-weight:500}
+
+/* Admin Users: one compact filter row and four useful columns. */
+html body .p4f-admin-user-directory .activityCompactFilters,
+html body #roleHome .p4f-admin-user-directory .activityCompactFilters{grid-template-columns:minmax(0,.85fr) minmax(0,1.25fr) minmax(0,.9fr) minmax(0,1.15fr)!important;gap:5px!important;margin:3px 0 0!important}
+html body .p4f-admin-user-directory .activityCompactFilters select{font-size:11px!important;height:34px!important;min-height:34px!important;padding:4px 2px!important;text-overflow:ellipsis}
+html body .p4f-admin-user-directory .activityColumns,html body #roleHome .p4f-admin-user-directory .activityColumns{grid-template-columns:18px minmax(0,1.65fr) minmax(30px,.48fr) minmax(0,1.02fr) minmax(46px,.68fr)!important;gap:4px!important;padding:4px 5px!important}
+html body .p4f-admin-user-directory .activityUserRow,html body #roleHome .p4f-admin-user-directory .activityUserRow{grid-template-columns:minmax(0,1.65fr) minmax(30px,.48fr) minmax(0,1.02fr) minmax(46px,.68fr)!important;gap:4px!important;padding:5px 5px 5px 4px!important;min-height:42px!important}
+html body .p4f-admin-user-directory .activityUserRow>span:last-child{justify-self:start}
+.p4f-admin-user-directory .p4f-search[hidden]{display:none!important}
+html body>header .p4f-user-header-tools.p4f-user-list-tools{order:2!important;gap:1px!important}
+html body>header .p4f-user-header-tools.p4f-user-list-tools button{width:34px!important;min-width:34px!important;flex:0 0 34px!important;height:38px!important;filter:none!important}
+html body>header .p4f-user-header-tools.p4f-user-list-tools button .p4f-icon{color:#f4eaff;filter:drop-shadow(0 2px 1px #3b076488)}
+html body>header .p4f-user-header-tools.p4f-user-list-tools button svg{width:23px!important;height:23px!important;stroke-width:2.1;filter:drop-shadow(0 1px 0 #b8a1f7)}
+html body>header .p4f-user-header-tools.p4f-user-list-tools button[aria-expanded=true]{background:#ffffff25!important;border-radius:9px!important}
+.p4f-admin-user-directory.has-selection .p4f-history-content>.p4f-person-identity{background:var(--ah-bg);border:1px solid var(--ah-line);border-radius:12px;padding:10px;gap:10px}
+.p4f-admin-user-directory.has-selection .p4f-history-content>.p4f-person-identity .p4f-avatar{width:46px;height:46px;flex-basis:46px}
+.p4f-admin-user-directory.has-selection .p4f-history-content>.p4f-person-identity strong{font-size:16px!important}
+.p4f-admin-user-directory .p4f-account-activity{gap:6px;margin:3px 0}
+html body .p4f-admin-user-directory .p4f-account-activity-card{border:1px solid var(--ah-line);border-radius:10px;padding:7px 10px;background:var(--ah-bg)}
+html body .p4f-admin-user-directory .p4f-account-activity-card>summary{font-size:13px!important;color:var(--ah-accent);padding:3px 0}
+html body .p4f-admin-user-directory .p4f-account-activity-card>summary>.p4f-account-registered{font-size:11px!important;margin:3px 0 0;line-height:1.4}
+html body .p4f-admin-user-directory .p4f-account-data-grid{gap:2px 12px;margin:4px 0 0}
+html body .p4f-admin-user-directory .p4f-account-data-grid>div{padding:4px 0}
+html body .p4f-admin-user-directory .p4f-account-data-grid dt{font-size:11px!important}
+html body .p4f-admin-user-directory .p4f-account-data-grid dd{font-size:12px!important;margin:1px 0 0}
+.p4f-account-no-details{grid-column:1/-1;padding:5px 0}
+html body .p4f-admin-user-directory .p4f-account-activity-card>small{font-size:10px!important;margin:4px 0}
+html body .p4f-admin-user-directory .p4f-account-history-filter{display:flex!important;flex-wrap:nowrap!important;gap:4px!important;overflow-x:auto;scrollbar-width:thin;margin:5px 0;padding:2px 0}
+html body #roleHome .p4f-admin-user-directory .p4f-account-history-filter button,
+html body .p4f-admin-user-directory .p4f-account-history-filter button{flex:1 0 auto!important;min-width:0!important;min-height:32px!important;padding:4px 7px!important;white-space:nowrap!important;font-size:11px!important;box-shadow:none!important;border-radius:7px!important}
+html body .p4f-admin-user-directory .p4f-account-status{font-size:10px!important;margin:3px 0!important}
+.p4f-account-status:empty{display:none!important}
+html body .p4f-admin-user-directory .p4f-account-events>.p4f-empty,
+html body #roleHome .p4f-admin-user-directory .p4f-account-events>.p4f-empty{padding:10px 6px!important;font-size:11px!important;border-radius:7px!important}
+@media(max-width:340px){html body .p4f-admin-user-directory .activityCompactFilters,html body #roleHome .p4f-admin-user-directory .activityCompactFilters{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
