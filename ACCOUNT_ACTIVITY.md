@@ -33,3 +33,8 @@ No new composite indexes are required. The feature is inactive until these rules
 node --test tests/account-activity.test.cjs tests/profile-details.test.cjs tests/admin-users-directory.test.cjs tests/short-account-ids.test.cjs
 ```
 After deployment verify as a test student and a separate administrator; confirm another student or assigned teacher cannot access the private account collection. New sign-ins on a test phone and desktop should appear with different device categories and accurate IST dates.
+
+## Country and individual subscription management
+The Cloudflare Worker responds only to GET /api/session-country with the edge-derived country code, never raw IP or precise location. The browser adds this optional field to a newly observed sign-in and periodic presence records. Older sessions only acquire a last-observed country when they check in again. The field is client-reported, approximate, and not independently verified; VPNs and proxies can change it. No automatic geographic blocking is performed. Admins may manually disable an entire account through its existing profile status. The Recycle Bin is a shared title-bar action for learning history; security session records remain separate.
+
+Profile details contains referrals and individual subscription management. Admin-only complimentary extensions use /subscriptionAccess/{uid}, separate from actual payments and trial timestamps, and participate in the member access rule and client checks. Clearing a grant does not cancel paid or trial access. School payments are not enabled, so school subscription information is informational.

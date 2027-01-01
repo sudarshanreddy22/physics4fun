@@ -255,9 +255,24 @@ match /billingOrders/{id} {
 function paidAccess() {
  let plan = /databases/$(database)/documents/billing/plans;
  let sub = /databases/$(database)/documents/subscriptions/$(request.auth.uid);
+ let grant = /databases/$(database)/documents/subscriptionAccess/$(request.auth.uid);
  return !exists(plan) || !get(plan).data.get(member().role, {}).get('enabled', false)
+ || (exists(grant) && get(grant).data.until > request.time)
  || (exists(sub) && (get(sub).data.get('paidUntil', timestamp.date(2000,1,1)) > request.time
  || get(sub).data.startedAt + duration.value(member().role == 'teacher' ? 3 : 7, 'd') > request.time));
+}
+// Complimentary admin access is separate from payment and trial records.
+match /subscriptionAccess/{uid} {
+ allow get: if admin() || (request.auth != null && request.auth.uid == uid);
+ allow list: if admin();
+ allow create, update: if admin()
+   && exists(/databases/$(database)/documents/users/$(uid))
+   && request.resource.data.keys().hasAll(['until','updatedAt','updatedBy'])
+   && request.resource.data.keys().hasOnly(['until','updatedAt','updatedBy'])
+   && request.resource.data.until is timestamp
+   && request.resource.data.updatedAt == request.time
+   && request.resource.data.updatedBy == request.auth.uid;
+ allow delete: if false;
 }
 match /subscriptions/{uid} {
  allow get: if admin() || (request.auth != null && request.auth.uid == uid);
@@ -578,7 +593,7 @@ match /accountActivity/{uid}/events/{event} {
   allow create: if request.auth != null && request.auth.uid == uid
     && (idAdmin() || exists(/databases/$(database)/documents/users/$(uid)) || exists(/databases/$(database)/documents/schools/$(uid)))
     && request.resource.data.keys().hasAll(['kind','action','context','authTime','session','createdAt'])
-    && request.resource.data.keys().hasOnly(['kind','action','context','authTime','session','createdAt','browser','browserVersion','os','device'])
+    && request.resource.data.keys().hasOnly(['kind','action','context','authTime','session','createdAt','browser','browserVersion','os','device','country'])
     && request.resource.data.createdAt == request.time
     && request.resource.data.authTime is int && request.resource.data.authTime == request.auth.token.auth_time
     && request.resource.data.session is string && request.resource.data.session.matches('^[0-9a-f-]{36}$')
@@ -588,8 +603,9 @@ match /accountActivity/{uid}/events/{event} {
        && request.resource.data.browser in ['Edge','Opera','Samsung Internet','Firefox','Chrome','Safari','Other']
        && request.resource.data.browserVersion is string && request.resource.data.browserVersion.matches('^[0-9]{0,8}$')
        && request.resource.data.os in ['Android','iOS / iPadOS','Windows','ChromeOS','macOS','Linux','Other']
-       && request.resource.data.device in ['Mobile','Tablet','Desktop / laptop','Unknown'])
-     || (!request.resource.data.keys().hasAny(['browser','browserVersion','os','device'])
+       && request.resource.data.device in ['Mobile','Tablet','Desktop / laptop','Unknown']
+       && (!request.resource.data.keys().hasAny(['country']) || (request.resource.data.country is string && request.resource.data.country.matches('^[A-Z]{2}$') && !(request.resource.data.country in ['XX','ZZ']))))
+     || (!request.resource.data.keys().hasAny(['browser','browserVersion','os','device','country'])
        && ((request.resource.data.kind == 'sign-out' && request.resource.data.action == 'Sign-out requested')
        || (request.resource.data.kind == 'navigation' && request.resource.data.action in ['Opened page','Opened section'])
        || (request.resource.data.kind == 'profile' && request.resource.data.action in ['Profile saved','Profile picture saved','Academic change requested'])
@@ -606,7 +622,8 @@ match /accountActivity/{uid}/sessions/{session} {
       && (idAdmin() || exists(/databases/$(database)/documents/users/$(uid)) || exists(/databases/$(database)/documents/schools/$(uid)))
       && session.matches('^[0-9a-f-]{36}$')
       && d.keys().hasAll(['authTime','lastSeen','state','browser','browserVersion','os','device'])
-      && d.keys().hasOnly(['authTime','lastSeen','state','browser','browserVersion','os','device'])
+      && d.keys().hasOnly(['authTime','lastSeen','state','browser','browserVersion','os','device','country'])
+      && (!d.keys().hasAny(['country']) || (d.country is string && d.country.matches('^[A-Z]{2}$') && !(d.country in ['XX','ZZ'])))
       && d.lastSeen == request.time && d.authTime is int && d.authTime == request.auth.token.auth_time
       && d.state in ['active','signed-out']
       && d.browser in ['Edge','Opera','Samsung Internet','Firefox','Chrome','Safari','Other']

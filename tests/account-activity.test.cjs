@@ -7,14 +7,14 @@ const {browserInfo,createTracker,validEvent}=require('../account-activity.js');
 const root=path.join(__dirname,'..');
 const read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const uuid=i=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0');
-function mock(){
-  let i=0,authTime=1700000000;
+function mock(countryLookup,initial=1700000000){
+  let i=0,authTime=initial;
   const writes=[],storageMap=new Map();
   const storage={getItem:k=>storageMap.get(k)||null,setItem:(k,v)=>storageMap.set(k,v)};
   const account={uid:'student-id',getIdTokenResult:async()=>({claims:{auth_time:authTime}})};
   const auth={currentUser:account};
   const sdk={doc:(_db,...parts)=>parts.join('/'),serverTimestamp:()=>'<server timestamp>',setDoc:async(ref,data)=>{writes.push({ref,data})}};
-  const tracker=createTracker({sdk,db:{},auth,storage,navigator:{userAgent:'Mozilla Android 13 Mobile Chrome/125.0 Safari/537.36'},random:()=>uuid(++i)});
+  const tracker=createTracker({sdk,db:{},auth,storage,navigator:{userAgent:'Mozilla Android 13 Mobile Chrome/125.0 Safari/537.36'},random:()=>uuid(++i),countryLookup});
   return {tracker,account,auth,writes,storage,changeAuth:()=>authTime++}
 }
 test('browser classification stores only coarse fields; distinguishes iPad desktop mode, Edge, Samsung',()=>{
@@ -108,4 +108,29 @@ test('presence rules are owner-written and admin-only read, verify auth time and
  const block=read('firestore.rules').split('match /accountActivity/{uid}/sessions/{session} {')[1].split('// Append-only')[0];
  assert.match(block,/allow get, list: if idAdmin\(\)/);assert.match(block,/request.auth.uid == uid/);assert.match(block,/d.lastSeen == request.time/);assert.match(block,/d.authTime == request.auth.token.auth_time/);assert.match(block,/resource.data.state != 'signed-out'/);assert.match(block,/allow delete: if false/);
  assert.doesNotMatch(block,/allow read: if true|canReadStudentActivity/);
+});
+
+test('country is coarse, fetched once for concurrent sign-in and presence, not added to general activity',async()=>{
+ let requests=0;
+ const m=mock(async()=>{requests++;return 'IN'},Math.floor(Date.now()/1000));
+ await Promise.all([m.tracker.login(m.account),m.tracker.presence(m.account)]);
+ assert.equal(requests,1);assert.equal(m.writes.length,2);
+ assert.ok(m.writes.every(x=>x.data.country==='IN'));
+ await m.tracker.record('navigation','Opened page','Student dashboard');
+ assert.equal('country' in m.writes.at(-1).data,false);
+ const old=mock(async()=>'US');await old.tracker.login(old.account);await old.tracker.presence(old.account);
+ assert.equal('country' in old.writes[0].data,false);assert.equal(old.writes[1].data.country,'US');
+ const invalid=mock(async()=> '192.0.2.1',Math.floor(Date.now()/1000));await invalid.tracker.presence(invalid.account);
+ assert.equal('country' in invalid.writes[0].data,false);
+});
+test('country edge endpoint returns only a valid coarse country and disables caching',async()=>{
+ const {default:worker,countryCode}=await import('../session-country.mjs');
+ assert.equal(countryCode('IN'),'IN');assert.equal(countryCode('XX'),null);assert.equal(countryCode('T1'),null);
+ const r=await worker.fetch({url:'https://physics4fun.in/api/session-country',method:'GET',cf:{country:'IN',city:'Hyderabad',latitude:'17.4'}},{});
+ assert.deepEqual(await r.json(),{country:'IN'});assert.match(r.headers.get('cache-control'),/no-store/);
+ assert.equal((await worker.fetch({url:'https://physics4fun.in/api/session-country',method:'POST'},{})).status,405);
+});
+test('admin-only complimentary grants preserve payment records and participate in access checks',()=>{
+ const rules=read('firestore.rules'),block=rules.split('match /subscriptionAccess/{uid} {')[1].split('match /subscriptions/{uid}')[0];
+ assert.match(block,/allow create, update: if admin\(\)/);assert.match(block,/until is timestamp/);assert.match(block,/updatedAt == request.time/);assert.match(rules,/exists\(grant\) && get\(grant\).data.until > request.time/);
 });

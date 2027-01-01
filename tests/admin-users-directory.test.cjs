@@ -80,14 +80,14 @@ test('merge combines matching auth events and legacy timestamp; preserves distin
  assert.equal(sessionSpan(legacy),'Not recorded');
 });
 
-test('top-level user tabs contain only the appropriate content, identity remains below tabs',()=>{
+test('top-level user tabs contain only the appropriate content, identity appears only in Profile details',()=>{
  const root=new Node('div'),identity=new Node('div'),access=new Node('div'),learning=new Node('div');
  identity.textContent='Account identity';access.textContent='Account controls';learning.textContent='Mock review';
  const sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:()=>()=>{}};
  accountActivity(root,{fs:sdk,db:{},uid:'u1',identityPanel:identity,accessPanel:access,learningPanel:learning});
  assert.equal(root.children[0].attributes.role,'tablist');
- assert.equal(root.children[1],identity);
- const profile=root.children[2],activity=root.children[3];
+ const profile=root.children[1],activity=root.children[2];
+ assert.equal(nodes(profile).includes(identity),true);assert.equal(nodes(activity).includes(identity),false);
  assert.equal(nodes(profile).includes(access),true);
  assert.equal(nodes(profile).includes(learning),false);
  assert.equal(nodes(activity).includes(learning),true);

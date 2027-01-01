@@ -441,3 +441,20 @@ html body .p4f-admin-user-directory .p4f-account-device-panel .p4f-user-learning
 @media(max-width:350px){html body .p4f-admin-user-directory .p4f-account-tabs button{font-size:11px!important;gap:3px}.p4f-session-card{padding:8px}.p4f-session-card-top{grid-template-columns:30px minmax(0,1fr) auto;gap:6px}.p4f-session-device-icon{width:30px;height:30px}.p4f-session-facts{gap:8px}.p4f-session-facts dd{font-size:11px}.p4f-account-session-badge{max-width:68px}}
 .p4f-session-facts>div:nth-child(3){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:var(--ah-soft);padding:6px 9px;border-radius:7px}
 .p4f-session-facts>div:nth-child(3) dt{font-size:11px;margin:0}
+/* Compact selected-account tabs: identity and management stay in Profile. */
+.p4f-session-heading,.p4f-recycle-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.p4f-session-heading>strong,.p4f-admin-subscription>strong{font-size:15px;font-weight:750;color:var(--ah-ink)}
+html body .p4f-account-block{color:#a42337!important;border:1px solid #e6a7b1!important;background:transparent!important;font-size:11px!important;min-height:33px!important;padding:4px 8px!important;white-space:normal!important}
+.p4f-admin-subscription{display:grid;gap:10px;min-width:0}
+.p4f-subscription-status{background:var(--ah-tint);color:var(--ah-accent);border-radius:8px;padding:8px 10px;font-weight:700;font-size:13px}
+.p4f-subscription-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+html body .p4f-subscription-actions button{min-height:36px!important;font-size:11px!important;padding:5px 4px!important;white-space:normal!important}
+.p4f-recycle-dialog{box-sizing:border-box;width:min(620px,calc(100vw - 20px));max-height:85dvh;overflow:auto;border:1px solid #ded5f3;border-radius:16px;padding:14px;background:#fff;color:#201833;box-shadow:0 16px 60px #24143c55}
+.p4f-recycle-dialog::backdrop{background:#20183299}
+.p4f-recycle-heading{margin-bottom:12px}
+.p4f-recycle-heading>strong{font-size:17px}
+html body>header .p4f-user-header-tools:not(.p4f-user-list-tools) button{min-width:32px!important;width:34px!important;flex:0 0 34px!important;padding:0!important}
+@media(max-width:360px){html body>header .p4f-user-header-tools:not(.p4f-user-list-tools) button{width:29px!important;min-width:29px!important;flex-basis:29px!important}}
+html body .p4f-session-detail{min-height:32px!important;font-size:11px!important;padding:4px 8px!important}
+.p4f-selected-session{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px;background:var(--ah-soft);border-radius:8px}
+html body .p4f-selected-session button{white-space:nowrap;font-size:11px!important}

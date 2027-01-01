@@ -1,7 +1,10 @@
 {
   "name": "physics4fun1",
   "compatibility_date": "2026-12-09",
+  "main": "session-country.mjs",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/session-country"],
     "directory": ".",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none"

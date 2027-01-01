@@ -9,6 +9,7 @@
 /firebase.json
 /firestore.rules
 /wrangler.jsonc
+/session-country.mjs
 /.gitignore
 /.assetsignore
 /package-lock.json

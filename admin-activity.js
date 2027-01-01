@@ -22,7 +22,7 @@
     file:'<path d="M5 3h9l5 5v13H5ZM14 3v5h5M8 12h8M8 16h8"/>',
     award:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8"/>',
     list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>',
-    mobile:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',tablet:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/>'
+    mobile:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',tablet:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/>',shield:'<path d="M12 2 21 6v6c0 5-4 8-9 10-5-2-9-5-9-10V6l9-4Z"/><path d="M9 12h6"/>'
   };
   Object.assign(icons,{layers:'<path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',star:'<path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',trophy:'<path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 5 4M17 5h4v3a4 4 0 0 1-5 4M12 15v5M7 21h10"/>',filter:'<path d="M3 4h18l-7 8v7l-4 2v-9Z"/>',cap:'<path d="m2 8 10-5 10 5-10 5ZM6 10v7q6 5 12 0v-7M22 8v8"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',pulse:'<path d="M2 12h5l3-8 4 16 3-8h5"/>'});
   function art(kind){const n=el('span',null,'activityArt activityArt-'+kind);n.setAttribute('aria-hidden','true');const shapes={student:'<rect x="4" y="12" width="49" height="36" rx="5" fill="#e5d2ff" stroke="#8b42dc" stroke-width="3"/><path d="M12 39V30h6v9m5 0V24h6v15m5 0V18h6v21" stroke="#8b42dc" stroke-width="5"/><circle cx="77" cy="24" r="13" fill="#f5b78c"/><path d="M64 23Q58 5 78 7Q94 8 90 25L82 15Z" fill="#32145f"/><path d="M56 65V49Q77 30 96 49V65" fill="#7933ce"/><path d="M48 47h32l8 20H56Z" fill="#4b168e"/><circle cx="68" cy="56" r="3" fill="#fff"/>',picker:'<rect x="15" y="8" width="48" height="59" rx="6" fill="#eee1ff" stroke="#9856e7" stroke-width="3"/><rect x="29" y="3" width="20" height="10" rx="4" fill="#b98af0"/><path d="m24 25 4 4 7-8m-11 19 4 4 7-8M39 25h15M39 40h15" stroke="#7933ce" stroke-width="3" fill="none"/><circle cx="72" cy="49" r="21" fill="#c29af4"/><circle cx="72" cy="49" r="14" fill="#fff"/><circle cx="72" cy="49" r="7" fill="#7933ce"/><path d="m72 49 23-25" stroke="#f3ae32" stroke-width="4"/>',trophy:'<path d="M27 14h46v20Q50 67 27 34Z" fill="#ffc64c"/><path d="M27 20H13q0 27 23 25M73 20h14q0 27-23 25" fill="none" stroke="#eaa21e" stroke-width="5"/><path d="M50 48v13M35 63h30" stroke="#eaa21e" stroke-width="8"/><rect x="25" y="66" width="50" height="8" rx="3" fill="#7024c5"/><path d="m50 20 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#fff2c1"/>',books:'<rect x="16" y="54" width="70" height="15" rx="4" fill="#6321b9"/><rect x="22" y="38" width="65" height="14" rx="4" fill="#b383f0"/><path d="m8 20 42-16 42 16-42 16Z" fill="#7831cf"/><path d="M27 28v12q23 13 46 0V28" fill="#4e1798"/><path d="M90 20v25" stroke="#eab447" stroke-width="3"/>'};n.innerHTML='<svg viewBox="0 0 100 78">'+shapes[kind]+'</svg>';return n}
@@ -291,7 +291,7 @@
       }root.append(day);
     }
   }
-  async function render(root,{fs,db,uid,profile={},hideIdentity=false,view='combined',canModerate=false,unifiedSessions=false,actorUid='',isCurrent=()=>root.isConnected}){
+  async function render(root,{fs,db,uid,profile={},hideIdentity=false,view='combined',canModerate=false,unifiedSessions=false,externalRecycle=false,actorUid='',isCurrent=()=>root.isConnected}){
     const stamp=Symbol();root.activityStamp=stamp;
     const valid=()=>isCurrent()&&root.activityStamp===stamp;
     root.classList.add('p4f-history');root.replaceChildren(el('p','Loading activity history…'));
@@ -313,8 +313,8 @@
     const fallback=()=>learned().filter(x=>!events.some(e=>e.kind==='learn'&&dateKey(e.time)===dateKey(x.time)&&normalizedTitle(e.title)===normalizedTitle(x.title)&&String(e.board||'')===String(x.board||'')&&String(e.grade||'')===String(x.grade||'')));
     const filters=view==='mocks'?{assessment:'Mock performance'}:view==='timeline'?{all:'All activity',learn:'Day-wise visits',signin:'Sign-ins'}:student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio','smart-board':'Smart Board',signin:'Sign-ins'};
     if(unifiedSessions)delete filters.signin;
-    const options={fs,db,uid,profile,hideIdentity,view,canModerate,unifiedSessions,actorUid,isCurrent};
-    let bin=false,busy=false,message='',audit=false;const selected=new Set();
+    const options={fs,db,uid,profile,hideIdentity,view,canModerate,unifiedSessions,externalRecycle,actorUid,isCurrent};
+    let bin=view==='recycle',busy=false,message='',audit=false;const selected=new Set();
     async function moderate(records,wholeDay=false,all=false,purge=false){
       if(!canModerate||!actorUid||busy||!valid()||purge&&!bin)return;
       busy=true;const recycle=!bin;
@@ -366,8 +366,8 @@
       const tabs=el('div',null,'p4f-history-tabs p4f-detail-tabs');for(const [v,t] of Object.entries(filters)){const compact=student?{learn:'Visits',assessment:'Mocks',all:'Activity',signin:'Sign-ins'}:{all:'Activity',learn:'Learning',ai:'AI Studio','smart-board':'Smart Board',signin:'Sign-ins'};const b=btn(compact[v]||t,()=>{filter=v;bin=false;audit=false;selected.clear();draw()},({learn:'eye',assessment:'check',all:'pulse',ai:'ai','smart-board':'book',signin:'login'})[v]);b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(filter===v&&!bin&&!audit));tabs.append(b)}if(view!=='mocks'&&!canModerate)root.append(tabs);
       if(canModerate&&view!=='mocks'){
         const bar=el('div',null,'p4f-history-tabs p4f-moderation-tabs');
-        for(const [label,value] of [['Recycle Bin ('+events.filter(x=>x.recycled).length+(moreEvents?'+':'')+')',true]]){const b=btn(label,()=>{bin=value;audit=false;selected.clear();draw()},value?'trash':'clock');b.setAttribute('aria-pressed',String(bin===value));bar.append(b)}
-        bar.append(btn('Audit Log',showAudit,'list'));root.append(bar,tabs);if(audit)return;if(message)root.append(el('p',message,'p4f-activity-count'));
+        if(!externalRecycle&&view!=='recycle')for(const [label,value] of [['Recycle Bin ('+events.filter(x=>x.recycled).length+(moreEvents?'+':'')+')',true]]){const b=btn(label,()=>{bin=value;audit=false;selected.clear();draw()},value?'trash':'clock');b.setAttribute('aria-pressed',String(bin===value));bar.append(b)}
+        if(view!=='recycle'){bar.append(btn('Audit Log',showAudit,'list'));root.append(bar,tabs)}if(audit)return;if(message)root.append(el('p',message,'p4f-activity-count'));
         if(bin){bulk(events.filter(x=>x.recycled));root.append(btn('Restore all',()=>moderate([],false,true),'refresh'));renderDays(root,events.filter(x=>x.recycled),'Recycle Bin is empty.',controls);if(moreEvents)root.append(btn('Load older records',async()=>{if(busy)return;busy=true;try{eventsFrom(await read(eventQuery,'createdAt',eventCursor))}catch(e){message=errorText(e)}finally{busy=false;draw()}}));return}
       }
       dateBounds(root,state,draw);
@@ -418,13 +418,13 @@
     const ensure=(key,start)=>{if(!sessions.has(key))sessions.set(key,{id:key,startedAt:start,lastSeen:0,signOutAt:0,state:'unknown'});const x=sessions.get(key);if(start&&!x.startedAt)x.startedAt=start;return x};
     for(const p of presence){
       if(!p.id)continue;
-      const x=ensure(p.id,authStart(p));copyDevice(x,p);
+      const x=ensure(p.id,authStart(p));copyDevice(x,p);x.country=p.country||null;
       x.lastSeen=registeredTime(p.lastSeen);x.state=p.state||'unknown';if(p.state==='signed-out')x.signOutAt=x.lastSeen;
     }
     for(const e of authEvents){
       if(e.kind!=='sign-in'&&e.kind!=='sign-out')continue;
       if(!e.session){unkeyed.push(e);continue}
-      const x=ensure(e.session,authStart(e));copyDevice(x,e);
+      const x=ensure(e.session,authStart(e));copyDevice(x,e);if(e.kind==='sign-in'&&e.country)x.signInCountry=e.country;
       if(e.kind==='sign-out')x.signOutAt=Math.max(x.signOutAt,registeredTime(e.createdAt));
     }
     // Older event versions without a session key may only supplement a record
@@ -437,7 +437,7 @@
       if(candidates.length>1)continue;
       const x=candidates[0]||ensure('unkeyed:'+(startedAt||e.id),startedAt||registeredTime(e.createdAt));
       if(!startedAt)x.approximate=true;
-      copyDevice(x,e);
+      copyDevice(x,e);if(e.kind==='sign-in'&&e.country)x.signInCountry=e.country;
       if(e.kind==='sign-out')x.signOutAt=Math.max(x.signOutAt,registeredTime(e.createdAt));
     }
     const knownAuthSeconds=new Set([...sessions.values()].filter(x=>x.startedAt&&!x.approximate).map(x=>Math.floor(x.startedAt/1000)));
@@ -469,7 +469,11 @@
   function sessionSpan(x){return x.startedAt>0&&x.lastSeen>0&&x.lastSeen>=x.startedAt?durationText(x.lastSeen-x.startedAt):'Not recorded'}
   function relativeSessionTime(time,now=Date.now()){return !time?'Not recorded':now-time<60000?'Just now':durationText(now-time)+' ago'}
   // Admin-only data stays in a different Firestore collection from roster learning history.
-  function accountActivity(root,{fs,db,uid,profile={},scope='users',compact=false,onProfile=()=>{},identityPanel=null,accessPanel=null,learningPanel=null,navigate=target=>g.p4fTools?.openUser(target),isCurrent=()=>root.isConnected}){
+  function countryName(code){
+    if(typeof code!=='string'||!(/^[A-Z]{2}$/).test(code)||['XX','ZZ','T1'].includes(code))return 'Not recorded';
+    try{return new Intl.DisplayNames(['en'],{type:'region'}).of(code)||code}catch{return code}
+  }
+  function accountActivity(root,{fs,db,uid,profile={},scope='users',compact=false,onProfile=()=>{},onBlock=null,actorUid='',identityPanel=null,accessPanel=null,learningPanel=null,navigate=target=>g.p4fTools?.openUser(target),isCurrent=()=>root.isConnected}){
     const available=()=>root.isConnected&&isCurrent();
     const precise=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'medium',timeZone:'Asia/Kolkata'}):'Not recorded';
     const tabs=el('div',null,'p4f-account-tabs'),section=el('section',null,'p4f-account-profile-panel'),history=el('section',null,'p4f-account-device-panel');
@@ -480,20 +484,64 @@
       b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'profile':e.key==='End'?'activity':key==='profile'?'activity':'profile';selectTab(next);(next==='profile'?profileTab:activityTab).focus()}};
     }
     const profileCard=el('div',null,'p4f-account-activity-card p4f-profile-facts'),registered=el('small',null,'p4f-account-registered'),grid=el('dl',null,'p4f-account-data-grid');
-    profileCard.append(registered,grid);section.append(profileCard);if(accessPanel)section.append(accessPanel);
-    const sessionsCard=el('div',null,'p4f-account-activity-card p4f-account-sessions'),sessionTitle=el('strong','Device sessions'),sessionNote=el('small','IST · Active means a check-in within 12 min. Device details are approximate; session span is elapsed time, not continuous screen time.'),sessionToolbar=el('div',null,'p4f-session-filters'),sessionStatus=el('div',null,'p4f-session-status'),sessionList=el('div',null,'p4f-account-session-list');
+    profileCard.append(registered,grid);if(identityPanel)section.append(identityPanel);section.append(profileCard);if(accessPanel)section.append(accessPanel);
+    const sessionsCard=el('div',null,'p4f-account-activity-card p4f-account-sessions'),sessionTitle=el('strong','Device sessions'),sessionNote=el('small','IST · Active = check-in within 12 min. Country is estimated from the network (VPNs may change it). Session span is elapsed time, not screen time.'),sessionToolbar=el('div',null,'p4f-session-filters'),sessionStatus=el('div',null,'p4f-session-status'),sessionList=el('div',null,'p4f-account-session-list');
     sessionToolbar.setAttribute('aria-label','Filter device sessions');
     const sessionMore=btn('Show older sessions',()=>{sessionLimit+=20;drawSessions()},'clock');sessionMore.className='p4f-session-more';sessionMore.hidden=true;
     const sessionFilters=[['all','All sessions'],['active','Active'],['recent','Last 24 hours']];
     for(const [key,label] of sessionFilters){const b=btn(label,()=>{sessionFilter=key;sessionLimit=20;drawSessions()});b.dataset.filter=key;sessionToolbar.append(b)}
-    sessionsCard.append(sessionTitle,sessionNote,sessionToolbar,sessionStatus,sessionList,sessionMore);
+    const sessionHeading=el('div',null,'p4f-session-heading');sessionHeading.append(sessionTitle);
+    const blockButton=btn('Disable account',async()=>{
+      if(!available()||!onBlock)return;
+      if(!await g.P4FUI.confirm('Disable this entire account? This blocks protected account access, not just a single device. Existing sign-in tokens may remain until refreshed.'))return;
+      blockButton.disabled=true;try{await onBlock()}catch(e){if(available())g.P4FUI.alert('Unable to disable account. '+errorText(e))}finally{if(available())blockButton.disabled=currentProfile.status==='disabled'}
+    },'shield');blockButton.classList?.add('p4f-account-block');if(onBlock)sessionHeading.append(blockButton);
+    sessionsCard.append(sessionHeading,sessionNote,sessionToolbar,sessionStatus,sessionList,sessionMore);
     const eventCard=el('div',null,'p4f-account-activity-card p4f-other-activity'),head=el('strong','Account activity'),toolbar=el('div',null,'p4f-account-history-filter'),list=el('div',null,'p4f-account-events'),status=el('p','Loading account activity…','p4f-account-status');
     const moreButton=btn('Load older activity',loadOlder,'clock');moreButton.hidden=true;
     const referralCard=el('div',null,'p4f-account-activity-card p4f-admin-referrals');
-    eventCard.append(head,toolbar,status,list,moreButton);history.append(sessionsCard,...(scope==='users'&&g.P4FIds?.adminReferrals?[referralCard]:[]),eventCard);
+    const subscriptionCard=el('div',null,'p4f-account-activity-card p4f-admin-subscription');
+    if(typeof fs.getDoc==='function')section.append(subscriptionCard);
+    if(scope==='users'&&g.P4FIds?.adminReferrals)section.append(referralCard);
+    eventCard.append(head,toolbar,status,list,moreButton);history.append(sessionsCard,eventCard);
     if(learningPanel){const learning=el('section',null,'p4f-account-activity-card p4f-user-learning');learning.append(el('strong','Learning history'),learningPanel);history.append(learning)}
-    root.replaceChildren(tabs,...(identityPanel?[identityPanel]:[]),section,history);
-    let currentProfile=profile,referralRequest=0,referralsLoaded=false;
+    root.replaceChildren(tabs,section,history);
+    let currentProfile=profile,referralRequest=0,referralsLoaded=false,subscriptionLoaded=false,subscriptionRevision=0;
+    async function loadSubscription(){
+      if(!available()||typeof fs.getDoc!=='function')return;
+      const revision=++subscriptionRevision;
+      subscriptionCard.replaceChildren(el('strong','Subscription management'),el('small','Loading subscription…'));
+      try{
+        const [subSnap,planSnap,accessSnap]=await Promise.all([fs.getDoc(fs.doc(db,'subscriptions',uid)),fs.getDoc(fs.doc(db,'billing','plans')),fs.getDoc(fs.doc(db,'subscriptionAccess',uid))]);
+        if(!available()||revision!==subscriptionRevision)return;
+        const sub=subSnap.data(),role=currentProfile.role|| (scope==='schools'?'school':'student'),plan=planSnap.data()?.[role],access=accessSnap.data();
+        const now=Date.now(),started=registeredTime(sub?.startedAt),trial=started?started+(role==='teacher'?3:7)*86400000:0,paid=registeredTime(sub?.paidUntil),grant=registeredTime(access?.until),end=Math.max(trial,paid,grant);
+        const status=scope==='schools'?'School plan · paid billing not enabled':!plan?.enabled?'Open access · billing disabled':grant>now&&grant>=Math.max(paid,trial)?'Complimentary access':paid>now?'Paid':trial>now?'Free trial':sub?'Expired':'Not started';
+        subscriptionCard.replaceChildren(el('strong','Subscription management'),el('span',status,'p4f-subscription-status'));
+        const facts=el('dl',null,'p4f-account-data-grid');const fact=(k,v)=>{const cell=el('div');cell.append(el('dt',k),el('dd',v));facts.append(cell)};
+        fact('Trial expiry',trial?precise(trial)+' IST':'Not started');fact('Paid until',paid?precise(paid)+' IST':'Not recorded');
+        if(scope!=='schools'){fact('Complimentary until',grant>now?precise(grant)+' IST':'None');fact('Effective expiry',end?precise(end)+' IST':'Not recorded');if(plan?.enabled&&plan.price!=null)fact('Plan price','₹'+plan.price+' / 30 days')}
+        if(sub?.paymentId)fact('Last payment',typeof sub.amount==='number'?'₹'+(sub.amount/100).toLocaleString('en-IN')+' · '+sub.paymentId:sub.paymentId);
+        subscriptionCard.append(facts);
+        if(scope!=='schools'&&actorUid){
+          const actions=el('div',null,'p4f-subscription-actions');
+          const change=async(days)=>{
+            if(!available())return;
+            const label=days?'Grant '+days+' additional days of complimentary access? This will not change actual payments.':'Remove complimentary access? Paid and trial access are not changed.';
+            if(!await g.P4FUI.confirm(label)||!available())return;
+            for(const b of actions.children)b.disabled=true;
+            try{
+              await fs.runTransaction(db,async tx=>{const ref=fs.doc(db,'subscriptionAccess',uid),latest=await tx.get(ref),s=await tx.get(fs.doc(db,'subscriptions',uid)),data=s.data(),base=Math.max(Date.now(),registeredTime(latest.data()?.until),registeredTime(data?.paidUntil),registeredTime(data?.startedAt)+(role==='teacher'?3:7)*86400000);
+                tx.set(ref,{until:days?fs.Timestamp.fromMillis(base+days*86400000):fs.Timestamp.fromMillis(0),updatedAt:fs.serverTimestamp(),updatedBy:actorUid});});
+              if(available())void loadSubscription()
+            }catch(e){if(available()){subscriptionCard.append(el('small','Unable to update subscription: '+errorText(e),'p4f-history-error'));for(const b of actions.children)b.disabled=false}}
+          };
+          actions.append(btn('+7 days',()=>change(7),'clock'),btn('+30 days',()=>change(30),'clock'));const clear=btn('Remove grant',()=>change(0),'trash');clear.disabled=grant<=now;actions.append(clear);subscriptionCard.append(actions);
+          subscriptionCard.append(el('small','Complimentary extensions do not alter payment history.'));
+        }
+        subscriptionLoaded=true;
+      }catch(e){if(available()&&revision===subscriptionRevision)subscriptionCard.replaceChildren(el('strong','Subscription management'),el('small','Unable to load subscription records. Check Firebase permissions.'),btn('Retry',loadSubscription,'refresh'))}
+    }
     async function loadReferrals(p){
       if(scope!=='users'||!g.P4FIds?.adminReferrals||!available())return;
       const rev=++referralRequest;referralCard.replaceChildren(el('strong','Referral activity'),el('small','Loading referrals…'));
@@ -510,12 +558,12 @@
     function selectTab(key){
       selectedTab=key;section.hidden=key!=='profile';history.hidden=key!=='activity';
       for(const [kind,b] of [['profile',profileTab],['activity',activityTab]]){b.setAttribute('aria-selected',String(key===kind));b.setAttribute('aria-pressed',String(key===kind));b.tabIndex=key===kind?0:-1}
-      if(key==='activity'){start();startSessions();drawSessions();if(!referralsLoaded)void loadReferrals(currentProfile)}
+      if(key==='activity'){start();startSessions();drawSessions()}else{if(!referralsLoaded)void loadReferrals(currentProfile);if(!subscriptionLoaded)void loadSubscription()}
     }
     function showProfile(p){
       const registeredAt=registeredTime(p.createdAt);
       registered.textContent=registeredAt?'Registered: '+precise(registeredAt)+' IST':'Registration date not recorded';
-      onProfile(p);currentProfile=p;if(selectedTab==='activity')void loadReferrals(p);else referralsLoaded=false;
+      const oldRole=currentProfile.role;onProfile(p);currentProfile=p;blockButton.disabled=p.status==='disabled';blockButton.children[blockButton.children.length-1].textContent=p.status==='disabled'?'Account disabled':'Disable account';if(oldRole&&oldRole!==p.role)subscriptionLoaded=false;if(selectedTab==='profile'&&referralsLoaded)void loadReferrals(p);
       const fields=[['Name',p.name],['User ID',displayUserId(p.registrationId)],['Account type',p.role|| (scope==='schools'?'School':'—')],['Status',p.status],['Sign-in email',p.email],['Contact email',p.contactEmail],['Mobile',p.mobileNumber||p.mobile||p.phoneNumber||p.phone],['Gender',p.gender],['Country',p.country],['State / region',p.state],['Board',p.board],['Class',p.grade],['Referral ID',displayUserId(p.referralId)],['School',p.schoolName],['Representative',p.representative],['Address',p.address],['UDISE',p.udise]];
       const schoolOnly=new Set(['Representative','Address','UDISE']);
       const shown=new Set(compact?(scope==='schools'?['Name','User ID','Account type','Status','Sign-in email','Board','Class']:['Name','User ID','Account type','Status','Sign-in email','Mobile','Gender','Board','Class']):[]);
@@ -524,7 +572,7 @@
       if(compact&&!visible.length)grid.append(el('small','No additional profile details recorded.','p4f-account-no-details'));
     }
     showProfile(profile);
-    let filter='all',cursor=null,more=false,loading=false,started=false,latest=new Map(),older=new Map(),unsub=[];
+    let filter='all',selectedSession='',selectedSessionLabel='',cursor=null,more=false,loading=false,started=false,latest=new Map(),older=new Map(),unsub=[];
     let sessionsStarted=false,sessionTimer=null,sessionFilter='all',sessionLimit=20;
     const sessionSources={presence:new Map(),auth:new Map(),legacy:new Map()},sessionReady=new Set(),sessionErrors=new Map();
     function drawSessions(){
@@ -547,7 +595,13 @@
         fact(x.approximate?'Recorded sign-in':'Signed in',x.startedAt?precise(x.startedAt):'Not recorded');
         fact(state==='signed-out'?'Sign-out requested':'Last seen',x.lastSeen?precise(x.lastSeen)+' · '+relativeSessionTime(x.lastSeen,now):'Not recorded');
         fact('Session span',sessionSpan(x));
-        row.append(facts);return row;
+        fact('Sign-in country',countryName(x.signInCountry));
+        if(x.country&&x.country!==x.signInCountry)fact('Last observed country',countryName(x.country));
+        row.append(facts);
+        if(!x.id.startsWith('legacy:')&&!x.id.startsWith('unkeyed:')){
+          const detail=btn('View session activity',()=>{selectedSession=x.id;selectedSessionLabel=[x.device,x.browser,x.startedAt?precise(x.startedAt):''].filter(Boolean).join(' · ');filter='all';draw();eventCard.scrollIntoView?.({block:'start',behavior:'smooth'})},'list');detail.className='p4f-session-detail';row.append(detail)
+        }
+        return row;
       };
       const group=(title,items,limit,empty)=>{
         if(!items.length&&(sessionReady.size<3||sessionErrors.size))return;
@@ -569,7 +623,7 @@
         ['auth',()=>fs.query(fs.collection(db,'accountActivity',uid,'events'),fs.where('kind','in',['sign-in','sign-out']))],
         ['legacy',()=>scope==='users'?fs.query(fs.collection(db,'users',uid,'activityHistory'),fs.where('kind','==','sign-in')):null]];
       for(const [key,querySource] of sources){
-        const accept=snap=>{if(!available()||snap.metadata?.fromCache||snap.metadata?.hasPendingWrites)return;sessionSources[key]=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));sessionReady.add(key);sessionErrors.delete(key);drawSessions()};
+        const accept=snap=>{if(!available()||snap.metadata?.fromCache||snap.metadata?.hasPendingWrites)return;sessionSources[key]=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));sessionReady.add(key);sessionErrors.delete(key);drawSessions();if(started)draw()};
         const failed=e=>{if(available()){sessionReady.add(key);sessionErrors.set(key,e);drawSessions()}};
         try{const q=querySource();if(!q){sessionReady.add(key);continue}if(fs.onSnapshot){const stop=fs.onSnapshot(q,{includeMetadataChanges:true},accept,failed);sessionStops.push(stop)}else fs.getDocsFromServer(q).then(accept).catch(failed)}catch(e){failed(e)}
       }
@@ -596,12 +650,15 @@
       if(!available())return;
       toolbar.replaceChildren(...filters.map(([v,label])=>{const b=btn(label,()=>{filter=v;draw()});b.setAttribute('aria-pressed',String(filter===v));return b}));
       const all=[...new Map([...older,...latest]).values()].filter(x=>!['sign-in','sign-out'].includes(x.kind)).sort((a,b)=>ms(b.createdAt)-ms(a.createdAt));
-      const filtered=all.filter(x=>filter==='all'||filter==='account'&&['profile','security'].includes(x.kind)||x.kind===filter);
+      const filtered=all.filter(x=>(!selectedSession||x.session===selectedSession)&&(filter==='all'||filter==='account'&&['profile','security'].includes(x.kind)||x.kind===filter));
       list.replaceChildren();
+      if(selectedSession){const selected=el('div',null,'p4f-selected-session');selected.append(el('small',selectedSessionLabel),btn('All devices',()=>{selectedSession='';selectedSessionLabel='';draw()}));list.append(selected)}
       for(const x of filtered){
         const row=el('div',null,'p4f-account-event'),body=el('div');
         body.append(el('strong',x.action||'Account activity'),el('small',precise(ms(x.createdAt))+' IST'));
         if(x.context)body.append(el('small',x.context));
+        const device=sessionSources.presence.get(x.session)||[...sessionSources.auth.values()].find(v=>v.kind==='sign-in'&&v.session===x.session);
+        if(device&&!selectedSession)body.append(el('small',[device.device,device.browser,device.os].filter(Boolean).join(' · ')));
         row.append(icon(x.kind==='resource'?'book':x.kind==='navigation'?'eye':'check'),body);list.append(row)
       }
       if(!filtered.length)list.append(el('p',more?'No matching records in the loaded history. Load older records.':'No matching account events recorded.','p4f-empty'));
@@ -674,22 +731,36 @@
             selectedUid='';listTools.remove();root.classList.add('has-selection');
             const pane=el('div',null,'activityInline'),access=el('div',null,'p4f-user-access'),identity=person(x,{academic:!admin||mode==='schools',interactive:!admin});
             if(x.email)identity.children[1].append(el('small',x.email));
-            const options={fs,db,uid:x.uid,hideIdentity:true,canModerate:role==='admin',unifiedSessions:role==='admin',actorUid:uid,profile:{...x,role:mode==='teachers'?'teacher':mode==='schools'?'school':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&identity.isConnected};
+            const options={fs,db,uid:x.uid,hideIdentity:true,canModerate:role==='admin',unifiedSessions:role==='admin',externalRecycle:role==='admin',actorUid:uid,profile:{...x,role:mode==='teachers'?'teacher':mode==='schools'?'school':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&identity.isConnected};
             let dirty=false;const back=btn('',async()=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selected=null;selectedUid='';root.classList.remove('has-selection');tools.remove();content.replaceChildren(...directoryNodes);drawPeople();window.scrollTo(0,directoryScroll);if(role==='admin')fs.getDocsFromServer(fs.collection(db,mode==='schools'?'schools':'users')).then(snap=>{if(!valid()||revision!==rev||selected)return;items.splice(0,items.length,...entries(snap).filter(p=>mode==='schools'||p.role===(mode==='teachers'?'teacher':'student')));drawPeople()}).catch(()=>{})},'back'),refresh=btn('',async()=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=x.uid;show()},'refresh');
             back.title=role==='admin'?'Back to User Management':'Back to '+mode;back.setAttribute('aria-label',back.title);refresh.title='Refresh user';refresh.setAttribute('aria-label',refresh.title);
-            const tools=el('div',null,'p4f-user-header-tools');back.dataset.p4fUserDetailBack='true';back.hidden=true;back.style.setProperty('display','none','important');tools.append(back,refresh);tools.style.cssText='display:flex;align-items:center;gap:3px;order:2;flex:0 0 auto';const commonBack=document.getElementById('p4fSectionBack');if(commonBack)commonBack.hidden=false;
+            const tools=el('div',null,'p4f-user-header-tools');back.dataset.p4fUserDetailBack='true';back.hidden=true;back.style.setProperty('display','none','important');tools.append(back,refresh);
+            const recycle=btn('',()=>openRecycle(),'trash');recycle.title='Recycle Bin';recycle.setAttribute('aria-label','Recycle Bin');if(role==='admin'&&mode!=='schools')tools.append(recycle);
+            function openRecycle(){
+              if(!options.isCurrent())return;
+              const dialog=el('dialog',null,'p4f-recycle-dialog'),body=el('div',null,'activityInline'),heading=el('div',null,'p4f-recycle-heading');
+              const close=btn('Close',()=>dialog.close(),'back');heading.append(el('strong','Recycle Bin'),close);dialog.append(heading,body);document.body.append(dialog);
+              dialog.addEventListener('close',()=>{dialog.remove();if(options.isCurrent())void render(pane,options)},{once:true});
+              dialog.showModal();void render(body,{...options,view:'recycle',isCurrent:()=>dialog.isConnected&&options.isCurrent()});
+            }
+            tools.style.cssText='display:flex;align-items:center;gap:3px;order:2;flex:0 0 auto';const commonBack=document.getElementById('p4fSectionBack');if(commonBack)commonBack.hidden=false;
             const menuButton=document.getElementById('p4fDashboardToggle'),header=menuButton?.parentElement;
             document.querySelectorAll('.p4f-user-header-tools').forEach(n=>n.remove());
             content.replaceChildren(identity);
             if(header){header.insertBefore(tools,document.getElementById('p4fWorkspaceDisplay')||menuButton);const observer=new MutationObserver(()=>{if(!options.isCurrent()){tools.remove();observer.disconnect()}});observer.observe(document.body,{childList:true,subtree:true});}
             else content.prepend(tools);
-            if(role==='admin'&&mode!=='schools'){content.append(access);access.append(el('small','Loading account controls…'));Promise.resolve(window.p4fAccountControls?.(x.uid)).then(controls=>{if(!options.isCurrent())return;access.replaceChildren();if(controls){controls.hidden=false;access.append(controls);const save=controls.querySelector('[data-p4f-profile-save]'),localRefresh=controls.querySelector('[data-p4f-profile-refresh]');if(save&&header){save.parentElement.style.display='none';const topSave=btn('',()=>{save.click()},'check');topSave.replaceChildren(...Array.from(save.childNodes).map(n=>n.cloneNode(true)));topSave.title='Save profile';topSave.setAttribute('aria-label','Save profile');tools.append(topSave);topSave.disabled=true;const changed=()=>{dirty=true;topSave.disabled=false};controls.addEventListener('change',changed);controls.addEventListener('input',changed);controls.addEventListener('click',e=>{if(e.target.closest('button[aria-pressed]'))changed()});save.addEventListener('click',()=>{dirty=false;topSave.disabled=true});if(localRefresh)localRefresh.hidden=true}}else access.append(el('small','Account controls unavailable.'))}).catch(e=>{if(options.isCurrent())access.replaceChildren(el('small',errorText(e)))})}
+            if(role==='admin'&&mode!=='schools'){content.append(access);access.append(el('small','Loading account controls…'));Promise.resolve(window.p4fAccountControls?.(x.uid)).then(controls=>{if(!options.isCurrent())return;access.replaceChildren();if(controls){controls.hidden=false;access.append(controls);const save=controls.querySelector('[data-p4f-profile-save]'),localRefresh=controls.querySelector('[data-p4f-profile-refresh]');if(save&&header){save.parentElement.style.display='none';const topSave=btn('',()=>{save.click()},'check');topSave.replaceChildren(...Array.from(save.childNodes).map(n=>n.cloneNode(true)));topSave.title='Save profile';topSave.setAttribute('aria-label','Save profile');tools.insertBefore(topSave,recycle.parentNode===tools?recycle:null);topSave.disabled=true;const changed=()=>{dirty=true;topSave.disabled=false};controls.addEventListener('change',changed);controls.addEventListener('input',changed);controls.addEventListener('click',e=>{if(e.target.closest('button[aria-pressed]'))changed()});save.addEventListener('click',()=>{dirty=false;topSave.disabled=true});if(localRefresh)localRefresh.hidden=true}}else access.append(el('small','Account controls unavailable.'))}).catch(e=>{if(options.isCurrent())access.replaceChildren(el('small',errorText(e)))})}
             else if(x.status)identity.children[1].append(el('small','Status: '+x.status));
             if(role==='admin'){
               // Keep the private view outside the learning renderer, which redraws its own root.
               const privatePane=el('div',null,'p4f-account-activity');
               content.append(privatePane);
-              accountActivity(privatePane,{...options,compact:true,identityPanel:identity,accessPanel:mode==='schools'?null:access,learningPanel:mode==='schools'?null:pane,scope:mode==='schools'?'schools':'users',navigate:async target=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=target;mode='students';show()},onProfile:p=>{
+              accountActivity(privatePane,{...options,compact:true,identityPanel:identity,accessPanel:mode==='schools'?null:access,learningPanel:mode==='schools'?null:pane,scope:mode==='schools'?'schools':'users',onBlock:async()=>{
+                if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;
+                if(!options.isCurrent())return;
+                await fs.updateDoc(fs.doc(db,mode==='schools'?'schools':'users',x.uid),{status:'disabled'});
+                if(options.isCurrent()){dirty=false;selectedUid=x.uid;show()}
+              },navigate:async target=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=target;mode='students';show()},onProfile:p=>{
                 const updated=person({...p,uid:x.uid},{academic:mode==='schools',interactive:false});
                 if(p.email)updated.children[1].append(el('small',p.email));
                 if(mode==='schools'&&p.status)updated.children[1].append(el('small','Status: '+p.status));

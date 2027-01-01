@@ -1,5 +1,5 @@
 /* First-party account activity only. No raw user agents, IPs, fingerprints,
-   external browsing, search text, form values, document contents or credentials. */
+   precise location, external browsing, search text, form values, document contents or credentials. */
 (function(g){
 'use strict';
 const pages={student:'Student dashboard',teacher:'Teacher dashboard',admin:'Admin dashboard',school:'School dashboard','learning-interface':'Learning workspace',simulations:'Simulations','smart-board':'Smart Board',studio:'AI Studio','teaching-toolkit':'Teaching toolkit',quiz:'Quiz','preboard-review':'Pre-board review',downloads:'Downloads'};
@@ -17,9 +17,18 @@ function browserInfo(ua='',touch=0){
  return {browser,browserVersion:version.slice(0,8),os,device};
 }
 function validEvent(kind,action,context=''){return Object.hasOwn(actions,kind)&&actions[kind].includes(action)&&typeof context==='string'&&context.length<=120}
-function createTracker({sdk,db,auth,storage,navigator=g.navigator||{},random=()=>g.crypto.randomUUID()}){
+function normalizeCountry(value){return typeof value==='string'&&/^[A-Z]{2}$/.test(value)&&!['XX','ZZ','T1'].includes(value)?value:null}
+async function networkCountry(){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),1200);
+ try{const r=await g.fetch('/api/session-country',{cache:'no-store',credentials:'same-origin',signal:controller.signal});return r.ok?normalizeCountry((await r.json()).country):null}catch{return null}finally{clearTimeout(timer)}
+}
+function createTracker({sdk,db,auth,storage,navigator=g.navigator||{},random=()=>g.crypto.randomUUID(),countryLookup=async()=>null}){
  const pending=new Map(),presencePending=new Map(),localPresence=new Map(),ended=new Set();let lastNav='',lastUid='',fallbackId='',fallbackKey='';
- const heartbeatMs=5*60*1000;
+ const heartbeatMs=5*60*1000;let countryAt=0,countryTask=null;
+ function country(){
+  if(countryTask&&Date.now()-countryAt<heartbeatMs)return countryTask;
+  countryAt=Date.now();countryTask=Promise.resolve().then(countryLookup).then(normalizeCountry).catch(()=>null);return countryTask
+ }
  function loginId(uid,authTime){
   const key='p4f-activity-login:'+uid;
   try{const old=JSON.parse(storage.getItem(key)||'null');if(old?.authTime===authTime&&/^[a-f0-9-]{36}$/.test(old.id))return old;const value={authTime,id:random()};storage.setItem(key,JSON.stringify(value));return value}catch{
@@ -38,7 +47,12 @@ function createTracker({sdk,db,auth,storage,navigator=g.navigator||{},random=()=
    if(kind==='sign-in'&&login.saved)return true;
    if(pending.has(id))return pending.get(id);
    const event={kind,action,context,authTime,session:login.id,createdAt:sdk.serverTimestamp(),...(kind==='sign-in'?browserInfo(navigator.userAgent,navigator.maxTouchPoints):{})};
-   const task=Promise.resolve().then(()=>sdk.setDoc(sdk.doc(db,'accountActivity',account.uid,'events',id),event)).then(()=>{
+   const task=Promise.resolve().then(async()=>{
+     // A delayed first sync cannot establish where an older session originally signed in.
+     if(kind==='sign-in'&&Math.abs(Date.now()-authTime*1000)<5*60000){const code=await country();if(code)event.country=code}
+     if(auth.currentUser?.uid!==account.uid)throw Error('Account changed');
+     return sdk.setDoc(sdk.doc(db,'accountActivity',account.uid,'events',id),event);
+   }).then(()=>{
      if(kind==='sign-in')try{const key='p4f-activity-login:'+account.uid;const old=JSON.parse(storage.getItem(key)||'null');if(old?.id===login.id)storage.setItem(key,JSON.stringify({...old,saved:true}))}catch{}
      return true;
    }).catch(()=>false).finally(()=>pending.delete(id));
@@ -62,7 +76,11 @@ function createTracker({sdk,db,auth,storage,navigator=g.navigator||{},random=()=
    }
    if(auth.currentUser?.uid!==account.uid)return false;
    const data={authTime,lastSeen:sdk.serverTimestamp(),state,...browserInfo(navigator.userAgent,navigator.maxTouchPoints)};
-   const task=Promise.resolve().then(()=>sdk.setDoc(sdk.doc(db,'accountActivity',account.uid,'sessions',session),data)).then(()=>{
+   const task=Promise.resolve().then(async()=>{
+    const code=await country();if(code)data.country=code;
+    if(auth.currentUser?.uid!==account.uid)throw Error('Account changed');
+    return sdk.setDoc(sdk.doc(db,'accountActivity',account.uid,'sessions',session),data);
+   }).then(()=>{
     localPresence.set(session,now);
     try{storage.setItem(key,JSON.stringify({id:session,at:now}))}catch{}
     return true;
@@ -96,7 +114,7 @@ function initTracker(){
   if(!apps.getApps().length)return null;
   const app=apps.getApp(),auth=authSdk.getAuth(app),db=sdk.getFirestore(app);
   let storage;try{storage=g.localStorage}catch{}
-  tracker=createTracker({sdk,db,auth,storage});
+  tracker=createTracker({sdk,db,auth,storage,countryLookup:networkCountry});
   const foreground=()=>g.parent===g&&g.document.visibilityState!=='hidden';
   const heartbeat=()=>{if(foreground()&&auth.currentUser)void tracker.presence(auth.currentUser)};
   authSdk.onAuthStateChanged(auth,account=>{
@@ -119,7 +137,7 @@ const api={browserInfo,validEvent,createTracker,record:(...args)=>withTracker(t=
  section:key=>routes[key]?withTracker(t=>t.navigation(routes[key])):Promise.resolve(false),
  // Authentication redirects are not blocked by an offline telemetry write.
  flush:async promise=>{let timer;try{return await Promise.race([promise,new Promise(r=>{timer=setTimeout(()=>r(false),700)})])}finally{clearTimeout(timer)}},
- notice:'Physics4Fun records sign-in times, approximate browser/OS/device type, recent session check-ins and activity within this site for account security and learning support. Account and device records are restricted to administrators.'};
+ notice:'Physics4Fun records sign-in times, approximate browser/OS/device type and network country, recent session check-ins and activity within this site for account security and learning support. Account and device records are restricted to administrators.'};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 g.P4FAccountActivity=api;
 if(g.document){if(g.document.readyState==='loading')g.document.addEventListener('DOMContentLoaded',()=>void initTracker(),{once:true});else void initTracker()}

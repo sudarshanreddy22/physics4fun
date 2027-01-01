@@ -14,10 +14,10 @@ function field(label,type='tel'){
  return input;
 }
 function status(c){const msg=node('small');msg.setAttribute('role','status');c.append(msg);return msg}
-function state(sub,role){
+function state(sub,role,access){
  const paid=sub?.paidUntil?.toMillis()||0,trial=(sub?.startedAt?.toMillis()||0)+days(role)*DAY;
- const end=Math.max(paid,trial);
- return {end,label:paid>Date.now()?'Paid':trial>Date.now()?'Free trial':sub?'Expired':'Not started'};
+ const grant=access?.until?.toMillis()||0,end=Math.max(paid,trial,grant);
+ return {end,label:grant>Date.now()&&grant>=Math.max(paid,trial)?'Complimentary access':paid>Date.now()?'Paid':trial>Date.now()?'Free trial':sub?'Expired':'Not started'};
 }
 async function call(ctx,data){
  const {getFunctions,httpsCallable}=await import('https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js');
@@ -35,18 +35,19 @@ async function begin(ctx,render){
   });
  }catch{/* Existing deployments may still have the previous trial rules. */}
  if(current!==ctx)return;
- let plan,sub,loaded=false;
+ let plan,sub,access,loaded=false,accessLoaded=false;
  function check(){
-  if(current!==ctx||!loaded)return;
+  if(current!==ctx||!loaded||!accessLoaded)return;
   clearTimeout(timer);
-  const left=state(sub,role).end-Date.now();
+  const left=state(sub,role,access).end-Date.now();
   const locked=!!plan?.enabled&&left<=0;
   if(left>0)timer=setTimeout(check,Math.min(left+100,2147483647));
   if(locked!==expired){expired=locked;if(!locked)location.reload();else render()}
  }
  const a=fs.onSnapshot(fs.doc(db,'billing','plans'),s=>{plan=s.data()?.[role];check()},()=>{});
  const b=fs.onSnapshot(ref,s=>{if(s.metadata.hasPendingWrites)return;sub=s.data();loaded=true;check()},()=>{});
- return ()=>{a();b()};
+ const c=fs.onSnapshot(fs.doc(db,'subscriptionAccess',uid),s=>{if(s.metadata.hasPendingWrites)return;access=s.data();accessLoaded=true;check()},()=>{accessLoaded=true;check()});
+ return ()=>{a();b();c()};
 }
 function mobile(parent,{account,profile,fs,db,uid,role}){
  const c=card(parent,'Mobile number','M7 2h10v20H7z M10 5h4 M11 19h2');
@@ -108,14 +109,14 @@ async function details(parent,ctx){
  const c=card(parent,'Subscription','M3 5h18v14H3z M3 10h18 M7 15h4'),msg=status(c);
  msg.textContent='Checking access…';
  try{
-  const [sub,config]=await Promise.all([fs.getDoc(fs.doc(db,'subscriptions',uid)),fs.getDoc(fs.doc(db,'billing','plans'))]);
-  const data=sub.data(),plan=config.data()?.[role],{end,label}=state(data,role);
+  const [sub,config,access]=await Promise.all([fs.getDoc(fs.doc(db,'subscriptions',uid)),fs.getDoc(fs.doc(db,'billing','plans')),fs.getDoc(fs.doc(db,'subscriptionAccess',uid)).catch(()=>null)]);
+  const data=sub.data(),plan=config.data()?.[role],{end,label}=state(data,role,access?.data());
   msg.textContent=(role==='student'?'Student':'Teacher')+' · '+days(role)+'-day trial';
-  c.append(node('strong',label+(data?' · '+date(end):'')));
+  c.append(node('strong',label+(end>Date.now()||data?' · '+date(end):'')));
   if(data?.paymentId)c.append(node('small','Last payment ₹'+data.amount/100+' · '+data.paymentId));
   if(!plan?.enabled){c.append(node('p','Access remains open while pricing is being set.'));return}
   c.append(node('p','₹'+plan.price+' for 30 days · No automatic renewal'));
-  if(label==='Free trial'){c.append(node('small','Payment opens after your trial.'));return}
+  if(label==='Free trial'||label==='Complimentary access'){c.append(node('small','Payment opens after your current access period.'));return}
   const pay=button(label==='Paid'?'Extend by 30 days':'Pay ₹'+plan.price,async()=>{
    pay.disabled=true;msg.textContent='Opening secure checkout…';
    try{
@@ -139,7 +140,7 @@ async function manage(parent,ctx){
  const {db,fs}=ctx,root=node('div');root.className='memberAdmin';parent.append(root);
  const loading=status(root);loading.textContent='Loading subscription records…';
  try{
-  const [config,subs,users]=await Promise.all([fs.getDoc(fs.doc(db,'billing','plans')),fs.getDocs(fs.collection(db,'subscriptions')),fs.getDocs(fs.collection(db,'users'))]);
+  const [config,subs,users,grants]=await Promise.all([fs.getDoc(fs.doc(db,'billing','plans')),fs.getDocs(fs.collection(db,'subscriptions')),fs.getDocs(fs.collection(db,'users')),fs.getDocs(fs.collection(db,'subscriptionAccess')).catch(()=>({docs:[]}))]);
   loading.remove();
   for(const role of ['student','teacher']){
    const plan=config.data()?.[role],c=card(root,(role==='student'?'Students':'Teachers')+' · '+days(role)+' days free');
@@ -157,11 +158,11 @@ async function manage(parent,ctx){
    });
    c.append(node('small','₹ per 30 days'),price,label,save);const msg=status(c);
   }
-  const records=new Map(subs.docs.map(d=>[d.id,d.data()]));
+  const records=new Map(subs.docs.map(d=>[d.id,d.data()])),accessRecords=new Map(grants.docs.map(d=>[d.id,d.data()]));
   const c=card(root,'Individual subscriptions'),search=field('Search name, email, role or status','search'),list=node('section');
   c.append(search,list);
   const rows=users.docs.map(d=>{
-   const u=d.data(),s=records.get(d.id),v=state(s,u.role);
+   const u=d.data(),s=records.get(d.id),v=state(s,u.role,accessRecords.get(d.id));
    return [u.name,u.email,u.role,v.label,s?date(v.end):'',s?.paymentId].filter(Boolean).join(' · ');
   });
   function filter(){list.replaceChildren(...rows.filter(r=>r.toLowerCase().includes(search.value.toLowerCase())).map(r=>node('p',r)));if(!list.childElementCount)list.append(node('p','No matching accounts.'))}
@@ -170,3 +171,4 @@ async function manage(parent,ctx){
 }
 window.P4FMembership={begin,reset,mobile,details,manage,get locked(){return expired}};
 })();
+
