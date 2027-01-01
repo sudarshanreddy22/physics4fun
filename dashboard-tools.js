@@ -396,9 +396,9 @@ function referralPanel(parent,ctx){
    if(getAuth().currentUser?.uid!==ctx.uid)throw Error('Account changed');
    const res=await window.P4FIds.summary(ctx.account);
    if(!root.isConnected||getAuth().currentUser?.uid!==ctx.uid)return;
-   if(!/^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$/.test(res.code))throw Error('Invalid code');
-   code.textContent=res.code;total.textContent=String(res.total);
-   link=location.origin+'/?mode=register&ref='+encodeURIComponent(res.code);message='Join Physics4Fun using my referral code '+res.code+': '+link;
+   if(!window.P4FIds.validCode(res.code))throw Error('Invalid code');
+   const display=window.P4FIds.displayCode(res.code);code.textContent=display;total.textContent=String(res.total);
+   link=location.origin+'/?mode=register&ref='+encodeURIComponent(display);message='Join Physics4Fun using my referral code '+display+': '+link;
    for(const b of buttons)b.disabled=false;
    feedback.textContent='Share your link or code. Referrals count when a new student or teacher registers.';
   }catch{if(root.isConnected){code.textContent='Unavailable';total.textContent='—';for(const b of buttons)b.disabled=true;feedback.textContent='Unable to load referrals. Please try Refresh.'}}

@@ -71,13 +71,32 @@ test('private activity panel uses the live profile and event listener, filter an
  const env={document:{createElement:t=>new Node(t)},console};
  vm.createContext(env);vm.runInContext(code,env);
  const pane=new Node('section'),callbacks={},queries=[];
- const store={collection:(_db,...p)=>p.join('/'),doc:(_db,...p)=>p.join('/'),query:(p,...q)=>p,orderBy:()=>'',limit:()=>'',onSnapshot:(p,cb)=>{queries.push(p);callbacks[p]=cb;return ()=>{}}};
+ const store={collection:(_db,...p)=>p.join('/'),doc:(_db,...p)=>p.join('/'),query:(p,...q)=>p,orderBy:()=>'',limit:()=>'',where:()=>'',onSnapshot:(p,cb)=>{queries.push(p);callbacks[p]=cb;return ()=>{}}};
  env.P4FAdminActivity.accountActivity(pane,{fs:store,db:{},uid:'s1',profile:{name:'Student',registrationId:'P4F-S-TEST',createdAt:1700000000000}});
  assert.match(text(pane),/Registered:/);assert.match(text(pane),/P4F-S-TEST/);
- const history=walk(pane).filter(n=>n.tag==='details')[1];history.open=true;history.ontoggle();
- assert.deepEqual(queries,['users/s1','accountActivity/s1/events']);
+ const activityTab=walk(pane).find(n=>n.tag==='button'&&text(n).trim()==='Activity & devices');activityTab.onclick();
+ assert.deepEqual(queries,['users/s1','accountActivity/s1/events','accountActivity/s1/sessions']);
  callbacks['users/s1']({exists:()=>true,data:()=>({name:'Updated name',gender:'Female',createdAt:1700000000000})});
  callbacks['accountActivity/s1/events']({docs:[{id:'1',data:()=>({kind:'sign-in',action:'Signed in',authTime:1700000000,createdAt:1700000000000,browser:'Chrome',browserVersion:'125',os:'Android',device:'Mobile'})},{id:'2',data:()=>({kind:'profile',action:'Profile saved',createdAt:1700000010000})}]});
  assert.match(text(pane),/Updated name/);assert.match(text(pane),/Mobile · Chrome 125 · Android/);
  walk(pane).find(n=>n.tag==='button'&&text(n).trim()==='Sign-ins').onclick();assert.doesNotMatch(text(pane),/Profile saved/);
+});
+
+test('session presence uses one document per browser auth session, throttles heartbeats, and records the sign-out request',async()=>{
+ const m=mock();
+ await m.tracker.login(m.account);assert.equal(await m.tracker.presence(m.account),true);assert.equal(await m.tracker.presence(m.account),true);
+ assert.equal(m.writes.length,2);const session=m.writes[1];
+ assert.match(session.ref,/^accountActivity\/student-id\/sessions\/[0-9a-f-]{36}$/);
+ assert.equal(session.data.state,'active');assert.equal(session.data.lastSeen,'<server timestamp>');assert.equal(session.data.authTime,1700000000);
+ assert.equal(session.data.browser,'Chrome');assert.equal(session.data.os,'Android');
+ assert.equal(await m.tracker.presence({...m.account,uid:'wrong'}),false);
+ await m.tracker.record('sign-out','Sign-out requested');
+ assert.ok(m.writes.some(w=>w.ref===session.ref&&w.data.state==='signed-out'));
+ assert.equal(await m.tracker.presence(m.account),false);
+ m.changeAuth();assert.equal(await m.tracker.presence(m.account),true);assert.notEqual(m.writes.at(-1).ref,session.ref);
+});
+test('presence rules are owner-written and admin-only read, verify auth time and server timestamp',()=>{
+ const block=read('firestore.rules').split('match /accountActivity/{uid}/sessions/{session} {')[1].split('// Append-only')[0];
+ assert.match(block,/allow get, list: if idAdmin\(\)/);assert.match(block,/request.auth.uid == uid/);assert.match(block,/d.lastSeen == request.time/);assert.match(block,/d.authTime == request.auth.token.auth_time/);assert.match(block,/resource.data.state != 'signed-out'/);assert.match(block,/allow delete: if false/);
+ assert.doesNotMatch(block,/allow read: if true|canReadStudentActivity/);
 });

@@ -13,14 +13,15 @@ async function call(account,name,data={}){
  return (await run(data)).data;
 }
 function download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));const a=e('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+const displayId=value=>window.P4FIds?.displayCode(value)||value||'';
 function showId(parent,account,known){
- const line=e('div',undefined,'p4f-registration-id'),label=e('span','Registration ID'),value=e('strong',known||'Not yet loaded'),copy=button('Copy',async()=>{try{await navigator.clipboard.writeText(value.textContent);copy.textContent='Copied'}catch{copy.textContent='Select ID to copy'}});
+ const line=e('div',undefined,'p4f-registration-id'),label=e('span','User ID'),value=e('strong',displayId(known)||'Not yet loaded'),copy=button('Copy',async()=>{try{await navigator.clipboard.writeText(value.textContent);copy.textContent='Copied'}catch{copy.textContent='Select ID to copy'}});
  copy.disabled=!known;value.setAttribute('role','status');line.append(label,value,copy);parent.append(line);
  if(!known&&account){
   const retry=button('Retry',load);retry.hidden=true;line.append(retry);
   async function load(){
    retry.hidden=true;copy.disabled=true;value.textContent='Loading…';
-   try{const {id}=await window.P4FIds.own(account);if(!id)throw Error('Missing registration ID');value.textContent=id;copy.disabled=false}
+   try{const {id}=await window.P4FIds.own(account);if(!id)throw Error('Missing registration ID');value.textContent=displayId(id);copy.disabled=false}
    catch{value.textContent='Temporarily unavailable';retry.hidden=false}
   }
   load();
@@ -50,7 +51,7 @@ function render(parent,account,actor,initialRole){
   submit.disabled=busy||!check.checked||!valid||finished;kind.disabled=file.disabled=reset.disabled=check.disabled=busy;exportBtn.hidden=!rows.some(r=>r.result);exportBtn.disabled=busy;
   tableWrap.replaceChildren();if(!rows.length)return;
   const table=e('table'),head=e('thead'),h=e('tr');for(const v of ['Row','Name','Email',...(kind.value==='student'?['Board','Class']:[]),'Status','Registration ID'])h.append(e('th',v));head.append(h);table.append(head);const body=e('tbody');
-  for(const r of rows){const tr=e('tr');const cols=[r.number,r.data.name,r.data.email,...(kind.value==='student'?[r.data.board,r.data.grade]:[]),r.errors.join(' ')||r.result?.message||'Ready',r.result?.id||'—'];for(const c of cols)tr.append(e('td',c));tr.className=r.errors.length||r.result?.status==='failed'?'bulk-error':r.result?.status==='created'?'bulk-ok':'';body.append(tr)}table.append(body);tableWrap.append(table);
+  for(const r of rows){const tr=e('tr');const cols=[r.number,r.data.name,r.data.email,...(kind.value==='student'?[r.data.board,r.data.grade]:[]),r.errors.join(' ')||r.result?.message||'Ready',displayId(r.result?.id)||'—'];for(const c of cols)tr.append(e('td',c));tr.className=r.errors.length||r.result?.status==='failed'?'bulk-error':r.result?.status==='created'?'bulk-ok':'';body.append(tr)}table.append(body);tableWrap.append(table);
  };
  function clear(){if(busy)return;version++;rows=[];file.value='';check.checked=false;finished=false;status.textContent='';refresh()}
  kind.onchange=clear;check.onchange=refresh;
@@ -65,7 +66,7 @@ function render(parent,account,actor,initialRole){
   }catch(err){finished=true;status.textContent='Import stopped after '+count+' confirmed rows. '+(err.message||'Registration service unavailable.')+' Download results, then verify any unconfirmed rows before re-uploading.'}
   finally{busy=false;refresh()}
  }
- function exportResults(){const h=core.headers[kind.value];download('physics4fun-registration-results.csv',core.csv([['row',...h,'status','registrationId','accountStatus','message'],...rows.map(r=>[r.number,...h.map(k=>r.data[k]),r.errors.length?'invalid':r.result?.status||'unconfirmed',r.result?.id||'',r.result?.accountStatus||'',r.errors.join(' ')||r.result?.message||'Not confirmed'])]))}
+ function exportResults(){const h=core.headers[kind.value];download('physics4fun-registration-results.csv',core.csv([['row',...h,'status','userId','accountStatus','message'],...rows.map(r=>[r.number,...h.map(k=>r.data[k]),r.errors.length?'invalid':r.result?.status||'unconfirmed',displayId(r.result?.id),r.result?.accountStatus||'',r.errors.join(' ')||r.result?.message||'Not confirmed'])]))}
  refresh();
 }
 window.P4FBulkRegistration={render,showId};

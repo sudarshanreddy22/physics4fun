@@ -21,12 +21,12 @@ function verifiedProfileEmailUpdate(){
 function idAdmin(){return request.auth != null && request.auth.token.get('admin',false) == true;}
 function idActor(uid){return request.auth != null && (request.auth.uid == uid || idAdmin());}
 function regCodeFor(id,role){
- return id is string && ((role == 'student' && id.matches('^P4F-S-([0-9A-F]{4}-){2}[0-9A-F]{4}$'))
- || (role == 'teacher' && id.matches('^P4F-T-([0-9A-F]{4}-){2}[0-9A-F]{4}$'))
- || (role == 'school' && id.matches('^P4F-SC-([0-9A-F]{4}-){2}[0-9A-F]{4}$'))
- || (role == 'admin' && id.matches('^P4F-AD-([0-9A-F]{4}-){2}[0-9A-F]{4}$')));
+ return id is string && ((role == 'student' && (id.matches('^P4F-S-([0-9A-F]{4}-){2}[0-9A-F]{4}$') || id.matches('^S[2-9A-HJ-NP-Z]{10}$')))
+ || (role == 'teacher' && (id.matches('^P4F-T-([0-9A-F]{4}-){2}[0-9A-F]{4}$') || id.matches('^T[2-9A-HJ-NP-Z]{10}$')))
+ || (role == 'school' && (id.matches('^P4F-SC-([0-9A-F]{4}-){2}[0-9A-F]{4}$') || id.matches('^SC[2-9A-HJ-NP-Z]{10}$')))
+ || (role == 'admin' && (id.matches('^P4F-AD-([0-9A-F]{4}-){2}[0-9A-F]{4}$') || id.matches('^AD[2-9A-HJ-NP-Z]{10}$'))));
 }
-function newReferralCode(id){return id is string && id.matches('^P4F-R-([0-9A-F]{4}-){2}[0-9A-F]{4}$');}
+function newReferralCode(id){return id is string && (id.matches('^P4F-R-([0-9A-F]{4}-){2}[0-9A-F]{4}$') || id.matches('^R[2-9A-HJ-NP-Z]{10}$'));}
 function idScopeRole(scope,p){return scope == 'schools' ? 'school' : scope == 'adminIdentities' ? 'admin' : p.role;}
 function idIndexMatches(id,scope,uid,kind){
  let d = getAfter(/databases/$(database)/documents/registrationIds/$(id)).data;
@@ -93,7 +93,7 @@ function validReferralOwner(code,uid){
 }
 function validReferralAtRegistration(d,uid){
  return !('referralCodeUsed' in d) || (request.auth.token.get('admin',false) != true && d.referralCodeUsed is string
- && d.referralCodeUsed.matches('^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$')
+ && (d.referralCodeUsed.matches('^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$') || d.referralCodeUsed.matches('^[RST][2-9A-HJ-NP-Z]{10}$'))
  && validReferralOwner(d.referralCodeUsed,uid)
  && existsAfter(/databases/$(database)/documents/referralClaims/$(d.referralCodeUsed)/entries/$(uid)));
 }
@@ -501,6 +501,28 @@ match /accountActivity/{uid}/events/{event} {
        || (request.resource.data.kind == 'security' && request.resource.data.action in ['Password changed','Email verification requested','Verified email synced'])
        || (request.resource.data.kind == 'resource' && request.resource.data.action in ['Opened download folder','Opened simulation','Doubt submitted','Paper published']))));
   allow update, delete: if false;
+}
+// Session presence is coarse, owner-written, and administrator-readable only.
+match /accountActivity/{uid}/sessions/{session} {
+  allow get, list: if idAdmin();
+  function validPresence() {
+    let d = request.resource.data;
+    return request.auth != null && request.auth.uid == uid
+      && (idAdmin() || exists(/databases/$(database)/documents/users/$(uid)) || exists(/databases/$(database)/documents/schools/$(uid)))
+      && session.matches('^[0-9a-f-]{36}$')
+      && d.keys().hasAll(['authTime','lastSeen','state','browser','browserVersion','os','device'])
+      && d.keys().hasOnly(['authTime','lastSeen','state','browser','browserVersion','os','device'])
+      && d.lastSeen == request.time && d.authTime is int && d.authTime == request.auth.token.auth_time
+      && d.state in ['active','signed-out']
+      && d.browser in ['Edge','Opera','Samsung Internet','Firefox','Chrome','Safari','Other']
+      && d.browserVersion is string && d.browserVersion.matches('^[0-9]{0,8}$')
+      && d.os in ['Android','iOS / iPadOS','Windows','ChromeOS','macOS','Linux','Other']
+      && d.device in ['Mobile','Tablet','Desktop / laptop','Unknown'];
+  }
+  allow create: if validPresence();
+  allow update: if validPresence() && request.resource.data.authTime == resource.data.authTime
+    && resource.data.state != 'signed-out';
+  allow delete: if false;
 }
 // Append-only moderation audit; compatible with atomic event update + audit batches.
 match /users/{uid}/activityAudit/{entry} {

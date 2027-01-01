@@ -18,7 +18,8 @@ function browserInfo(ua='',touch=0){
 }
 function validEvent(kind,action,context=''){return Object.hasOwn(actions,kind)&&actions[kind].includes(action)&&typeof context==='string'&&context.length<=120}
 function createTracker({sdk,db,auth,storage,navigator=g.navigator||{},random=()=>g.crypto.randomUUID()}){
- const pending=new Map();let lastNav='',lastUid='',fallbackId='',fallbackKey='';
+ const pending=new Map(),presencePending=new Map(),localPresence=new Map(),ended=new Set();let lastNav='',lastUid='',fallbackId='',fallbackKey='';
+ const heartbeatMs=5*60*1000;
  function loginId(uid,authTime){
   const key='p4f-activity-login:'+uid;
   try{const old=JSON.parse(storage.getItem(key)||'null');if(old?.authTime===authTime&&/^[a-f0-9-]{36}$/.test(old.id))return old;const value={authTime,id:random()};storage.setItem(key,JSON.stringify(value));return value}catch{
@@ -44,7 +45,38 @@ function createTracker({sdk,db,auth,storage,navigator=g.navigator||{},random=()=
    pending.set(id,task);return task;
   }catch{return false}
  }
- function record(kind,action,context=''){return write(auth.currentUser,kind,action,context)}
+ async function presence(account=auth.currentUser,state='active'){
+  if(!account||!['active','signed-out'].includes(state))return false;
+  try{
+   const token=await account.getIdTokenResult(),authTime=Number(token.claims.auth_time);
+   if(!Number.isSafeInteger(authTime)||authTime<=0||auth.currentUser?.uid!==account.uid)return false;
+   const login=loginId(account.uid,authTime),key='p4f-presence:'+account.uid,session=login.id,now=Date.now();
+   if(state==='active'&&ended.has(session))return false;
+   if(state==='signed-out')ended.add(session);
+   let previous=localPresence.get(session)||0;
+   try{const old=JSON.parse(storage.getItem(key)||'null');if(old?.id===session)previous=Math.max(previous,old.at||0)}catch{}
+   if(state==='active'&&now-previous<heartbeatMs)return true;
+   if(presencePending.has(session)){
+    if(state==='active')return presencePending.get(session);
+    await presencePending.get(session);
+   }
+   if(auth.currentUser?.uid!==account.uid)return false;
+   const data={authTime,lastSeen:sdk.serverTimestamp(),state,...browserInfo(navigator.userAgent,navigator.maxTouchPoints)};
+   const task=Promise.resolve().then(()=>sdk.setDoc(sdk.doc(db,'accountActivity',account.uid,'sessions',session),data)).then(()=>{
+    localPresence.set(session,now);
+    try{storage.setItem(key,JSON.stringify({id:session,at:now}))}catch{}
+    return true;
+   }).catch(()=>false).finally(()=>presencePending.delete(session));
+   presencePending.set(session,task);
+   return task;
+  }catch{return false}
+ }
+ async function record(kind,action,context=''){
+  const account=auth.currentUser;
+  if(kind!=='sign-out')return write(account,kind,action,context);
+  const [logged,closed]=await Promise.all([write(account,kind,action,context),presence(account,'signed-out')]);
+  return logged||closed;
+ }
  function navigation(label,action='Opened section'){
    const account=auth.currentUser;if(!account||!label)return Promise.resolve(false);
    const key=action+':'+label;
@@ -52,7 +84,7 @@ function createTracker({sdk,db,auth,storage,navigator=g.navigator||{},random=()=
    lastUid=account.uid;lastNav=key;
    return record('navigation',action,label);
  }
- return {record,login:account=>write(account,'sign-in','Signed in'),navigation};
+ return {record,login:account=>write(account,'sign-in','Signed in'),navigation,presence};
 }
 let tracker=null,init=null;
 function initTracker(){
@@ -65,11 +97,18 @@ function initTracker(){
   const app=apps.getApp(),auth=authSdk.getAuth(app),db=sdk.getFirestore(app);
   let storage;try{storage=g.localStorage}catch{}
   tracker=createTracker({sdk,db,auth,storage});
+  const foreground=()=>g.parent===g&&g.document.visibilityState!=='hidden';
+  const heartbeat=()=>{if(foreground()&&auth.currentUser)void tracker.presence(auth.currentUser)};
   authSdk.onAuthStateChanged(auth,account=>{
    if(!account)return;
    void tracker.login(account);
-   if(g.parent===g){const page=pages[g.location.pathname.split('/').filter(Boolean).at(-1)?.replace(/\.html$/,'')];if(page)void tracker.navigation(page,'Opened page')}
+   if(g.parent===g){heartbeat();const page=pages[g.location.pathname.split('/').filter(Boolean).at(-1)?.replace(/\.html$/,'')];if(page)void tracker.navigation(page,'Opened page')}
   });
+  if(g.parent===g){
+   g.document.addEventListener('visibilitychange',heartbeat);
+   g.addEventListener('focus',heartbeat);
+   g.setInterval(heartbeat,5*60*1000);
+  }
   return tracker;
  })().catch(()=>null).then(t=>{if(!t)init=null;return t});
  return init;
@@ -80,7 +119,7 @@ const api={browserInfo,validEvent,createTracker,record:(...args)=>withTracker(t=
  section:key=>routes[key]?withTracker(t=>t.navigation(routes[key])):Promise.resolve(false),
  // Authentication redirects are not blocked by an offline telemetry write.
  flush:async promise=>{let timer;try{return await Promise.race([promise,new Promise(r=>{timer=setTimeout(()=>r(false),700)})])}finally{clearTimeout(timer)}},
- notice:'Physics4Fun records sign-in times, approximate browser/OS/device type and activity within this site for account security and learning support. Account and device records are restricted to administrators.'};
+ notice:'Physics4Fun records sign-in times, approximate browser/OS/device type, recent session check-ins and activity within this site for account security and learning support. Account and device records are restricted to administrators.'};
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 g.P4FAccountActivity=api;
 if(g.document){if(g.document.readyState==='loading')g.document.addEventListener('DOMContentLoaded',()=>void initTracker(),{once:true});else void initTracker()}

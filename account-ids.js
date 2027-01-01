@@ -3,11 +3,20 @@
 (function(global){
 'use strict';
 const prefixes={student:'S',teacher:'T',school:'SC',admin:'AD'};
-const validCode=value=>typeof value==='string'&&/^P4F-[RST]-(?:[0-9A-F]{4}-){2}[0-9A-F]{4}$/.test(value);
+const alphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+function canonicalCode(value){
+ const raw=String(value||'').trim().toUpperCase();
+ if(/^(?:SC|AD|[RST])[2-9A-HJ-NP-Z]{10}$/.test(raw))return raw;
+ if(/^P4F-(?:SC|AD|[RST])-(?:[0-9A-F]{4}-){2}[0-9A-F]{4}$/.test(raw))return raw;
+ const legacy=raw.match(/^(SC|AD|[RST])([0-9A-F]{12})$/);
+ return legacy?'P4F-'+legacy[1]+'-'+legacy[2].match(/.{4}/g).join('-'):'';
+}
+function displayCode(value){const canonical=canonicalCode(value);return canonical?canonical.replace(/^P4F-/,'').replace(/-/g,''):String(value||'')}
+const validCode=value=>/^(?:P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}|[RST][2-9A-HJ-NP-Z]{10})$/.test(canonicalCode(value));
 const eligible=role=>['student','teacher'].includes(role);
 function makeCode(prefix){
- const bytes=new Uint8Array(6);crypto.getRandomValues(bytes);
- return 'P4F-'+prefix+'-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase().match(/.{4}/g).join('-');
+ const bytes=new Uint8Array(10);crypto.getRandomValues(bytes);
+ return prefix+Array.from(bytes,b=>alphabet[b&31]).join('');
 }
 async function allocate(fs,db,scope,uid,role){
  if(!Object.hasOwn(prefixes,role))throw Error('Unsupported account role');
@@ -73,7 +82,7 @@ async function summary(account){
 }
 async function validate(fs,db,code){
  if(!validCode(code))return false;
- try{return (await fs.getDocFromServer(fs.doc(db,'referralPublic',code))).exists()}catch{return false}
+ try{return (await fs.getDocFromServer(fs.doc(db,'referralPublic',canonicalCode(code)))).exists()}catch{return false}
 }
 async function createProfile(fs,db,ref,data){
  if(!data.referralCodeUsed)return fs.setDoc(ref,data);
@@ -100,6 +109,6 @@ async function backfill(account,onProgress=()=>{}){
  }
  return {updated,failed};
 }
-const api={makeCode,validCode,allocate,own,summary,validate,createProfile,backfill};
+const api={makeCode,validCode,canonicalCode,displayCode,allocate,own,summary,validate,createProfile,backfill};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else global.P4FIds=api;
 })(typeof window!=='undefined'?window:globalThis);
