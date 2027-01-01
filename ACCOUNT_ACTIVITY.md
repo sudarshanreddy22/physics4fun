@@ -3,7 +3,7 @@
 Admin → Users → Students / Teachers / Schools → choose an account:
 - **Profile details** tab shows the live registered profile, registration date/time in IST, and editable account controls without duplicated fields.
 - **Activity & devices** tab displays the rolling last 24 hours of sessions, grouped by recent active check-ins and other sessions. It also subscribes to the latest 50 private events; filter by category and load older records. Sign-ins use Firebase Auth's original authentication time (seconds), rather than the later Firestore observation time. Browser, browser major version, OS, and mobile/tablet/desktop category are approximate; they are not physical-device identifiers.
-- Student and teacher learning history, mock results, staff tool events, Recycle Bin and Audit Log remain available below the session and account event sections on the Activity & devices tab. The latest activity and mock queries are subscribed while an administrator views them.
+- Student and teacher learning history, mock results, staff tool events, Recycle Bin and Audit Log remain available in their own history panel below both profile/activity tabs. The latest activity and mock queries are subscribed while an administrator views them.
 
 The shared tracker records sign-in, sign-out requests, known page/section visits, successful profile/picture/academic-request and account-security operations, simulation opens, curated download-folder opens, submitted doubts and published papers. It never captures passwords, form inputs, search text, precise location, IP addresses, raw user agents, external browsing, document contents, or continuous pointer/keyboard activity. The login form and account information disclose account activity collection.
 
@@ -11,7 +11,13 @@ Firestore stores new events at `accountActivity/{uid}/events/{event}`. Rules enf
 
 Presence documents are stored at `accountActivity/{uid}/sessions/{session}`. Each visible top-level signed-in browser checks in at most every five minutes; Firestore supplies the last-seen timestamp. A session is shown as active when the last successful check-in is within 12 minutes and no sign-out request was recorded. Unobserved sessions have unavailable status, and offline/backgrounded browsers naturally become inactive. This is not a Firebase token inventory or a guarantee that a person is currently online.
 
-New User IDs and Referral IDs use independent role-prefixed, 10-character random alphanumeric suffixes without the P4F prefix. Legacy IDs are displayed without the old brand prefix and hyphens; registration/referral reservation keys and claims remain unchanged, and both legacy and compact codes resolve on registration. Schools and administrators do not have personal referral codes.
+## Sequential account IDs and referrals
+
+Public IDs start at S10001 (student), T10001 (teacher), SC1001 (school), A001 (admin). Students and teachers use their identical User ID as the referral code; school and admin accounts do not participate in personal referrals. Firebase Auth UIDs do not change.
+
+After the updated rules and site are published, the first authorized administrator opening Users starts or resumes a one-time reset. Existing profile documents are sorted by their recorded registration date, independently per role; missing dates follow dated records, with UID as a deterministic tie-breaker. A transactional counter and immutable reservation allocate each ID. Previous codes are kept as aliases to preserve links and historical claims. Accounts registered subsequently receive their number in transactional allocation order. Authentication-only accounts with no profile are not part of the inventory. The admin can also start/resume from Settings.
+
+The referral activity panel lets an administrator open the referrer's or registered invitee's profile, including cross-role relationships. Students and teachers can create unique, privately labelled invitation links and see Pending or Registered status. A successful new account registration atomically claims its one-time invitation. Registrations using the ordinary shared ID are tracked as registrations, but unregistered recipients cannot be identified without a tracked invite. User-facing invitation history does not expose another user's private account details.
 
 ## Deployment
 

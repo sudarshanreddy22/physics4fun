@@ -387,7 +387,25 @@ function referralPanel(parent,ctx){
  const refresh=action('Refresh',()=>load());
  const buttons=[copyCode,copyLink,share,whatsapp];for(const b of buttons){b.disabled=true;b.style.cssText='background:#6d28d9;color:white;border:0;border-radius:8px;padding:8px 12px;flex:1 1 auto;font:inherit;font-size:12px;cursor:pointer'}
  refresh.style.cssText='border:1px solid #9764dc;border-radius:8px;padding:8px 12px;background:transparent;color:inherit;font:inherit;font-size:12px';
- controls.append(...buttons,refresh);root.append(intro,codeBox,countBox,controls,feedback);
+ controls.append(...buttons,refresh);
+ const inviteBox=el('div',undefined,'p4f-tracked-invites'),inviteLabel=el('input'),inviteList=el('div'),inviteResult=el('p','');
+ inviteBox.style.cssText='display:grid;gap:7px;border-top:1px solid #c4b5fd55;padding-top:10px';
+ inviteLabel.placeholder='Invite label (optional)';inviteLabel.maxLength=50;inviteLabel.setAttribute('aria-label','Invite label');
+ inviteLabel.style.cssText='width:100%;min-width:0;border:1px solid #c4b5fd;border-radius:8px;padding:8px;color:inherit;background:transparent';
+ const create=action('New tracked invite',async()=>{create.disabled=true;try{const inv=await window.P4FIds.newInvite(ctx.account,inviteLabel.value);const tracked=location.origin+'/?mode=register&ref='+encodeURIComponent(window.P4FIds.displayCode(inv.code))+'&invite='+inv.token;inviteResult.replaceChildren(el('small','Single-use invitation link'),action('Copy invite link',()=>copy(tracked)));inviteLabel.value='';await load()}catch(e){feedback.textContent='Could not create invite. Retry.'}finally{create.disabled=false}});
+ inviteBox.append(el('strong','Tracked invitations'),inviteLabel,create,inviteResult,inviteList);
+ const history=el('div',undefined,'p4f-referral-registrations');
+ root.append(intro,codeBox,countBox,controls,feedback,inviteBox,history);
+ const when=t=>{const n=t?.toMillis?.()||Number(t)||0;return n?new Date(n).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'}):'Date unavailable'};
+ const paintTracking=res=>{
+   inviteList.replaceChildren();const invites=res.invites||[];
+   const registered=invites.filter(x=>x.registeredAt).length;
+   inviteList.append(el('small',registered+' registered · '+(invites.length-registered)+' not registered yet'));
+   for(const inv of invites){const row=el('div'),label=el('div'),badge=el('strong',inv.registeredAt?'Registered':'Not registered');row.style.cssText='display:flex;align-items:center;gap:8px;justify-content:space-between;border-bottom:1px solid #c4b5fd55;padding:7px 0';label.style.cssText='display:grid;gap:3px;min-width:0;overflow-wrap:anywhere';label.append(el('strong',inv.label||'Invite '+inv.token.slice(0,6).toUpperCase()),el('small',when(inv.registeredAt||inv.createdAt)));badge.style.cssText='font-size:11px;color:'+(inv.registeredAt?'#16a34a':'#b45309');row.append(label,badge);if(!inv.registeredAt){const url=location.origin+'/?mode=register&ref='+encodeURIComponent(window.P4FIds.displayCode(inv.code))+'&invite='+inv.token;row.append(action('Copy',()=>copy(url)))}inviteList.append(row)}
+   history.replaceChildren(el('strong','Registration history'));
+   if(!(res.registrations||[]).length)history.append(el('small','No registered referrals yet.'));
+   for(const [i,item] of (res.registrations||[]).entries()){const row=el('div');row.style.cssText='display:flex;justify-content:space-between;gap:7px;padding:6px 0;border-bottom:1px solid #c4b5fd55;font-size:12px';row.append(el('span','Registration '+(i+1)),el('small',when(item.createdAt)));history.append(row)}
+ };
  let pending=false;
  async function load(){
   if(pending)return;pending=true;refresh.disabled=true;feedback.textContent='Loading referral details…';
@@ -400,7 +418,7 @@ function referralPanel(parent,ctx){
    const display=window.P4FIds.displayCode(res.code);code.textContent=display;total.textContent=String(res.total);
    link=location.origin+'/?mode=register&ref='+encodeURIComponent(display);message='Join Physics4Fun using my referral code '+display+': '+link;
    for(const b of buttons)b.disabled=false;
-   feedback.textContent='Share your link or code. Referrals count when a new student or teacher registers.';
+   feedback.textContent='Share your code, or create a labelled invitation to track whether it has registered.';paintTracking(res);
   }catch{if(root.isConnected){code.textContent='Unavailable';total.textContent='—';for(const b of buttons)b.disabled=true;feedback.textContent='Unable to load referrals. Please try Refresh.'}}
   finally{pending=false;refresh.disabled=false}
  }
@@ -413,8 +431,8 @@ function settingsPanel(layout,ctx){
  if(staff()){const services=A.card(layout,'Connected services'),h=serviceHost();services.classList.add('p4fa-services-card');services.append(h);h.hidden=false;if(!ensureStudio())h.textContent='Connected services are loading…';else for(const n of [...h.childNodes])if(n.nodeType===3)n.remove()}
  if(!ui.admin)P4FMembership.details(layout,ctx);
  if(ui.admin){
-  const ids=A.card(layout,'Registration IDs'),status=el('small','Assign missing identifiers to existing user and school profiles. Existing IDs stay unchanged.');
-  const run=action('Assign missing IDs',async()=>{run.disabled=true;try{const result=await window.P4FIds.backfill(ctx.account,x=>{status.textContent=x.updated+' allocated · '+x.failed+' failed'});status.textContent=result.updated+' allocated · '+result.failed+' failed';}catch{status.textContent='Unable to complete. Retry after Firebase rules are published.'}finally{run.disabled=false;}});
+  const ids=A.card(layout,'Sequential User IDs'),status=el('small','One-time chronological reset. Students start S10001, teachers T10001, schools SC1001 and admins A001. Old links remain valid.');
+  const run=action('Reset / resume sequential IDs',async()=>{if(!await window.P4FUI.confirm('Assign sequential User IDs in registration order? Student and teacher referral IDs become the same as their User ID. Existing login accounts and old referral links remain unchanged.'))return;run.disabled=true;try{const result=await window.P4FIds.backfill(ctx.account,x=>{status.textContent=x.updated+' assigned · '+x.unchanged+' already assigned'});status.textContent=result.total+' accounts assigned · '+result.unknown+' without a registration date placed last.';run.textContent='Assign new / missing IDs'}catch(e){status.textContent='Migration paused: '+(e.message||'Check Firebase rules and resume.')}finally{run.disabled=false;}});
   ids.append(run,status);
  }
 
@@ -621,6 +639,12 @@ async function activityPage(parent){
     const {f,db}=await firestoreFor(session.uid);
     if(!root.isConnected||user!==session)return;
     const target=selectedUser;selectedUser='';
+    if(ui.admin&&window.P4FIds?.ensureSequential){
+      const migration=el('p','Checking sequential User IDs…');root.replaceChildren(migration);
+      try{const result=await window.P4FIds.ensureSequential(session.account,p=>{if(root.isConnected)migration.textContent='Assigning IDs by registration date: '+p.updated+' updated…'});if(result&&root.isConnected)migration.textContent=result.total+' accounts assigned.'}
+      catch(e){if(root.isConnected){const warning=el('p','Sequential ID migration paused: '+(e.message||'Retry from Profile settings.'));parent.insertBefore(warning,root);warning.style.color='#b45309'}}
+      if(!root.isConnected||user!==session)return;
+    }
     await window.P4FAdminActivity.directory(root,{fs:f,db,uid:session.uid,profile:session.profile,role:role(),selectedUid:target,isCurrent:()=>user===session&&root.isConnected});
   }catch(e){if(root.isConnected&&user===session)root.replaceChildren(el('p','Activity unavailable. Check your connection and Firebase rules.'))}
 }

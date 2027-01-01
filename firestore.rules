@@ -70,7 +70,7 @@ match /adminIdentities/{uid} {
 }
 function referralMatches(code,index,owner){
  return index.collection == 'users' && owner.role in ['student','teacher']
- && (newReferralCode(code) ? (index.kind == 'referral' && owner.referralId == code) : owner.registrationId == code);
+ && ((index.kind == 'referral' && (owner.get('referralId','') == code || owner.get('legacyReferralId','') == code)) || (index.kind == 'registration' && (owner.get('registrationId','') == code || owner.get('legacyRegistrationId','') == code)));
 }
 function activeReferral(code){
  let index = get(/databases/$(database)/documents/registrationIds/$(code)).data;
@@ -92,9 +92,9 @@ function validReferralOwner(code,uid){
  return index.owner != uid && activeReferral(code);
 }
 function validReferralAtRegistration(d,uid){
- return !('referralCodeUsed' in d) || (request.auth.token.get('admin',false) != true && d.referralCodeUsed is string
- && (d.referralCodeUsed.matches('^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$') || d.referralCodeUsed.matches('^[RST][2-9A-HJ-NP-Z]{10}$'))
- && validReferralOwner(d.referralCodeUsed,uid)
+ return (!('referralCodeUsed' in d) && !('referralInviteToken' in d)) || (request.auth.token.get('admin',false) != true && d.referralCodeUsed is string
+ && (d.referralCodeUsed.matches('^P4F-[RST]-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}$') || d.referralCodeUsed.matches('^[RST][2-9A-HJ-NP-Z]{10}$') || d.referralCodeUsed.matches('^[ST][1-9][0-9]{4,}$'))
+ && validReferralOwner(d.referralCodeUsed,uid) && validInviteAtRegistration(d)
  && existsAfter(/databases/$(database)/documents/referralClaims/$(d.referralCodeUsed)/entries/$(uid)));
 }
 function ownReferral(code){
@@ -109,6 +109,101 @@ match /referralClaims/{code}/entries/{uid} {
  && getAfter(/databases/$(database)/documents/users/$(uid)).data.referralCodeUsed == code
  && validReferralOwner(code,uid);
  allow update, delete: if false;
+}
+// Sequential public IDs: a single transactional counter per account type.
+function seqCode(id) { return id is string && id.matches('^(S[1-9][0-9]{4,}|T[1-9][0-9]{4,}|SC[1-9][0-9]{3,}|A([0-9]{3}|[1-9][0-9]{3,}))$'); }
+function seqBase(role) { return role == 'admin' ? 0 : role == 'school' ? 1000 : 10000; }
+function seqFormat(role,n) {
+ return role == 'admin' ? 'A' + (n < 10 ? '00' : n < 100 ? '0' : '') + string(n)
+ : (role == 'student' ? 'S' : role == 'teacher' ? 'T' : 'SC') + string(n);
+}
+function seqAllowed() {
+ let phase = get(/databases/$(database)/documents/accountIdState/sequence).data.phase;
+ return phase == 'ready' || (phase == 'migrating' && idAdmin());
+}
+function seqBound(uid,scope,role,id) {
+ let before = get(/databases/$(database)/documents/accountIdCounters/$(role)).data;
+ let after = getAfter(/databases/$(database)/documents/accountIdCounters/$(role)).data;
+ return seqAllowed() && seqCode(id) && after.number == before.number + 1
+ && after.owner == uid && after.scope == scope && after.id == id && id == seqFormat(role,after.number);
+}
+function seqProfileFields(uid,scope) {
+ let old = resource.data;
+ let next = request.resource.data;
+ let role = idScopeRole(scope,old);
+ return idActor(uid) && (scope != 'adminIdentities' || idAdmin()) && !seqCode(old.get('registrationId',''))
+ && next.diff(old).affectedKeys().hasOnly(['registrationId','referralId','legacyRegistrationId','legacyReferralId'])
+ && next.get('legacyRegistrationId','') == old.get('registrationId','')
+ && next.get('legacyReferralId','') == old.get('referralId','')
+ && (scope == 'users' && role in ['student','teacher'] ? next.referralId == next.registrationId : next.get('referralId','') == old.get('referralId',''))
+ && seqBound(uid,scope,role,next.registrationId)
+ && idIndexMatches(next.registrationId,scope,uid,'registration');
+}
+match /accountIdState/sequence {
+ allow get: if request.auth != null;
+ allow create: if idAdmin() && request.resource.data.keys().hasOnly(['phase','startedAt']) && request.resource.data.phase == 'migrating' && request.resource.data.startedAt == request.time;
+ allow update: if idAdmin() && resource.data.phase == 'migrating' && request.resource.data.phase == 'ready' && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phase','completedAt']) && request.resource.data.completedAt == request.time;
+ allow list, delete: if false;
+}
+match /accountIdCounters/{role} {
+ function counterShape(d) {
+  return role in ['student','teacher','school','admin'] && d.keys().hasAll(['number','id','owner','scope','updatedAt']) && d.keys().hasOnly(['number','id','owner','scope','updatedAt']) && d.number is int && d.updatedAt == request.time;
+ }
+ function counterAllocation(d) {
+  let p = getAfter(/databases/$(database)/documents/$(d.scope)/$(d.owner)).data;
+  return idActor(d.owner) && (role != 'admin' || idAdmin()) && seqAllowed()
+   && d.scope == (role == 'school' ? 'schools' : role == 'admin' ? 'adminIdentities' : 'users')
+   && idScopeRole(d.scope,p) == role && d.number == resource.data.number + 1 && d.id == seqFormat(role,d.number)
+   && p.registrationId == d.id && idIndexMatches(d.id,d.scope,d.owner,'registration');
+ }
+ allow get: if request.auth != null;
+ allow create: if idAdmin() && counterShape(request.resource.data) && getAfter(/databases/$(database)/documents/accountIdState/sequence).data.phase == 'migrating' && request.resource.data.number == seqBase(role) && request.resource.data.id == '' && request.resource.data.owner == '' && request.resource.data.scope == '';
+ allow update: if counterShape(request.resource.data) && counterAllocation(request.resource.data);
+ allow list, delete: if false;
+}
+match /users/{uid} { allow update: if seqProfileFields(uid,'users'); }
+match /schools/{uid} { allow update: if seqProfileFields(uid,'schools'); }
+match /registrationIds/{id} {
+ allow get: if idAdmin();
+ allow create: if request.resource.data.keys().hasOnly(['owner','collection','kind','createdAt'])
+  && request.resource.data.keys().hasAll(['owner','collection','kind','createdAt'])
+  && request.resource.data.kind == 'registration' && request.resource.data.createdAt == request.time
+  && request.resource.data.owner is string && request.resource.data.collection in ['users','schools','adminIdentities']
+  && idActor(request.resource.data.owner) && (request.resource.data.collection != 'adminIdentities' || idAdmin())
+  && seqIndexBound(id,request.resource.data);
+ function seqIndexBound(id,d) {
+  let p = getAfter(/databases/$(database)/documents/$(d.collection)/$(d.owner)).data;
+  return p.registrationId == id && seqBound(d.owner,d.collection,idScopeRole(d.collection,p),id);
+ }
+}
+match /adminIdentities/{uid} {
+ allow get, list: if idAdmin();
+ allow update: if seqProfileFields(uid,'adminIdentities');
+ allow create: if idAdmin() && request.auth.uid == uid && request.resource.data.keys().hasOnly(['registrationId','createdAt']) && request.resource.data.createdAt == request.time && seqBound(uid,'adminIdentities','admin',request.resource.data.registrationId) && idIndexMatches(request.resource.data.registrationId,'adminIdentities',uid,'registration');
+}
+// An invitation is privately labelled by its creator; no recipient contact or profile is disclosed.
+function validInviteAtRegistration(d) {
+ return !('referralInviteToken' in d) || (d.referralInviteToken is string && d.referralInviteToken.matches('^[0-9a-f]{32}$') && inviteClaimMatches(d));
+}
+function inviteClaimMatches(d) {
+ let before = get(/databases/$(database)/documents/referralInvites/$(d.referralInviteToken)).data;
+ let after = getAfter(/databases/$(database)/documents/referralInvites/$(d.referralInviteToken)).data;
+ return before.code == d.referralCodeUsed && !('registeredAt' in before) && after.registeredAt == request.time;
+}
+match /referralInvites/{token} {
+ allow read: if idAdmin() || (request.auth != null && resource.data.owner == request.auth.uid);
+ allow create: if request.auth != null && token.matches('^[0-9a-f]{32}$')
+ && request.resource.data.keys().hasOnly(['owner','code','label','createdAt']) && request.resource.data.keys().hasAll(['owner','code','label','createdAt'])
+ && request.resource.data.owner == request.auth.uid && request.resource.data.label is string && request.resource.data.label.size() <= 50
+ && request.resource.data.createdAt == request.time && ownReferral(request.resource.data.code);
+ allow update: if request.auth != null && resource.data.owner != request.auth.uid && !('registeredAt' in resource.data)
+ && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['registeredAt']) && request.resource.data.registeredAt == request.time
+ && !exists(/databases/$(database)/documents/users/$(request.auth.uid)) && inviteNewProfile(token);
+ function inviteNewProfile(token) {
+  let p = getAfter(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+  return p.referralCodeUsed == resource.data.code && p.referralInviteToken == token;
+ }
+ allow delete: if false;
 }
 match /bulkRegistrationUsage/{id} { allow read, write: if false; }
 match /schools/{uid} {
@@ -186,7 +281,7 @@ match /users/{uid}{
 allow get: if admin() || (request.auth != null && request.auth.uid == uid);
 allow list: if admin();
 allow create: if request.auth != null && request.auth.uid == uid
-&& request.resource.data.keys().hasOnly(['name','email','role','status','createdAt','board','grade','gender','mobile','country','state','referralCodeUsed'])
+&& request.resource.data.keys().hasOnly(['name','email','role','status','createdAt','board','grade','gender','mobile','country','state','referralCodeUsed','referralInviteToken'])
 && validReferralAtRegistration(request.resource.data,uid)
 && validProfileLocation(request.resource.data,request.resource.data.keys())
 && (!('gender' in request.resource.data) || request.resource.data.gender in ['Male','Female','Other','Prefer not to say'])

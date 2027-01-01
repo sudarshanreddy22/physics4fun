@@ -375,3 +375,7 @@ html body .p4f-account-profile-panel[hidden],html body .p4f-account-device-panel
 .p4f-account-session-row small{font-size:10px!important;line-height:1.35}
 .p4f-account-session-badge{white-space:normal;text-align:center;font-size:10px;line-height:1.25;color:var(--ah-muted);border:1px solid var(--ah-line);padding:3px 5px;border-radius:6px;max-width:80px}
 .p4f-account-session-badge[data-active=true]{color:#17653c;background:#dcfce7;border-color:#bbf7d0;font-weight:700}
+.p4f-admin-referrals{display:grid;gap:7px}
+.p4f-referral-link-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid var(--ah-line)}
+.p4f-referral-children{display:grid;gap:3px}
+html body .p4f-admin-referrals .p4f-referral-user-link{display:flex!important;justify-content:flex-start!important;min-width:0!important;min-height:30px!important;padding:5px 7px!important;text-align:left!important;color:var(--ah-accent)!important;overflow-wrap:anywhere;white-space:normal}

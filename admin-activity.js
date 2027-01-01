@@ -407,7 +407,7 @@
   }
   const entries=snap=>snap.docs.map(d=>({...d.data(),uid:d.id})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
   // Admin-only data stays in a different Firestore collection from roster learning history.
-  function accountActivity(root,{fs,db,uid,profile={},scope='users',compact=false,onProfile=()=>{},accessPanel=null,learningPanel=null,isCurrent=()=>root.isConnected}){
+  function accountActivity(root,{fs,db,uid,profile={},scope='users',compact=false,onProfile=()=>{},accessPanel=null,learningPanel=null,navigate=target=>g.p4fTools?.openUser(target),isCurrent=()=>root.isConnected}){
     const available=()=>root.isConnected&&isCurrent();
     const precise=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'medium',timeZone:'Asia/Kolkata'}):'Not recorded';
     const tabs=el('div',null,'p4f-account-tabs'),section=el('section',null,'p4f-account-profile-panel'),history=el('section',null,'p4f-account-device-panel');
@@ -423,21 +423,35 @@
     sessionsCard.append(sessionTitle,sessionNote,sessionList);
     const eventCard=el('div',null,'p4f-account-activity-card'),head=el('strong','Account history'),note=el('small','IST · Browser-reported device details; older sign-ins may be incomplete.'),toolbar=el('div',null,'p4f-account-history-filter'),list=el('div',null,'p4f-account-events'),status=el('p','Loading account activity…','p4f-account-status');
     const moreButton=btn('Load older records',loadOlder,'clock');moreButton.hidden=true;
-    eventCard.append(head,note,toolbar,status,list,moreButton);history.append(sessionsCard,eventCard);if(learningPanel)history.append(learningPanel);root.replaceChildren(tabs,section,history);
+    const referralCard=el('div',null,'p4f-account-activity-card p4f-admin-referrals');
+    eventCard.append(head,note,toolbar,status,list,moreButton);history.append(sessionsCard,...(scope==='users'&&g.P4FIds?.adminReferrals?[referralCard]:[]),eventCard);root.replaceChildren(tabs,section,history);if(learningPanel)root.append(learningPanel);
+    let currentProfile=profile,referralRequest=0,referralsLoaded=false;
+    async function loadReferrals(p){
+      if(scope!=='users'||!g.P4FIds?.adminReferrals||!available())return;
+      const rev=++referralRequest;referralCard.replaceChildren(el('strong','Referral activity'),el('small','Loading referrals…'));
+      try{
+        const {parent,children}=await g.P4FIds.adminReferrals(fs,db,uid,p);
+        if(!available()||rev!==referralRequest)return;
+        referralCard.replaceChildren(el('strong','Referral activity'));
+        const personLink=x=>{const button=btn([displayUserId(x.id)||'ID not assigned',x.name||''].filter(Boolean).join(' · '),()=>navigate(x.uid),'next');button.classList.add('p4f-referral-user-link');return button};
+        const source=el('div',null,'p4f-referral-link-row');source.append(el('small','Referred by'));if(parent)source.append(personLink(parent));else source.append(el('span',p.referralCodeUsed?'Referrer not available ('+displayUserId(p.referralCodeUsed)+')':'Direct registration'));referralCard.append(source);
+        const list=el('div',null,'p4f-referral-children');list.append(el('small','Registered through this user ('+children.length+')'));for(const x of children){const row=el('div',null,'p4f-referral-link-row');row.append(personLink(x),el('small',x.status||'Status unavailable'));list.append(row)}if(!children.length)list.append(el('small','No registered referrals.'));referralCard.append(list);referralsLoaded=true;
+      }catch(e){if(available()&&rev===referralRequest)referralCard.replaceChildren(el('strong','Referral activity'),el('small','Unable to load referrals. Check Firebase and retry.'),btn('Retry',()=>loadReferrals(currentProfile),'refresh'))}
+    }
     let selectedTab='profile';
     function selectTab(key){
       selectedTab=key;section.hidden=key!=='profile';history.hidden=key!=='activity';
       for(const [kind,b] of [['profile',profileTab],['activity',activityTab]]){b.setAttribute('aria-selected',String(key===kind));b.setAttribute('aria-pressed',String(key===kind));b.tabIndex=key===kind?0:-1}
-      if(key==='activity'){start();startSessions();drawSessions()}
+      if(key==='activity'){start();startSessions();drawSessions();if(!referralsLoaded)void loadReferrals(currentProfile)}
     }
     function showProfile(p){
       const registeredAt=registeredTime(p.createdAt);
       registered.textContent=registeredAt?'Registered: '+precise(registeredAt)+' IST':'Registration date not recorded';
-      onProfile(p);
-      const fields=[['Name',p.name],['User ID',displayUserId(p.registrationId)],['Account type',p.role|| (scope==='schools'?'School':'—')],['Status',p.status],['Sign-in email',p.email],['Contact email',p.contactEmail],['Mobile',p.mobileNumber||p.mobile||p.phoneNumber||p.phone],['Gender',p.gender],['Country',p.country],['State / region',p.state],['Board',p.board],['Class',p.grade],['Referral ID',displayUserId(p.referralId)],['Referred by',displayUserId(p.referralCodeUsed)],['School',p.schoolName],['Representative',p.representative],['Address',p.address],['UDISE',p.udise]];
+      onProfile(p);currentProfile=p;if(selectedTab==='activity')void loadReferrals(p);else referralsLoaded=false;
+      const fields=[['Name',p.name],['User ID',displayUserId(p.registrationId)],['Account type',p.role|| (scope==='schools'?'School':'—')],['Status',p.status],['Sign-in email',p.email],['Contact email',p.contactEmail],['Mobile',p.mobileNumber||p.mobile||p.phoneNumber||p.phone],['Gender',p.gender],['Country',p.country],['State / region',p.state],['Board',p.board],['Class',p.grade],['Referral ID',displayUserId(p.referralId)],['School',p.schoolName],['Representative',p.representative],['Address',p.address],['UDISE',p.udise]];
       const schoolOnly=new Set(['Representative','Address','UDISE']);
       const shown=new Set(compact?(scope==='schools'?['Name','User ID','Account type','Status','Sign-in email','Board','Class']:['Name','User ID','Account type','Status','Sign-in email','Mobile','Gender','Board','Class']):[]);
-      const visible=fields.filter(([k,v])=>!shown.has(k)&&(scope==='schools'?(!['Gender','Class','Referral ID','Referred by','School'].includes(k)):!schoolOnly.has(k)&&(k!=='School'||v))&&(!compact||v!=null&&String(v).trim()!==''&&(k!=='Contact email'||String(v).toLowerCase()!==String(p.email||'').toLowerCase())));
+      const visible=fields.filter(([k,v])=>!shown.has(k)&&(k!=='Referral ID'||!p.registrationId||p.referralId!==p.registrationId)&&(scope==='schools'?(!['Gender','Class','Referral ID','Referred by','School'].includes(k)):!schoolOnly.has(k)&&(k!=='School'||v))&&(!compact||v!=null&&String(v).trim()!==''&&(k!=='Contact email'||String(v).toLowerCase()!==String(p.email||'').toLowerCase())));
       grid.replaceChildren(...visible.map(([k,v])=>{const item=el('div');item.append(el('dt',k),el('dd',v==null||v===''?'Not recorded':String(v)));return item}));
       if(compact&&!visible.length)grid.append(el('small','No additional profile details recorded.','p4f-account-no-details'));
     }
@@ -596,7 +610,7 @@
               // Keep the private view outside the learning renderer, which redraws its own root.
               const privatePane=el('div',null,'p4f-account-activity');
               content.append(privatePane);
-              accountActivity(privatePane,{...options,compact:true,accessPanel:mode==='schools'?null:access,learningPanel:pane,scope:mode==='schools'?'schools':'users',onProfile:p=>{
+              accountActivity(privatePane,{...options,compact:true,accessPanel:mode==='schools'?null:access,learningPanel:pane,scope:mode==='schools'?'schools':'users',navigate:async target=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=target;mode='students';show()},onProfile:p=>{
                 const updated=person({...p,uid:x.uid},{academic:mode==='schools',interactive:false});
                 if(p.email)updated.children[1].append(el('small',p.email));
                 if(mode==='schools'&&p.status)updated.children[1].append(el('small','Status: '+p.status));
@@ -622,7 +636,7 @@
         if(role!=='admin')return;
         if(mode==='schools'){const schools=entries(await fs.getDocsFromServer(fs.collection(db,'schools')));if(valid()&&revision===rev)listPeople(schools,rev);return}
         const users=entries(await fs.getDocsFromServer(fs.collection(db,'users')));
-        if(selectedUid&&users.some(x=>x.uid===selectedUid&&x.role==='teacher')){mode='teachers';for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent.trim()==='Teachers'))}if(valid()&&revision===rev)listPeople(users.filter(x=>x.role===(mode==='teachers'?'teacher':'student')),rev);
+        if(selectedUid){const target=users.find(x=>x.uid===selectedUid);if(target){mode=target.role==='teacher'?'teachers':'students';for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent.trim()===(mode==='teachers'?'Teachers':'Students')))}}if(valid()&&revision===rev)listPeople(users.filter(x=>x.role===(mode==='teachers'?'teacher':'student')),rev);
       }catch(e){if(valid()&&revision===rev)content.replaceChildren(el('p',errorText(e),'p4f-history-error'),btn('Retry',show,'refresh'))}
     }await show();
   }
