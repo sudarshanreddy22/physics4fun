@@ -84,6 +84,6 @@ onAuthStateChanged(auth,async user=>{
   allow();
  }catch(err){console.error('Physics4Fun profile access check failed:',err);home('access-error')}
 },err=>{console.error('Physics4Fun auth state:',err);home('auth-error')});
-logout.addEventListener('click',async()=>{logout.disabled=true;try{await signOut(auth);closeMenu();location.replace('/')}catch(err){window.P4FUI.alert('Sign out failed: '+err.message)}finally{logout.disabled=false}});
+logout.addEventListener('click',async()=>{logout.disabled=true;try{await window.P4FAccountActivity?.flush(window.P4FAccountActivity.record('sign-out','Sign-out requested'));await signOut(auth);closeMenu();location.replace('/')}catch(err){window.P4FUI.alert('Sign out failed: '+err.message)}finally{logout.disabled=false}});
 }catch(err){console.error('Physics4Fun Firebase loading failed:',err);home('firebase-error')}
 

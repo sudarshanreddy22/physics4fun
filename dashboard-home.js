@@ -151,7 +151,7 @@ function go(hash) {
   window.scrollTo(0,0);
   panel.hidden = true;
   dash.style.display = '';
-  if (location.hash !== '#'+hash) history.pushState(null,'','#'+hash);
+  if (location.hash !== '#'+hash){history.pushState(null,'','#'+hash);void window.P4FAccountActivity?.section(hash);}
   render();
 }
 const tabs = [

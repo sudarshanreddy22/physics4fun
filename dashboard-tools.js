@@ -358,7 +358,7 @@ function paperServices(uid){
       const questions=p.rows.map(q=>({question:String(q.question||''),marks:Number(q.marks)||1,section:String(q.section||''),sectionName:String(q.sectionName||''),type:String(q.type||'')}));
       const payload=JSON.stringify({questions,optionStyle:fields.optionStyle||'letters',sectionStyle:fields.sectionStyle||'letters'});
       if(new TextEncoder().encode(payload).length>850000)throw Error('Paper is too large to publish.');
-      await f.setDoc(f.doc(db,'publishedPapers',uid+'_'+p.id),{owner:uid,board:fields.board,grade:String(fields.grade),subject:String(fields.subject||''),title,kind:fields.kind,payload,updatedAt:f.serverTimestamp()});
+      await f.setDoc(f.doc(db,'publishedPapers',uid+'_'+p.id),{owner:uid,board:fields.board,grade:String(fields.grade),subject:String(fields.subject||''),title,kind:fields.kind,payload,updatedAt:f.serverTimestamp()});void window.P4FAccountActivity?.record('resource','Paper published');
     },
     async unpublish(p){const {f,db}=await firestoreFor(uid);await f.deleteDoc(f.doc(db,'publishedPapers',uid+'_'+p.id))}
   };
@@ -464,7 +464,7 @@ function doubts(parent){
     const send=action('Submit doubt',async()=>{
       if(!board.value||!subject.value.trim()||!chapter.value.trim()||!question.value.trim()){notice.textContent='Enter board, subject, chapter and your question.';return}
       send.disabled=true;notice.textContent='Submitting…';
-      try{const {f,db}=await firestoreFor(uid);await f.addDoc(f.collection(db,'learningDoubts'),{uid,board:board.value,grade:String(session.profile.grade),subject:subject.value.trim(),chapter:chapter.value.trim(),question:question.value.trim(),status:'open',createdAt:f.serverTimestamp()});question.value='';chapter.value='';draft();notice.textContent='Doubt submitted.';await load()}
+      try{const {f,db}=await firestoreFor(uid);await f.addDoc(f.collection(db,'learningDoubts'),{uid,board:board.value,grade:String(session.profile.grade),subject:subject.value.trim(),chapter:chapter.value.trim(),question:question.value.trim(),status:'open',createdAt:f.serverTimestamp()});void window.P4FAccountActivity?.record('resource','Doubt submitted');question.value='';chapter.value='';draft();notice.textContent='Doubt submitted.';await load()}
       catch(e){notice.textContent='Not submitted. Your text is retained on this device. '+(e.code==='permission-denied'?'Cloud permissions are not available.':'Try again when connected.')}
       finally{send.disabled=false}
     });form.append(send);

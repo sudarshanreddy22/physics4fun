@@ -101,7 +101,7 @@ function render(host){
   listing.className='fm-entries fm-'+view;listing.replaceChildren();
   const rows=entries(path,query,sort);
   for(const row of rows){const {item}=row,card=item.url?make('a','fm-entry'):btn('','fm-entry',()=>navigate(row.path));
-   if(item.url){card.href=item.url;card.target='_blank';card.rel='noopener noreferrer';card.setAttribute('aria-label',item.name+' — open Google Drive folder in new tab')}
+   if(item.url){card.href=item.url;card.target='_blank';card.rel='noopener noreferrer';card.setAttribute('aria-label',item.name+' — open Google Drive folder in new tab');card.addEventListener('click',()=>void window.P4FAccountActivity?.record('resource','Opened download folder',item.name.slice(0,120)))}
    const label=make('span','fm-label'),title=make('strong','fm-name',item.name),meta=make('small','fm-meta',item.url?'Google Drive folder':(item.children.length+' '+(item.children.length===1?'folder':'folders')));
    label.append(title,meta);if(query&&row.parents.length)label.append(make('small','fm-path',row.parents.join(' / ')));
    card.append(icon(item.url?'drive':'folder'),label,make('span','fm-entry-arrow',item.url?'↗':'›'));listing.append(card)

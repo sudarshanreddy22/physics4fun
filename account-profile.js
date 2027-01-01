@@ -61,6 +61,7 @@ function saveAvatar(ctx,choice,{timeoutMs=6500,onUpdate=()=>{}}={}){
  const inform=x=>{if(latest())try{onUpdate(x)}catch{};return x};
  const upload=Promise.resolve().then(()=>ctx.fs.setDoc(avatarRef(ctx),{...state,updatedAt:ctx.fs.serverTimestamp()})).then(()=>{
   if(latest()){const cached=deviceRead(ctx);if(!cached||cached.revision===revision)deviceWrite(ctx,{state,pending:false,revision})}
+  void global.P4FAccountActivity?.record('profile','Profile picture saved');
   return inform({mode:'cloud',state});
  }).catch(error=>inform({mode:local?'local':'failed',state,error:error?.code||'unavailable'}));
  let timer;
@@ -84,9 +85,10 @@ function targetLabel(board,grade){return (board||'Not set')+(grade?' · Class '+
 function canSubmit(role,current,board,grade,request){return targetValid(role,board,grade)&&request?.status!=='pending'&&(board!==current.board||String(grade)!==String(current.grade||''))}
 async function submitRequest(ctx,board,grade){
  const {fs,db,uid,role}=ctx,ref=fs.doc(db,'userRequests',uid),profileRef=fs.doc(db,role==='school'?'schools':'users',uid);
- return fs.runTransaction(db,async tx=>{const [request,profile]=await Promise.all([tx.get(ref),tx.get(profileRef)]);if(!profile.exists())throw Error('Account not found.');
+ await fs.runTransaction(db,async tx=>{const [request,profile]=await Promise.all([tx.get(ref),tx.get(profileRef)]);if(!profile.exists())throw Error('Account not found.');
  if(!canSubmit(role,profile.data(),board,grade,request.data()))throw Error(request.data()?.status==='pending'?'A request is already awaiting approval.':'Choose a different board or grade.');
  tx.set(ref,{board,grade,status:'pending',updatedAt:fs.serverTimestamp(),...(role==='school'?{scope:'school'}:{})});});
+ void global.P4FAccountActivity?.record('profile','Academic change requested');
 }
 function curriculum(parent,ctx){
  const c=card(parent,'Academic details'),current=e('div',undefined,'p4fa-current');current.append(e('small','Currently approved'),e('strong',targetLabel(ctx.profile.board,ctx.role==='school'?'':ctx.profile.grade)));c.append(current);
@@ -140,6 +142,7 @@ async function savePersonalDetails(ctx,baseline,values){
  if(Object.keys(patch).length===0)return {changed:false,patch};
  if(ctx.role==='admin')await ctx.fs.setDoc(adminPersonalRef(ctx),patch,{merge:true});
  else await ctx.fs.updateDoc(ctx.fs.doc(ctx.db,ctx.role==='school'?'schools':'users',ctx.uid),patch);
+ void global.P4FAccountActivity?.record('profile','Profile saved');
  return {changed:true,patch};
 }
 function radioGroup(label,options,current){
@@ -220,19 +223,21 @@ async function changePassword(account,authApi,current,next,confirm){
  await reauthenticate(account,authApi,current);
  if(hasPassword)await authApi.updatePassword(account,next);
  else await authApi.linkWithCredential(account,authApi.EmailAuthProvider.credential(account.email,next));
+ void global.P4FAccountActivity?.record('security','Password changed');
 }
 async function requestEmailChange(account,authApi,current,next){
  next=next.trim();if(!validEmail(next))throw Error('Enter a valid new email address.');
  if(next.toLowerCase()===String(account.email||'').toLowerCase())throw Error('Enter a different email address.');
  await reauthenticate(account,authApi,current);
  await authApi.verifyBeforeUpdateEmail(account,next);
+ void global.P4FAccountActivity?.record('security','Email verification requested');
 }
 async function syncVerifiedEmail(ctx){
  const {account,profile,fs,db,uid,role}=ctx;
  if((role==='admin'&&!profile.email)||!account?.email||!account.emailVerified||account.email===profile.email||account.uid!==uid)return false;
  await account.getIdToken(true);
  await fs.updateDoc(fs.doc(db,role==='school'?'schools':'users',uid),{email:account.email});
- profile.email=account.email;ctx.onProfile?.(profile);return true;
+ profile.email=account.email;ctx.onProfile?.(profile);void global.P4FAccountActivity?.record('security','Verified email synced');return true;
 }
 const authModule=()=>import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js');
 function securityError(err){return ({
@@ -299,7 +304,7 @@ function security(parent,ctx,extras){
  }
  bind(emailForm,emailSubmit,emailMsg,()=>requestEmailChange(account,authApi,currentPassword.value,newEmail.value),'Verification link sent. Open it in your new inbox, then return and check verification. Your sign-in email has not changed yet.',()=>{currentControl.clear();newEmail.value=''});
  bind(passwordForm,passwordSubmit,passwordMsg,()=>changePassword(account,authApi,oldPassword.value,nextPassword.value,confirmPassword.value),'Password saved. Use your new password the next time you sign in.',clearPasswordDraft,()=>{if(!canPassword){passwordDetails.hidden=true;passwordForm.hidden=true;emailForm.querySelector('small')?.remove();emailForm.insertBefore(currentLabel,emailSubmit);passwordMsg.textContent+=' Reopen Profile to make another password change.'}});
- const mobileCard=card(parent,'Account information');mobileCard.classList.add('p4fa-account-info');extras?.(mobileCard);return clearSecurityDrafts;
+ const mobileCard=card(parent,'Account information');mobileCard.classList.add('p4fa-account-info');extras?.(mobileCard);mobileCard.append(e('small',global.P4FAccountActivity?.notice||'Sign-in and on-site activity are recorded for account security and learning support. Account and device history is restricted to administrators.','p4fa-activity-notice'));return clearSecurityDrafts;
 }
 function avatarEditor(parent,ctx,{onCancel,onSaved}={}){
  const cardEl=card(parent,onCancel?'':'Profile picture');cardEl.classList.add('p4fa-avatar-card');

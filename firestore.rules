@@ -476,6 +476,32 @@ match /users/{uid}/activityHistory/{event} {
   // Permanent deletion is restricted to records already in the Recycle Bin.
   allow delete: if admin() && resource.data.get('recycled', false) == true;
 }
+// Private account/session telemetry: never included in teacher roster history.
+// Client-reported event; server time and authenticated UID/auth_time are enforced.
+match /accountActivity/{uid}/events/{event} {
+  allow get, list: if idAdmin();
+  allow create: if request.auth != null && request.auth.uid == uid
+    && (idAdmin() || exists(/databases/$(database)/documents/users/$(uid)) || exists(/databases/$(database)/documents/schools/$(uid)))
+    && request.resource.data.keys().hasAll(['kind','action','context','authTime','session','createdAt'])
+    && request.resource.data.keys().hasOnly(['kind','action','context','authTime','session','createdAt','browser','browserVersion','os','device'])
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.authTime is int && request.resource.data.authTime == request.auth.token.auth_time
+    && request.resource.data.session is string && request.resource.data.session.matches('^[0-9a-f-]{36}$')
+    && request.resource.data.context is string && request.resource.data.context.size() <= 120
+    && ((request.resource.data.kind == 'sign-in'
+       && request.resource.data.action == 'Signed in' && request.resource.data.context == ''
+       && request.resource.data.browser in ['Edge','Opera','Samsung Internet','Firefox','Chrome','Safari','Other']
+       && request.resource.data.browserVersion is string && request.resource.data.browserVersion.matches('^[0-9]{0,8}$')
+       && request.resource.data.os in ['Android','iOS / iPadOS','Windows','ChromeOS','macOS','Linux','Other']
+       && request.resource.data.device in ['Mobile','Tablet','Desktop / laptop','Unknown'])
+     || (!request.resource.data.keys().hasAny(['browser','browserVersion','os','device'])
+       && ((request.resource.data.kind == 'sign-out' && request.resource.data.action == 'Sign-out requested')
+       || (request.resource.data.kind == 'navigation' && request.resource.data.action in ['Opened page','Opened section'])
+       || (request.resource.data.kind == 'profile' && request.resource.data.action in ['Profile saved','Profile picture saved','Academic change requested'])
+       || (request.resource.data.kind == 'security' && request.resource.data.action in ['Password changed','Email verification requested','Verified email synced'])
+       || (request.resource.data.kind == 'resource' && request.resource.data.action in ['Opened download folder','Opened simulation','Doubt submitted','Paper published']))));
+  allow update, delete: if false;
+}
 // Append-only moderation audit; compatible with atomic event update + audit batches.
 match /users/{uid}/activityAudit/{entry} {
   allow read: if admin();

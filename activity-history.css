@@ -295,3 +295,29 @@ html body .p4f-history .p4f-history-event>button{border-radius:7px!important;box
 html body .p4f-history .p4f-history-timeline{gap:7px!important}
 html body .p4f-history .p4f-activity-count{font-size:12px!important;margin:4px 0!important}
 @media(max-width:380px){html body .p4f-history .p4f-activity-day-head{grid-template-columns:16px minmax(0,1fr) 18px 30px;gap:4px!important}html body .p4f-history .p4f-activity-day-head:has(>input)>small{grid-column:2;grid-row:2}html body .p4f-history .p4f-activity-day-head:has(>button:nth-of-type(2)){grid-template-columns:16px minmax(0,1fr) 18px 30px 30px}}
+
+/* Compact admin-only profile and account activity; retains existing dashboard theme. */
+.p4f-account-activity{display:grid;gap:5px;margin:5px 0;min-width:0}
+.p4f-account-activity-card{border:1px solid #a78bfa55;border-radius:10px;background:var(--panel,#fff);padding:8px 10px;min-width:0;color:inherit}
+.p4f-account-activity-card>summary{font-size:13px;font-weight:700;color:#6d28d9;cursor:pointer;padding:3px 0}
+body.dark .p4f-account-activity-card>summary{color:#c4b5fd}
+body.dark .p4f-account-activity-card{background:#252139}
+.p4f-account-activity-card>small{display:block;margin:4px 0;color:inherit;opacity:.76;font-size:11px}
+.p4f-account-registered{font-weight:600}
+.p4f-account-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 10px;margin:5px 0 0}
+.p4f-account-data-grid>div{border-bottom:1px solid #a78bfa30;padding:4px 0;min-width:0}
+.p4f-account-data-grid dt{font-size:10px;color:inherit;opacity:.72}
+.p4f-account-data-grid dd{font-size:12px;font-weight:600;margin:2px 0 0;overflow-wrap:anywhere}
+.p4f-account-history-filter{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0}
+.p4f-account-history-filter button{min-height:28px;padding:4px 9px;border:1px solid #a78bfa77;border-radius:7px;font-size:11px;background:transparent;color:inherit}
+.p4f-account-history-filter button[aria-pressed=true]{background:#6d28d9;color:white;border-color:#6d28d9}
+.p4f-account-event{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid #a78bfa30}
+.p4f-account-event>.p4f-icon{color:#8b5cf6;flex:0 0 21px}
+.p4f-account-event>div{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.p4f-account-event strong{font-size:12px}.p4f-account-event small{font-size:11px;opacity:.75}
+.p4f-account-device{font-size:12px;font-weight:600;color:inherit}
+.p4f-account-status{font-size:11px;margin:4px 0}
+.p4f-account-activity-card>button{margin:6px 0 0}
+.p4f-account-activity-card:not([open])>.p4f-account-registered{display:block}
+@media(min-width:850px){.p4f-account-data-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.p4f-account-activity-card>summary>.p4f-account-registered{display:block;margin:4px 0 1px;font-size:11px;color:inherit;font-weight:500}
