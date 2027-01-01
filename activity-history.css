@@ -379,3 +379,65 @@ html body .p4f-account-profile-panel[hidden],html body .p4f-account-device-panel
 .p4f-referral-link-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid var(--ah-line)}
 .p4f-referral-children{display:grid;gap:3px}
 html body .p4f-admin-referrals .p4f-referral-user-link{display:flex!important;justify-content:flex-start!important;min-width:0!important;min-height:30px!important;padding:5px 7px!important;text-align:left!important;color:var(--ah-accent)!important;overflow-wrap:anywhere;white-space:normal}
+
+/* Admin selected-account workspace: two consistent top-level tabs, one session ledger. */
+html body .p4f-admin-user-directory.has-selection .p4f-history-content{gap:0!important}
+html body .p4f-admin-user-directory.has-selection .p4f-account-activity{gap:10px;margin:0!important;min-width:0}
+html body .p4f-admin-user-directory .p4f-account-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:4px;background:var(--ah-tint);border-color:var(--ah-line);border-radius:13px}
+html body #roleHome .p4f-admin-user-directory .p4f-account-tabs button,
+html body .p4f-admin-user-directory .p4f-account-tabs button{height:42px!important;min-height:42px!important;font-size:13px!important;font-weight:700!important;gap:6px;background:transparent;color:var(--ah-accent);border-radius:10px!important}
+html body #roleHome .p4f-admin-user-directory .p4f-account-tabs button[aria-selected=true],
+html body .p4f-admin-user-directory .p4f-account-tabs button[aria-selected=true]{background:linear-gradient(120deg,#8540d8,#6124bd)!important;color:#fff!important;box-shadow:0 2px 5px #6d28d927!important}
+html body .p4f-admin-user-directory .p4f-account-activity>.p4f-person-identity{background:var(--ah-bg);border:1px solid var(--ah-line);border-radius:13px;padding:10px 12px;gap:10px}
+.p4f-admin-user-directory .p4f-account-activity>.p4f-person-identity .p4f-avatar{width:44px;height:44px;flex-basis:44px}
+.p4f-admin-user-directory .p4f-account-activity>.p4f-person-identity strong{font-size:16px!important}
+.p4f-admin-user-directory .p4f-account-activity>.p4f-person-identity small{font-size:11px!important;line-height:1.35}
+html body .p4f-admin-user-directory .p4f-account-profile-panel,
+html body .p4f-admin-user-directory .p4f-account-device-panel{gap:10px}
+html body .p4f-admin-user-directory .p4f-account-activity-card{padding:12px;border-radius:13px}
+html body .p4f-admin-user-directory .p4f-profile-facts{padding:10px 12px}
+html body .p4f-admin-user-directory .p4f-profile-facts .p4f-account-registered{margin:0;line-height:1.45}
+html body .p4f-admin-user-directory .p4f-profile-facts .p4f-account-data-grid{gap:5px 14px}
+html body .p4f-admin-user-directory .p4f-profile-facts .p4f-account-data-grid:empty{display:none}
+html body .p4f-admin-user-directory .p4f-account-no-details{display:none}
+html body .p4f-admin-user-directory .p4f-user-access{border:1px solid var(--ah-line);border-radius:13px;background:var(--ah-bg);padding:8px 12px;min-width:0}
+.p4f-account-device-panel .p4f-account-activity-card>strong{display:block;font-size:15px!important;color:var(--ah-ink)!important;font-weight:750;letter-spacing:-.01em}
+html body .p4f-admin-user-directory .p4f-account-sessions>small{font-size:11px!important;line-height:1.45;opacity:.93;color:var(--ah-muted);margin:4px 0 10px}
+.p4f-session-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;background:var(--ah-soft);border-radius:10px;margin:0 0 9px;min-width:0}
+html body .p4f-admin-user-directory .p4f-session-filters button,
+html body #roleHome .p4f-admin-user-directory .p4f-session-filters button{font-size:11px!important;min-height:34px!important;white-space:normal!important;padding:5px 3px!important;border:0!important;border-radius:7px!important;background:transparent;color:var(--ah-muted);font-weight:650}
+html body .p4f-admin-user-directory .p4f-session-filters button[aria-pressed=true],
+html body #roleHome .p4f-admin-user-directory .p4f-session-filters button[aria-pressed=true]{background:var(--ah-bg)!important;color:var(--ah-accent)!important;box-shadow:0 1px 4px #4c1d9520!important}
+.p4f-session-status{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.p4f-session-status:empty{display:none}
+.p4f-account-session-list{display:grid;gap:12px;min-width:0}
+.p4f-account-session-group{display:grid;gap:8px;padding:0;border-top:0;min-width:0}
+.p4f-account-session-group>strong{font-size:12px!important;color:var(--ah-muted)!important}
+.p4f-session-card{min-width:0;border:1px solid var(--ah-line);border-radius:11px;padding:10px;background:var(--ah-bg);display:grid;gap:9px}
+.p4f-session-card[data-state=active]{border-color:#8bd4ac;background:color-mix(in srgb,var(--ah-bg) 96%,#22c55e)}
+.p4f-session-card-top{display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:8px}
+.p4f-session-device-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--ah-accent);background:var(--ah-tint)}
+.p4f-session-device-icon .p4f-icon{width:21px!important;height:21px!important}
+.p4f-session-device-label{display:grid;gap:3px;min-width:0}
+.p4f-session-device-label>strong{font-size:14px!important;line-height:1.2}
+.p4f-session-device-label>small{font-size:11px!important;line-height:1.3;color:var(--ah-muted)}
+.p4f-account-session-badge{max-width:91px;padding:4px 6px;line-height:1.2;border-radius:6px;font-size:10px;font-weight:650;white-space:normal;align-self:start;background:var(--ah-soft)}
+.p4f-account-session-badge[data-state=active]{color:#166534;border-color:#a7e2b7;background:#e9f9ee}
+.p4f-account-session-badge[data-state=signed-out]{color:#915721;background:#fff4e0;border-color:#f6dbab}
+.p4f-session-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;border-top:1px solid var(--ah-line);padding:9px 0 0;margin:0!important}
+.p4f-session-facts>div{min-width:0}
+.p4f-session-facts dt{color:var(--ah-muted);font-size:10px;line-height:1.3;margin:0 0 3px}
+.p4f-session-facts dd{color:var(--ah-ink);font-size:12px;font-weight:650;line-height:1.35;margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.p4f-session-facts>div:nth-child(3) dd{color:var(--ah-accent);font-size:14px;font-weight:750}
+.p4f-session-empty{padding:11px 8px;background:var(--ah-soft);border-radius:8px;text-align:center}
+html body .p4f-session-more{width:100%!important;min-height:36px!important;margin:9px 0 0!important}
+html body .p4f-session-more[hidden]{display:none!important}
+html body .p4f-admin-user-directory .p4f-account-device-panel .p4f-user-learning{padding:10px;min-width:0}
+.p4f-user-learning>.activityInline{padding:0!important;margin:8px 0 0!important;min-width:0;border:0!important;background:transparent!important}
+.p4f-user-learning .p4f-detail-tabs{position:static;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));margin:0}
+.p4f-user-learning .p4f-moderation-tabs>button{flex:1}
+.p4f-admin-user-directory .p4f-other-activity .p4f-account-history-filter{margin:7px 0}
+@media(min-width:800px){.p4f-account-session-group{grid-template-columns:repeat(2,minmax(0,1fr))}.p4f-account-session-group>strong,.p4f-account-session-group>.p4f-session-empty{grid-column:1/-1}}
+@media(max-width:350px){html body .p4f-admin-user-directory .p4f-account-tabs button{font-size:11px!important;gap:3px}.p4f-session-card{padding:8px}.p4f-session-card-top{grid-template-columns:30px minmax(0,1fr) auto;gap:6px}.p4f-session-device-icon{width:30px;height:30px}.p4f-session-facts{gap:8px}.p4f-session-facts dd{font-size:11px}.p4f-account-session-badge{max-width:68px}}
+.p4f-session-facts>div:nth-child(3){grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;background:var(--ah-soft);padding:6px 9px;border-radius:7px}
+.p4f-session-facts>div:nth-child(3) dt{font-size:11px;margin:0}

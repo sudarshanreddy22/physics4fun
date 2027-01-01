@@ -10,8 +10,8 @@ class Node{
 const nodes=n=>[n,...n.children.flatMap(nodes)],text=n=>nodes(n).map(x=>x.textContent).join(' ');
 const exportMarker='g.P4FAdminActivity={render,notifications,directory,assignments,accountActivity};';
 const env={document:{createElement:t=>new Node(t)},console};
-vm.createContext(env);vm.runInContext(source.slice(0,source.indexOf(exportMarker))+'g.api={registeredTime,compareAccounts,peopleFilters,accountActivity};})(this);',env);
-const {registeredTime,compareAccounts,peopleFilters,accountActivity}=env.api;
+vm.createContext(env);vm.runInContext(source.slice(0,source.indexOf(exportMarker))+'g.api={registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan};})(this);',env);
+const {registeredTime,compareAccounts,peopleFilters,accountActivity,mergeSessionRecords,sessionState,sessionSpan}=env.api;
 test('registered sort uses chronological dates and keeps missing dates last in both directions',()=>{
  const items=[{name:'Missing',createdAt:null},{name:'Newest',createdAt:{toMillis:()=>1800000000000}},{name:'Oldest',createdAt:1600000000000},{name:'Middle',createdAt:'2024-01-01T00:00:00Z'}];
  assert.equal(registeredTime({seconds:1700000000,nanoseconds:0}),1700000000000);
@@ -29,7 +29,7 @@ test('admin status, grade, board and name/registration ID search combine; sort c
  matches.sortSelect.value='createdAt:-1';matches.sortSelect.onchange();assert.deepEqual(sort,['createdAt',-1]);assert.equal(changes,2);
 });
 test('selected user compact profile shows only additional known fields and registration time; empty activity count omitted',()=>{
- const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:p=>p,orderBy:()=>'',limit:()=>'',where:()=>'',onSnapshot:(p,cb)=>{callbacks[p]=cb;return ()=>{}}};
+ const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,cb)=>{callbacks[p]=cb;return ()=>{}}};
  accountActivity(root,{fs:sdk,db:{},uid:'s1',compact:true,profile:{name:'Student Example',createdAt:1700000000000,status:'active',role:'student',email:'student@example.com',contactEmail:'student@example.com',registrationId:'P4F-S-1',mobile:'1234567890',gender:'Female',board:'CBSE',grade:'10',country:'India',referralId:'P4F-R-1'}});
  const details=nodes(root).find(n=>n.tag==='dl');
  assert.match(text(root),/Registered:/);assert.match(text(details),/India/);assert.match(text(details),/P4F-R-1/);
@@ -39,13 +39,75 @@ test('selected user compact profile shows only additional known fields and regis
  assert.match(text(history),/No matching account events recorded/);assert.doesNotMatch(text(history),/0 of 0/);
 });
 
-test('session tab separates active, inactive and sign-out-requested devices in the last 24 hours',()=>{
- const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:p=>p,orderBy:()=>'',limit:()=>'',where:()=>'',onSnapshot:(p,cb)=>{callbacks[p]=cb;return ()=>{}}};
+test('session ledger has all history, active status, duration, and working last-24-hour and active filters',()=>{
+ const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,cb)=>{callbacks[p]=cb;return ()=>{}}};
  accountActivity(root,{fs:sdk,db:{},uid:'s1',compact:true});
  nodes(root).find(n=>n.tag==='button'&&text(n).trim()==='Activity & devices').onclick();
- const now=Date.now(),session=(id,state,lastSeen,browser)=>({id,data:()=>({state,lastSeen,authTime:Math.floor((now-3600000)/1000),device:'Mobile',browser,os:'Android'})});
- callbacks['accountActivity/s1/sessions']({docs:[session('a','active',now-60000,'Chrome'),session('b','active',now-30*60000,'Firefox'),session('c','signed-out',now-2000,'Edge'),session('d','active',now-25*3600000,'Safari')]});
- const shown=text(nodes(root).find(n=>n.className==='p4f-account-session-list'));
- assert.match(shown,/Active now \(1\)/);assert.match(shown,/Other sessions \(2\)/);assert.match(shown,/Chrome/);assert.match(shown,/Firefox/);assert.match(shown,/Sign-out requested/);assert.doesNotMatch(shown,/Safari/);
+ const now=Date.now(),session=(id,state,lastSeen,browser,start=now-3600000)=>({id,data:()=>({state,lastSeen,authTime:Math.floor(start/1000),device:'Mobile',browser,os:'Android'})});
+ callbacks['accountActivity/s1/sessions']({docs:[session('a','active',now-60000,'Chrome'),session('b','active',now-30*60000,'Firefox'),session('c','signed-out',now-2000,'Edge'),session('d','active',now-25*3600000,'Safari',now-3*86400000)]});
+ const ledger=()=>text(nodes(root).find(n=>n.className==='p4f-account-session-list'));
+ const shown=ledger();
+ assert.match(shown,/Active now \(1\)/);assert.match(shown,/Past sessions \(3\)/);assert.match(shown,/Chrome/);assert.match(shown,/Firefox/);assert.match(shown,/Sign-out requested/);assert.match(shown,/Safari/);assert.match(shown,/Session span 1d 23h 0m/);
+ nodes(root).find(n=>n.tag==='button'&&text(n).trim()==='Last 24 hours').onclick();assert.doesNotMatch(ledger(),/Safari/);assert.match(ledger(),/Past sessions \(2\)/);
+ nodes(root).find(n=>n.tag==='button'&&text(n).trim()==='Active').onclick();assert.match(ledger(),/Chrome/);assert.doesNotMatch(ledger(),/Firefox|Edge|Safari/);
  nodes(root).find(n=>n.tag==='button'&&text(n).trim()==='Profile details').onclick();assert.equal(nodes(root).find(n=>n.className==='p4f-account-device-panel').hidden,true);
+});
+
+test('merge combines matching auth events and legacy timestamp; preserves distinct simultaneous devices and unknown historical duration',()=>{
+ const started=1700000000000;
+ const current=mergeSessionRecords([
+   {id:'phone',authTime:started/1000,lastSeen:started+2*86400000+3600000,state:'active',device:'Mobile',browser:'Chrome',os:'Android'},
+   {id:'computer',authTime:started/1000,lastSeen:started+3600000,state:'active',device:'Desktop / laptop',browser:'Firefox',os:'Windows'}
+ ],[
+   {id:'login-phone',kind:'sign-in',session:'phone',authTime:started/1000,createdAt:started+60,device:'Mobile',browser:'Chrome'},
+   {id:'logout-computer',kind:'sign-out',session:'computer',authTime:started/1000,createdAt:started+3700000},
+   {id:'login-tablet',kind:'sign-in',session:'tablet',authTime:(started+1000)/1000,createdAt:started+1100,device:'Tablet',browser:'Safari',os:'iOS / iPadOS'}
+ ],[
+   {id:'sign-in-'+started,kind:'sign-in',createdAt:started+2000},
+   {id:'sign-in-'+(started-100000),kind:'sign-in',createdAt:started-90000},
+   {id:'sign-in-'+(started-300000),kind:'sign-in',createdAt:started-300000,recycled:true},
+ ]);
+ assert.equal(current.length,4);
+ const phone=current.find(x=>x.id==='phone'),computer=current.find(x=>x.id==='computer'),tablet=current.find(x=>x.id==='tablet'),legacy=current.find(x=>x.id.startsWith('legacy:'));
+ assert.equal(sessionSpan(phone),'2d 1h 0m');
+ assert.equal(sessionState(phone,phone.lastSeen+60000),'active');
+ assert.equal(sessionState(phone,phone.lastSeen+13*60000),'inactive');
+ assert.equal(sessionState(computer,started+3800000),'signed-out');
+ assert.equal(sessionSpan(computer),'1h 1m');
+ assert.equal(sessionSpan(tablet),'Not recorded');
+ assert.equal(sessionState(tablet),'unknown');
+ assert.equal(legacy.startedAt,started-100000);
+ assert.equal(sessionSpan(legacy),'Not recorded');
+});
+
+test('top-level user tabs contain only the appropriate content, identity remains below tabs',()=>{
+ const root=new Node('div'),identity=new Node('div'),access=new Node('div'),learning=new Node('div');
+ identity.textContent='Account identity';access.textContent='Account controls';learning.textContent='Mock review';
+ const sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:()=>()=>{}};
+ accountActivity(root,{fs:sdk,db:{},uid:'u1',identityPanel:identity,accessPanel:access,learningPanel:learning});
+ assert.equal(root.children[0].attributes.role,'tablist');
+ assert.equal(root.children[1],identity);
+ const profile=root.children[2],activity=root.children[3];
+ assert.equal(nodes(profile).includes(access),true);
+ assert.equal(nodes(profile).includes(learning),false);
+ assert.equal(nodes(activity).includes(learning),true);
+ assert.equal(profile.hidden,false);assert.equal(activity.hidden,true);
+ nodes(root).find(n=>n.tag==='button'&&text(n).trim()==='Activity & devices').onclick();
+ assert.equal(profile.hidden,true);assert.equal(activity.hidden,false);
+});
+
+test('all session history shows older records in groups of 20, active records stay visible',()=>{
+ const root=new Node('div'),callbacks={},sdk={collection:(_, ...p)=>p.join('/'),doc:(_, ...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,cb)=>{callbacks[p]=cb;return ()=>{}}};
+ accountActivity(root,{fs:sdk,db:{},uid:'s1',compact:true});
+ nodes(root).find(n=>n.tag==='button'&&text(n).trim()==='Activity & devices').onclick();
+ const now=Date.now(),docs=Array.from({length:25},(_,i)=>({id:'session-'+i,data:()=>({state:'active',authTime:Math.floor((now-(i+2)*86400000)/1000),lastSeen:now-(i+1)*86400000,device:'Mobile',browser:'Chrome',os:'Android'})}));
+ docs.push({id:'active-1',data:()=>({state:'active',authTime:Math.floor((now-3600000)/1000),lastSeen:now-1000,device:'Mobile',browser:'Chrome',os:'Android'})});
+ callbacks['accountActivity/s1/sessions']({docs});
+ callbacks['accountActivity/s1/events/auth-only']({docs:[]});
+ callbacks['users/s1/activityHistory']({docs:[]});
+ assert.equal(nodes(root).filter(n=>n.className==='p4f-session-card').length,21);
+ const more=nodes(root).find(n=>n.className==='p4f-session-more');
+ assert.equal(more.hidden,false);more.onclick();
+ assert.equal(nodes(root).filter(n=>n.className==='p4f-session-card').length,26);
+ assert.equal(more.hidden,true);
 });

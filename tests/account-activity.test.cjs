@@ -61,7 +61,7 @@ test('rules isolate private events from teacher roster and permit only owner app
 });
 test('private activity panel uses the live profile and event listener, filter and real auth sign-in date',async()=>{
  class Node{
-   constructor(tag){this.tag=tag;this.children=[];this.textContent='';this.isConnected=true;this.attributes={};this.hidden=false;}
+   constructor(tag){this.tag=tag;this.children=[];this.textContent='';this.isConnected=true;this.attributes={};this.dataset={};this.hidden=false;}
    append(...nodes){this.children.push(...nodes)}
    replaceChildren(...nodes){this.children=nodes}
    setAttribute(k,v){this.attributes[k]=v}
@@ -71,15 +71,24 @@ test('private activity panel uses the live profile and event listener, filter an
  const env={document:{createElement:t=>new Node(t)},console};
  vm.createContext(env);vm.runInContext(code,env);
  const pane=new Node('section'),callbacks={},queries=[];
- const store={collection:(_db,...p)=>p.join('/'),doc:(_db,...p)=>p.join('/'),query:(p,...q)=>p,orderBy:()=>'',limit:()=>'',where:()=>'',onSnapshot:(p,cb)=>{queries.push(p);callbacks[p]=cb;return ()=>{}}};
+ const store={collection:(_db,...p)=>p.join('/'),doc:(_db,...p)=>p.join('/'),query:(p,...q)=>q.includes('auth')?p+'/auth-only':p,orderBy:()=>'',limit:()=>'',where:(field,op)=>op==='in'?'auth':'legacy',onSnapshot:(p,cb)=>{queries.push(p);callbacks[p]=cb;return ()=>{}}};
  env.P4FAdminActivity.accountActivity(pane,{fs:store,db:{},uid:'s1',profile:{name:'Student',registrationId:'P4F-S-TEST',createdAt:1700000000000}});
  assert.match(text(pane),/Registered:/);assert.match(text(pane),/P4F-S-TEST/);
  const activityTab=walk(pane).find(n=>n.tag==='button'&&text(n).trim()==='Activity & devices');activityTab.onclick();
- assert.deepEqual(queries,['users/s1','accountActivity/s1/events','accountActivity/s1/sessions']);
+ assert.deepEqual(queries,['users/s1','accountActivity/s1/events','accountActivity/s1/sessions','accountActivity/s1/events/auth-only','users/s1/activityHistory']);
  callbacks['users/s1']({exists:()=>true,data:()=>({name:'Updated name',gender:'Female',createdAt:1700000000000})});
- callbacks['accountActivity/s1/events']({docs:[{id:'1',data:()=>({kind:'sign-in',action:'Signed in',authTime:1700000000,createdAt:1700000000000,browser:'Chrome',browserVersion:'125',os:'Android',device:'Mobile'})},{id:'2',data:()=>({kind:'profile',action:'Profile saved',createdAt:1700000010000})}]});
- assert.match(text(pane),/Updated name/);assert.match(text(pane),/Mobile · Chrome 125 · Android/);
- walk(pane).find(n=>n.tag==='button'&&text(n).trim()==='Sign-ins').onclick();assert.doesNotMatch(text(pane),/Profile saved/);
+ const signin={id:'1',data:()=>({kind:'sign-in',action:'Signed in',session:'browser-a',authTime:1700000000,createdAt:1700000000000,browser:'Chrome',browserVersion:'125',os:'Android',device:'Mobile'})};
+ callbacks['accountActivity/s1/events']({docs:[signin,{id:'2',data:()=>({kind:'profile',action:'Profile saved',createdAt:1700000010000})}]});
+ callbacks['accountActivity/s1/events/auth-only']({docs:[signin]});
+ callbacks['accountActivity/s1/sessions']({docs:[{id:'browser-a',data:()=>({state:'active',authTime:1700000000,lastSeen:1700003600000,device:'Mobile',browser:'Chrome',browserVersion:'125',os:'Android'})}]});
+ callbacks['users/s1/activityHistory']({docs:[{id:'sign-in-1700000000000',data:()=>({kind:'sign-in',createdAt:1700000000000})}]});
+ assert.match(text(pane),/Updated name/);assert.match(text(pane),/Mobile Chrome 125 · Android/);
+ assert.equal(walk(pane).filter(n=>n.className==='p4f-session-card').length,1);
+ assert.match(text(pane),/Session span 1h 0m/);
+ const historyEvents=walk(pane).find(n=>n.className==='p4f-account-events');
+ assert.match(text(historyEvents),/Profile saved/);
+ assert.doesNotMatch(text(historyEvents),/Signed in|Chrome/);
+ assert.equal(walk(pane).some(n=>n.tag==='button'&&text(n).trim()==='Sign-ins'),false);
 });
 
 test('session presence uses one document per browser auth session, throttles heartbeats, and records the sign-out request',async()=>{

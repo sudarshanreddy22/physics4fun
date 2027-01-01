@@ -21,7 +21,8 @@
     play:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4Z"/>',
     file:'<path d="M5 3h9l5 5v13H5ZM14 3v5h5M8 12h8M8 16h8"/>',
     award:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8"/>',
-    list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>'
+    list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.1M3 12h.1M3 18h.1"/>',
+    mobile:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',tablet:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M8 21h8"/>'
   };
   Object.assign(icons,{layers:'<path d="m12 2 10 5-10 5L2 7ZM2 12l10 5 10-5M2 17l10 5 10-5"/>',star:'<path d="m12 2 3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z"/>',target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',trophy:'<path d="M7 3h10v7a5 5 0 0 1-10 0ZM7 5H3v3a4 4 0 0 0 5 4M17 5h4v3a4 4 0 0 1-5 4M12 15v5M7 21h10"/>',filter:'<path d="M3 4h18l-7 8v7l-4 2v-9Z"/>',cap:'<path d="m2 8 10-5 10 5-10 5ZM6 10v7q6 5 12 0v-7M22 8v8"/>',eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',pulse:'<path d="M2 12h5l3-8 4 16 3-8h5"/>'});
   function art(kind){const n=el('span',null,'activityArt activityArt-'+kind);n.setAttribute('aria-hidden','true');const shapes={student:'<rect x="4" y="12" width="49" height="36" rx="5" fill="#e5d2ff" stroke="#8b42dc" stroke-width="3"/><path d="M12 39V30h6v9m5 0V24h6v15m5 0V18h6v21" stroke="#8b42dc" stroke-width="5"/><circle cx="77" cy="24" r="13" fill="#f5b78c"/><path d="M64 23Q58 5 78 7Q94 8 90 25L82 15Z" fill="#32145f"/><path d="M56 65V49Q77 30 96 49V65" fill="#7933ce"/><path d="M48 47h32l8 20H56Z" fill="#4b168e"/><circle cx="68" cy="56" r="3" fill="#fff"/>',picker:'<rect x="15" y="8" width="48" height="59" rx="6" fill="#eee1ff" stroke="#9856e7" stroke-width="3"/><rect x="29" y="3" width="20" height="10" rx="4" fill="#b98af0"/><path d="m24 25 4 4 7-8m-11 19 4 4 7-8M39 25h15M39 40h15" stroke="#7933ce" stroke-width="3" fill="none"/><circle cx="72" cy="49" r="21" fill="#c29af4"/><circle cx="72" cy="49" r="14" fill="#fff"/><circle cx="72" cy="49" r="7" fill="#7933ce"/><path d="m72 49 23-25" stroke="#f3ae32" stroke-width="4"/>',trophy:'<path d="M27 14h46v20Q50 67 27 34Z" fill="#ffc64c"/><path d="M27 20H13q0 27 23 25M73 20h14q0 27-23 25" fill="none" stroke="#eaa21e" stroke-width="5"/><path d="M50 48v13M35 63h30" stroke="#eaa21e" stroke-width="8"/><rect x="25" y="66" width="50" height="8" rx="3" fill="#7024c5"/><path d="m50 20 4 8 9 1-7 6 2 9-8-5-8 5 2-9-7-6 9-1Z" fill="#fff2c1"/>',books:'<rect x="16" y="54" width="70" height="15" rx="4" fill="#6321b9"/><rect x="22" y="38" width="65" height="14" rx="4" fill="#b383f0"/><path d="m8 20 42-16 42 16-42 16Z" fill="#7831cf"/><path d="M27 28v12q23 13 46 0V28" fill="#4e1798"/><path d="M90 20v25" stroke="#eab447" stroke-width="3"/>'};n.innerHTML='<svg viewBox="0 0 100 78">'+shapes[kind]+'</svg>';return n}
@@ -290,7 +291,7 @@
       }root.append(day);
     }
   }
-  async function render(root,{fs,db,uid,profile={},hideIdentity=false,view='combined',canModerate=false,actorUid='',isCurrent=()=>root.isConnected}){
+  async function render(root,{fs,db,uid,profile={},hideIdentity=false,view='combined',canModerate=false,unifiedSessions=false,actorUid='',isCurrent=()=>root.isConnected}){
     const stamp=Symbol();root.activityStamp=stamp;
     const valid=()=>isCurrent()&&root.activityStamp===stamp;
     root.classList.add('p4f-history');root.replaceChildren(el('p','Loading activity history…'));
@@ -311,7 +312,8 @@
     // A recent-resource fallback never suppresses repeat visits recorded on other days.
     const fallback=()=>learned().filter(x=>!events.some(e=>e.kind==='learn'&&dateKey(e.time)===dateKey(x.time)&&normalizedTitle(e.title)===normalizedTitle(x.title)&&String(e.board||'')===String(x.board||'')&&String(e.grade||'')===String(x.grade||'')));
     const filters=view==='mocks'?{assessment:'Mock performance'}:view==='timeline'?{all:'All activity',learn:'Day-wise visits',signin:'Sign-ins'}:student?{learn:'Day-wise visits',assessment:'Mock performance',all:'All activity',signin:'Sign-ins'}:{all:'Day-wise activity',learn:'Learning / teaching',ai:'AI Studio','smart-board':'Smart Board',signin:'Sign-ins'};
-    const options={fs,db,uid,profile,hideIdentity,view,canModerate,actorUid,isCurrent};
+    if(unifiedSessions)delete filters.signin;
+    const options={fs,db,uid,profile,hideIdentity,view,canModerate,unifiedSessions,actorUid,isCurrent};
     let bin=false,busy=false,message='',audit=false;const selected=new Set();
     async function moderate(records,wholeDay=false,all=false,purge=false){
       if(!canModerate||!actorUid||busy||!valid()||purge&&!bin)return;
@@ -319,7 +321,7 @@
       try{
         if(wholeDay||all){while(moreEvents){const snap=await read(eventQuery,'createdAt',eventCursor);if(!valid())return;eventsFrom(snap)}}
         const ids=new Set(records.map(x=>x.eventId));
-        const target=events.filter(x=>Boolean(x.recycled)!==recycle&&(all||wholeDay&&dateKey(x.time)===dateKey(records[0].time)||ids.has(x.eventId)));
+        const target=events.filter(x=>Boolean(x.recycled)!==recycle&&(!unifiedSessions||!recycle||x.kind!=='sign-in')&&(all||wholeDay&&dateKey(x.time)===dateKey(records[0].time)||ids.has(x.eventId)));
         if(!target.length)return;
         if(!await window.P4FUI.confirm((purge?'Permanently delete (cannot be undone): ':recycle?'Move to Recycle Bin: ':'Restore: ')+target.length+' activity record(s)?')||!valid())return;
         for(const x of target){
@@ -373,7 +375,7 @@
       if(filter==='assessment')renderMocks(root,attempts,moreAttempts,range,state,draw,view==='mocks');
       else{
         const ai=['generation','analysis','export','share','drive'];
-        const list=[...events.filter(x=>!x.recycled),...attempts,...fallback()].filter(x=>range(x)&&(filter==='all'||filter==='ai'&&ai.includes(x.kind)||filter==='signin'&&x.kind==='sign-in'||x.kind===filter)).sort((a,b)=>b.time-a.time);
+        const list=[...events.filter(x=>!x.recycled&&(!unifiedSessions||x.kind!=='sign-in')),...attempts,...fallback()].filter(x=>range(x)&&(filter==='all'||filter==='ai'&&ai.includes(x.kind)||filter==='signin'&&x.kind==='sign-in'||x.kind===filter)).sort((a,b)=>b.time-a.time);
         if(filter==='learn'&&view!=='timeline')root.append(el('p',list.length+' recorded visit'+(list.length===1?'':'s')+' · '+groupByDay(list).length+' day'+(groupByDay(list).length===1?'':'s'),'p4f-activity-count'));
         if(canModerate)bulk(list);renderDays(root,list,'No recorded activity matches these filters.',canModerate?controls:null);
       }
@@ -406,8 +408,68 @@
     }
   }
   const entries=snap=>snap.docs.map(d=>({...d.data(),uid:d.id})).sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
+  // A presence document and its sign-in/sign-out events describe one browser session.
+  // Legacy sign-in IDs contain Firebase Auth's original timestamp; do not merge
+  // different browser sessions merely because they started in the same second.
+  function mergeSessionRecords(presence,authEvents,legacyEvents){
+    const sessions=new Map(),unkeyed=[];
+    const authStart=x=>Number.isSafeInteger(Number(x.authTime))&&Number(x.authTime)>0?registeredTime(Number(x.authTime)*1000):0;
+    const copyDevice=(out,x)=>{for(const k of ['device','browser','browserVersion','os'])if(!out[k]&&x[k])out[k]=x[k]};
+    const ensure=(key,start)=>{if(!sessions.has(key))sessions.set(key,{id:key,startedAt:start,lastSeen:0,signOutAt:0,state:'unknown'});const x=sessions.get(key);if(start&&!x.startedAt)x.startedAt=start;return x};
+    for(const p of presence){
+      if(!p.id)continue;
+      const x=ensure(p.id,authStart(p));copyDevice(x,p);
+      x.lastSeen=registeredTime(p.lastSeen);x.state=p.state||'unknown';if(p.state==='signed-out')x.signOutAt=x.lastSeen;
+    }
+    for(const e of authEvents){
+      if(e.kind!=='sign-in'&&e.kind!=='sign-out')continue;
+      if(!e.session){unkeyed.push(e);continue}
+      const x=ensure(e.session,authStart(e));copyDevice(x,e);
+      if(e.kind==='sign-out')x.signOutAt=Math.max(x.signOutAt,registeredTime(e.createdAt));
+    }
+    // Older event versions without a session key may only supplement a record
+    // with the same exact auth time. Multiple explicitly keyed devices stay separate.
+    const keyedByTime=new Map();
+    for(const x of sessions.values()){if(!x.startedAt)continue;const list=keyedByTime.get(x.startedAt)||[];list.push(x);keyedByTime.set(x.startedAt,list)}
+    for(const e of unkeyed){
+      const startedAt=authStart(e);
+      const candidates=startedAt?(keyedByTime.get(startedAt)||[]):[];
+      if(candidates.length>1)continue;
+      const x=candidates[0]||ensure('unkeyed:'+(startedAt||e.id),startedAt||registeredTime(e.createdAt));
+      if(!startedAt)x.approximate=true;
+      copyDevice(x,e);
+      if(e.kind==='sign-out')x.signOutAt=Math.max(x.signOutAt,registeredTime(e.createdAt));
+    }
+    const knownAuthSeconds=new Set([...sessions.values()].filter(x=>x.startedAt&&!x.approximate).map(x=>Math.floor(x.startedAt/1000)));
+    for(const e of legacyEvents){
+      if(e.recycled||e.kind!=='sign-in')continue;
+      const idTime=/^sign-in-(\d+)$/.exec(e.id||''),start=idTime?registeredTime(Number(idTime[1])):0;
+      // Known legacy event IDs represent auth time, not the time the document
+      // was uploaded. A legacy record cannot distinguish multiple devices.
+      if(start&&knownAuthSeconds.has(Math.floor(start/1000)))continue;
+      const x=ensure('legacy:'+(e.id||start),start||registeredTime(e.createdAt));if(!start)x.approximate=true;copyDevice(x,e);
+    }
+    return [...sessions.values()].map(x=>{
+      const signOut=x.signOutAt&&x.signOutAt>=x.lastSeen;
+      return {...x,lastSeen:Math.max(x.lastSeen,x.signOutAt),state:signOut?'signed-out':x.state};
+    }).sort((a,b)=>Math.max(b.lastSeen,b.startedAt)-Math.max(a.lastSeen,a.startedAt)||String(a.id).localeCompare(String(b.id)));
+  }
+  function sessionState(x,now=Date.now()){
+    if(x.state==='signed-out')return 'signed-out';
+    if(x.state==='active'&&x.lastSeen>0)return now-x.lastSeen<=12*60000?'active':'inactive';
+    return 'unknown';
+  }
+  function durationText(ms){
+    const seconds=Math.max(0,Math.floor(ms/1000)),days=Math.floor(seconds/86400),hours=Math.floor(seconds/3600)%24,minutes=Math.floor(seconds/60)%60;
+    if(days)return days+'d '+hours+'h '+minutes+'m';
+    if(hours)return hours+'h '+minutes+'m';
+    if(minutes)return minutes+'m';
+    return seconds+'s';
+  }
+  function sessionSpan(x){return x.startedAt>0&&x.lastSeen>0&&x.lastSeen>=x.startedAt?durationText(x.lastSeen-x.startedAt):'Not recorded'}
+  function relativeSessionTime(time,now=Date.now()){return !time?'Not recorded':now-time<60000?'Just now':durationText(now-time)+' ago'}
   // Admin-only data stays in a different Firestore collection from roster learning history.
-  function accountActivity(root,{fs,db,uid,profile={},scope='users',compact=false,onProfile=()=>{},accessPanel=null,learningPanel=null,navigate=target=>g.p4fTools?.openUser(target),isCurrent=()=>root.isConnected}){
+  function accountActivity(root,{fs,db,uid,profile={},scope='users',compact=false,onProfile=()=>{},identityPanel=null,accessPanel=null,learningPanel=null,navigate=target=>g.p4fTools?.openUser(target),isCurrent=()=>root.isConnected}){
     const available=()=>root.isConnected&&isCurrent();
     const precise=t=>t?new Date(t).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'medium',timeZone:'Asia/Kolkata'}):'Not recorded';
     const tabs=el('div',null,'p4f-account-tabs'),section=el('section',null,'p4f-account-profile-panel'),history=el('section',null,'p4f-account-device-panel');
@@ -417,14 +479,20 @@
       b.setAttribute('role','tab');b.id='p4f-user-tab-'+key;panel.id='p4f-user-panel-'+key;b.setAttribute('aria-controls',panel.id);panel.setAttribute('role','tabpanel');panel.setAttribute('aria-labelledby',b.id);
       b.onkeydown=e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const next=e.key==='Home'?'profile':e.key==='End'?'activity':key==='profile'?'activity':'profile';selectTab(next);(next==='profile'?profileTab:activityTab).focus()}};
     }
-    const profileCard=el('div',null,'p4f-account-activity-card'),registered=el('small',null,'p4f-account-registered'),grid=el('dl',null,'p4f-account-data-grid');
+    const profileCard=el('div',null,'p4f-account-activity-card p4f-profile-facts'),registered=el('small',null,'p4f-account-registered'),grid=el('dl',null,'p4f-account-data-grid');
     profileCard.append(registered,grid);section.append(profileCard);if(accessPanel)section.append(accessPanel);
-    const sessionsCard=el('div',null,'p4f-account-activity-card p4f-account-sessions'),sessionTitle=el('strong','Sessions · last 24 hours'),sessionNote=el('small','Active = a check-in within 12 minutes. Sign-out requests and older sign-ins may be incomplete.'),sessionList=el('div',null,'p4f-account-session-list');
-    sessionsCard.append(sessionTitle,sessionNote,sessionList);
-    const eventCard=el('div',null,'p4f-account-activity-card'),head=el('strong','Account history'),note=el('small','IST · Browser-reported device details; older sign-ins may be incomplete.'),toolbar=el('div',null,'p4f-account-history-filter'),list=el('div',null,'p4f-account-events'),status=el('p','Loading account activity…','p4f-account-status');
-    const moreButton=btn('Load older records',loadOlder,'clock');moreButton.hidden=true;
+    const sessionsCard=el('div',null,'p4f-account-activity-card p4f-account-sessions'),sessionTitle=el('strong','Device sessions'),sessionNote=el('small','IST · Active means a check-in within 12 min. Session span is elapsed time, not continuous screen time.'),sessionToolbar=el('div',null,'p4f-session-filters'),sessionStatus=el('div',null,'p4f-session-status'),sessionList=el('div',null,'p4f-account-session-list');
+    sessionToolbar.setAttribute('aria-label','Filter device sessions');
+    const sessionMore=btn('Show older sessions',()=>{sessionLimit+=20;drawSessions()},'clock');sessionMore.className='p4f-session-more';sessionMore.hidden=true;
+    const sessionFilters=[['all','All sessions'],['active','Active'],['recent','Last 24 hours']];
+    for(const [key,label] of sessionFilters){const b=btn(label,()=>{sessionFilter=key;sessionLimit=20;drawSessions()});b.dataset.filter=key;sessionToolbar.append(b)}
+    sessionsCard.append(sessionTitle,sessionNote,sessionToolbar,sessionStatus,sessionList,sessionMore);
+    const eventCard=el('div',null,'p4f-account-activity-card p4f-other-activity'),head=el('strong','Account activity'),toolbar=el('div',null,'p4f-account-history-filter'),list=el('div',null,'p4f-account-events'),status=el('p','Loading account activity…','p4f-account-status');
+    const moreButton=btn('Load older activity',loadOlder,'clock');moreButton.hidden=true;
     const referralCard=el('div',null,'p4f-account-activity-card p4f-admin-referrals');
-    eventCard.append(head,note,toolbar,status,list,moreButton);history.append(sessionsCard,...(scope==='users'&&g.P4FIds?.adminReferrals?[referralCard]:[]),eventCard);root.replaceChildren(tabs,section,history);if(learningPanel)root.append(learningPanel);
+    eventCard.append(head,toolbar,status,list,moreButton);history.append(sessionsCard,...(scope==='users'&&g.P4FIds?.adminReferrals?[referralCard]:[]),eventCard);
+    if(learningPanel){const learning=el('section',null,'p4f-account-activity-card p4f-user-learning');learning.append(el('strong','Learning history'),learningPanel);history.append(learning)}
+    root.replaceChildren(tabs,...(identityPanel?[identityPanel]:[]),section,history);
     let currentProfile=profile,referralRequest=0,referralsLoaded=false;
     async function loadReferrals(p){
       if(scope!=='users'||!g.P4FIds?.adminReferrals||!available())return;
@@ -457,45 +525,59 @@
     }
     showProfile(profile);
     let filter='all',cursor=null,more=false,loading=false,started=false,latest=new Map(),older=new Map(),unsub=[];
-    let sessionsStarted=false,sessionLoaded=false,sessionError='',sessions=new Map(),sessionTimer=null;
+    let sessionsStarted=false,sessionTimer=null,sessionFilter='all',sessionLimit=20;
+    const sessionSources={presence:new Map(),auth:new Map(),legacy:new Map()},sessionReady=new Set(),sessionErrors=new Map();
     function drawSessions(){
       if(!available()||selectedTab!=='activity')return;
-      const now=Date.now(),cutoff=now-24*60*60*1000,records=[...sessions.values()].filter(x=>registeredTime(x.lastSeen)>=cutoff);
-      const known=new Set(records.map(x=>x.id));
-      for(const x of [...new Map([...older,...latest]).values()]){
-        if(x.kind!=='sign-in'||!x.session||known.has(x.session)||Math.max(x.authTime*1000||0,registeredTime(x.createdAt))<cutoff)continue;
-        records.push({...x,id:x.session,lastSeen:null,state:'unknown'});known.add(x.session);
-      }
-      const classify=x=>x.state==='signed-out'?'Sign-out requested':x.state==='active'&&registeredTime(x.lastSeen)>0&&now-registeredTime(x.lastSeen)<=12*60*1000?'Active now':x.state==='unknown'?'Status unavailable':'Inactive';
+      const now=Date.now(),records=mergeSessionRecords([...sessionSources.presence.values()],[...sessionSources.auth.values()],[...sessionSources.legacy.values()]),visible=records.filter(x=>sessionFilter==='all'||sessionFilter==='active'&&sessionState(x,now)==='active'||sessionFilter==='recent'&&Math.max(x.startedAt,x.lastSeen||0)>=now-86400000);
+      const active=visible.filter(x=>sessionState(x,now)==='active'),past=visible.filter(x=>sessionState(x,now)!=='active');
+      for(const b of sessionToolbar.children)b.setAttribute('aria-pressed',String(b.dataset.filter===sessionFilter));
+      sessionStatus.replaceChildren();
+      if(sessionErrors.size)sessionStatus.append(el('small','Some session records could not be loaded. Existing records are shown.','p4f-history-error'),btn('Retry',()=>{sessionStops.splice(0).forEach(stop=>stop());sessionsStarted=false;sessionReady.clear();sessionErrors.clear();if(sessionTimer){g.clearInterval(sessionTimer);sessionTimer=null}startSessions()},'refresh'));
+      else if(sessionReady.size<3)sessionStatus.append(el('small','Loading session history…'));
       sessionList.replaceChildren();
-      if(sessionError)sessionList.append(el('small',sessionError,'p4f-history-error'));
-      else if(!sessionLoaded)sessionList.append(el('small','Checking recent sessions…'));
-      for(const [title,active] of [['Active now',true],['Other sessions',false]]){
-        const matching=records.filter(x=>(classify(x)==='Active now')===active).sort((a,b)=>(registeredTime(b.lastSeen)||b.authTime*1000)-(registeredTime(a.lastSeen)||a.authTime*1000));
-        const group=el('div',null,'p4f-account-session-group');group.append(el('strong',title+' ('+matching.length+')'));
-        if(!matching.length&&sessionLoaded)group.append(el('small',active?'No recent active sessions.':'No other sessions recorded.'));
-        for(const x of matching){
-          const row=el('div',null,'p4f-account-session-row'),body=el('div'),state=el('span',classify(x),'p4f-account-session-badge');
-          state.dataset.active=String(active);
-          const device=[x.device,[x.browser,x.browserVersion].filter(Boolean).join(' '),x.os].filter(Boolean).join(' · ')||'Device details not recorded';
-          body.append(el('strong',device),el('small',x.authTime?'Signed in: '+precise(x.authTime*1000)+' IST':'Sign-in time unavailable'),el('small',x.lastSeen?'Last seen: '+precise(registeredTime(x.lastSeen))+' IST':'Last seen not recorded'));
-          row.append(icon('login'),body,state);group.append(row);
-        }
-        sessionList.append(group);
-      }
+      const sessionRow=x=>{
+        const state=sessionState(x,now),row=el('article',null,'p4f-session-card');row.dataset.state=state;
+        const top=el('div',null,'p4f-session-card-top'),deviceIcon=el('span',null,'p4f-session-device-icon');deviceIcon.append(icon(x.device==='Mobile'?'mobile':x.device==='Tablet'?'tablet':'monitor'));
+        const identity=el('div',null,'p4f-session-device-label');identity.append(el('strong',x.device&&x.device!=='Unknown'?x.device:'Device not recorded'),el('small',[[x.browser,x.browserVersion].filter(Boolean).join(' '),x.os].filter(Boolean).join(' · ')||'Browser / OS not recorded'));
+        const badge=el('span',({active:'Active now',inactive:'Inactive','signed-out':'Sign-out requested',unknown:'Status unknown'})[state],'p4f-account-session-badge');badge.dataset.active=String(state==='active');badge.dataset.state=state;
+        top.append(deviceIcon,identity,badge);row.append(top);
+        const facts=el('dl',null,'p4f-session-facts');
+        const fact=(label,value)=>{const cell=el('div');cell.append(el('dt',label),el('dd',value));facts.append(cell)};
+        fact(x.approximate?'Recorded sign-in':'Signed in',x.startedAt?precise(x.startedAt):'Not recorded');
+        fact(state==='signed-out'?'Sign-out requested':'Last seen',x.lastSeen?precise(x.lastSeen)+' · '+relativeSessionTime(x.lastSeen,now):'Not recorded');
+        fact('Session span',sessionSpan(x));
+        row.append(facts);return row;
+      };
+      const group=(title,items,limit,empty)=>{
+        if(!items.length&&(sessionReady.size<3||sessionErrors.size))return;
+        const section=el('div',null,'p4f-account-session-group');section.append(el('strong',title+' ('+items.length+')'));
+        if(!items.length)section.append(el('small',empty,'p4f-session-empty'));else for(const x of items.slice(0,limit))section.append(sessionRow(x));
+        sessionList.append(section)
+      };
+      if(sessionFilter!=='recent'||active.length)group('Active now',active,Infinity,'No active sessions.');
+      if(sessionFilter!=='active')group('Past sessions',past,sessionLimit,'No past sessions recorded.');
+      sessionMore.hidden=sessionFilter==='active'||past.length<=sessionLimit;
+      sessionMore.children[sessionMore.children.length-1].textContent='Show older sessions ('+(Math.max(0,past.length-sessionLimit))+' remaining)';
     }
+    const sessionStops=[];
     function startSessions(){
       if(sessionsStarted||!available())return;sessionsStarted=true;
-      const acceptSessions=snap=>{if(!available()||snap.metadata?.fromCache||snap.metadata?.hasPendingWrites)return;sessions=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));sessionLoaded=true;sessionError='';drawSessions()};
-      const failed=e=>{if(available()){sessionError=errorText(e);drawSessions()}};
-      try{
-        const q=fs.query(fs.collection(db,'accountActivity',uid,'sessions'),fs.where('lastSeen','>=',new Date(Date.now()-24*60*60*1000)),fs.orderBy('lastSeen','desc'));
-        if(fs.onSnapshot)unsub.push(fs.onSnapshot(q,acceptSessions,failed));else fs.getDocsFromServer(q).then(acceptSessions).catch(failed);
-        if(typeof g.setInterval==='function')sessionTimer=g.setInterval(()=>{if(available())drawSessions();else if(sessionTimer){g.clearInterval(sessionTimer);sessionTimer=null}},60000);
-      }catch(e){failed(e)}
+      // Queries use a single-field index and operate only on this selected account.
+      // Sign-in/out events are retrieved independently of generic activity pagination.
+      const sources=[['presence',()=>fs.query(fs.collection(db,'accountActivity',uid,'sessions'),fs.orderBy('lastSeen','desc'))],
+        ['auth',()=>fs.query(fs.collection(db,'accountActivity',uid,'events'),fs.where('kind','in',['sign-in','sign-out']))],
+        ['legacy',()=>scope==='users'?fs.query(fs.collection(db,'users',uid,'activityHistory'),fs.where('kind','==','sign-in')):null]];
+      for(const [key,querySource] of sources){
+        const accept=snap=>{if(!available()||snap.metadata?.fromCache||snap.metadata?.hasPendingWrites)return;sessionSources[key]=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));sessionReady.add(key);sessionErrors.delete(key);drawSessions()};
+        const failed=e=>{if(available()){sessionReady.add(key);sessionErrors.set(key,e);drawSessions()}};
+        try{const q=querySource();if(!q){sessionReady.add(key);continue}if(fs.onSnapshot){const stop=fs.onSnapshot(q,accept,failed);sessionStops.push(stop)}else fs.getDocsFromServer(q).then(accept).catch(failed)}catch(e){failed(e)}
+      }
+      if(typeof g.setInterval==='function')sessionTimer=g.setInterval(()=>{if(available())drawSessions();else if(sessionTimer){g.clearInterval(sessionTimer);sessionTimer=null}},60000);
+      drawSessions()
     }
     selectTab('profile');
-    const filters=[['all','All'],['sign-in','Sign-ins'],['navigation','Navigation'],['account','Account'],['resource','Resources']];
+    const filters=[['all','All'],['navigation','Navigation'],['account','Account'],['resource','Resources']];
     const collection=()=>fs.collection(db,'accountActivity',uid,'events');
     const query=(after)=>fs.query(collection(),fs.orderBy('createdAt','desc'),...(after?[fs.startAfter(after)]:[]),fs.limit(50));
     function accept(snap,first){
@@ -513,20 +595,17 @@
     function draw(){
       if(!available())return;
       toolbar.replaceChildren(...filters.map(([v,label])=>{const b=btn(label,()=>{filter=v;draw()});b.setAttribute('aria-pressed',String(filter===v));return b}));
-      const all=[...new Map([...older,...latest]).values()].sort((a,b)=>ms(b.createdAt)-ms(a.createdAt));
-      const filtered=all.filter(x=>filter==='all'||filter==='account'&&['profile','security','sign-out'].includes(x.kind)||x.kind===filter);
+      const all=[...new Map([...older,...latest]).values()].filter(x=>!['sign-in','sign-out'].includes(x.kind)).sort((a,b)=>ms(b.createdAt)-ms(a.createdAt));
+      const filtered=all.filter(x=>filter==='all'||filter==='account'&&['profile','security'].includes(x.kind)||x.kind===filter);
       list.replaceChildren();
       for(const x of filtered){
-        const row=el('div',null,'p4f-account-event'),body=el('div'),time=x.kind==='sign-in'?x.authTime*1000:ms(x.createdAt);
-        body.append(el('strong',x.action||'Account activity'),el('small',precise(time)+' IST'));
-        if(x.kind==='sign-in'){
-          body.append(el('span',[x.device,[x.browser,x.browserVersion].filter(Boolean).join(' '),x.os].filter(Boolean).join(' · ')||'Device details not recorded','p4f-account-device'));
-          if(Math.abs(ms(x.createdAt)-time)>60000)body.append(el('small','First observed: '+precise(ms(x.createdAt))+' IST'));
-        }else if(x.context)body.append(el('small',x.context));
-        row.append(icon(x.kind==='sign-in'||x.kind==='sign-out'?'login':x.kind==='resource'?'book':x.kind==='navigation'?'eye':'check'),body);list.append(row)
+        const row=el('div',null,'p4f-account-event'),body=el('div');
+        body.append(el('strong',x.action||'Account activity'),el('small',precise(ms(x.createdAt))+' IST'));
+        if(x.context)body.append(el('small',x.context));
+        row.append(icon(x.kind==='resource'?'book':x.kind==='navigation'?'eye':'check'),body);list.append(row)
       }
       if(!filtered.length)list.append(el('p',more?'No matching records in the loaded history. Load older records.':'No matching account events recorded.','p4f-empty'));
-      status.textContent=all.length?filtered.length+' of '+all.length+' loaded record'+(all.length===1?'':'s'):'';moreButton.hidden=!more;moreButton.disabled=loading;drawSessions();
+      status.textContent=all.length?filtered.length+' of '+all.length+' loaded record'+(all.length===1?'':'s'):'';moreButton.hidden=!more;moreButton.disabled=loading;
     }
     async function loadOlder(){
       if(!available()||loading||!cursor||!more)return;
@@ -544,7 +623,7 @@
     }
     if(fs.onSnapshot)unsub.push(fs.onSnapshot(fs.doc(db,scope,uid),snap=>{if(available()&&snap.exists()&&!snap.metadata?.fromCache&&!snap.metadata?.hasPendingWrites)showProfile(snap.data())},()=>{}));
     if(typeof MutationObserver!=='undefined'){
-      const observer=new MutationObserver(()=>{if(!available()){unsub.forEach(fn=>fn());if(sessionTimer)g.clearInterval(sessionTimer);observer.disconnect()}});
+      const observer=new MutationObserver(()=>{if(!available()){unsub.forEach(fn=>fn());sessionStops.splice(0).forEach(fn=>fn());if(sessionTimer)g.clearInterval(sessionTimer);observer.disconnect()}});
       observer.observe(document.body,{childList:true,subtree:true});
     }
   }
@@ -595,7 +674,7 @@
             selectedUid='';listTools.remove();root.classList.add('has-selection');
             const pane=el('div',null,'activityInline'),access=el('div',null,'p4f-user-access'),identity=person(x,{academic:!admin||mode==='schools',interactive:!admin});
             if(x.email)identity.children[1].append(el('small',x.email));
-            const options={fs,db,uid:x.uid,hideIdentity:true,canModerate:role==='admin',actorUid:uid,profile:{...x,role:mode==='teachers'?'teacher':mode==='schools'?'school':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&pane.isConnected};
+            const options={fs,db,uid:x.uid,hideIdentity:true,canModerate:role==='admin',unifiedSessions:role==='admin',actorUid:uid,profile:{...x,role:mode==='teachers'?'teacher':mode==='schools'?'school':'student'},isCurrent:()=>valid()&&revision===rev&&selectionRevision===token&&selected===x.uid&&identity.isConnected};
             let dirty=false;const back=btn('',async()=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selected=null;selectedUid='';root.classList.remove('has-selection');tools.remove();content.replaceChildren(...directoryNodes);drawPeople();window.scrollTo(0,directoryScroll);if(role==='admin')fs.getDocsFromServer(fs.collection(db,mode==='schools'?'schools':'users')).then(snap=>{if(!valid()||revision!==rev||selected)return;items.splice(0,items.length,...entries(snap).filter(p=>mode==='schools'||p.role===(mode==='teachers'?'teacher':'student')));drawPeople()}).catch(()=>{})},'back'),refresh=btn('',async()=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=x.uid;show()},'refresh');
             back.title=role==='admin'?'Back to User Management':'Back to '+mode;back.setAttribute('aria-label',back.title);refresh.title='Refresh user';refresh.setAttribute('aria-label',refresh.title);
             const tools=el('div',null,'p4f-user-header-tools');back.dataset.p4fUserDetailBack='true';back.hidden=true;back.style.setProperty('display','none','important');tools.append(back,refresh);tools.style.cssText='display:flex;align-items:center;gap:3px;order:2;flex:0 0 auto';const commonBack=document.getElementById('p4fSectionBack');if(commonBack)commonBack.hidden=false;
@@ -610,7 +689,7 @@
               // Keep the private view outside the learning renderer, which redraws its own root.
               const privatePane=el('div',null,'p4f-account-activity');
               content.append(privatePane);
-              accountActivity(privatePane,{...options,compact:true,accessPanel:mode==='schools'?null:access,learningPanel:pane,scope:mode==='schools'?'schools':'users',navigate:async target=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=target;mode='students';show()},onProfile:p=>{
+              accountActivity(privatePane,{...options,compact:true,identityPanel:identity,accessPanel:mode==='schools'?null:access,learningPanel:mode==='schools'?null:pane,scope:mode==='schools'?'schools':'users',navigate:async target=>{if(dirty&&!await window.P4FUI.confirm('Discard unsaved profile changes?'))return;if(!options.isCurrent())return;selectedUid=target;mode='students';show()},onProfile:p=>{
                 const updated=person({...p,uid:x.uid},{academic:mode==='schools',interactive:false});
                 if(p.email)updated.children[1].append(el('small',p.email));
                 if(mode==='schools'&&p.status)updated.children[1].append(el('small','Status: '+p.status));
