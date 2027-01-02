@@ -490,3 +490,37 @@ html body .p4f-admin-user-directory .p4f-admin-activity-workspace>.p4f-other-act
 .p4f-admin-activity-workspace .p4f-account-history-filter button{white-space:normal!important;min-width:0!important}
 .p4f-recycle-dialog .p4f-moderation-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 @media(max-width:350px){html body .p4f-admin-user-directory .p4f-admin-activity-nav button,html body #roleHome .p4f-admin-user-directory .p4f-admin-activity-nav button{font-size:10px!important;min-height:46px!important}}
+
+
+/* Compact, view-first admin account details. Editable fields are only replaced
+   while Modify is active; account history keeps the existing four tabs. */
+html body .p4f-admin-user-directory .p4f-profile-summary-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;margin-bottom:6px}
+html body .p4f-admin-user-directory .p4f-profile-summary-heading .p4f-account-registered{flex:1 1 auto;min-width:0;font-size:11px!important;overflow-wrap:anywhere}
+html body .p4f-admin-user-directory .p4f-profile-summary-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+html body .p4f-admin-user-directory .p4f-profile-summary-actions button{font-size:12px!important;min-height:34px!important;border-radius:9px!important;padding:6px 11px!important;white-space:nowrap!important;gap:5px}
+html body .p4f-admin-user-directory .p4f-profile-modify{background:linear-gradient(125deg,#853ad9,#6021bd)!important;color:white!important;border:0!important;font-weight:700}
+html body .p4f-admin-user-directory .p4f-profile-cancel{background:var(--ah-tint)!important;color:var(--ah-accent)!important;border:1px solid var(--ah-line)!important}
+html body .p4f-admin-user-directory .p4f-profile-summary-actions button[hidden],html body .p4f-user-header-tools .p4f-profile-save[hidden],html body .p4f-admin-user-directory .p4f-user-access[hidden]{display:none!important}
+html body .p4f-admin-user-directory .p4f-profile-facts .p4f-account-data-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;margin-top:0}
+html body .p4f-admin-user-directory .p4f-profile-facts .p4f-account-data-grid>div{padding:8px 0;border-bottom:1px solid var(--ah-line)}
+html body .p4f-admin-user-directory .p4f-profile-facts .p4f-account-data-grid dt{font-size:11px!important;color:var(--ah-muted);opacity:1}
+html body .p4f-admin-user-directory .p4f-profile-facts .p4f-account-data-grid dd{font-size:14px!important;line-height:1.35;margin-top:3px;font-weight:650}
+html body .p4f-admin-user-directory .p4f-profile-facts .p4f-profile-wide{grid-column:1/-1}
+html body .p4f-admin-user-directory .p4f-profile-facts dd[data-status=active]{color:#16803e}
+html body .p4f-admin-user-directory .p4f-profile-facts dd[data-status=disabled]{color:#b91c1c}
+html body .p4f-admin-user-directory .p4f-account-profile-panel[data-editing=true] .p4f-profile-facts [data-editable=true]{display:none!important}
+html body .p4f-admin-user-directory .p4f-admin-activity-workspace>.p4f-account-sessions{padding:0!important;background:transparent!important;border:0!important}
+.p4f-admin-activity-workspace .p4f-account-session-list{gap:9px}
+.p4f-admin-activity-workspace .p4f-account-session-group{grid-template-columns:1fr;gap:6px}
+.p4f-admin-activity-workspace .p4f-session-card{padding:10px;gap:7px;border-radius:11px}
+.p4f-admin-activity-workspace .p4f-session-card-top{grid-template-columns:30px minmax(0,1fr) auto;gap:8px}
+.p4f-admin-activity-workspace .p4f-session-device-icon{width:30px;height:30px;border-radius:8px}
+.p4f-admin-activity-workspace .p4f-session-device-icon .p4f-icon{width:17px!important;height:17px!important}
+.p4f-admin-activity-workspace .p4f-session-facts{padding:7px 0 0;border-top:1px solid var(--ah-line);gap:7px 12px}
+.p4f-admin-activity-workspace .p4f-session-facts>div:nth-child(3){grid-column:auto;display:block;background:transparent;padding:0;border-radius:0}
+.p4f-admin-activity-workspace .p4f-session-facts>div:nth-child(3) dt{font-size:10px;margin:0 0 3px}
+.p4f-admin-activity-workspace .p4f-session-facts>div:nth-child(3) dd{color:var(--ah-ink);font-size:12px;font-weight:650}
+.p4f-admin-activity-workspace .p4f-session-facts>div:only-child{grid-column:1/-1}
+html body .p4f-admin-activity-workspace .p4f-session-detail{justify-self:start;width:auto!important;min-height:28px!important;min-width:0!important;padding:3px 7px!important;color:var(--ah-accent)!important;background:var(--ah-tint)!important;border:0!important}
+@media(min-width:800px){.p4f-admin-activity-workspace .p4f-account-session-group{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:350px){html body .p4f-admin-user-directory .p4f-profile-facts .p4f-account-data-grid{gap:3px 8px}html body .p4f-admin-user-directory .p4f-profile-facts .p4f-account-data-grid dd{font-size:12px!important}}
