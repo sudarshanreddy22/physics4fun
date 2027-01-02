@@ -904,7 +904,7 @@ async function start(db,uid,profile,account){
 function nextFeature(parent,name,back=()=>ui.render()){
  if(!user||!window.P4FNext?.has(name))return false;
  const session=user;parent.replaceChildren();ui.openSubsection(name,back);
- window.P4FNext.mount(parent,name,{...session,role:role(),fs,read,write,streak,resume,go:ui.go,record:recordActivity,current:()=>user===session});return true;
+ window.P4FNext.mount(parent,name,{...session,role:role(),fs,read,write,streak,resume,go:ui.go,record:recordActivity,current:()=>user===session,mathsHeader:(topic,topicBack,art)=>{if(name==='Maths4Physics'&&user===session)ui.openSubsection(topic||name,topicBack||back,art)}});return true;
 }
 window.p4fTools={reviewScope(){return user?.uid||''},
  legacyReadKeys(uid){return user?.uid===uid?read('seen').filter(k=>typeof k==='string'&&k.startsWith('legacy:')).map(k=>k.slice(7)):[]},

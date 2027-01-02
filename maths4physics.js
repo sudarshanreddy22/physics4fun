@@ -10,6 +10,9 @@ const status=(p,text='')=>{const n=E('p',text,'m4-status');n.setAttribute('role'
 const FORMAT='Maths4Physics challenge';
 const topicMap=new Map(C.topics.map(t=>[t.id,t]));
 const levels=['All','Foundation','Physics toolkit','Advanced'];
+const levelName={'All':'All','Foundation':'Basics','Physics toolkit':'Physics Tools','Advanced':'Advanced'};
+const topicName=t=>({'integers':'Signed Numbers','powers':'Powers','operations':'BODMAS','decimals':'Decimals & %','ratio':'Ratios','units':'Unit Conversion','algebra':'Equations','statistics':'Averages'})[t.id]||t.name;
+const gameName=t=>({'tables':'Table Master','addition':'Number Ninja','subtraction':'Number Ninja','multiplication':'Number Ninja','division':'Number Ninja','maths-battle':'Maths Battle','integers':'Integer Runner','fractions':'Fraction Pizza','algebra':'Formula Builder','units':'Unit Converter Race','graphs':'Graph Detective'})[t.id]||'Challenge';
 const mathArtwork={
  "integers":"<rect x=\"12\" y=\"32\" width=\"104\" height=\"47\" rx=\"9\" fill=\"url(#m4D)\" transform=\"translate(2 5)\"/><rect x=\"12\" y=\"32\" width=\"104\" height=\"47\" rx=\"9\" fill=\"url(#m4W)\" stroke=\"#b99bf3\" stroke-width=\"2\"/><path d=\"M21 55H107M21 55l7-6m-7 6 7 6m79-6-7-6m7 6-7 6\" stroke=\"#7c3aed\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M36 48v14M50 48v14M64 46v18M78 48v14M92 48v14\" stroke=\"#a78bfa\" stroke-width=\"2\"/><circle cx=\"36\" cy=\"33\" r=\"15\" fill=\"url(#m4L)\" stroke=\"#fff\" stroke-width=\"2\"/><path d=\"M29 33H43\" stroke=\"#6d28d9\" stroke-width=\"4\" stroke-linecap=\"round\"/><circle cx=\"92\" cy=\"33\" r=\"15\" fill=\"url(#m4V)\" stroke=\"#fff\" stroke-width=\"2\"/><path d=\"M85 33H99M92 26v14\" stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\"/><text x=\"64\" y=\"76\" font-weight=\"bold\" font-size=\"13\" text-anchor=\"middle\" fill=\"#6d28d9\">0</text>",
  "operations":"<rect x=\"30\" y=\"13\" width=\"70\" height=\"87\" rx=\"9\" fill=\"url(#m4D)\"/><rect x=\"24\" y=\"8\" width=\"70\" height=\"87\" rx=\"9\" fill=\"url(#m4W)\" stroke=\"#b99bf3\" stroke-width=\"2\"/><rect x=\"34\" y=\"18\" width=\"50\" height=\"20\" rx=\"4\" fill=\"url(#m4V)\"/><text x=\"77\" y=\"33\" font-size=\"14\" text-anchor=\"end\" font-weight=\"bold\" fill=\"#fff\">2\u00d73</text><g fill=\"#ede9fe\"><rect x=\"34\" y=\"46\" width=\"22\" height=\"20\" rx=\"4\"/><rect x=\"62\" y=\"46\" width=\"22\" height=\"20\" rx=\"4\"/><rect x=\"34\" y=\"71\" width=\"22\" height=\"16\" rx=\"4\"/></g><rect x=\"62\" y=\"71\" width=\"22\" height=\"16\" rx=\"4\" fill=\"url(#m4V)\"/><path d=\"M39 56h12M45 50v12M67 56h12M40 75l10 9m0-9-10 9\" stroke=\"#7c3aed\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M67 77h12m-12 5h12\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>",
@@ -37,6 +40,11 @@ const mathArtwork={
  "progress":"<rect x=\"18\" y=\"16\" width=\"94\" height=\"84\" rx=\"9\" fill=\"url(#m4D)\"/><rect x=\"14\" y=\"11\" width=\"94\" height=\"84\" rx=\"9\" fill=\"url(#m4W)\" stroke=\"#b99bf3\" stroke-width=\"2\"/><path d=\"M27 82H97\" stroke=\"#a78bfa\" stroke-width=\"2\"/><rect x=\"31\" y=\"59\" width=\"16\" height=\"23\" rx=\"3\" fill=\"url(#m4L)\"/><rect x=\"54\" y=\"45\" width=\"16\" height=\"37\" rx=\"3\" fill=\"url(#m4V)\"/><rect x=\"77\" y=\"32\" width=\"16\" height=\"50\" rx=\"3\" fill=\"url(#m4V)\"/><path d=\"M30 48L56 29 68 34 91 16M82 16H91V25\" stroke=\"#7c3aed\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
  "simulation":"<path d=\"M42 12H82V25H76V47L107 90Q112 99 100 101H27Q16 99 21 89L50 47V25H42Z\" fill=\"url(#m4D)\" transform=\"translate(2 3)\"/><path d=\"M42 12H82V25H76V47L107 90Q112 99 100 101H27Q16 99 21 89L50 47V25H42Z\" fill=\"url(#m4W)\" stroke=\"#b99bf3\" stroke-width=\"2\"/><path d=\"M33 69Q49 61 63 70T92 69L104 90Q108 96 98 97H28Q21 95 25 88Z\" fill=\"url(#m4V)\"/><circle cx=\"48\" cy=\"82\" r=\"5\" fill=\"#ede9fe\"/><circle cx=\"73\" cy=\"87\" r=\"4\" fill=\"#fff\"/><circle cx=\"67\" cy=\"57\" r=\"5\" fill=\"#a78bfa\"/><path d=\"M42 22H82\" stroke=\"#7c3aed\" stroke-width=\"5\" stroke-linecap=\"round\"/>"
 };
+// The new arithmetic symbols use the same dimensional violet/white artwork.
+for(const t of C.topics)if(!mathArtwork[t.id]){
+ const symbol=(t.id==='tables'?'1–20':t.icon).replace(/[&<>]/g,'');
+ mathArtwork[t.id]='<rect x="22" y="20" width="86" height="78" rx="15" fill="url(#m4D)"/><rect x="16" y="12" width="86" height="78" rx="15" fill="url(#m4W)" stroke="#b99bf3" stroke-width="2"/><rect x="25" y="21" width="68" height="60" rx="10" fill="url(#m4V)"/><text x="59" y="61" font-family="system-ui" font-size="'+(symbol.length>2?23:40)+'" text-anchor="middle" font-weight="bold" fill="#fff">'+symbol+'</text>';
+}
 let artSerial=0;
 function artIcon(id,cls='m4-art'){
  const span=E('span',null,cls+' m4-depth-icon');span.setAttribute('aria-hidden','true');
@@ -66,10 +74,28 @@ function draw(canvas,v){
  const strip=(selected,total,label)=>{const w=460/total;for(let i=0;i<total;i++){rect(50+i*w,107,w-4,70,i<selected?V:L)}txt(label,280,207)};
  const axes=(xLabel,yLabel,maxX,maxY)=>{const X=x=>58+450*x/maxX,Y=y=>230-170*y/maxY;arrow(58,230,520,230,D);arrow(58,230,58,38,D);txt(xLabel,480,257);txt(yLabel,68,19,D,13,'left');for(let i=0;i<=4;i++){const x=maxX*i/4,y=maxY*i/4;line(X(x),230,X(x),234,D,1);txt(f(x),X(x),244,D,12);if(i){line(54,Y(y),58,Y(y),D,1);txt(f(y),28,Y(y),D,12)}}return [X,Y]};
  switch(v.kind){
-  case 'line':{const X=x=>280+10.5*x;line(58,145,502,145,D);for(let i=-20;i<=20;i+=5){line(X(i),138,X(i),152,D,2);txt(i,X(i),168)}dot(X(a),145,G);dot(X(v.end),145,V);line(X(a),141,X(a),92,G,2,[5,4]);arrow(X(a),92,X(v.end),92,V);line(X(v.end),95,X(v.end),141,V,2,[5,4]);txt('Start '+a+' m',X(a),65,G);txt('End '+v.end+' m',X(v.end),200,V);txt('Displacement: '+b+' m',280,245);break}
+  case 'line':{const X=x=>280+10.5*x,R='#b91c1c',P='#047857',color=n=>n<0?R:n>0?P:D;line(58,145,280,145,R,3);line(280,145,502,145,P,3);for(let i=-20;i<=20;i++){line(X(i),i%5?142:137,X(i),i%5?148:153,color(i),i%5?1:2);if(i%5===0)txt(i,X(i),172,color(i),16)}dot(X(a),145,color(a));const end=v.current??v.end;dot(X(end),145,color(end));line(X(a),141,X(a),91,color(a),2,[5,4]);arrow(X(a),91,X(end),91,color(b));line(X(end),95,X(end),141,color(end),2,[5,4]);txt('Start '+a+' m',Math.max(76,Math.min(484,X(a))),60,color(a));txt('Position '+end+' m',Math.max(84,Math.min(476,X(end))),210,color(end));txt('Displacement: '+(b>0?'+':'')+b+' m',280,249,color(b),20);break}
+  case 'arithmetic':{
+   const {op}=v;
+   if(op==='+'||op==='−'){
+    const subtract=op==='−',n=subtract?Math.max(a,b):a+b,cols=10;
+    for(let i=0;i<n;i++){const x=92+(i%cols)*42,y=84+Math.floor(i/cols)*35;const removed=subtract&&i<a&&i>=Math.max(0,a-b),debt=subtract&&i>=a;rect(x,y,30,26,removed?'#fecaca':debt?'#fef2f2':i<a?V:G);if(debt){g.strokeStyle='#b91c1c';g.strokeRect(x,y,30,26)}if(removed){line(x+4,y+4,x+26,y+22,'#b91c1c',2);line(x+26,y+4,x+4,y+22,'#b91c1c',2)}}
+    txt(subtract?'Remove '+b+' from '+a:'Combine '+a+' and '+b,280,39,D,23);
+    txt(subtract?(a<b?'Need '+(b-a)+' more → result −'+(b-a):a-b+' remaining'):a+b+' altogether',280,248,D,21);
+   }else{
+    const size=Math.min(18,420/a,174/b),left=280-a*size/2,top=54+(174-b*size)/2;
+    for(let r=0;r<b;r++)for(let col=0;col<a;col++)rect(left+col*size,top+r*size,size-2,size-2,r%2?G:V);
+    txt(op==='÷'?a*b+' objects shared among '+b+' groups':b+' groups of '+a,280,28,D,22);
+    txt(op==='÷'?a+' in each group':a*b+' objects altogether',280,252,D,21);
+   }break}
+  case 'estimate':{const low=Math.floor(a/10)*10,high=low+10,X=x=>70+(x-low)*42;line(70,150,490,150,D,3);for(let i=0;i<=10;i++){line(70+42*i,144,70+42*i,157,D,2);txt(low+i,70+42*i,175,D,14)}dot(X(a),150,V);arrow(X(a),110,X(v.n),110,G);txt('Nearest ten to '+a,280,42,D,24);txt('Rounded: '+v.n,280,235,G,24);break}
+  case 'significant':{const digits=String(a);for(let i=0;i<3;i++){const x=153+i*85;rect(x,70,76,72,i<b?V:L);txt(digits[i],x+38,106,i<b?'#fff':D,36);txt(i<b?'Keep':'Round',x+38,166,D,15)}txt('Rounded: '+v.n.toExponential(b-1),280,235,G,24);break}
+  case 'place':{[a,b,c].forEach((n,i)=>{const x=46+i*164;txt(['Hundreds','Tens','Ones'][i],x+68,32,D,20);for(let j=0;j<n;j++){const xx=x+(j%3)*45,yy=58+Math.floor(j/3)*48;rect(xx,yy,38,38,[V,G,O][i]);txt(['100','10','1'][i],xx+19,yy+19,'#fff',13)}txt(n+' × '+[100,10,1][i],x+68,218,D,19)});txt(a*100+b*10+c,280,256,V,24);break}
+  case 'multiples':{const n=v.n;for(const [i,k,col] of [[0,a,V],[1,b,G]]){const y=100+i*88;line(45,y,515,y,D,2);for(let x=k;x<=n;x+=k){const xx=45+470*x/n;rect(xx-3,y-13,6,26,col);if(n/k<=12||x===n)txt(x,xx,y+24,D,13)}txt('Multiples of '+k,110,y-30,col,19)}txt('First common multiple = '+n,280,260,V,20);break}
+  case 'factors':{for(const [i,k,col] of [[0,a,V],[1,b,G]]){const y=67+i*96,groups=k/v.n,w=460/groups;for(let j=0;j<groups;j++){rect(50+j*w,y,w-3,42,L);txt(v.n,50+(j+.5)*w,y+21,col,Math.min(20,w*.65))}txt(k+' = '+groups+' groups of '+v.n,280,y-23,D,18)}txt('Largest equal group size = '+v.n,280,257,V,20);break}
   case 'groups':{const w=440/b;for(let i=0;i<b;i++){rect(60+i*w,72,w-4,125,L);for(let j=0;j<c;j++){const cols=Math.ceil(Math.sqrt(c));dot(60+i*w+(w-4)*(j%cols+.5)/cols,87+Math.floor(j/cols)*27,V)}}txt(a+' extra + '+b+' groups of '+c,280,36);txt('Total = '+(a+b*c),280,235);break}
-  case 'fraction':strip(a,b,a+' of '+b+' equal parts · '+f(a/b*c)+' L');txt('Tank: '+c+' L',280,61);break;
-  case 'percent':rect(50,100,460,70,L);rect(50,100,460*b/100,70,V);txt(b+'% useful',280,64);txt(f(a*b/100)+' J useful · '+f(a-a*b/100)+' J not useful',280,208);break;
+  case 'fraction':{const cx=280,cy=137,r=83;for(let i=0;i<b;i++){g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,-Math.PI/2+i*2*Math.PI/b,-Math.PI/2+(i+1)*2*Math.PI/b);g.closePath();g.fillStyle=i<a?V:L;g.fill();g.strokeStyle='#fff';g.lineWidth=3;g.stroke()}txt(a+' of '+b+' equal parts',280,27,D,21);txt(f(a/b*c)+' L of '+c+' L',280,252,V,21);break}
+  case 'percent':{for(let i=0;i<100;i++)rect(189+(i%10)*18.2,47+Math.floor(i/10)*18.2,16,16,i<b?V:L);txt(b+'% = '+f(b/100),280,25,D,22);txt(f(a*b/100)+' J useful · '+f(a-a*b/100)+' J not useful',280,254,D,17);break}
   case 'motion':{const w=440/b;line(60,162,500,162,D);for(let i=0;i<=b;i++){line(60+i*w,151,60+i*w,173,D,2);txt(i,60+i*w,191,D,12)}rect(467,125,34,26,V);dot(475,151,D);dot(493,151,D);arrow(60,97,500,97,G);txt(a+' m each second',280,67);txt('Time (s) · distance '+a*b+' m',280,234);break}
   case 'units':{for(let i=0;i<10;i++){rect(50+i*46,112,43,55,i%2?L:V);txt(i+1,72+i*46,185,D,12)}txt(a+' metre'+(a===1?'':'s')+' = '+(a*v.factor)+' '+(b===1?'cm':'mm'),280,52);txt('One metre in 10 equal intervals · '+(v.factor/10)+' per interval',280,225);break}
   case 'power':{const size=Math.min(150/a,38),left=280-a*size/2;for(let i=0;i<a;i++)for(let j=0;j<a;j++)rect(left+i*size,58+j*size,size-3,size-3,V);txt('Square: '+a+' × '+a+' = '+a*a,280,225);if(b>2)txt('Multiply by '+a+' another '+(b-2)+' time'+(b===3?'':'s'),280,254,D,13);break}
@@ -116,16 +142,7 @@ function mount(parent,ctx){
  function cancelAnimation(){if(animation)cancelAnimationFrame(animation);animation=0}
  function shell(){cancelAnimation();root.replaceChildren();const top=E('div',null,'m4-top');root.append(top);return top}
  function library(){
-  screen='library';topic=null;const top=shell();
-  // A short, actionable overview instead of a large duplicate page heading.
-  if(student){
-   const v=C.score(state.best),stats=E('div',null,'m4-stats');stats.setAttribute('aria-label','Your maths challenge progress');
-   for(const [n,l,art] of [[v.xp,'XP','xp'],[v.mastered+'/'+C.topics.length,'Mastered','mastered'],[v.completed,'Played','played']]){
-    const card=E('div',null,'m4-stat'),info=E('div',null,'m4-stat-info');info.append(E('strong',n),E('small',l));card.append(artIcon(art,'m4-stat-icon'),info);stats.append(card)
-   }top.append(stats);
-  }else{
-   const monitor=B('',progress,'m4-monitor'),info=E('span',null,'m4-monitor-info');info.append(E('strong','Student progress'));monitor.append(artIcon('progress','m4-monitor-art'),info);top.append(monitor);
-  }
+  screen='library';topic=null;const top=shell();ctx.mathsHeader?.();
   const controls=E('div',null,'m4-controls'),searchBox=E('div',null,'m4-search');
   searchBox.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 21l-5-5M10 17a7 7 0 1 0 0-14 7 7 0 0 0 0 14Z"/></svg>';
   const search=E('input');search.type='search';search.placeholder='Find a maths topic';search.value=queryText;search.setAttribute('aria-label','Search maths topics');searchBox.append(search);controls.append(searchBox);top.append(controls);
@@ -133,55 +150,91 @@ function mount(parent,ctx){
   const catalog=E('div',null,'m4-catalog');root.append(catalog);
   function list(){
    catalog.replaceChildren();queryText=search.value;const q=queryText.trim().toLowerCase();
-   const found=C.topics.filter(t=>(filter==='All'||t.level===filter)&&[t.name,t.desc,t.level].join(' ').toLowerCase().includes(q));
+   const found=C.topics.filter(t=>(filter==='All'||t.level===filter)&&[t.name,topicName(t),t.desc,t.level,levelName[t.level]].join(' ').toLowerCase().includes(q));
    for(const level of levels.slice(1)){
     const matches=found.filter(t=>t.level===level);if(!matches.length)continue;
     const group=E('section',null,'m4-group');
-    if(filter==='All')group.append(E('h3',level,'m4-group-title'));
+    if(filter==='All')group.append(E('h3',levelName[level],'m4-group-title'));
     const grid=E('div',null,'m4-grid');group.append(grid);catalog.append(group);
     for(const t of matches){
      const b=B('',()=>lesson(t),'m4-tile'),icon=artIcon(t.id,'m4-icon'),info=E('span',null,'m4-tile-info');
-     b.setAttribute('data-topic',t.id);info.append(E('strong',t.name),E('small',t.desc));
-     if(student&&Object.hasOwn(state.best,t.id)){const n=state.best[t.id];info.append(E('small',n>=4?'Mastered · '+n+'/5':'Best '+n+'/5','m4-tag'+(n>=4?' m4-mastered':'')))}
+     b.setAttribute('data-topic',t.id);info.append(E('strong',topicName(t)));
      b.append(icon,info);grid.append(b)
     }
    }
    if(!found.length){const empty=E('p','No topics match your search.','m4-empty');empty.setAttribute('role','status');catalog.append(empty)}
   }
   function updateFilters(){for(const btn of filters.children)btn.setAttribute('aria-pressed',String(btn.dataset.level===filter))}
-  for(const l of levels){const b=B(l,()=>{filter=l;updateFilters();list()},'m4-tab');b.dataset.level=l;filters.append(b)}
+  for(const l of levels){const b=B(levelName[l],()=>{filter=l;updateFilters();list()},'m4-tab');b.dataset.level=l;filters.append(b)}
   updateFilters();search.oninput=list;list();
-  root.append(note);if(student&&state.pending.length)root.append(B('Retry activity sync',sync,'m4-secondary'));refreshNote();
+  if(student&&state.pending.length){root.append(note,B('Retry activity sync',sync,'m4-secondary'));refreshNote()}
  }
  function lesson(t,mode='explore'){
-  topic=t;screen='lesson';tab=mode;const top=shell();top.append(B('‹ All topics',library,'m4-back'));
-  const intro=E('div',null,'m4-lesson-intro'),info=E('div',null,'m4-lesson-title');info.append(E('h2',t.name,'m4-heading'),E('p',t.desc,'m4-status'));intro.append(artIcon(t.id,'m4-lesson-art'),info);top.append(intro);
+  topic=t;screen='lesson';tab=mode;const top=shell();
+  if(ctx.mathsHeader)ctx.mathsHeader(topicName(t),library,()=>artIcon(t.id,'m4-header-icon'));
+  else{const intro=E('div',null,'m4-lesson-intro'),back=B('←',library,'m4-back');back.setAttribute('aria-label','Back to topics');intro.append(back,artIcon(t.id,'m4-lesson-art'),E('h2',topicName(t),'m4-heading'));top.append(intro)}
   const tabs=E('div',null,'m4-tabs m4-lesson-tabs');tabs.setAttribute('role','group');tabs.setAttribute('aria-label','Learning mode');
-  for(const [id,label] of [['explore','Explore simulation'],['game','Play challenge']]){const b=B(label,()=>lesson(t,id),'m4-tab');b.setAttribute('aria-pressed',String(mode===id));tabs.append(b)}top.append(tabs);
-  if(mode==='game')game(t);else simulation(t);
+  for(const [id,label] of [['explore','Explore'],['game','Play']]){const b=B(label,()=>lesson(t,id),'m4-tab');b.setAttribute('aria-pressed',String(mode===id));tabs.append(b)}top.append(tabs);
+  if(mode==='game')game(t);else if(t.id==='tables')tables(t);else simulation(t);
+  if(document.documentElement?.requestFullscreen&&document.exitFullscreen){
+   const full=B(document.fullscreenElement?'↙':'⛶',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();full.textContent=document.fullscreenElement?'↙':'⛶';full.setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Full screen')}catch{/* Some embedded browsers disallow full screen. */}},'m4-fullscreen');
+   full.setAttribute('aria-label',document.fullscreenElement?'Exit full screen':'Full screen');tabs.append(full);tabs.classList.add('m4-has-fullscreen');
+  }
  }
  function simulation(t){
   const p=E('section',null,'m4-card m4-sim');root.append(p);
   const visual=E('div',null,'m4-sim-visual'),controlsPanel=E('div',null,'m4-sim-controls');p.append(visual,controlsPanel);
   const canvas=E('canvas',null,'m4-canvas');canvas.width=560;canvas.height=280;canvas.setAttribute('role','img');canvas.setAttribute('aria-label',t.name+' interactive diagram');visual.append(canvas);
   const formula=E('div',null,'m4-formula'),explain=E('p',null,'m4-explain'),controls=E('div',null,'m4-sliders');visual.append(formula,explain);
-  controlsPanel.append(E('h3','Adjust values','m4-controls-title'),controls);
-  const sliders=t.controls.map(c=>{const l=E('label',null,'m4-slider'),head=E('span',null,'m4-slider-label'),out=E('output',C.fmt(c.value)),i=E('input');head.append(E('span',c.name),out);i.type='range';i.min=c.min;i.max=c.max;i.step=c.step;i.value=c.value;i.setAttribute('aria-label',c.name);i.oninput=render;l.append(head,i);controls.append(l);return {i,out,c}});
-  function render(){const values=sliders.map(({i,out})=>{out.textContent=C.fmt(+i.value);return +i.value}),m=t.model(...values);draw(canvas,m.visual);formula.textContent=m.formula;canvas.setAttribute('aria-label',t.name+': '+m.formula);explain.textContent=m.explanation}
+  controlsPanel.append(controls);
+  const sliders=t.controls.map((c,index)=>{
+   const l=E('div',null,'m4-slider'),head=E('span',null,'m4-slider-label'),out=E('output',C.fmt(c.value)),i=E('input'),row=E('div',null,'m4-step-row');
+   head.append(E('span',c.name),out);i.type='range';i.min=c.min;i.max=c.max;i.step=c.step;i.value=c.value;i.setAttribute('aria-label',c.name);
+   const adjust=delta=>{i.value=Math.max(c.min,Math.min(c.max,+i.value+delta*c.step));stop();render()};
+   const minus=B('−',()=>adjust(-1),'m4-step'),plus=B('+',()=>adjust(1),'m4-step');minus.setAttribute('aria-label','Decrease '+c.name);plus.setAttribute('aria-label','Increase '+c.name);
+   i.oninput=()=>{stop();render()};row.append(minus,i,plus);l.append(head,row);controls.append(l);return {i,out,c,minus,plus};
+  });
+  let play,moveStep=0;
+  function model(){return t.model(...sliders.map(({i})=>+i.value))}
+  function render(current){const m=model();sliders.forEach(({i,out,c,minus,plus},index)=>{out.textContent=t.id==='maths-battle'&&index===2?['+','−','×','÷'][+i.value-1]:C.fmt(+i.value);minus.disabled=+i.value<=c.min;plus.disabled=+i.value>=c.max});draw(canvas,current==null?m.visual:{...m.visual,current});formula.textContent=m.formula;canvas.setAttribute('aria-label',t.name+': '+m.formula);explain.textContent=m.explanation}
+  function stop(reset=true){cancelAnimation();if(reset)moveStep=0;if(play){play.textContent=moveStep?'▶ Resume':'▶ Move';play.setAttribute('aria-pressed','false')}}
   const actions=E('div',null,'m4-actions m4-sim-actions');controlsPanel.append(actions);
-  let play;const stop=()=>{cancelAnimation();play.textContent='▶ Animate';play.setAttribute('aria-pressed','false')};
-  play=B('▶ Animate',()=>{if(animation){stop();return}play.textContent='Ⅱ Pause';play.setAttribute('aria-pressed','true');let last=0;const {i,c}=sliders[0];const tick=now=>{if(!alive()||!p.isConnected){stop();return}if(!last||now-last>=380){last=now;const next=+i.value+c.step;i.value=next>c.max+1e-8?c.min:next;render()}animation=requestAnimationFrame(tick)};animation=requestAnimationFrame(tick)},'m4-secondary');
-  play.setAttribute('aria-pressed','false');actions.append(play,B('Reset',()=>{stop();sliders.forEach(({i,c})=>i.value=c.value);render()},'m4-secondary'),B('Play challenge →',()=>lesson(t,'game')));render();
+  if(t.id==='integers'){
+   play=B('▶ Move',()=>{if(animation){stop(false);return}const m=model().visual;let last=0;render(m.a+Math.sign(m.b)*moveStep);play.textContent='Ⅱ Pause';play.setAttribute('aria-pressed','true');const tick=now=>{if(!alive()||!p.isConnected){stop();return}if(!last)last=now;if(now-last>=220){last=now;moveStep++;render(m.a+Math.sign(m.b)*Math.min(moveStep,Math.abs(m.b)))}if(moveStep>=Math.abs(m.b)){stop();render();return}animation=requestAnimationFrame(tick)};animation=requestAnimationFrame(tick)},'m4-secondary');play.setAttribute('aria-pressed','false');actions.append(play);
+  }
+  actions.append(B('Reset',()=>{stop();sliders.forEach(({i,c})=>i.value=c.value);render()},'m4-secondary'));render();
+ }
+ let tablePrefs={table:7,limit:10,mult:4,mode:'mixed'};
+ function selectControl(label,values,value,change){
+  const l=E('label',null,'m4-select-label'),s=E('select');l.append(E('span',label),s);s.setAttribute('aria-label',label);
+  for(const [v,n] of values){const o=E('option',n);o.value=String(v);s.append(o)}s.value=String(value);s.onchange=()=>change(s.value);return l;
+ }
+ function tables(t){
+  const p=E('section',null,'m4-card m4-table-lab'),visual=E('div',null,'m4-sim-visual'),panel=E('div',null,'m4-sim-controls');root.append(p);p.append(visual,panel);
+  const canvas=E('canvas',null,'m4-canvas');canvas.width=560;canvas.height=280;canvas.setAttribute('role','img');const formula=E('div',null,'m4-formula');visual.append(canvas,formula);
+  const toolbar=E('div',null,'m4-table-toolbar'),grid=E('div',null,'m4-table-grid');panel.append(toolbar,grid);
+  const numbers=Array.from({length:20},(_,i)=>[i+1,String(i+1)]);
+  toolbar.append(selectControl('Table',numbers,tablePrefs.table,v=>{tablePrefs.table=+v;renderRows()}),selectControl('Up to',[[10,'× 10'],[20,'× 20']],tablePrefs.limit,v=>{tablePrefs.limit=+v;tablePrefs.mult=Math.min(tablePrefs.limit,tablePrefs.mult);renderRows()}));
+  function renderRows(){grid.replaceChildren();for(let n=1;n<=tablePrefs.limit;n++){const b=B(`${tablePrefs.table} × ${n} = ${tablePrefs.table*n}`,()=>{tablePrefs.mult=n;update()},'m4-table-row');b.dataset.mult=String(n);grid.append(b)}update()}
+  function update(){const m=t.model(tablePrefs.table,tablePrefs.mult);draw(canvas,m.visual);formula.textContent=m.formula;canvas.setAttribute('aria-label',m.formula);for(const b of grid.children)b.setAttribute('aria-pressed',String(+b.dataset.mult===tablePrefs.mult))}
+  renderRows();
  }
  function game(t){
-  const qs=C.game(t),p=E('section',null,'m4-card m4-game');root.append(p);
-  let index=0,correct=0,answered=false;
+  const p=E('section',null,'m4-card m4-game');root.append(p);
+  if(t.id==='tables'){
+   const settings=E('div',null,'m4-table-toolbar m4-game-settings');
+   settings.append(selectControl('Table',[[0,'Mixed tables'],...Array.from({length:20},(_,i)=>[i+1,String(i+1)])],tablePrefs.gameTable??tablePrefs.table,v=>{tablePrefs.gameTable=+v;start()}),selectControl('Mode',[['direct','Multiply'],['reverse','Reverse'],['missing','Missing number'],['mixed','Mixed']],tablePrefs.mode,v=>{tablePrefs.mode=v;start()}));
+   root.append(settings);root.append(p);
+  }
+  let qs=[];
+  let index=0,correct=0,answered=false,streak=0,bestStreak=0;
+  function start(){qs=C.game(t,Math.random,{table:tablePrefs.gameTable??tablePrefs.table,limit:tablePrefs.limit,mode:tablePrefs.mode});index=correct=streak=bestStreak=0;p.className='m4-card m4-game';render()}
   function render(){
    p.replaceChildren();answered=false;
    if(index>=qs.length){finish();return}
-   const q=qs[index],header=E('div',null,'m4-game-head'),progress=E('progress');progress.max=qs.length;progress.value=index;header.append(E('strong','Question '+(index+1)+' of '+qs.length),E('span','★ '+correct+' correct'));p.append(header,progress,E('h3',q.prompt,'m4-question'));
+   const q=qs[index],header=E('div',null,'m4-game-head'),progress=E('progress');progress.max=qs.length;progress.value=index;header.append(E('strong',gameName(t)+' · '+(index+1)+'/'+qs.length),E('span','★ '+correct+' correct'));p.append(header,progress,E('h3',q.prompt,'m4-question'));
    const options=E('div',null,'m4-options'),feedback=E('div',null,'m4-feedback'),next=B(index===qs.length-1?'See results':'Next question →',()=>{index++;render()});next.disabled=true;feedback.setAttribute('aria-live','polite');p.append(options,feedback,next);
-   q.options.forEach((option,i)=>{const b=B('',()=>{if(answered||!alive())return;answered=true;const hit=option===q.answer;if(hit)correct++;for(const item of options.children){item.disabled=true;if(item.dataset.answer===q.answer)item.classList.add('m4-correct')}if(!hit)b.classList.add('m4-wrong');feedback.append(E('strong',hit?'Correct!':'Not quite. Correct answer: '+q.answer),E('p',q.solution),E('small',q.explanation));next.disabled=false;progress.value=index+1;header.lastChild.textContent='★ '+correct+' correct'},'m4-option');b.dataset.answer=option;b.append(E('span',String.fromCharCode(65+i)),E('strong',option));options.append(b)});
+   q.options.forEach((option,i)=>{const b=B('',()=>{if(answered||!alive())return;answered=true;const hit=option===q.answer;if(hit){correct++;streak++;bestStreak=Math.max(bestStreak,streak)}else streak=0;for(const item of options.children){item.disabled=true;if(item.dataset.answer===q.answer)item.classList.add('m4-correct')}if(!hit)b.classList.add('m4-wrong');feedback.append(E('strong',hit?'Correct!':'Not quite. Correct answer: '+q.answer),E('p',q.solution),E('small',q.explanation));next.disabled=false;progress.value=index+1;header.lastChild.textContent='★ '+correct+' · Streak '+streak},'m4-option');b.dataset.answer=option;b.append(E('span',String.fromCharCode(65+i)),E('strong',option));options.append(b)});
   }
   function finish(){
    const earned=student?Math.max(0,correct-(state.best[t.id]||0))*20:0;
@@ -190,39 +243,13 @@ function mount(parent,ctx){
     const id='m4-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12);
     state.pending.push({id,topic:t.id,score:correct});save();
    }
-   p.className+=' m4-result';const celebration=E('div',null,'m4-celebrate');celebration.append(artIcon(correct>=4?'mastered':'played','m4-result-art'));p.append(celebration,E('h3',correct>=4?'Fantastic work!':'Keep exploring!','m4-result-title'),E('strong',correct+' / '+qs.length,'m4-score'),E('p',student?(earned?'+'+earned+' XP earned · ':'')+(correct>=4?'Topic mastered!':'Try the simulation and play again.'):'Classroom preview complete.','m4-result-message'),note);
-   const row=E('div',null,'m4-actions');row.append(B('Play again',()=>lesson(t,'game')),B('Review simulation',()=>lesson(t),'m4-secondary'),B('All topics',library,'m4-secondary'));p.append(row);refreshNote();sync();
+   p.className+=' m4-result';const celebration=E('div',null,'m4-celebrate');celebration.append(artIcon(correct>=4?'mastered':'played','m4-result-art'));p.append(celebration,E('h3',correct>=4?'Fantastic work!':'Keep exploring!','m4-result-title'),E('strong',correct+' / '+qs.length,'m4-score'),E('p','Best streak: '+bestStreak,'m4-status'),E('p',student?(earned?'+'+earned+' XP earned · ':'')+(correct>=4?'Topic mastered!':'Try the simulation and play again.'):'Classroom preview complete.','m4-result-message'),note);
+   const row=E('div',null,'m4-actions');row.append(B('Play again',()=>lesson(t,'game')),B('Review simulation',()=>lesson(t),'m4-secondary'));p.append(row);refreshNote();sync();
   }
-  render();
- }
- async function progress(){
-  screen='progress';const top=shell();top.append(B('‹ All topics',library,'m4-back'),E('h2','Student progress','m4-heading'));
-  const card=E('section',null,'m4-card');root.append(card);const msg=status(card,'Loading students…');
-  if(student||!ctx.fs){msg.textContent='Account tools are loading. Return and try again.';return}
-  const {fs,db}=ctx;const current=()=>alive()&&screen==='progress'&&card.isConnected;
-  try{
-   const ref=ctx.role==='admin'?fs.query(fs.collection(db,'users'),fs.where('role','==','student')):fs.collection(db,'teachingAssignments',ctx.uid,'students');
-   const roster=(await fs.getDocs(ref)).docs.map(d=>({...d.data(),uid:d.id})).filter(s=>ctx.role!=='admin'||s.status==='active').sort((a,b)=>String(a.name||'').localeCompare(String(b.name||'')));
-   if(!current())return;
-   if(!roster.length){msg.textContent=ctx.role==='teacher'?'No assigned students. Ask the administrator to assign students.':'No active students.';return}
-   msg.textContent=ctx.role==='teacher'?'Assigned students only.':'Active students.';
-   const search=E('input');search.type='search';search.placeholder='Search students';search.setAttribute('aria-label','Search students');
-   const select=E('select');select.setAttribute('aria-label','Select student');const out=E('div',null,'m4-progress-list');card.append(search,select,out);
-   function choices(){select.replaceChildren();const empty=E('option','Select a student');empty.value='';select.append(empty);for(const s of roster.filter(s=>[s.name,s.grade,s.board].join(' ').toLowerCase().includes(search.value.toLowerCase()))){const o=E('option',(s.name||'Student')+(s.grade?' · Class '+s.grade:''));o.value=s.uid;select.append(o)}out.replaceChildren()}
-   let run=0;search.oninput=()=>{run++;choices()};choices();
-   select.onchange=async()=>{const uid=select.value,request=++run;out.replaceChildren();if(!uid)return;const load=status(out,'Loading completed games…');try{
-     const q=fs.query(fs.collection(db,'users',uid,'activityHistory'),fs.where('format','==',FORMAT));
-     const games=(await fs.getDocs(q)).docs.map(d=>d.data()).filter(d=>!d.recycled&&d.kind==='learn'&&Number.isInteger(d.count)&&d.count>=0&&d.count<=5);
-     if(!current()||request!==run)return;
-     if(!games.length){load.textContent='No synced Maths4Physics games yet.';return}
-     const best={};for(const t of C.topics){const g=games.filter(e=>e.title?.startsWith('Maths4Physics · '+t.name+' · '));if(g.length)best[t.id]=Math.max(...g.map(e=>e.count))}
-     const totals=C.score(best);out.replaceChildren(E('p',games.length+' games · '+totals.mastered+'/'+C.topics.length+' mastered · '+totals.xp+' XP','m4-formula'));
-     for(const t of C.topics){const row=E('div',null,'m4-progress-row'),info=E('div'),bar=E('progress');const n=best[t.id];info.className='m4-progress-info';info.append(E('strong',t.name),E('small',Number.isInteger(n)?'Best '+n+'/5':'Not played'));bar.max=5;bar.value=n??0;bar.setAttribute('aria-label',t.name+' best score');row.append(artIcon(t.id,'m4-progress-art'),info,bar);out.append(row)}
-    }catch{if(current()&&request===run)load.textContent='Student progress unavailable. Check connectivity or roster permissions.'}}
-  }catch{if(current())msg.textContent='Could not load students. Check connectivity and account access.'}
+  start();
  }
  library();sync();
- if(student&&ctx.fs){(async()=>{try{const {fs,db}=ctx,q=fs.query(fs.collection(db,'users',ctx.uid,'activityHistory'),fs.where('format','==',FORMAT));const snap=await fs.getDocs(q);if(!alive())return;let changed=false;for(const d of snap.docs){const e=d.data();if(e.kind!=='learn'||e.recycled||!Number.isInteger(e.count)||e.count<0||e.count>5)continue;const t=C.topics.find(t=>e.title?.startsWith('Maths4Physics · '+t.name+' · '));if(t&&(!Object.hasOwn(state.best,t.id)||state.best[t.id]<e.count)){state.best[t.id]=e.count;changed=true}}if(changed){save();if(screen==='library')library()}}catch{/* Local progress continues to work if cloud is unavailable. */}})()}
+ if(student&&ctx.fs){(async()=>{try{const {fs,db}=ctx,q=fs.query(fs.collection(db,'users',ctx.uid,'activityHistory'),fs.where('format','==',FORMAT));const snap=await fs.getDocs(q);if(!alive())return;let changed=false;for(const d of snap.docs){const e=d.data();if(e.kind!=='learn'||e.recycled||!Number.isInteger(e.count)||e.count<0||e.count>5)continue;const t=C.topics.find(t=>e.title?.startsWith('Maths4Physics · '+t.name+' · '));if(t&&(!Object.hasOwn(state.best,t.id)||state.best[t.id]<e.count)){state.best[t.id]=e.count;changed=true}}if(changed)save()}catch{/* Local progress continues to work if cloud is unavailable. */}})()}
 
 }
 window.P4FMaths={mount};

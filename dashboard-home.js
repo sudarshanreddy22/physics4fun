@@ -597,10 +597,11 @@ const titleMap={overview:admin||teacher?'Progress':'My Progress',learn:'Learning
 let subsection=null;let pendingHeaderActions=[];
 
 
-function setSectionTitle(name,id=''){
+function setSectionTitle(name,id='',art){
  const glyph=document.createElement('span');glyph.className='p4f-title-art';glyph.setAttribute('aria-hidden','true');
  const key=canonicalIconName(name),path=customPaths[key]||sectionIcon(name)?.path;
- if(window.P4FUI?.headerIcon)glyph.append(window.P4FUI.headerIcon(name,path));
+ if(art)glyph.append(art());
+ else if(window.P4FUI?.headerIcon)glyph.append(window.P4FUI.headerIcon(name,path));
  else{const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),p=document.createElementNS(svg.namespaceURI,'path');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('fill','none');svg.setAttribute('stroke','currentColor');svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');svg.setAttribute('stroke-linejoin','round');p.setAttribute('d',path||'M4 4h16v16H4z');svg.append(p);glyph.append(svg)}
  const label=document.createElement('span');label.textContent=name;headerTitle.replaceChildren(glyph,label);
 }
@@ -609,7 +610,7 @@ function syncHeaderContext(id){
  const topLevel=panel.hidden&&!subsection&&tabs.some(t=>t[2]===id);
  header?.classList.toggle('p4f-contextual-header',!topLevel);
 }
-function openSubsection(name,back){subsection={name,back};setSectionTitle(name);backButton.hidden=false;headerActions.replaceChildren();syncHeaderContext(route());const refresh=byId('p4fAdminDoubtsRefresh');if(refresh){refresh.hidden=true;refresh.style.setProperty('display','none','important');}}
+function openSubsection(name,back,art){subsection={name,back,art};setSectionTitle(name,'',art);backButton.hidden=false;headerActions.replaceChildren();syncHeaderContext(route());const refresh=byId('p4fAdminDoubtsRefresh');if(refresh){refresh.hidden=true;refresh.style.setProperty('display','none','important');}}
 function headerAction(label,path,fn){pendingHeaderActions.push({label,path,fn});}
 function placeBack(target,id){
  if((admin||!teacher)&&header&&menuToggle){
@@ -639,7 +640,7 @@ function placeBack(target,id){
    const wrapper=heading.parentElement;
    if(wrapper?.matches('.panel-header,.panel-title,.hubCompactHeading')&&duplicate&&!wrapper.querySelector('button,a,input,select,[role="button"]')&&!wrapper.querySelector('p,small'))wrapper.classList.add('p4f-empty-title-row');else wrapper?.classList.remove('p4f-empty-title-row');
  }
- if(subsection){setSectionTitle(subsection.name);backButton.hidden=false;}
+ if(subsection){setSectionTitle(subsection.name,'',subsection.art);backButton.hidden=false;}
  header?.classList.toggle('p4f-viewing-resource',!panel.hidden);
  const selectedResource=menu.querySelector('[data-section].selected');
  if(!panel.hidden&&selectedResource?.textContent.trim()){setSectionTitle(selectedResource.textContent.trim());backButton.hidden=false;}

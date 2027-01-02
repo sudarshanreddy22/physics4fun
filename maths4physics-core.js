@@ -6,7 +6,23 @@ const fmt=n=>Number.isInteger(n)?String(n):String(Number(n.toPrecision(5)));
 const radians=d=>d*Math.PI/180;
 const control=(name,min,max,step,value)=>({name,min,max,step,value});
 const result=(answer,formula,explanation,visual)=>({answer:round(answer),formula,explanation,visual});
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const arithmetic=(id,name,icon,op,explanation,controls,calc)=>({id,level:'Foundation',name,icon,desc:explanation,controls,model:(a,b)=>result(calc(a,b),op==='÷'? `${a*b} ÷ ${b} = ${a}`:`${a} ${op} ${b} = ${calc(a,b)}`,explanation,{kind:'arithmetic',op,a,b}),question:(a,b)=>op==='÷'?`Share ${a*b} objects equally among ${b} groups. How many in each?`:`Calculate ${a} ${op} ${b}.`});
+const pair=[control('First number',1,20,1,7),control('Second number',1,20,1,4)];
+const arrayControls=[control('Number in each group',1,20,1,7),control('Groups',1,20,1,4)];
 const topics=[
+ arithmetic('tables','Tables 1–20','×','×','Each row adds another equal group.',[control('Table',1,20,1,7),control('Multiplier',1,20,1,4)],(a,b)=>a*b),
+ arithmetic('addition','Addition','+','+','Combine both groups to find the total.',pair,(a,b)=>a+b),
+ arithmetic('subtraction','Subtraction','−','−','Remove the second quantity. If it is larger, the result is negative.',pair,(a,b)=>a-b),
+ arithmetic('multiplication','Multiplication','×','×','Multiplication is repeated addition of equal groups.',arrayControls,(a,b)=>a*b),
+ arithmetic('division','Division','÷','÷','Share the total equally between groups.',arrayControls,(a,b)=>a),
+ {id:'maths-battle',level:'Foundation',icon:'±×',name:'Maths Battle',desc:'Mixed arithmetic challenge',controls:[control('First number',1,12,1,7),control('Second number',1,12,1,4),control('Operation',1,4,1,1)],model:(a,b,c)=>topics.find(t=>t.id===['addition','subtraction','multiplication','division'][c-1]).model(a,b),question:(a,b,c)=>topics.find(t=>t.id===['addition','subtraction','multiplication','division'][c-1]).question(a,b)},
+ {id:'estimate',level:'Physics toolkit',icon:'≈',name:'Estimation',desc:'Round a measurement to the nearest ten',controls:[control('Measurement (m)',1,99,1,47)],model:a=>{const n=Math.round(a/10)*10;return result(n,`${a} m ≈ ${n} m`,'Choose the nearest multiple of ten. Halfway values round up.',{kind:'estimate',a,n})},question:a=>`Round ${a} m to the nearest ten metres.`},
+ {id:'significant',level:'Physics toolkit',icon:'0.0',name:'Significant figures',desc:'Round measurements to meaningful precision',controls:[control('Measurement',101,999,1,376),control('Significant figures',1,2,1,2)],model:(a,b)=>{const step=10**(3-b),n=Math.round(a/step)*step;return result(n,`${a} ≈ ${n.toExponential(b-1)} (${b} s.f.)`,'Keep the requested leading digits and use the next digit to decide whether to round up.',{kind:'significant',a,b,n})},question:(a,b)=>`Round ${a} to ${b} significant figure(s) (numeric value).`},
+ {id:'place-value',level:'Foundation',icon:'123',name:'Place value',desc:'Hundreds, tens and ones',controls:[control('Hundreds',0,9,1,2),control('Tens',0,9,1,4),control('Ones',0,9,1,6)],model:(a,b,c)=>result(a*100+b*10+c,`${a} × 100 + ${b} × 10 + ${c} = ${a*100+b*10+c}`,'Each place is worth ten times the place to its right.',{kind:'place',a,b,c}),question:(a,b,c)=>`Write the number with ${a} hundreds, ${b} tens and ${c} ones.`},
+ {id:'lcm',level:'Foundation',icon:'LCM',name:'LCM',desc:'Find the first common multiple',controls:[control('First number',2,12,1,4),control('Second number',2,12,1,6)],model:(a,b)=>{const n=a*b/gcd(a,b);return result(n,`LCM(${a}, ${b}) = ${n}`,'The first positive number reached by both sets of multiples is the LCM.',{kind:'multiples',a,b,n})},question:(a,b)=>`Find the LCM of ${a} and ${b}.`},
+ {id:'hcf',level:'Foundation',icon:'HCF',name:'HCF',desc:'Find the largest common factor',controls:[control('First number',2,24,1,12),control('Second number',2,24,1,18)],model:(a,b)=>{const n=gcd(a,b);return result(n,`HCF(${a}, ${b}) = ${n}`,'The HCF is the largest group size that divides both quantities exactly.',{kind:'factors',a,b,n})},question:(a,b)=>`Find the HCF of ${a} and ${b}.`},
+
  {id:'integers',level:'Foundation',icon:'±',name:'Signed numbers',desc:'Direction and displacement',controls:[control('Starting position (m)',-10,10,1,-3),control('Displacement (m)',-10,10,1,7)],model:(a,b)=>result(a+b,`${a} + (${b}) = ${a+b} m`,'A negative displacement moves left; a positive displacement moves right.',{kind:'line',a,b,end:a+b}),question:(a,b)=>`A cart starts at ${a} m and moves by ${b} m. What is its final position (m)?`},
  {id:'operations',level:'Foundation',icon:'×',name:'Order of operations',desc:'Build a calculation step by step',controls:[control('Initial value',1,12,1,2),control('Groups',1,10,1,3),control('Items per group',1,10,1,4)],model:(a,b,c)=>result(a+b*c,`${a} + ${b} × ${c} = ${a} + ${b*c} = ${a+b*c}`,'Multiply the groups first, then add the initial quantity.',{kind:'groups',a,b,c}),question:(a,b,c)=>`Calculate ${a} + ${b} × ${c}.`},
  {id:'fractions',level:'Foundation',icon:'½',name:'Fractions',desc:'Parts of a physical quantity',controls:[control('Selected parts',1,4,1,2),control('Total equal parts',4,10,1,5),control('Total quantity (L)',10,50,5,20)],model:(a,b,c)=>result(a/b*c,`${a}/${b} × ${c} = ${fmt(a/b*c)} L`,'Divide the total into equal parts, then take the selected number of parts.',{kind:'fraction',a,b,c}),question:(a,b,c)=>`A tank contains ${c} L. How many litres are ${a}/${b} of it?`},
@@ -35,7 +51,22 @@ function question(topic,rng=Math.random){
  const candidates=[answer,answer+delta,answer-delta,answer+2*delta,answer+3*delta].map(v=>round(v));
  const options=shuffle([...new Set(candidates.map(fmt))].slice(0,4),rng);return {prompt:topic.question(...values),answer:fmt(answer),options,solution:m.formula,explanation:m.explanation};
 }
-function game(topic,rng=Math.random){const out=[],seen=new Set();for(let i=0;i<150&&out.length<5;i++){const q=question(topic,rng);if(!seen.has(q.prompt)){seen.add(q.prompt);out.push(q)}}return out}
+function tableQuestion(table,limit,mode,rng=Math.random){
+ const a=table||1+Math.floor(rng()*20),b=1+Math.floor(rng()*limit),product=a*b;
+ const selected=mode==='mixed'?['direct','reverse','missing'][Math.floor(rng()*3)]:mode;
+ const reverse=selected!=='direct',answer=reverse?b:product;
+ const prompt=selected==='missing'?`${a} × ? = ${product}`:reverse?`${product} ÷ ${a} = ?`:`${a} × ${b} = ?`;
+ const distractors=reverse?[b+1,b+2,b+3,b-1]:[product+a,product+2*a,product+3*a,product-a];
+ return {prompt,answer:String(answer),options:shuffle([answer,...distractors.filter(n=>n>0)].slice(0,4).map(String),rng),solution:reverse?`${product} ÷ ${a} = ${b}`:`${a} × ${b} = ${product}`,explanation:`${b} groups of ${a} make ${product}.`};
+}
+function game(topic,rng=Math.random,settings={}){
+ const out=[],seen=new Set();
+ for(let i=0;i<150&&out.length<5;i++){
+  const q=topic.id==='tables'?tableQuestion(settings.table||0,settings.limit||20,settings.mode||'mixed',rng):question(topic,rng);
+  if(!seen.has(q.prompt)){seen.add(q.prompt);out.push(q)}
+ }
+ return out;
+}
 function score(best){const values=Object.values(best||{}).map(v=>Math.max(0,Math.min(5,Number(v)||0)));return {xp:values.reduce((a,b)=>a+b*20,0),mastered:values.filter(n=>n>=4).length,completed:values.length}}
 return {topics,fmt,question,game,score};
 });
