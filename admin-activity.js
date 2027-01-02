@@ -342,6 +342,12 @@
     const name=[title,displayGroup,setLabel,qualifier].filter(Boolean).join(' · ');
     return {chapter:chapter||'',title,groupName:displayGroup,setNumber,setLabel,qualifier,name,worksheet,unclear};
   }
+  function mockCardTime(t){
+    if(!Number.isFinite(t)||t<=0)return 'Time unavailable';
+    const parts=new Intl.DateTimeFormat('en-US',{hour:'2-digit',minute:'2-digit',hour12:true,timeZone:tz}).formatToParts(t);
+    const part=type=>parts.find(x=>x.type===type)?.value||'';
+    return part('hour').padStart(2,'0')+':'+part('minute').padStart(2,'0')+' '+part('dayPeriod').toUpperCase();
+  }
   function renderAdminMocks(root,attempts,more,state,draw){
     const names=new Map(attempts.map(x=>[x.id,mockCardName(x)]));
     const nameOf=x=>names.get(x.id);
@@ -372,13 +378,13 @@
         const item=el('article',null,'p4f-admin-mock-item'),trigger=el('button',null,'p4f-admin-mock-card'),info=el('span',null,'p4f-admin-mock-info'),chevron=el('span',null,'p4f-admin-mock-chevron');
         const panelId='p4f-admin-mock-'+encodeURIComponent(x.id);trigger.type='button';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',panelId);
         const name=nameOf(x),tile=el('span',null,'p4f-admin-mock-set'),meta=el('span',null,'p4f-admin-mock-meta'),scoreBox=el('span',null,'p4f-admin-mock-result');
-        trigger.setAttribute('aria-label',name.name+' · '+formatPercent(x.percent)+' · '+shortTime(x.time));trigger.title=name.name;
+        const time=mockCardTime(x.time);
+        trigger.setAttribute('aria-label',name.name+' · '+formatPercent(x.percent)+' · '+time);trigger.title=name.name;
         if(name.setNumber){tile.append(el('small','SET'),el('strong',String(name.setNumber).padStart(2,'0')))}else tile.append(icon('check'));
-        info.append(el('strong',name.title));if(name.groupName)meta.append(el('span',name.groupName,'p4f-admin-mock-group'));if(name.qualifier)meta.append(el('small',name.qualifier));
-        const recorded=[boardName(x.board),shortTime(x.time)].filter(Boolean).join(' · ');if(recorded)meta.append(el('small',recorded));
+        info.append(el('strong',name.title));meta.append(el('small',time,'p4f-admin-mock-time'));if(name.groupName)meta.append(el('span',name.groupName,'p4f-admin-mock-group'));if(name.qualifier)meta.append(el('small',name.qualifier));
+        const board=boardName(x.board);if(board)meta.append(el('small',board));
         info.append(meta);
         scoreBox.append(el('strong',formatPercent(x.percent),'p4f-admin-mock-percent'));
-        if(Number.isFinite(x.percent)){const bar=el('span',null,'p4f-admin-mock-progress'),fill=el('span');fill.style.width=Math.max(0,Math.min(100,x.percent))+'%';bar.append(fill);bar.setAttribute('aria-hidden','true');scoreBox.append(bar)}
         chevron.append(icon('next'));chevron.setAttribute('aria-hidden','true');
         trigger.append(tile,info,scoreBox,chevron);
         item.append(trigger);day.append(item);

@@ -100,7 +100,7 @@ test('Admin Mocks uses three compact filters and expands one date-grouped assess
   cards()[1].onclick();assert.equal(analysis().length,1);assert.equal(cards()[0].getAttribute('aria-expanded'),'false');assert.equal(cards()[1].getAttribute('aria-expanded'),'true');
   cards()[1].onclick();assert.equal(analysis().length,0);
   const chosen=filters().children[0].children[0];chosen.value='electricity';chosen.onchange();assert.equal(cards().length,2);
-  const exam=filters().children[1].children[0];exam.value=exam.children.find(o=>o.textContent.includes('Set 2')).value;exam.onchange();assert.equal(cards().length,1);assert.match(cards()[0].getAttribute('aria-label'),/Set 2/);assert.match(cards()[0].querySelector('.p4f-admin-mock-set').textContent,/02/);
+  const exam=filters().children[1].children[0];exam.value=exam.children.find(o=>o.textContent.includes('Set 2')).value;exam.onchange();assert.equal(cards().length,1);assert.match(cards()[0].getAttribute('aria-label'),/Set 2/);assert.match(cards()[0].querySelector('.p4f-admin-mock-set').textContent,/02/);assert.equal(cards()[0].querySelector('.p4f-admin-mock-meta').firstElementChild.textContent,'07:06 PM');assert.equal(cards()[0].querySelector('.p4f-admin-mock-progress'),null);
   filters().children[2].onclick();let dialog=context.document.body.querySelector('.p4f-mock-date-dialog');assert.ok(dialog.open);
   assert.deepEqual(dialog.querySelector('.p4f-mock-date-presets').children.map(b=>b.textContent),['All dates','Today','Yesterday','7 days','30 days','Custom']);
   dialog.querySelector('.p4f-mock-date-presets').children[5].onclick();
@@ -138,7 +138,10 @@ test('Worksheet tickets preserve recorded set identity and date presets include 
   assert.match(names()[3],/Kinematics · Set 1/);assert.doesNotMatch(names()[3],/WS-/);
   assert.match(names()[6],/Worksheet unclear · Set 2/);
   assert.equal(cards()[1].querySelector('.p4f-admin-mock-set').textContent,'SET 04');
-  assert.ok(cards()[1].querySelector('.p4f-admin-mock-progress'));
+  assert.equal(cards()[1].querySelector('.p4f-admin-mock-progress'),null);
+  assert.equal(cards()[1].querySelector('.p4f-admin-mock-meta').firstElementChild.textContent,'12:20 AM');
+  assert.equal(cards()[1].querySelector('.p4f-admin-mock-meta').children[1].textContent,'WS-3');
+  assert.match(cards()[1].getAttribute('aria-label'),/12:20 AM/);
   const labels=root.querySelector('.p4f-admin-mock-filters').children[1].children[0].children.map(o=>o.textContent);
   assert.ok(labels.includes('Electricity · WS-2 · Set 4'));assert.ok(labels.includes('Electricity · WS-3 · Set 4'));
   const choose=key=>{root.querySelector('.p4f-mock-date-trigger').onclick();const dialog=context.document.body.querySelector('.p4f-mock-date-dialog');dialog.querySelector('.p4f-mock-date-presets').children.find(b=>b.dataset.preset===key).onclick()};
