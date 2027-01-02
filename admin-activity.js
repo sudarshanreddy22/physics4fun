@@ -932,14 +932,19 @@
   function notifications(root,items,uid){
     const key='p4f-admin-notifications:'+uid;let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
     let filter='all';const id=x=>x.kind+'|'+x.uid+'|'+x.time;
-    const save=()=>{try{localStorage.setItem(key,JSON.stringify([...seen].slice(-1500)))}catch{}};
+    const hydrate=()=>{for(const k of g.p4fTools?.legacyReadKeys?.(uid)||[])seen.add(k)};
+    const save=keys=>{try{localStorage.setItem(key,JSON.stringify([...seen].slice(-1500)))}catch{}g.p4fTools?.legacyMarkRead?.(uid,keys||[])};
+    root.p4fRefreshNotices=()=>{hydrate();draw()};
+    root.p4fMarkAllRead=()=>{const keys=items.map(id);keys.forEach(k=>seen.add(k));save(keys);draw()};
+    hydrate();
     function draw(){
       root.replaceChildren();root.classList.add('p4f-history','adminNoticeList');
       const unread=items.filter(x=>!seen.has(id(x))).length;
+      root.dataset.unreadCount=String(unread);
       const header=root.closest('.panel')?.querySelector('.panel-header');
       let mark=header?.querySelector('.noticeMarkAll');
       if(!mark){mark=btn('',()=>{},'check');mark.className='noticeMarkAll';mark.title='Mark all read';mark.setAttribute('aria-label','Mark all read');mark.replaceChildren(icon('check'));if(header)header.append(mark);}
-      mark.disabled=!unread;mark.onclick=()=>{items.forEach(x=>seen.add(id(x)));save();draw()};
+      mark.disabled=!unread;mark.onclick=root.p4fMarkAllRead;
       const tabs=el('div',null,'p4f-history-tabs noticeTabs');
       for(const [v,t,s] of [['all','All','list'],['unread','Unread','clock'],['registration','Registrations','users'],['request','Requests','file']]){
         const b=btn(t,()=>{filter=v;draw()},s);b.setAttribute('aria-pressed',String(v===filter));if(v==='unread'&&unread)b.append(el('span',String(unread),'noticeCount'));tabs.append(b);
@@ -952,11 +957,12 @@
         const line=el('div',null,'noticeName');line.append(el('strong',name));
         if(tag){const badge=el('span',tag.replace(/^./,s=>s.toUpperCase()),'noticeTag');badge.dataset.kind=tag.toLowerCase();line.append(badge)}
         title.append(line,el('small',(x.kind==='registration'?'Registration':'Curriculum request')+' · '+date(x.time)));
-        const symbol=el('span',null,'p4f-notice-symbol');symbol.append(icon(x.kind==='registration'?'users':'file'));row.append(symbol,title);if(x.uid){title.tabIndex=0;title.setAttribute('role','button');title.onclick=()=>window.p4fTools?.openUser(x.uid);title.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();title.click()}}}
-        if(fresh){const read=btn('',()=>{seen.add(id(x));save();draw()},'check');read.className='noticeRead';read.title='Mark read';read.setAttribute('aria-label','Mark read');row.append(read)}
+        const symbol=el('span',null,'p4f-notice-symbol');symbol.append(icon(x.kind==='registration'?'users':'file'));row.append(symbol,title);if(x.uid){title.tabIndex=0;title.setAttribute('role','button');title.onclick=()=>{if(fresh){seen.add(id(x));save([id(x)]);draw()}window.p4fTools?.openUser(x.uid)};title.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();title.click()}}}
+        if(fresh){const read=btn('',()=>{seen.add(id(x));save([id(x)]);draw()},'check');read.className='noticeRead';read.title='Mark read';read.setAttribute('aria-label','Mark read');row.append(read)}
         root.append(row);
       }
       if(!list.length)root.append(el('p',filter==='unread'?'All caught up. No unread notifications.':'No notifications here.','p4f-empty'));
+      g.dispatchEvent(new Event('p4f-legacy-notices'));
     }draw();
   }
   g.P4FAdminActivity={render,notifications,directory,assignments,accountActivity};

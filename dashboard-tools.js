@@ -126,8 +126,14 @@ function studentWorksheet(parent){
  const list=el('section');list.append(el('h3','Worksheet progress'));for(const [k,x] of [...sheets].slice(0,12)){const row=el('div',undefined,'hubLine');const done=completed.some(y=>key(y)===k);row.append(action(caption(x),()=>resume(x)),action(done?'Completed ✓':'Mark complete',()=>{const old=read('student-completed');if(write('student-completed',done?old.filter(y=>key(y)!==k):[{...x,at:Date.now()},...old]))studentWorksheet(parent)}));list.append(row)}if(!sheets.size)list.append(el('p','Visit a worksheet to begin tracking progress.'));list.append(el('small','Worksheet completion is marked by you; visiting alone does not count.'));parent.append(list);
 }
 
+function gameProgress(uid){try{const data=JSON.parse(localStorage.getItem('p4f-game-progress:'+uid)||'{}');return data&&typeof data==='object'&&!Array.isArray(data)?data:{}}catch{return {}}}
 function studentProgress(parent){
  if(!user)return;
+ const medal=gameProgress(user.uid),entries=Object.entries(medal).filter(([k,v])=>Number.isInteger(v)&&v>0&&v<=3);
+ const xp=entries.reduce((sum,[k,v])=>sum+10*v,0);
+ const explorer=el('section',undefined,'p4fc-explorer');
+ explorer.append(el('strong','Physics Explorer'),el('span',xp+' XP · '+entries.length+' game badges'),el('small','Game achievements on this device'));
+ parent.append(explorer);
  const {sheets,completed,chapters,records}=progressData(),scores=records.map(r=>100*Number(r.score)/Number(r.total)),pct=n=>Number.isFinite(n)?Math.round(n)+'%':'—',items=records.flatMap(r=>r.items||[]),attempted=items.filter(q=>q.selected!==null&&q.selected!==undefined&&q.selected!=='');
  const open=(name,fn)=>{parent.replaceChildren();ui.openSubsection(name,()=>ui.render());fn(parent)};
  const ranking=p=>p.append(el('p','Grade ranking is not available yet. Comparable cohort results are required.'));
@@ -215,8 +221,9 @@ let actionAlerts=[];
 function badge(){
   if(!bell)return;
   const seen=new Set(read('seen'));
-  const total=activePosts().filter(x=>!seen.has(postKey(x))).length+actionAlerts.filter(x=>!seen.has(x.key)).length;
-  bell.lastChild.textContent=total?'•':'';bell.hidden=!user;
+  const legacy=ui?.admin?Number(document.getElementById('notifications')?.dataset.unreadCount)||0:0;
+   const total=activePosts().filter(x=>!seen.has(postKey(x))).length+actionAlerts.filter(x=>!seen.has(x.key)).length+legacy;
+  bell.lastChild.textContent=total?(total>99?'99+':String(total)):'';bell.hidden=!user;
   bell.setAttribute('aria-label','Notifications · '+total+' unread');
 }
 function updateOnly(){
@@ -557,10 +564,19 @@ function decorate(){
   });
 }
 const labels={ppt:'PPT',notes:'Notes',worksheets:'Worksheets',practice:'Mock',examples:'Examples',formulas:'Formulas',sim:'Simulations',desc:'Descriptive',objective:'Objective',flash:'Flash cards',games:'Games',mind:'Mind maps',gloss:'Glossary',pyq:'PYQs'};
+async function inspectContent(url,force){
+ const initial=await probe(url,force);if(initial.status!=='Available')return initial;
+ const controller=new AbortController(),id=setTimeout(()=>controller.abort(),5500);
+ try{const r=await fetch(url,{signal:controller.signal,cache:force?'reload':'default'});
+  if(!r.ok||r.redirected)return {...initial,status:'Unverified'};
+  const type=r.headers.get('Content-Type')||'';if(!/javascript|ecmascript/i.test(type))return {...initial,status:'Unverified'};
+  const source=await r.text();return {...initial,status:window.P4FChallengeCore?.contentStatus(source)||'Unverified'};
+ }catch{return {...initial,status:'Unverified'}}finally{clearTimeout(id)}
+}
 function availability(parent){
   const list=api()?.chapters()||[];
   if(!list.length){parent.append(el('p','Choose a board and class in Profile before checking files.'),action('Refresh',()=>{parent.replaceChildren();availability(parent)}));return}
-  const status=el('p','File presence only; not a content completeness check.','hubAvailabilityLegend');
+  const status=el('p','Checks file content for known empty templates. Content present does not guarantee academic completeness.','hubAvailabilityLegend');
  if(ui.admin){const current=api()?.current()||{};const context=el('div',undefined,'hubAvailabilityContext');context.append(el('strong',current.board||'Selected board'),el('span',current.grade?'Grade '+current.grade:(current.className||'Selected grade')),action('Change',()=>ui.go('learn')));parent.append(context);}
   const wrap=el('div',undefined,'hubTable'+(ui.admin?' hubAvailability':'')),table=el('table'),head=el('tr');
   wrap.append(table);table.append(head);head.append(el('th','Chapter'));
@@ -577,8 +593,8 @@ function availability(parent){
     for(const k of keys){
       const cell=el('td','—');row.append(cell);
       jobs.push(async force=>{
-        const r=await probe(files[k],force);
-        cell.textContent=ui.admin?({Available:'✓',Missing:'×'}[r.status]||'?'):r.status;cell.title=r.status+' · '+r.url+' · '+r.ms+' ms';cell.setAttribute('aria-label',(labels[k]||k)+': '+r.status);cell.dataset.state=r.status;
+        const r=await inspectContent(files[k],force);
+        cell.textContent=ui.admin?({'Content present':'✓','Empty template':'!',Empty:'!',Missing:'×'}[r.status]||'?'):r.status;cell.title=r.status+' · '+r.url+' · '+r.ms+' ms';cell.setAttribute('aria-label',(labels[k]||k)+': '+r.status);cell.dataset.state=r.status;
       });
     }
   }
@@ -588,9 +604,9 @@ function availability(parent){
       status.textContent='Checking files · '+i+' of '+jobs.length;
       await Promise.all(jobs.slice(i,i+3).map(fn=>fn(true)));
     }
-    status.textContent='File check complete. Times are for this browser session.';start.disabled=false;
+    status.textContent='Content scan complete. Empty templates are flagged; populated files still require academic review.';start.disabled=false;
   });
-  if(ui.admin){start.classList.add('hubAvailabilityCheck');parent.insertBefore(start,status)}else parent.prepend(start);if(ui.admin)parent.append(el('p','✓ Available · × Missing · — Not checked · ? Other result','hubAvailabilityLegend'));
+  if(ui.admin){start.classList.add('hubAvailabilityCheck');parent.insertBefore(start,status)}else parent.prepend(start);if(ui.admin)parent.append(el('p','✓ Content present · ! Empty/template · × Missing · — Not checked · ? Unverified','hubAvailabilityLegend'));
 }
 function health(parent){
  const rows=[...checks.values()].filter(x=>x.done).map(x=>x.result);
@@ -698,7 +714,7 @@ function page(id){
  for(const [key,label] of [['all','All'],['unread','Unread'],['notices','Notices'],...(legacy?[['accounts','Accounts'],['requests','Requests']]:[]),['updates','Updates']]){const b=action(label,()=>select(key));tabs.push([key,b]);nav.append(b)}
  select(newsMode==='updates'?'updates':'all');
  if(ui.admin)ui.headerAction?.('Publish notice','M12 5v14M5 12h14',()=>{ui.home.replaceChildren();ui.openSubsection?.('Publish notice',()=>ui.render());centre(ui.home)});
- ui.headerAction?.('Mark all read','M3 12l4 4L17 6M11 16l2 2L23 8',()=>{write('seen',[...new Set([...actionAlerts.map(x=>x.key),...activePosts().map(postKey),...read('seen')])].slice(0,500));legacy?.querySelector('button[title*="read" i],button[aria-label*="read" i]')?.click();updateOnly()});
+ ui.headerAction?.('Mark all read','M3 12l4 4L17 6M11 16l2 2L23 8',()=>{write('seen',[...new Set([...actionAlerts.map(x=>x.key),...activePosts().map(postKey),...read('seen')])].slice(0,500));legacy?.p4fMarkAllRead?.();updateOnly()});
  return;
  }
   const grid=ui.group(ui.admin?'Platform tools':ui.teacher?'Classroom':'My Space');
@@ -777,6 +793,7 @@ function bind(context){context.parkNotifications=parkNotifications;
   bell=action('',()=>{newsMode='announcements';ui.go('news');ui.render()});bell.id='hubBell';bell.hidden=true;bell.title='Notifications';
   if(window.P4FUI?.headerIcon)bell.append(window.P4FUI.headerIcon('bell'),el('small',''));else bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 18h16l-2-4V9a6 6 0 0 0-12 0v5zM10 21h4M12 1v2"/></svg><small></small>';
   document.getElementById('p4fWorkspaceDisplay')?.prepend(bell);
+   window.addEventListener('p4f-legacy-notices',badge);
   if(ui.teacher){
     const teach=action('Teach',enterClass);teach.id='teachButton';teach.hidden=true;
     document.getElementById('p4fWorkspaceDisplay')?.prepend(teach);
@@ -857,7 +874,7 @@ async function start(db,uid,profile,account){
       refresh:kind=>{
         if(user!==session)return;
         if(kind==='practice')window.dispatchEvent(new Event('p4f-results'));
-        if(kind==='seen')updateOnly();
+        if(kind==='seen'){document.getElementById('notifications')?.p4fRefreshNotices?.();updateOnly();}
         if(ui.route()==='overview'&&!ui.home.hidden&&!ui.home.querySelector('.p4f-next-workbench'))ui.render();
       }
     });
@@ -889,7 +906,18 @@ function nextFeature(parent,name,back=()=>ui.render()){
  const session=user;parent.replaceChildren();ui.openSubsection(name,back);
  window.P4FNext.mount(parent,name,{...session,role:role(),fs,read,write,streak,resume,go:ui.go,record:recordActivity,current:()=>user===session});return true;
 }
-window.p4fTools={reviewScope(){return user?.uid||''},manageSubscriptions(parent){
+window.p4fTools={reviewScope(){return user?.uid||''},
+ legacyReadKeys(uid){return user?.uid===uid?read('seen').filter(k=>typeof k==='string'&&k.startsWith('legacy:')).map(k=>k.slice(7)):[]},
+ legacyMarkRead(uid,keys){if(user?.uid===uid){const updates=keys.filter(k=>typeof k==='string').map(k=>'legacy:'+k);return write('seen',[...new Set([...updates,...read('seen')])].slice(0,500))}return false;},
+ challengeHistory(){return user&&role()==='student'?read('practice').filter(r=>r.challenge===true):[];},
+ recordGame(uid,id,stars){if(!user||user.uid!==uid||role()!=='student'||window.P4FMembership?.locked||!['circuit','light','motion','balance','wave','vector','gravity'].includes(id)||!Number.isInteger(stars)||stars<1||stars>3)return false;
+  const progress=gameProgress(uid);if((progress[id]||0)>=stars)return true;progress[id]=stars;try{localStorage.setItem('p4f-game-progress:'+uid,JSON.stringify(progress))}catch{return false}
+  void recordActivity('learn',{title:'Play & Learn · '+id,format:'physics game',count:stars});return true;
+ },
+ saveChallenge(uid,record){if(!user||user.uid!==uid||role()!=='student'||window.P4FMembership?.locked||!record?.challenge||!Array.isArray(record.items)||record.items.length>30||record.total!==record.items.length)return false;
+  const saved=write('practice',[record,...read('practice')].slice(0,100));if(saved){window.dispatchEvent(new Event('p4f-results'));void recordActivity('learn',{title:record.title,board:'cbse',grade:'10',format:'custom assessment',count:Math.min(25,record.total)});}return saved;
+ },
+ manageSubscriptions(parent){
  if(ui.admin&&user&&fs)P4FMembership.manage(parent,{...user,fs,role:role()});
  else parent.textContent='Account loading. Open this section again shortly.';
 },bulkRegistration,nextFeature,studentProgress,studentReview,openUser,start,stop,stopIfChanged(uid){if(!uid||user?.uid!==uid)stop()},bind,page,summary,resources,studio,decorate,capture,doubts,publishedPapers,activityPage,assignmentPage,openAssignments,settingsPage,parkSettings,profilePage};
@@ -900,7 +928,7 @@ window.p4fTools={reviewScope(){return user?.uid||''},manageSubscriptions(parent)
 
 
 
-;(()=>{const s=document.createElement('style');s.textContent='html body #hubBell{position:relative!important}html body #hubBell small:not(:empty){position:absolute!important;top:4px!important;right:3px!important;width:9px!important;height:9px!important;border-radius:50%!important;background:#ef4444!important;color:transparent!important;padding:0!important}html body #hubBell small:empty{display:none!important}';document.head.append(s)})();
+;(()=>{const s=document.createElement('style');s.textContent='html body #hubBell{position:relative!important}html body #hubBell small:not(:empty){position:absolute!important;top:1px!important;right:0!important;min-width:15px!important;height:15px!important;border-radius:12px!important;background:#ef4444!important;color:white!important;font-size:9px!important;line-height:15px!important;text-align:center;padding:0 2px!important}html body #hubBell small:empty{display:none!important}';document.head.append(s)})();
 
 ;(()=>{const s=document.createElement('style');s.textContent=`
 html body #roleHome .hubSubsection{padding:8px!important;margin:0!important;box-shadow:none!important}

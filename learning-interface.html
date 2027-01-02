@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="/p4f-ui.css?v=20261230.header4"><script src="/p4f-ui.js?v=20261230.header4"></script><title>Physics4Fun</title>
 <link rel="modulepreload" href="/learning-auth.js?v=20270101.activity1">
-<link rel="preload" as="script" href="/learning-engine.js?v=20261231.cbse-pyq.4">
+<link rel="preload" as="script" href="/learning-engine.js?v=20270102.challenges1">
 <style id="p4f-access-gate">html:not(.p4f-access-allowed) body{visibility:hidden!important;opacity:0!important;pointer-events:none!important;animation:none!important}html.p4f-access-allowed body{animation:p4fArrival 320ms cubic-bezier(.2,.75,.25,1) both}@media(prefers-reduced-motion:reduce){html.p4f-access-allowed body{animation:none!important}}
 /* Electric Charges and Fields: preserve multi-line numerical expressions and options. */
 #panel-iitoth .mcq-question,
@@ -2973,7 +2973,8 @@ html body .pt-home .pt-set-grid article button{width:auto!important;flex:none!im
 
     <!-- CBSE + CISCE CAMBRIDGE PLAY & LEARN -->
     <div id="playlearn-tabbar">
-      <div class="pyq-tab pl-sim active" onclick="showPlayLearnSec('sim',this)"><span class="tab-dot">S</span>Simulation</div>
+      <button type="button" class="pyq-tab pl-games active" onclick="showPlayLearnSec('games',this)"><span class="tab-dot">G</span>Games</button>
+      <div class="pyq-tab pl-sim" onclick="showPlayLearnSec('sim',this)"><span class="tab-dot">S</span>Simulation</div>
       <div class="pyq-tab pl-quiz" onclick="showPlayLearnSec('quiz',this)"><span class="tab-dot">Q</span>Quiz</div>
       <div class="pyq-tab pl-flash" onclick="showPlayLearnSec('flash',this)"><span class="tab-dot">F</span>Flash Cards</div>
     </div>
@@ -3016,7 +3017,8 @@ html body .pt-home .pt-set-grid article button{width:auto!important;flex:none!im
       <div id="panel-objective"  style="display:none;"><div id="objective-content-wrap"></div></div>
       <div id="panel-runthrough" style="display:none;"><div id="runthrough-content-wrap"></div></div>
       <div id="panel-playlearn" style="display:none;">
-        <div id="playlearn-sim"></div>
+        <div id="playlearn-games"></div>
+        <div id="playlearn-sim" style="display:none;"></div>
         <div id="playlearn-quiz" style="display:none;"><div id="playlearn-quiz-wrap"></div></div>
         <div id="playlearn-flash" style="display:none;"></div>
       </div>
@@ -3067,7 +3069,7 @@ html body .pt-home .pt-set-grid article button{width:auto!important;flex:none!im
 <script src="/cbse-pyq-advanced.js?v=20261231.2"></script>
 <script src="/cbse-pyq-concepts.js?v=20261231.3"></script>
 <script src="/magnetic-pyq-lab.js?v=20261231.6"></script>
-<script src="/learning-engine.js?v=20261231.cbse-pyq.4"></script>
+<link rel="stylesheet" href="/challenge-app.css?v=1"><script src="/challenge-core.js?v=1"></script><script src="/challenge-app.js?v=1"></script><script src="/learning-engine.js?v=20270102.challenges1"></script>
 
 
 

@@ -145,6 +145,8 @@ function button(label, icon, action, staticTab=false) {
   return el;
 }
 function go(hash) {
+   if(home.querySelector('.p4fc-shell[data-exam-active="1"]')&&!confirm('Leave this assessment? This unfinished attempt will not be saved.'))return;
+   subsection=null;
   if(['settings','profileSummary','adminProfile'].includes(hash))hash='accountProfile';
   closeRightDrawer();
   try{window.p4fTools?.capture();}catch(e){console.warn('Activity capture skipped during navigation',e);}
@@ -342,6 +344,11 @@ function preboardReview(){
  frame.referrerPolicy='same-origin';
  home.append(frame);requestAnimationFrame(resizePreboard);
 }
+function openChallenge(mode,label,parent=home){
+ const tools=window.p4fTools,scope=tools?.reviewScope?.();if(!scope||!preboardEligible()||(!admin&&window.P4FMembership?.locked)){window.P4FUI.alert('Select CBSE Class 10 and sign in to use this assessment.');return;}
+ parent.replaceChildren();openSubsection(label,()=>{subsection=null;render()});
+ window.P4FChallenges.assessment(parent,{mode,preview:admin||teacher,history:tools.challengeHistory?.()||[],onSave:r=>tools.saveChallenge?.(scope,r),back:()=>{subsection=null;render()}});
+}
 function learn(assessing,parent=home,subtabs=false) {
   const controls=[...menu.querySelectorAll(':scope > select')];
   if(controls.length){
@@ -395,6 +402,9 @@ function learn(assessing,parent=home,subtabs=false) {
   function emptyMocks(){parent.replaceChildren();const status=document.createElement('p');status.setAttribute('role','status');status.textContent='No mock tests available for this chapter yet.';parent.append(status);openSubsection('Mock Tests',()=>render());}
   if(assessing&&!grid.children.length)grid.append(button('Mock Tests',6,emptyMocks));
    if(assessing&&preboardEligible())grid.prepend(button('Pre-Board I Review',8,()=>go('preboardReview')));
+   if(assessing&&preboardEligible()&&window.P4FChallenges){
+     for(const [mode,label,icon] of [['custom','My Challenge','formula'],['quick','Quick 5',6],['daily','Daily Challenge','cup'],['numerical','Numerical Warrior','formula'],['smart','Smart Test','mind'],['comeback','Comeback Test',8],['experiment','Experiment Test',4],['league','League Practice','cup']])grid.append(button(label,icon,()=>openChallenge(mode,label,parent)));
+   }
   if (!grid.children.length) {
     const status = document.createElement('p');
     status.setAttribute('role','status');
@@ -524,7 +534,7 @@ html body #roleHome .p4f-next-tile{display:flex!important;flex-direction:row!imp
 let studioMode='create';
 let lastRoute='';
 function studioSubsections(){
-  const views=[['create','Create Paper',5],['library','Paper Library',2],['creations','AI Creations',null],['aiTools','AI Teaching Tools',null],['toolkit','Teaching Toolkit',8]];
+  const views=[['create','Create Paper',5],['library','Paper Library',2],['creations','My Creations',null],['aiTools','AI Teaching Tools',null],['toolkit','Teaching Toolkit',8]];
   function menuView(){
     studioMode='create';home.classList.remove('studioHome');home.replaceChildren();
     const grid=group('',home);
@@ -637,13 +647,14 @@ function placeBack(target,id){
 }
 backButton.onclick=()=>{
  const userDetailBack=document.querySelector('.p4f-user-header-tools [data-p4f-user-detail-back]');if(userDetailBack&&document.querySelector('.p4f-activity-directory.has-selection')){userDetailBack.click();return;}
- if(subsection){const back=subsection.back;subsection=null;back();return;}
+ if(subsection){if(home.querySelector('.p4fc-shell[data-exam-active="1"]')&&!confirm('Leave this assessment? This unfinished attempt will not be saved.'))return;const back=subsection.back;subsection=null;back();return;}
  if(!panel.hidden){go(['learn','assessments'].includes(route())?route():'learn');return;}
  if(route()==='aiStudio'&&studioMode!=='create'){document.getElementById('p4fStudioTab-create')?.click();return;}
  const current=route();const expanded=document.querySelector('#users details[open]');if(current==='userPanel'&&expanded){expanded.open=false;return;}let target=backTrail.pop();while(target===current)target=backTrail.pop();
  returning=true;go(({activity:'overview',staffDoubts:'space',studentAssignments:'space',userPanel:'space',adminProfile:'space',settings:'space',accountProfile:'space',resourcePanel:'space',reportsPanel:'space',bookmarksPanel:'space',requestsPanel:'space',practiceResults:'overview',preboardReview:'assessments'}[current]||target||'overview'));if(route()===backRoute)returning=false;
 };
 function render() {
+  if(subsection&&panel.hidden&&route()==='assessments'&&home.querySelector('.p4fc-shell[data-exam-active="1"]')&&(admin||!window.P4FMembership?.locked))return;
   const legacy=document.getElementById('notifications'),legacyPanel=document.getElementById('notificationsPanel');if(legacy&&legacyPanel&&legacy.parentElement!==legacyPanel)legacyPanel.append(legacy);
   subsection=null;pendingHeaderActions=[];
   if(!admin&&window.P4FMembership?.locked&&(!['accountProfile','profileSummary','news','settings'].includes(route())||!panel.hidden)){

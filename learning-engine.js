@@ -1424,79 +1424,41 @@ function filterObjSection(level, el) {
 
 
 /* ══════ CBSE + CISCE PLAY & LEARN ══════ */
-let PLAYLEARN_ACTIVE='sim';
-
+let PLAYLEARN_ACTIVE='games',p4fPlayRequest=0;
 async function loadPlayLearn(){
-  if(!isCBSEorCISCE() && !isIITFoundation()) return;
-
-  const simHost=document.getElementById('playlearn-sim');
-  const flashHost=document.getElementById('playlearn-flash');
-
-  if(isIITFoundation()){
-    const [board,grade]=parseGradeId(CUR.grade);
-    const slug=CUR.slug;
-    simHost.innerHTML='<div class="coming-soon"><h3>Loading simulations…</h3></div>';
-    window.simulationData=undefined;
-    await new Promise(resolve=>{
-      const script=document.createElement('script');
-      script.src='boards/'+board+'/grade'+grade+'/'+slug+'/simulation.js'+(board==='iit-foundation'&&String(grade)==='6'&&slug==='exponents-and-powers'?'?v=20261219.3':'');
-      script.onload=()=>{script.remove();resolve();};
-      script.onerror=()=>{script.remove();resolve();};
-      document.head.appendChild(script);
-    });
-    if(CUR.slug!==slug || parseGradeId(CUR.grade).join('/')!==[board,grade].join('/') || CUR.section!=='playlearn') return;
-    const simulations=window.simulationData;
-    simHost.replaceChildren();
-    if(Array.isArray(simulations)&&simulations.length){
-      simulations.forEach(sim=>{
-        const card=document.createElement('div');card.className='sim-card';
-        const heading=document.createElement('div');heading.className='sim-header';
-        const title=document.createElement('div');title.className='sim-title';title.textContent=sim.title;
-        const frame=document.createElement('iframe');frame.title=sim.title;
-        frame.style.cssText='width:100%;height:clamp(420px,82dvh,980px);border:0;display:block;background:#fff;border-radius:12px';
-        frame.setAttribute('sandbox','allow-scripts');frame.setAttribute('allowfullscreen','');
-        frame.srcdoc=sim.html;
-        heading.append(title);card.append(heading,frame);simHost.append(card);
-      });
-    }else simHost.innerHTML='<div class="coming-soon"><h3>Simulation</h3><p>Coming soon</p></div>';
-    flashHost.innerHTML='<div class="coming-soon"><h3>Flash Cards</h3><p>Coming soon</p></div>';
-    document.getElementById('playlearn-quiz-wrap').innerHTML='<div class="coming-soon"><h3>Quiz</h3><p>Coming soon</p></div>';
-    showPlayLearnSec('sim',document.querySelector('#playlearn-tabbar .pl-sim'));
-    return;
-  }
-  try{
-    if(typeof loadSim==='function') await loadSim();
-    const src=document.getElementById('panel-sim');
-    if(simHost && src) simHost.innerHTML=src.innerHTML;
-  }catch(e){
-    if(simHost) simHost.innerHTML='<div class="coming-soon"><h3>Simulation</h3></div>';
-  }
-
-  try{
-    if(typeof loadFlash==='function') await loadFlash();
-    const src=document.getElementById('panel-flash');
-    if(flashHost && src) flashHost.innerHTML=src.innerHTML;
-  }catch(e){
-    if(flashHost) flashHost.innerHTML='<div class="coming-soon"><h3>Flash Cards</h3></div>';
-  }
-
-  const quiz=document.getElementById('playlearn-quiz-wrap');
-  if(quiz) quiz.innerHTML='<div class="coming-soon"><div class="cs-icon">🧠</div><h3>Quiz</h3><p>Quiz questions for this chapter are being added.</p></div>';
-
-  showPlayLearnSec(PLAYLEARN_ACTIVE,document.querySelector('#playlearn-tabbar .pl-'+PLAYLEARN_ACTIVE));
-  if(window.MathJax?.typesetPromise) MathJax.typesetPromise([document.getElementById('panel-playlearn')]).catch(()=>{});
+ if(!isCBSEorCISCE()&&!isIITFoundation())return;
+ const request=++p4fPlayRequest,[board,grade]=parseGradeId(CUR.grade),slug=CUR.slug;
+ const current=()=>request===p4fPlayRequest&&CUR.slug===slug&&parseGradeId(CUR.grade).join('/')===[board,grade].join('/')&&CUR.section==='playlearn';
+ if(!slug)return;const P=window.P4FChallenges;if(!P)return;
+ const game=document.getElementById('playlearn-games'),sim=document.getElementById('playlearn-sim'),flash=document.getElementById('playlearn-flash'),quiz=document.getElementById('playlearn-quiz-wrap');
+ let dashboardTools,scope;try{if(parent!==window){dashboardTools=parent.p4fTools;scope=dashboardTools?.reviewScope?.()}}catch{}
+ P.games(game,{chapter:slug,onGameComplete:(id,stars)=>{if(scope)dashboardTools?.recordGame?.(scope,id,stars)}});
+ const quizButton=document.querySelector('#playlearn-tabbar .pl-quiz'),supported=board==='cbse'&&String(grade)==='10'&&slug==='electricity';
+ quizButton.hidden=!supported;
+ if(supported){P.assessment(quiz,{mode:'quick',preview:true,back:()=>showPlayLearnSec('games',document.querySelector('#playlearn-tabbar .pl-games'))});}
+ else quiz.replaceChildren();
+ if(PLAYLEARN_ACTIVE==='quiz'&&!supported)PLAYLEARN_ACTIVE='games';
+ showPlayLearnSec(PLAYLEARN_ACTIVE,document.querySelector('#playlearn-tabbar .pl-'+PLAYLEARN_ACTIVE));
+ sim.textContent='Loading chapter experiments…';flash.textContent='Loading flashcards…';
+ async function loadData(file,key){return new Promise(resolve=>{
+   const script=document.createElement('script');window[key]=undefined;
+   script.src='boards/'+board+'/grade'+grade+'/'+slug+'/'+file+'.js'+(board==='iit-foundation'&&String(grade)==='6'&&slug==='exponents-and-powers'?'?v=20261219.3':'');
+   script.onload=()=>{const data=window[key];script.remove();resolve(data)};
+   script.onerror=()=>{script.remove();resolve(undefined)};document.head.append(script);
+ });}
+ const simulations=await loadData('simulation','simulationData');if(!current())return;
+ P.simulations(sim,simulations,{board,grade,chapter:slug});
+ const cards=await loadData('flashcards','flashcardsData');if(!current())return;
+ P.flashcards(flash,cards);
 }
 function showPlayLearnSec(type,el){
-  PLAYLEARN_ACTIVE=type;
-  document.querySelectorAll('#playlearn-tabbar .pyq-tab').forEach(x=>x.classList.remove('active'));
-  if(el) el.classList.add('active');
-  ['sim','quiz','flash'].forEach(id=>{
-    const x=document.getElementById('playlearn-'+id);
-    if(x) x.style.display=(id===type)?'block':'none';
-  });
-  const c=document.getElementById('content'); if(c) c.scrollTop=0;
+ if(el?.hidden)return;
+ PLAYLEARN_ACTIVE=type;
+ document.querySelectorAll('#playlearn-tabbar .pyq-tab').forEach(x=>{x.classList.remove('active');x.setAttribute('aria-pressed',String(x===el))});
+ if(el)el.classList.add('active');
+ ['games','sim','quiz','flash'].forEach(id=>{const x=document.getElementById('playlearn-'+id);if(x)x.style.display=(id===type)?'block':'none';});
+ const c=document.getElementById('content');if(c)c.scrollTop=0;
 }
-
 
 /* ══════ CISCE CAMBRIDGE SECTION CONTROLS ══════ */
 function cisceToolbarHTML(){
@@ -3176,9 +3138,11 @@ async function loadGames() {
     s.dataset.games = '1'; s.src = `boards/${board}/grade${gradeNum}/${CUR.slug}/games.js`;
     s.onload = () => res(true); s.onerror = () => { console.warn('Unable to load chapter resource:', s.src); s.remove(); res(false); }; document.head.appendChild(s);
   });
-  window.gamesData && window.gamesData.length
-    ? renderGames(window.gamesData, wrap)
-    : renderComingSoon(wrap,'🎮','Games & Puzzles','Games and puzzles for this chapter are coming soon. Add them in <code>games.js</code>');
+  if(window.gamesData && window.gamesData.length)renderGames(window.gamesData,wrap);
+  else if(window.P4FChallenges){
+    let dashboardTools,scope;try{if(parent!==window){dashboardTools=parent.p4fTools;scope=dashboardTools?.reviewScope?.()}}catch{}
+    window.P4FChallenges.games(wrap,{chapter:CUR.slug,onGameComplete:(id,stars)=>{if(scope)dashboardTools?.recordGame?.(scope,id,stars)}});
+  }else renderComingSoon(wrap,'🎮','Games & Puzzles','No games published for this chapter.');
 }
 
 function renderGames(data, wrap) {
