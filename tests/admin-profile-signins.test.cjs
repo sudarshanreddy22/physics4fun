@@ -9,6 +9,10 @@ class Element {
   constructor(tag){this.tagName=tag.toUpperCase();this.children=[];this.dataset={};this.attributes={};this.hidden=false;this.className='';this.value='';this.own='';this.style={setProperty(){}};this.classList={add:(...names)=>this.className+=' '+names.join(' '),contains:n=>this.className.split(/\s+/).includes(n),remove:n=>this.className=this.className.split(/\s+/).filter(x=>x!==n).join(' ')};this.listeners={}}
   get childNodes(){return this.children}
   get parentElement(){return this.parentNode}
+  get firstElementChild(){return this.children[0]||null}
+  get lastElementChild(){return this.children.at(-1)||null}
+  showModal(){this.open=true}
+  close(){this.open=false;this.emit('close')}
   get isConnected(){return this.tagName==='BODY'||!!this.parentNode?.isConnected}
   get textContent(){return this.own+this.children.map(x=>x.textContent).join(' ')}
   set textContent(value){this.own=String(value);this.children=[]}
@@ -32,7 +36,7 @@ function setup(){
   const body=new Element('body'),head=new Element('head'),root=new Element('div');body.append(root);
   const document={body,head,createElement:tag=>new Element(tag),getElementById:()=>null,querySelectorAll:s=>body.querySelectorAll(s)};
   class Observer{observe(){}disconnect(){}}
-  const context={document,console,Date,Intl,MutationObserver:Observer,P4FUI:{confirm:async()=>true},setInterval:()=>1,clearInterval(){}};
+  const context={document,console,Date,Intl,MathJax:{typesetPromise:async()=>{}},MutationObserver:Observer,P4FUI:{confirm:async()=>true},setInterval:()=>1,clearInterval(){}};
   context.window=context;
   // The unrelated learning-history renderer is not part of these profile tests.
   vm.runInNewContext(source.replace('if(mode!==\'schools\'||role===\'admin\')render(pane,options);return;', 'return;'),context);
@@ -73,4 +77,35 @@ test('Modify lazily opens the editor, Save remains available on failed/cancelled
   await find('.p4f-profile-modify').onclick();success=true;await save().onclick();await new Promise(resolve=>setImmediate(resolve));
   assert.equal(saveAttempts,2);assert.equal(find('.p4f-user-access').hidden,true);assert.equal(save().hidden,true);
   assert.match(html,/if\(Object\.keys\(patch\)\.length\)await update\(patch\);if\(controls\.closest\('\.p4f-user-access'\)\)\{controls\.dispatchEvent\(new CustomEvent\('p4f-profile-saved'\)\)\}/);
+});
+
+test('Admin Mocks uses three compact filters and expands one date-grouped assessment inline',async()=>{
+  const {context,root}=setup(),old=new Date('2026-12-19T06:30:00+05:30').getTime(),recent=new Date('2026-12-30T19:07:00+05:30').getTime();
+  const question={question:'What is the resistance?',options:['2 ohms','4 ohms','6 ohms','8 ohms'],answer:1,selected:0,correct:false,explanation:'Use Ohm’s law.'};
+  const attempt=(id,title,chapter,time,score=0)=>snap(id,{date:time,data:JSON.stringify({title,chapter,board:'CBSE',grade:'10',testKey:id,score,total:1,seconds:15,items:[{...question,correct:score===1,selected:score===1?1:0}]})});
+  const records=[attempt('a','Electricity · Grade 10 · Set 1','Electricity',recent,1),attempt('b','Electricity · Set 2','Electricity',recent-60000),attempt('c','Light · Set 1','Light',old,1)];
+  const services={collection:(_,...keys)=>keys.join('/'),doc:(_,...keys)=>keys.join('/'),query:value=>value,orderBy(){},limit(){},getDocsFromServer:async ref=>({docs:ref.endsWith('dashboardAttempts')?records:[]}),getDocFromServer:async()=>({data:()=>({data:'[]'})})};
+  const ledger={node:new Element('div'),restore(){},clearSession(){},bindSelector(){},setRange(){},isDeviceFiltered(){return false}};
+  await context.P4FAdminActivity.render(root,{fs:services,db:{},uid:'sample',profile:account,hideIdentity:true,sessionLedger:ledger,canModerate:true,externalRecycle:true});
+  root.querySelector('.p4f-admin-activity-nav').children[2].onclick();
+  const cards=()=>root.querySelectorAll('.p4f-admin-mock-card'),days=()=>root.querySelectorAll('.p4f-admin-mock-day'),analysis=()=>root.querySelectorAll('.inlineMockAnalysis');
+  assert.equal(days().length,2);assert.equal(cards().length,3);assert.equal(analysis().length,0);
+  assert.doesNotMatch(root.textContent,/Grade 10|Chapter-wise performance|Mock-test-wise performance|Score progression|Completed attempts · day-wise|Last 10 scored|Today|7 days|30 days|Summary uses recorded attempts|Export/);
+  assert.equal(root.querySelectorAll('.p4f-date-controls').length,0);
+  const filters=()=>root.querySelector('.p4f-admin-mock-filters');assert.equal(filters().children.length,3);assert.equal(filters().querySelectorAll('.activityFieldLabel').length,0);
+  cards()[0].onclick();assert.equal(analysis().length,1);assert.match(analysis()[0].textContent,/Correct|Incorrect|Unanswered|Time taken|Question-by-question review/);assert.equal(cards()[0].getAttribute('aria-expanded'),'true');
+  assert.equal(analysis()[0].parentElement,cards()[0].parentElement);
+  const review=analysis()[0].querySelector('.p4f-question-review');assert.equal(review.open,true);assert.equal(review.firstElementChild.hidden,false);review.ontoggle();
+  assert.match(review.textContent,/What is the resistance\?|Correct · Selected|Use Ohm’s law/);
+  cards()[1].onclick();assert.equal(analysis().length,1);assert.equal(cards()[0].getAttribute('aria-expanded'),'false');assert.equal(cards()[1].getAttribute('aria-expanded'),'true');
+  cards()[1].onclick();assert.equal(analysis().length,0);
+  const chosen=filters().children[0].children[0];chosen.value=JSON.stringify(['CBSE','Electricity']);chosen.onchange();assert.equal(cards().length,2);
+  const exam=filters().children[1].children[0];exam.value='b';exam.onchange();assert.equal(cards().length,1);assert.match(cards()[0].textContent,/Set 2/);
+  filters().children[2].onclick();let dialog=context.document.body.querySelector('.p4f-mock-date-dialog');assert.ok(dialog.open);
+  const dates=dialog.querySelector('.p4f-mock-date-fields').children.map(x=>x.children[1]);
+  dates[0].value='2026-12-30';dates[1].value='2026-12-19';dialog.querySelector('.p4f-mock-date-actions').children[2].onclick();assert.match(dialog.textContent,/End date must be/);assert.equal(cards().length,1);
+  dates[1].value='2026-12-30';dialog.querySelector('.p4f-mock-date-actions').children[2].onclick();assert.equal(cards().length,1);
+  const resetChapter=filters().children[0].children[0];resetChapter.value='';resetChapter.onchange();assert.equal(cards().length,2);assert.equal(days().length,1);
+  filters().children[2].onclick();dialog=context.document.body.querySelector('.p4f-mock-date-dialog');dialog.querySelector('.p4f-mock-date-actions').children[0].onclick();
+  assert.equal(cards().length,3);assert.equal(days().length,2);
 });

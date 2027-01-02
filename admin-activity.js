@@ -225,7 +225,7 @@
       if(node.isConnected)await g.MathJax?.typesetPromise?.([node]);
     }).catch(e=>console.warn('Activity math rendering unavailable',e));
   }
-  function questionReview(x,detailOnly=false){
+  function questionReview(x,detailOnly=false,showHeading=false){
     const details=el('details',null,'p4f-question-review'),body=el('div',null,'p4f-review-body');details.append(el('summary','Question-by-question review'),body);
     let initialized=false;
     details.ontoggle=()=>{
@@ -275,7 +275,67 @@
         queueMath(row);
       }
       draw();
-    };if(detailOnly){details.open=true;details.style.cssText='border:0;outline:0;box-shadow:none;padding:0;margin:0;width:100%;max-width:none';details.firstElementChild.hidden=true;body.style.cssText='padding:0;margin:0;width:100%;max-width:none;box-sizing:border-box';}return details;
+    };if(detailOnly){details.open=true;details.style.cssText='border:0;outline:0;box-shadow:none;padding:0;margin:0;width:100%;max-width:none';details.firstElementChild.hidden=!showHeading;body.style.cssText='padding:0;margin:0;width:100%;max-width:none;box-sizing:border-box';}return details;
+  }
+  // The selected Admin account has its own minimal mock history. Keep the
+  // existing student/teacher performance and exports unchanged.
+  function mockDateFilter(state,redraw){
+    const shortDate=value=>value?new Date(value+'T12:00:00+05:30').toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:tz}):'';
+    const selected=state.from||state.to;
+    const label=!selected?'All dates':state.from===state.to?shortDate(state.from):state.from&&state.to?shortDate(state.from)+' – '+shortDate(state.to):state.from?'From '+shortDate(state.from):'Until '+shortDate(state.to);
+    const trigger=btn(label,open,'calendar');trigger.className='p4f-mock-date-trigger';trigger.setAttribute('aria-label','Filter dates: '+label);trigger.title=selected?[state.from||'Any start',state.to||'Any end'].join(' to '):'Filter mock dates';trigger.setAttribute('aria-haspopup','dialog');
+    function open(){
+      const dialog=el('dialog',null,'p4f-history p4f-mock-date-dialog'),title=el('h3','Filter by date'),fields=el('div',null,'p4f-mock-date-fields'),actions=el('div',null,'p4f-mock-date-actions'),message=el('p',null,'p4f-history-error');
+      dialog.setAttribute('aria-label','Filter mock dates');message.setAttribute('role','alert');
+      const field=(name,value)=>{const wrap=el('label',null,'p4f-activity-field'),input=el('input');input.type='date';input.value=value;input.setAttribute('aria-label',name);wrap.append(el('span',name),input);fields.append(wrap);return input};
+      const from=field('From',state.from),to=field('To',state.to);
+      const apply=btn('Apply',()=>{if(from.value&&to.value&&from.value>to.value){message.textContent='End date must be on or after the start date.';return}state.from=from.value;state.to=to.value;state.preset=state.from||state.to?'custom':'all';dialog.close();redraw()},'check');apply.classList.add('p4f-primary');
+      const clear=btn('Clear',()=>{state.from='';state.to='';state.preset='all';dialog.close();redraw()});
+      actions.append(clear,btn('Cancel',()=>dialog.close()),apply);dialog.append(title,fields,message,actions);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+    }
+    return trigger;
+  }
+  function renderAdminMocks(root,attempts,more,state,draw){
+    const chapterKey=x=>JSON.stringify([x.board,x.chapter]);
+    const chapters=[...new Map(attempts.filter(x=>x.chapter).map(x=>[chapterKey(x),x])).entries()].sort((a,b)=>a[1].chapter.localeCompare(b[1].chapter));
+    const exams=[...new Map(attempts.filter(x=>!state.chapter||chapterKey(x)===state.chapter).map(x=>[x.testKey,x])).entries()];
+    const chapter=pick('Filter chapters',[['','All chapters'],...chapters.map(([k,x])=>[k,chapters.filter(([,other])=>other.chapter===x.chapter).length>1?[x.chapter,boardName(x.board)].filter(Boolean).join(' · '):x.chapter])]);
+    const exam=pick('Filter mock tests',[['','All mock tests'],...exams.map(([k,x])=>[k,cleanTestTitle(x.title)])]);
+    const controls=el('div',null,'p4f-admin-mock-filters');
+    for(const field of [chapter,exam]){field.wrap.querySelector('.activityFieldLabel')?.remove();controls.append(field.wrap)}
+    chapter.select.value=state.chapter;exam.select.value=state.exam;
+    chapter.select.onchange=()=>{state.chapter=chapter.select.value;state.exam='';draw()};
+    exam.select.onchange=()=>{state.exam=exam.select.value;draw()};
+    controls.append(mockDateFilter(state,draw));root.append(controls);
+    const records=attempts.filter(x=>(!state.chapter||chapterKey(x)===state.chapter)&&(!state.exam||x.testKey===state.exam)&&inRange(x,state)).sort((a,b)=>b.time-a.time);
+    if(!records.length){root.append(el('p',more?'No matching attempts in the loaded history. Load older records.':'No completed mock tests match these filters.','p4f-empty'));return}
+    let expanded=null;
+    for(const [d,items] of groupByDay(records)){
+      const day=el('section',null,'p4f-admin-mock-day'),head=el('div',null,'p4f-admin-mock-day-heading');
+      head.append(icon('calendar'),el('strong',dayLabel(d)),el('small',items.length+' attempt'+(items.length===1?'':'s')));day.append(head);
+      for(const x of items){
+        const item=el('article',null,'p4f-admin-mock-item'),trigger=el('button',null,'p4f-admin-mock-card'),info=el('span',null,'p4f-admin-mock-info'),chevron=el('span',null,'p4f-admin-mock-chevron');
+        const panelId='p4f-admin-mock-'+encodeURIComponent(x.id);trigger.type='button';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',panelId);
+        info.append(el('strong',cleanTestTitle(x.title)),el('small',[shortTime(x.time),boardName(x.board)].filter(Boolean).join(' · ')));
+        chevron.append(icon('next'));chevron.setAttribute('aria-hidden','true');
+        trigger.append(info,el('strong',formatPercent(x.percent),'p4f-admin-mock-percent'),chevron);
+        item.append(trigger);day.append(item);
+        const close=()=>{item.querySelector('.inlineMockAnalysis')?.remove();trigger.setAttribute('aria-expanded','false');expanded=null};
+        trigger.onclick=()=>{
+          if(expanded?.trigger===trigger){close();return}
+          expanded?.close();expanded={trigger,close};trigger.setAttribute('aria-expanded','true');
+          const analysis=el('section',null,'inlineMockAnalysis p4f-admin-mock-analysis'),summary=el('div',null,'activityAnalysisSummary'),ring=el('div',null,'activityScoreRing'),center=el('div'),counts=el('div',null,'activityAnswerCounts');
+          analysis.id=panelId;ring.style.setProperty('--score',(x.percent??0)+'%');center.append(el('strong',formatPercent(x.percent)),el('small',x.score===null?'—':x.score+'/'+x.total));ring.append(center);
+          for(const [label,value,symbol] of [['Correct',x.counts?.correct,'check'],['Incorrect',x.counts?.incorrect,'target'],['Unanswered',x.counts?.unanswered,'list'],['Time taken',fmtDuration(x.seconds),'clock']]){
+            const line=el('div');line.append(icon(symbol),el('span',label),el('b',String(value??'—')));counts.append(line)
+          }
+          summary.append(ring,counts);analysis.append(summary);
+          if(x.items.length)analysis.append(questionReview(x,true,true));else analysis.append(el('p','Question-by-question review was not recorded for this attempt.','p4f-empty'));
+          item.append(analysis);queueMath(analysis);
+        };
+      }
+      root.append(day);
+    }
   }
   function renderMocks(root,attempts,more,filter,state,draw,detailOnly=false){
     const exams=new Map();for(const x of attempts)if(!exams.has(x.testKey))exams.set(x.testKey,x);
@@ -423,10 +483,10 @@
       }
       if(filter==='signin'&&sessionLedger){root.append(sessionLedger.node);return}
       if(schoolOnly&&filter!=='all'){root.append(el('p',filter==='assessment'?'No mock-test history for school accounts.':'No lesson-visit history for school accounts.','p4f-empty'));return}
-      dateBounds(root,state,draw);
+      if(!(sessionLedger&&filter==='assessment'))dateBounds(root,state,draw);
       const range=x=>inRange(x,state);
       if(sessionLedger&&filter==='all'){sessionLedger.setRange(range);root.append(sessionLedger.activityNode);if(sessionLedger.isDeviceFiltered())return}
-      if(filter==='assessment'){if(sessionLedger&&!attempts.length&&!moreAttempts)root.append(el('p','No completed mock tests recorded.','p4f-empty'));else renderMocks(root,attempts,moreAttempts,range,state,draw,view==='mocks')}
+      if(filter==='assessment'){if(sessionLedger)renderAdminMocks(root,attempts,moreAttempts,state,draw);else renderMocks(root,attempts,moreAttempts,range,state,draw,view==='mocks')}
       else{
         const ai=['generation','analysis','export','share','drive'];
         const list=[...events.filter(x=>!x.recycled&&(!unifiedSessions||x.kind!=='sign-in')),...attempts,...fallback()].filter(x=>range(x)&&(sessionLedger&&filter==='all'?!['learn','assessment','sign-in'].includes(x.kind):filter==='all'||filter==='ai'&&ai.includes(x.kind)||filter==='signin'&&x.kind==='sign-in'||x.kind===filter)).sort((a,b)=>b.time-a.time);
