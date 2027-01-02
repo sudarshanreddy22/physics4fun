@@ -99,13 +99,50 @@ test('Admin Mocks uses three compact filters and expands one date-grouped assess
   assert.match(review.textContent,/What is the resistance\?|Correct · Selected|Use Ohm’s law/);
   cards()[1].onclick();assert.equal(analysis().length,1);assert.equal(cards()[0].getAttribute('aria-expanded'),'false');assert.equal(cards()[1].getAttribute('aria-expanded'),'true');
   cards()[1].onclick();assert.equal(analysis().length,0);
-  const chosen=filters().children[0].children[0];chosen.value=JSON.stringify(['CBSE','Electricity']);chosen.onchange();assert.equal(cards().length,2);
-  const exam=filters().children[1].children[0];exam.value='b';exam.onchange();assert.equal(cards().length,1);assert.match(cards()[0].textContent,/Set 2/);
+  const chosen=filters().children[0].children[0];chosen.value='electricity';chosen.onchange();assert.equal(cards().length,2);
+  const exam=filters().children[1].children[0];exam.value=exam.children.find(o=>o.textContent.includes('Set 2')).value;exam.onchange();assert.equal(cards().length,1);assert.match(cards()[0].getAttribute('aria-label'),/Set 2/);assert.match(cards()[0].querySelector('.p4f-admin-mock-set').textContent,/02/);
   filters().children[2].onclick();let dialog=context.document.body.querySelector('.p4f-mock-date-dialog');assert.ok(dialog.open);
+  assert.deepEqual(dialog.querySelector('.p4f-mock-date-presets').children.map(b=>b.textContent),['All dates','Today','Yesterday','7 days','30 days','Custom']);
+  dialog.querySelector('.p4f-mock-date-presets').children[5].onclick();
   const dates=dialog.querySelector('.p4f-mock-date-fields').children.map(x=>x.children[1]);
-  dates[0].value='2026-12-30';dates[1].value='2026-12-19';dialog.querySelector('.p4f-mock-date-actions').children[2].onclick();assert.match(dialog.textContent,/End date must be/);assert.equal(cards().length,1);
-  dates[1].value='2026-12-30';dialog.querySelector('.p4f-mock-date-actions').children[2].onclick();assert.equal(cards().length,1);
+  dates[0].value='2026-12-30';dates[1].value='2026-12-19';dialog.querySelector('.p4f-mock-date-actions').children[1].onclick();assert.match(dialog.textContent,/End date must be/);assert.equal(cards().length,1);
+  dates[1].value='2026-12-30';dialog.querySelector('.p4f-mock-date-actions').children[1].onclick();assert.equal(cards().length,1);
   const resetChapter=filters().children[0].children[0];resetChapter.value='';resetChapter.onchange();assert.equal(cards().length,2);assert.equal(days().length,1);
-  filters().children[2].onclick();dialog=context.document.body.querySelector('.p4f-mock-date-dialog');dialog.querySelector('.p4f-mock-date-actions').children[0].onclick();
+  filters().children[2].onclick();dialog=context.document.body.querySelector('.p4f-mock-date-dialog');dialog.querySelector('.p4f-mock-date-presets').children[0].onclick();
   assert.equal(cards().length,3);assert.equal(days().length,2);
+});
+
+test('Worksheet tickets preserve recorded set identity and date presets include exact IST calendar days',async()=>{
+  const {context,root}=setup();
+  const now=new Date('2027-01-02T00:20:00+05:30').getTime();
+  class FixedDate extends Date {constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}
+  context.Date=FixedDate;
+  const attempt=(id,title,chapter,days,testId='',worksheet='')=>snap(id,{date:now-days*86400000,data:JSON.stringify({title,chapter,board:'CBSE',grade:'10',testKey:id,testId,worksheet,score:1,total:1,items:[]})});
+  const records=[
+    attempt('a','Electricity · Chapter Review · Set 1','Electricity',0,'cbse-g10|electricity|Chapter Review|Set 1'),
+    attempt('b','Electricity · WS-2 · WS-3 · Set 4','Electricity',1,'cbse-g10|electricity|WS-2|WS-3 · Set 4'),
+    attempt('c','Electricity · WS-2 · Set 4','Electricity',6,'cbse-g10|electricity|WS-2|Set 4'),
+    attempt('d','Kinematics · Set 1','',8),
+    attempt('e','Light · Chapter Review · Set 5','Light',29),
+    attempt('f','Light · Set 2','Light',30),
+    attempt('g','Exponents and Powers · WS-2 · WS-3 · Set 2','Exponents and Powers',31)
+  ];
+  const services={collection:(_,...keys)=>keys.join('/'),doc:(_,...keys)=>keys.join('/'),query:value=>value,orderBy(){},limit(){},getDocsFromServer:async ref=>({docs:ref.endsWith('dashboardAttempts')?records:[]}),getDocFromServer:async()=>({data:()=>({data:'[]'})})};
+  const ledger={node:new Element('div'),restore(){},clearSession(){},bindSelector(){},setRange(){},isDeviceFiltered(){return false}};
+  await context.P4FAdminActivity.render(root,{fs:services,db:{},uid:'sample',profile:account,hideIdentity:true,sessionLedger:ledger,canModerate:true,externalRecycle:true});
+  root.querySelector('.p4f-admin-activity-nav').children[2].onclick();
+  const cards=()=>root.querySelectorAll('.p4f-admin-mock-card'),names=()=>cards().map(c=>c.getAttribute('aria-label'));
+  assert.match(names()[0],/Electricity · Review · Set 1/);
+  assert.match(names()[1],/Electricity · WS-3 · Set 4/);assert.doesNotMatch(names()[1],/WS-2/);
+  assert.match(names()[2],/Electricity · WS-2 · Set 4/);
+  assert.match(names()[3],/Kinematics · Set 1/);assert.doesNotMatch(names()[3],/WS-/);
+  assert.match(names()[6],/Worksheet unclear · Set 2/);
+  assert.equal(cards()[1].querySelector('.p4f-admin-mock-set').textContent,'SET 04');
+  assert.ok(cards()[1].querySelector('.p4f-admin-mock-progress'));
+  const labels=root.querySelector('.p4f-admin-mock-filters').children[1].children[0].children.map(o=>o.textContent);
+  assert.ok(labels.includes('Electricity · WS-2 · Set 4'));assert.ok(labels.includes('Electricity · WS-3 · Set 4'));
+  const choose=key=>{root.querySelector('.p4f-mock-date-trigger').onclick();const dialog=context.document.body.querySelector('.p4f-mock-date-dialog');dialog.querySelector('.p4f-mock-date-presets').children.find(b=>b.dataset.preset===key).onclick()};
+  choose('1');assert.equal(cards().length,1);assert.match(names()[0],/Review · Set 1/);
+  choose('yesterday');assert.equal(cards().length,1);assert.match(names()[0],/WS-3 · Set 4/);
+  choose('7');assert.equal(cards().length,3);choose('30');assert.equal(cards().length,5);choose('all');assert.equal(cards().length,7);
 });

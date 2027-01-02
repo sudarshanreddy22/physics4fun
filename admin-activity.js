@@ -148,7 +148,7 @@
       title=base.join(' · ');
     }
     const stats=Object.entries(x.stats||{}).filter(([k,v])=>k!=='undefined'&&k!=='null'&&v&&Number.isFinite(v.correct)&&Number.isFinite(v.total)&&v.total>0&&v.correct>=0&&v.correct<=v.total);
-    return {id:doc.id,kind:'assessment',title,time,board:x.board||'',grade:x.grade||'',chapter:x.chapter||'',testKey:x.testKey||[x.board,x.grade,x.chapter,title].filter(Boolean).join('|'),score:usable?score:null,total:usable?total:null,percent:usable?100*score/total:null,counts,seconds:numeric(x.seconds),stats,items};
+    return {id:doc.id,kind:'assessment',title,sourceTitle:String(x.title||''),testId:String(x.testId||''),worksheet:x.worksheet??x.sheet??x.worksheetName??x.worksheetId??'',time,board:x.board||'',grade:x.grade||'',chapter:x.chapter||'',testKey:x.testKey||[x.board,x.grade,x.chapter,title].filter(Boolean).join('|'),score:usable?score:null,total:usable?total:null,percent:usable?100*score/total:null,counts,seconds:numeric(x.seconds),stats,items};
   }
   function groupByDay(records){
     const map=new Map();
@@ -157,10 +157,19 @@
   }
   const attemptDetail=x=>[x.total!==null&&x.score!==null?'Score '+x.score+'/'+x.total:'Score unavailable',formatPercent(x.percent),x.counts?'Correct '+x.counts.correct+' · Incorrect '+x.counts.incorrect+' · Unanswered '+x.counts.unanswered:'',x.counts?.attempted>0?'Accuracy '+formatPercent(100*x.counts.correct/x.counts.attempted):'',Number.isFinite(x.seconds)&&x.seconds>=0?'Time '+fmtDuration(x.seconds):''].filter(Boolean).join(' · ');
   function card(stats,value,title,symbol='chart'){const c=el('div',null,'p4f-stat');c.append(icon(symbol),el('b',String(value)),el('small',title));stats.append(c)}
+  const datePresets=[['all','All dates'],['1','Today'],['yesterday','Yesterday'],['7','7 days'],['30','30 days'],['custom','Custom']];
+  function setDatePreset(state,key,now=Date.now()){
+    state.preset=key;
+    if(key==='all'||key==='custom'){state.from='';state.to='';return}
+    const today=dateKey(now),midnight=Date.parse(today+'T00:00:00+05:30');
+    const end=key==='yesterday'?midnight-86400000:midnight;
+    const days=key==='yesterday'?1:Number(key);
+    state.from=dateKey(end-(days-1)*86400000);state.to=dateKey(end);
+  }
   function dateBounds(parent,state,redraw){
     const controls=el('div',null,'p4f-date-controls'),presets=el('div',null,'p4f-history-tabs p4f-presets');
-    for(const [key,label] of [['all','All dates'],['1','Today'],['7','7 days'],['30','30 days'],['custom','Custom']]){
-      const b=btn(label,()=>{state.preset=key;if(key==='all'||key==='custom'){state.from='';state.to=''}else{const end=dateKey(Date.now()),start=Date.parse(end+'T00:00:00+05:30')-(Number(key)-1)*86400000;state.from=dateKey(start);state.to=end}redraw()});
+    for(const [key,label] of datePresets){
+      const b=btn(label,()=>{setDatePreset(state,key);redraw()});
       b.setAttribute('aria-pressed',String(state.preset===key));presets.append(b);
     }controls.append(presets);
     if(state.preset==='custom'){
@@ -281,33 +290,79 @@
   // existing student/teacher performance and exports unchanged.
   function mockDateFilter(state,redraw){
     const shortDate=value=>value?new Date(value+'T12:00:00+05:30').toLocaleDateString('en-IN',{day:'numeric',month:'short',timeZone:tz}):'';
-    const selected=state.from||state.to;
-    const label=!selected?'All dates':state.from===state.to?shortDate(state.from):state.from&&state.to?shortDate(state.from)+' – '+shortDate(state.to):state.from?'From '+shortDate(state.from):'Until '+shortDate(state.to);
+    const selected=state.from||state.to,preset=datePresets.find(([key])=>key===state.preset)?.[1];
+    const label=!selected?'All dates':state.preset!=='custom'&&preset?preset:state.from===state.to?shortDate(state.from):state.from&&state.to?shortDate(state.from)+' – '+shortDate(state.to):state.from?'From '+shortDate(state.from):'Until '+shortDate(state.to);
     const trigger=btn(label,open,'calendar');trigger.className='p4f-mock-date-trigger';trigger.setAttribute('aria-label','Filter dates: '+label);trigger.title=selected?[state.from||'Any start',state.to||'Any end'].join(' to '):'Filter mock dates';trigger.setAttribute('aria-haspopup','dialog');
     function open(){
-      const dialog=el('dialog',null,'p4f-history p4f-mock-date-dialog'),title=el('h3','Filter by date'),fields=el('div',null,'p4f-mock-date-fields'),actions=el('div',null,'p4f-mock-date-actions'),message=el('p',null,'p4f-history-error');
+      const dialog=el('dialog',null,'p4f-history p4f-mock-date-dialog'),title=el('h3','Filter by date'),choices=el('div',null,'p4f-mock-date-presets'),fields=el('div',null,'p4f-mock-date-fields'),actions=el('div',null,'p4f-mock-date-actions'),message=el('p',null,'p4f-history-error');
       dialog.setAttribute('aria-label','Filter mock dates');message.setAttribute('role','alert');
+      let custom=state.preset==='custom';
       const field=(name,value)=>{const wrap=el('label',null,'p4f-activity-field'),input=el('input');input.type='date';input.value=value;input.setAttribute('aria-label',name);wrap.append(el('span',name),input);fields.append(wrap);return input};
       const from=field('From',state.from),to=field('To',state.to);
       const apply=btn('Apply',()=>{if(from.value&&to.value&&from.value>to.value){message.textContent='End date must be on or after the start date.';return}state.from=from.value;state.to=to.value;state.preset=state.from||state.to?'custom':'all';dialog.close();redraw()},'check');apply.classList.add('p4f-primary');
-      const clear=btn('Clear',()=>{state.from='';state.to='';state.preset='all';dialog.close();redraw()});
-      actions.append(clear,btn('Cancel',()=>dialog.close()),apply);dialog.append(title,fields,message,actions);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});dialog.showModal();
+      function paint(){for(const b of choices.children)b.setAttribute('aria-pressed',String(b.dataset.preset===(custom?'custom':state.preset)));fields.hidden=!custom;apply.hidden=!custom;message.textContent=''}
+      for(const [key,name] of datePresets){
+        const b=btn(name,()=>{if(key==='custom'){custom=true;paint();from.focus();return}setDatePreset(state,key);dialog.close();redraw()});b.dataset.preset=key;choices.append(b)
+      }
+      actions.append(btn('Cancel',()=>dialog.close()),apply);dialog.append(title,choices,fields,message,actions);document.body.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});paint();dialog.showModal();
     }
     return trigger;
   }
+  // Presentation-only names derived from the recorded test identity. Never
+  // renumber tests or change their persisted attempt/test IDs.
+  function mockCardName(x){
+    const parts=String(x.testId||'').split('|'),keyParts=String(x.testKey||'').split('|');
+    const explicitLeaf=parts.length>=4?parts.slice(3).join('|'):'',group=parts.length>=4?parts[2]:'',keyTitle=keyParts.length>=3?keyParts.slice(2).join('|'):'';
+    const raw=cleanTestTitle(x.sourceTitle||(!x.title||x.title==='Assessment attempt'?keyTitle||x.title:x.title)||'Mock test');
+    const numbers=value=>[...new Set([...String(value||'').matchAll(/\b(?:WS|Worksheet)\s*[-–—#]?\s*0*(\d+)\b/gi)].map(m=>Number(m[1])))];
+    const exact=value=>{const n=numbers(value);return n.length===1?n[0]:null};
+    const stored=String(x.worksheet??'').trim(),direct=/^\d+$/.test(stored)?Number(stored):exact(stored);
+    // An explicit worksheet on the set itself takes priority over a legacy
+    // container/group label, which was sometimes duplicated in old titles.
+    const leafSheet=exact(explicitLeaf),groupSheet=exact(group),possible=numbers(raw||keyTitle);
+    const allSheets=[...new Set([...possible,...numbers(keyTitle)])];
+    const worksheet=direct||leafSheet||groupSheet||(allSheets.length===1?allSheets[0]:null);
+    const unclear=!worksheet&&allSheets.length>1;
+    const setOf=value=>String(value||'').match(/\bSet\s*[-–—#]?\s*0*(\d+)\b/i)?.[1];
+    const found=setOf(explicitLeaf)||setOf(raw)||setOf(keyTitle),setNumber=found?Number(found):null;
+    const review=!worksheet&&!unclear&&/\b(?:Chapter\s+)?Review\b/i.test([group,raw,keyTitle].join(' '));
+    const groupName=worksheet?'WS-'+worksheet:unclear?'Worksheet unclear':review?'Review':'';
+    let chapter=String(x.chapter||'').trim();
+    if(!chapter&&(setNumber||worksheet||review)){
+      chapter=raw.split(/\s*[·•|]\s*/)[0].replace(/\s*\b(?:WS|Worksheet)\s*[-–—#]?\s*\d+\b.*$/i,'').replace(/\s*\bSet\s*[-–—#]?\s*\d+\b.*$/i,'').replace(/\s*\b(?:Chapter Review|Practice Tests?|Mock Tests?)\s*$/i,'').trim();
+      if(/^(?:assessment attempt|mock test|chapter review|practice test)$/i.test(chapter))chapter=''
+    }
+    const leaf=explicitLeaf||raw.split(/\s*[·•|]\s*/).at(-1)||'';
+    let qualifier=setNumber?leaf.replace(/\b(?:WS|Worksheet)\s*[-–—#]?\s*\d+\b/gi,'').replace(/\bSet\s*[-–—#]?\s*\d+\b/gi,'').replace(/^[\s·•|:–—-]+|[\s·•|:–—-]+$/g,'').trim():'';
+    if(chapter&&qualifier.toLowerCase().startsWith(chapter.toLowerCase())&&(qualifier.length===chapter.length||/\s/.test(qualifier[chapter.length])))qualifier=qualifier.slice(chapter.length).trim();
+    let title=chapter||(setNumber?'Mock test':raw)||'Mock test';
+    if(!setNumber&&chapter&&raw.toLowerCase()!==chapter.toLowerCase())title=raw;
+    const setLabel=setNumber?'Set '+setNumber:'';
+    const displayGroup=!setNumber&&title.toLowerCase().includes(groupName.toLowerCase())?'':groupName;
+    const name=[title,displayGroup,setLabel,qualifier].filter(Boolean).join(' · ');
+    return {chapter:chapter||'',title,groupName:displayGroup,setNumber,setLabel,qualifier,name,worksheet,unclear};
+  }
   function renderAdminMocks(root,attempts,more,state,draw){
-    const chapterKey=x=>JSON.stringify([x.board,x.chapter]);
-    const chapters=[...new Map(attempts.filter(x=>x.chapter).map(x=>[chapterKey(x),x])).entries()].sort((a,b)=>a[1].chapter.localeCompare(b[1].chapter));
-    const exams=[...new Map(attempts.filter(x=>!state.chapter||chapterKey(x)===state.chapter).map(x=>[x.testKey,x])).entries()];
-    const chapter=pick('Filter chapters',[['','All chapters'],...chapters.map(([k,x])=>[k,chapters.filter(([,other])=>other.chapter===x.chapter).length>1?[x.chapter,boardName(x.board)].filter(Boolean).join(' · '):x.chapter])]);
-    const exam=pick('Filter mock tests',[['','All mock tests'],...exams.map(([k,x])=>[k,cleanTestTitle(x.title)])]);
+    const names=new Map(attempts.map(x=>[x.id,mockCardName(x)]));
+    const nameOf=x=>names.get(x.id);
+    const chapterKey=x=>nameOf(x).chapter.trim().toLowerCase();
+    const examKey=x=>{const n=nameOf(x);return n.chapter&&n.setNumber&&!n.unclear?JSON.stringify([chapterKey(x),String(boardName(x.board)).toLowerCase(),n.groupName,n.setNumber,n.qualifier.toLowerCase()]):'record:'+x.testKey};
+    const chapters=[...new Map(attempts.filter(x=>chapterKey(x)).map(x=>[chapterKey(x),nameOf(x).chapter])).entries()].sort((a,b)=>a[1].localeCompare(b[1]));
+    const exams=[...new Map(attempts.filter(x=>!state.chapter||chapterKey(x)===state.chapter).map(x=>[examKey(x),x])).entries()].sort((a,b)=>nameOf(a[1]).name.localeCompare(nameOf(b[1]).name,undefined,{numeric:true})||a[0].localeCompare(b[0]));
+    const labels=exams.map(([k,x])=>({k,label:nameOf(x).name,board:boardName(x.board)}));
+    const baseCounts=new Map();for(const x of labels)baseCounts.set(x.label,(baseCounts.get(x.label)||0)+1);
+    for(const x of labels)if(baseCounts.get(x.label)>1&&x.board)x.label+=' · '+x.board;
+    const duplicateLabels=new Map();for(const x of labels){if(!duplicateLabels.has(x.label))duplicateLabels.set(x.label,[]);duplicateLabels.get(x.label).push(x)}
+    for(const items of duplicateLabels.values())if(items.length>1)items.forEach((x,i)=>{x.label+=' · Record '+(i+1)});
+    const chapter=pick('Filter chapters',[['','All chapters'],...chapters]);
+    const exam=pick('Filter mock tests',[['','All mock tests'],...labels.map(x=>[x.k,x.label])]);
     const controls=el('div',null,'p4f-admin-mock-filters');
     for(const field of [chapter,exam]){field.wrap.querySelector('.activityFieldLabel')?.remove();controls.append(field.wrap)}
     chapter.select.value=state.chapter;exam.select.value=state.exam;
     chapter.select.onchange=()=>{state.chapter=chapter.select.value;state.exam='';draw()};
     exam.select.onchange=()=>{state.exam=exam.select.value;draw()};
     controls.append(mockDateFilter(state,draw));root.append(controls);
-    const records=attempts.filter(x=>(!state.chapter||chapterKey(x)===state.chapter)&&(!state.exam||x.testKey===state.exam)&&inRange(x,state)).sort((a,b)=>b.time-a.time);
+    const records=attempts.filter(x=>(!state.chapter||chapterKey(x)===state.chapter)&&(!state.exam||examKey(x)===state.exam)&&inRange(x,state)).sort((a,b)=>b.time-a.time);
     if(!records.length){root.append(el('p',more?'No matching attempts in the loaded history. Load older records.':'No completed mock tests match these filters.','p4f-empty'));return}
     let expanded=null;
     for(const [d,items] of groupByDay(records)){
@@ -316,9 +371,16 @@
       for(const x of items){
         const item=el('article',null,'p4f-admin-mock-item'),trigger=el('button',null,'p4f-admin-mock-card'),info=el('span',null,'p4f-admin-mock-info'),chevron=el('span',null,'p4f-admin-mock-chevron');
         const panelId='p4f-admin-mock-'+encodeURIComponent(x.id);trigger.type='button';trigger.setAttribute('aria-expanded','false');trigger.setAttribute('aria-controls',panelId);
-        info.append(el('strong',cleanTestTitle(x.title)),el('small',[shortTime(x.time),boardName(x.board)].filter(Boolean).join(' · ')));
+        const name=nameOf(x),tile=el('span',null,'p4f-admin-mock-set'),meta=el('span',null,'p4f-admin-mock-meta'),scoreBox=el('span',null,'p4f-admin-mock-result');
+        trigger.setAttribute('aria-label',name.name+' · '+formatPercent(x.percent)+' · '+shortTime(x.time));trigger.title=name.name;
+        if(name.setNumber){tile.append(el('small','SET'),el('strong',String(name.setNumber).padStart(2,'0')))}else tile.append(icon('check'));
+        info.append(el('strong',name.title));if(name.groupName)meta.append(el('span',name.groupName,'p4f-admin-mock-group'));if(name.qualifier)meta.append(el('small',name.qualifier));
+        const recorded=[boardName(x.board),shortTime(x.time)].filter(Boolean).join(' · ');if(recorded)meta.append(el('small',recorded));
+        info.append(meta);
+        scoreBox.append(el('strong',formatPercent(x.percent),'p4f-admin-mock-percent'));
+        if(Number.isFinite(x.percent)){const bar=el('span',null,'p4f-admin-mock-progress'),fill=el('span');fill.style.width=Math.max(0,Math.min(100,x.percent))+'%';bar.append(fill);bar.setAttribute('aria-hidden','true');scoreBox.append(bar)}
         chevron.append(icon('next'));chevron.setAttribute('aria-hidden','true');
-        trigger.append(info,el('strong',formatPercent(x.percent),'p4f-admin-mock-percent'),chevron);
+        trigger.append(tile,info,scoreBox,chevron);
         item.append(trigger);day.append(item);
         const close=()=>{item.querySelector('.inlineMockAnalysis')?.remove();trigger.setAttribute('aria-expanded','false');expanded=null};
         trigger.onclick=()=>{
